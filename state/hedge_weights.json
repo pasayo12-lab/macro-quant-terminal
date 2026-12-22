@@ -1,0 +1,65 @@
+{
+  "SPY_5d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  },
+  "SPY_20d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  },
+  "SPY_200d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  },
+  "QQQ_5d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  },
+  "QQQ_20d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  },
+  "QQQ_200d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  },
+  "SOXX_5d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  },
+  "SOXX_20d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  },
+  "SOXX_200d": {
+    "E1_MacroLinear": 0.2,
+    "E2_LightGBM": 0.2,
+    "E3_HMM_Regime": 0.2,
+    "E4_CapitulationOU": 0.2,
+    "E5_DynamicFactorPCA": 0.2
+  }
+}

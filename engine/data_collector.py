@@ -1,0 +1,291 @@
+"""Automated daily data collector for 56+ Global Futures (Yahoo Finance) and FRED macro series."""
+
+import io
+import json
+import time
+from datetime import datetime
+from typing import Dict, List, Tuple
+
+import numpy as np
+import pandas as pd
+import requests
+import yfinance as yf
+
+from config import ASSET_UNIVERSE, DATA_DIR, FRED_SERIES, START_DATE
+
+
+def _fetch_fred_series(series_id: str, start_date: str) -> pd.Series:
+    """Fetch a daily FRED series via public CSV endpoint with browser headers and fast timeout."""
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "text/csv,*/*",
+    }
+    resp = requests.get(url, headers=hdrs, timeout=8)
+    resp.raise_for_status()
+    df = pd.read_csv(io.StringIO(resp.text))
+    date_col = df.columns[0]
+    val_col = df.columns[1]
+    dates = pd.to_datetime(df[date_col], errors="coerce")
+    vals = pd.to_numeric(df[val_col], errors="coerce")
+    s = pd.Series(vals.values, index=dates, name=series_id).dropna()
+    return s[s.index.notna()]
+
+
+def _download_yf_batch(tickers: List[str], start_date: str) -> Dict[str, pd.Series]:
+    """Download adjusted close prices for a batch of Yahoo Finance tickers."""
+    unique_tickers = sorted(set(tickers))
+    results: Dict[str, pd.Series] = {}
+
+    # Download in chunks of 25 for stability
+    chunk_size = 25
+    for i in range(0, len(unique_tickers), chunk_size):
+        chunk = unique_tickers[i : i + chunk_size]
+        try:
+            raw = yf.download(
+                chunk,
+                start=start_date,
+                auto_adjust=True,
+                progress=False,
+                threads=True,
+                group_by="ticker",
+            )
+            if raw is None or raw.empty:
+                continue
+
+            if len(chunk) == 1:
+                t = chunk[0]
+                if "Close" in raw.columns:
+                    s = raw["Close"].dropna()
+                    if isinstance(s, pd.DataFrame):
+                        s = s.iloc[:, 0]
+                    if len(s) > 0:
+                        results[t] = s
+            else:
+                for t in chunk:
+                    try:
+                        if t in raw.columns.get_level_values(0):
+                            sub = raw[t]
+                            if "Close" in sub.columns:
+                                s = sub["Close"].dropna()
+                                if len(s) > 0:
+                                    results[t] = s
+                    except Exception:
+                        continue
+        except Exception as exc:
+            print(f"[WARN] Batch download failed for chunk {chunk[:3]}...: {exc}")
+        time.sleep(0.5)
+
+    return results
+
+
+def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> Tuple[pd.DataFrame, dict]:
+    """
+    Collect all 56+ Global Futures, 3 Target ETFs, and 7 FRED macro series.
+    Smart Incremental Mode: if market_data.parquet exists, only fetches last 14 days
+    and appends seamlessly onto saved history (5x-8x faster!).
+    """
+    parquet_path = DATA_DIR / "market_data.parquet"
+    report_path = DATA_DIR / "coverage_report.json"
+
+    existing_df = None
+    fetch_start = start_date
+    if parquet_path.exists() and not force_full:
+        try:
+            existing_df = pd.read_parquet(parquet_path)
+            if len(existing_df) > 1000:
+                last_dt = existing_df.index.max()
+                fetch_start = str((last_dt - pd.Timedelta(days=14)).date())
+                print(f"[FAST] Incremental update mode: keeping history up to {last_dt.date()}, fetching from {fetch_start}...", flush=True)
+        except Exception:
+            existing_df = None
+
+    # Always fetch core underlying indices & Yahoo rate proxies (^GSPC, ^NDX, ^SOX, ^TNX, ^IRX, ^FVX)
+    # so we never miss a trading day when ETFs lag on ex-div days or FRED returns 403!
+    anchor_tickers = ["^GSPC", "^NDX", "^SOX", "^TNX", "^IRX", "^FVX"]
+    primary_tickers = [candidates[0] for _, (_, candidates) in ASSET_UNIVERSE.items()] + anchor_tickers
+
+    print(f"[INFO] Downloading Yahoo Finance tickers ({len(set(primary_tickers))} unique, from {fetch_start})...", flush=True)
+    yf_data = _download_yf_batch(primary_tickers, fetch_start)
+
+    # Check which logical assets need fallback tickers
+    min_req = 3 if existing_df is not None else 500
+    fallback_needed = []
+    for name, (_, candidates) in ASSET_UNIVERSE.items():
+        primary = candidates[0]
+        s = yf_data.get(primary)
+        if s is None or len(s) < min_req:
+            fallback_needed.extend(candidates[1:])
+
+    if fallback_needed:
+        missing_fallbacks = [t for t in set(fallback_needed) if t not in yf_data]
+        if missing_fallbacks:
+            print(f"[INFO] Downloading {len(missing_fallbacks)} fallback tickers...", flush=True)
+            yf_data.update(_download_yf_batch(missing_fallbacks, fetch_start))
+
+    # Build logical series
+    series_dict: Dict[str, pd.Series] = {}
+    coverage = {}
+
+    for name, (sector, candidates) in ASSET_UNIVERSE.items():
+        chosen_ticker = None
+        chosen_series = None
+
+        primary = candidates[0]
+        pref_min = 3 if existing_df is not None else 1000
+        if primary in yf_data and len(yf_data[primary]) >= pref_min:
+            chosen_ticker = primary
+            chosen_series = yf_data[primary]
+        else:
+            best_len = 0
+            for cand in candidates:
+                s = yf_data.get(cand)
+                if s is not None and len(s) > best_len:
+                    best_len = len(s)
+                    chosen_ticker = cand
+                    chosen_series = s
+
+        min_keep = 1 if existing_df is not None else 50
+        if chosen_series is not None and len(chosen_series) >= min_keep:
+            idx = pd.to_datetime(chosen_series.index).tz_localize(None).normalize()
+            s_clean = pd.Series(chosen_series.values, index=idx, name=name)
+            s_clean = s_clean[~s_clean.index.duplicated(keep="last")].sort_index()
+            if chosen_ticker in ("JPY=X", "CHF=X", "CAD=X"):
+                s_clean = 1.0 / s_clean.replace(0, np.nan)
+            series_dict[name] = s_clean
+            coverage[name] = {
+                "sector": sector,
+                "ticker": chosen_ticker,
+                "rows": int(len(s_clean)),
+                "start": str(s_clean.index.min().date()),
+                "end": str(s_clean.index.max().date()),
+                "status": "OK",
+            }
+        else:
+            coverage[name] = {"sector": sector, "ticker": None, "rows": 0, "start": None, "end": None, "status": "MISSING"}
+
+    # Fetch FRED Macro Series (recent 60 days in incremental mode)
+    fred_start = str((pd.Timestamp(fetch_start) - pd.Timedelta(days=45)).date()) if existing_df is not None else start_date
+    print(f"[INFO] Downloading {len(FRED_SERIES)} FRED macro series (from {fred_start})...", flush=True)
+    fred_failed = []
+    proxy_notes = []
+    for name, fred_id in FRED_SERIES.items():
+        try:
+            s = _fetch_fred_series(fred_id, fred_start)
+            s = s.dropna()
+            s.index = pd.to_datetime(s.index).normalize()
+            s = s[~s.index.duplicated(keep="last")].sort_index()
+            series_dict[name] = s
+            coverage[name] = {
+                "sector": "fred_macro",
+                "ticker": fred_id,
+                "rows": int(len(s)),
+                "start": str(s.index.min().date()),
+                "end": str(s.index.max().date()),
+                "status": "OK",
+            }
+        except Exception as exc:
+            print(f"[WARN] FRED {fred_id} failed: {exc}", flush=True)
+            fred_failed.append(name)
+            coverage[name] = {"sector": "fred_macro", "ticker": fred_id, "rows": 0, "start": None, "end": None, "status": f"FAILED: {type(exc).__name__}"}
+
+    # Automatic live Yahoo Finance yield fallback if FRED failed!
+    def _clean_yf(tk):
+        if tk in yf_data and len(yf_data[tk]) > 0:
+            s = yf_data[tk].dropna()
+            idx = pd.to_datetime(s.index).tz_localize(None).normalize()
+            return pd.Series(s.values, index=idx)[~idx.duplicated(keep="last")].sort_index()
+        return None
+
+    if "FRED_DGS10" in fred_failed:
+        tnx = _clean_yf("^TNX")
+        if tnx is not None:
+            series_dict["FRED_DGS10"] = tnx
+            proxy_notes.append("FRED_DGS10 -> Yahoo ^TNX(실시간 10년물 금리)로 대체")
+    if "FRED_DGS3MO" in fred_failed:
+        irx = _clean_yf("^IRX")
+        if irx is not None:
+            series_dict["FRED_DGS3MO"] = irx
+            proxy_notes.append("FRED_DGS3MO -> Yahoo ^IRX(실시간 3개월 금리)로 대체")
+    if "FRED_DGS2" in fred_failed:
+        fvx, irx = _clean_yf("^FVX"), _clean_yf("^IRX")
+        if fvx is not None and irx is not None:
+            common = fvx.index.intersection(irx.index)
+            series_dict["FRED_DGS2"] = 0.55 * fvx.loc[common] + 0.45 * irx.loc[common]
+            proxy_notes.append("FRED_DGS2 -> Yahoo ^FVX/^IRX 보간으로 대체")
+
+    # Anchor US trading calendar to ^GSPC (never lags on ETF ex-dividend days!)
+    gspc = _clean_yf("^GSPC")
+    ndx = _clean_yf("^NDX")
+    sox = _clean_yf("^SOX")
+    if gspc is not None and len(gspc) > 0:
+        calendar = gspc.index
+    elif "SPY" in series_dict:
+        calendar = series_dict["SPY"].index
+    else:
+        raise RuntimeError("Critical anchor ^GSPC and SPY both failed to download!")
+
+    new_df = pd.DataFrame(index=calendar)
+    for name, s in series_dict.items():
+        new_df[name] = s.reindex(calendar)
+
+    # Project missing latest-day ETF close (e.g. ex-div NaN) using exact underlying index return!
+    for etf_col, idx_s, idx_name in [("SPY", gspc, "^GSPC"), ("QQQ", ndx, "^NDX"), ("SOXX", sox, "^SOX")]:
+        if etf_col in new_df.columns and idx_s is not None:
+            idx_aligned = idx_s.reindex(calendar)
+            idx_ret = idx_aligned.pct_change()
+            for i in range(1, len(new_df)):
+                if pd.isna(new_df[etf_col].iloc[i]) and pd.notna(new_df[etf_col].iloc[i - 1]) and pd.notna(idx_ret.iloc[i]):
+                    new_df.iloc[i, new_df.columns.get_loc(etf_col)] = new_df[etf_col].iloc[i - 1] * (1.0 + idx_ret.iloc[i])
+                    if i == len(new_df) - 1:
+                        proxy_notes.append(f"{etf_col} {calendar[-1].date()} 종가 지연(NaN) -> 본주 {idx_name} 당일 등락률({idx_ret.iloc[i]*100:+.2f}%)로 정밀 보정")
+
+    # Merge incrementally with existing saved history!
+    if existing_df is not None:
+        all_cols = sorted(set(existing_df.columns).union(new_df.columns))
+        combined = existing_df.reindex(columns=all_cols)
+        new_aligned = new_df.reindex(columns=all_cols)
+        df = pd.concat([combined.loc[combined.index < new_aligned.index.min()], new_aligned])
+        df = df[~df.index.duplicated(keep="last")].sort_index().ffill(limit=5)
+    else:
+        df = new_df.ffill(limit=5)
+
+    # Transparent Data Health Audit!
+    missing_assets = [k for k, v in coverage.items() if v["status"] != "OK"]
+    data_health = {
+        "status": "OK" if (not fred_failed and not proxy_notes) else "PARTIAL_FALLBACK",
+        "latest_trading_date": str(df.index.max().date()),
+        "yahoo_ok_count": sum(1 for k, v in coverage.items() if v["sector"] != "fred_macro" and v["status"] == "OK"),
+        "fred_ok_count": sum(1 for k, v in coverage.items() if v["sector"] == "fred_macro" and v["status"] == "OK"),
+        "fred_failed": fred_failed,
+        "proxy_patches_applied": proxy_notes,
+        "missing_or_failed_series": missing_assets,
+    }
+
+    df.to_parquet(parquet_path)
+    summary = {
+        "updated_at": datetime.now().isoformat(),
+        "mode": "incremental" if existing_df is not None else "full",
+        "total_series_requested": len(ASSET_UNIVERSE) + len(FRED_SERIES),
+        "total_series_collected": len(series_dict),
+        "trading_days": int(len(df)),
+        "date_range": [str(df.index.min().date()), str(df.index.max().date())],
+        "data_health": data_health,
+        "assets": coverage,
+    }
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2, ensure_ascii=False)
+
+    print(
+        f"[DONE] ({summary['mode'].upper()}) {summary['total_series_collected']}/{summary['total_series_requested']} series "
+        f"| Latest: {summary['date_range'][1]} | Health: {data_health['status']}",
+        flush=True,
+    )
+    if proxy_notes:
+        for note in proxy_notes:
+            print(f"  [PROXY] {note}", flush=True)
+    return df, summary
+
+
+if __name__ == "__main__":
+    collect_all_data()

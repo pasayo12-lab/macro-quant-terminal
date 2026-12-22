@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+archive/
+data/*.parquet
+!data/coverage_report.json
+outputs/*.png
+outputs/*.parquet
+.DS_Store
+Thumbs.db

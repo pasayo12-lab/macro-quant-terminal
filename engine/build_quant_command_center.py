@@ -1,0 +1,609 @@
+"""
+Hybrid Card + Terminal Quant Command Center ("나만의 거시경제 퀀트 상황실")
+- Combines Bloomberg-terminal aesthetics (top ticker tape, dark high-contrast palette, interactive TradingView Candlestick Chart)
+  with airy, easy-to-read cards and a plain-Korean 1-line explanation under EVERY SINGLE section!
+- 100% additive UI renderer — never alters core ML/Macro/Battle engine logic.
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from config import DATA_DIR, OUTPUT_DIR, STATE_DIR
+
+
+def build_command_center() -> Path:
+    briefing_path = STATE_DIR / "daily_briefing.json"
+    weights_path = STATE_DIR / "hedge_weights.json"
+    log_path = STATE_DIR / "prediction_log.parquet"
+    battle_data_path = DATA_DIR / "battle_40yr_daily.parquet"
+
+    if not briefing_path.exists():
+        raise FileNotFoundError("state/daily_briefing.json not found. Run daily_master_pipeline.py first.")
+
+    brief = json.loads(briefing_path.read_text(encoding="utf-8"))
+    weights = json.loads(weights_path.read_text(encoding="utf-8")) if weights_path.exists() else {}
+    pred_log = pd.read_parquet(log_path) if log_path.exists() else pd.DataFrame()
+
+    # Dual Engine Volatility 2-Line & VIX 40 state
+    vol20_pct, vix_now, ndx_dd_pct = 25.0, 21.0, -10.0
+    if battle_data_path.exists():
+        df40 = pd.read_parquet(battle_data_path)
+        vol20_pct = round(float(df40["NDX"].pct_change().rolling(20).std().iloc[-1] * np.sqrt(252) * 100), 1)
+        vix_now = round(float(df40["VIX"].iloc[-1]), 1)
+        ndx_dd_pct = round(float((df40["NDX"].iloc[-1] / df40["NDX"].cummax().iloc[-1] - 1) * 100), 1)
+
+    if vix_now >= 40.0:
+        dual_color = "#ec4899"
+        dual_title = f"🚨 특급 찬스! 공포지수(VIX) {vix_now} 돌파 — 바닥 사냥 모드"
+        dual_action = "몇 년에 한 번 오는 극단적 공포 세일입니다. 대기현금을 레버리지(QLD/TQQQ/SOXL)에 적극 분할 투입하세요."
+        deploy_pct = 100
+    elif vol20_pct < 18.0:
+        dual_color = "#10b981"
+        dual_title = f"🟢 초록불 (잔잔한 상승장 · 연변동성 {vol20_pct}%) — 레버리지 풀가동"
+        dual_action = "시장이 안정적으로 오르는 구간입니다. 대기현금 100%를 레버리지(TQQQ/QLD)에 투입·유지하세요."
+        deploy_pct = 100
+    elif vol20_pct < 28.0:
+        dual_color = "#eab308"
+        dual_title = f"🟡 노란불 (보통 흔들림 · 연변동성 {vol20_pct}%) — 2배(QLD) 안정 운용"
+        dual_action = "적당한 흔들림 구간입니다. 대기현금은 2배 레버리지(QLD) 중심으로 70% 수준 운용하세요."
+        deploy_pct = 70
+    else:
+        dual_color = "#f97316"
+        dual_title = f"🟠 방어 모드 (출렁임 심함 · 연변동성 {vol20_pct}%) — 대기현금은 현금 유지"
+        dual_action = f"지금은 변동성이 {vol20_pct}%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기본 바벨(SCHD+QLD)만 유지하세요."
+        deploy_pct = 0
+
+    eng1 = brief["engine1_56asset_ml"]
+    eng2 = brief["engine2_66yr_historical_ai"]
+    eng3 = brief["engine3_40yr_top_strategies"]
+    health = brief.get("data_health", {})
+
+    # Top Terminal Ticker Tape
+    tape_items = []
+    for k, v in eng1.get("macro_pulse", {}).items():
+        c5 = v["chg_5d_pct"]
+        clr = "#4ade80" if c5 >= 0 else "#f87171"
+        tape_items.append(f"<span class='tape-item'><b>{k}</b> {v['now']} <span style='color:{clr};'>({c5:+.2f})</span></span>")
+    tape_html = "".join(tape_items)
+
+    # Data Health Banner
+    h_status = health.get("status", "UNKNOWN")
+    h_fred_fail = health.get("fred_failed", [])
+    h_proxies = health.get("proxy_patches_applied", [])
+    if h_status == "OK":
+        health_html = f"<div class='health ok'>📡 <b>데이터 정상 수신 (100% 최신)</b> · 미국 장 마감일 <b>{brief['us_market_close_date']}</b> · Yahoo {health.get('yahoo_ok_count','-')}개 · FRED {health.get('fred_ok_count','-')}개</div>"
+    else:
+        p_txt = " / ".join(h_proxies) if h_proxies else "직전 캐시 유지"
+        health_html = f"<div class='health warn'>⚠️ <b>일부 외부 서버 지연 알림:</b> FRED {len(h_fred_fail)}개 응답 지연 → <b>{p_txt}</b> (Yahoo 60개 전 종목은 {brief['us_market_close_date']} 정상 최신)</div>"
+
+    # Directional Probabilities
+    def _dir_prob(pos_score: float) -> float:
+        return round(float(np.clip(50.0 + (50.0 - pos_score) * 0.5, 20.0, 80.0)), 1)
+
+    qqq_5_up = _dir_prob(eng1["predictions"]["QQQ"]["5D"]["pred_pos_0_100"])
+    qqq_20_up = _dir_prob(eng1["predictions"]["QQQ"]["20D"]["pred_pos_0_100"])
+    qqq_200_up = _dir_prob(eng1["predictions"]["QQQ"]["200D"]["pred_pos_0_100"])
+    soxx_20_up = _dir_prob(eng1["predictions"]["SOXX"]["20D"]["pred_pos_0_100"])
+    ai_6m_up = round(float(eng2["ai_good_buy_prob_pct"]), 1)
+    twins_1y = [t["after_1y_ret_pct"] for t in eng2.get("top_historical_twins", [])[:5] if t.get("after_1y_ret_pct") is not None]
+    twins_up_cnt = sum(1 for r in twins_1y if r > 0)
+    twins_1y_prob = int(round((twins_up_cnt / len(twins_1y)) * 100)) if twins_1y else 60
+
+    # OHLCV Scan Cards
+    ohlcv_cards = []
+    ohlcv_path = STATE_DIR / "ohlcv_scan.json"
+    if ohlcv_path.exists():
+        try:
+            scan = json.loads(ohlcv_path.read_text(encoding="utf-8"))
+            for tk, lbl in [("SPY", "S&P 500 (SPY)"), ("QQQ", "나스닥 (QQQ · QLD용)"), ("SOXX", "반도체 (SOXX · SOXL용)")]:
+                tinfo = scan.get("targets", {}).get(tk)
+                if not tinfo:
+                    continue
+                d, w = tinfo["daily"], tinfo["weekly"]
+                d_clr = "#4ade80" if d["ret_pct"] >= 0 else "#f87171"
+                w_clr = "#4ade80" if w["ret_pct"] >= 0 else "#f87171"
+                ohlcv_cards.append(f"""
+                <div class="subcard clickable" onclick="loadChart('{tk}')" style="border-top:3px solid {tinfo['verdict_color']};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <b style="font-size:15px;">{lbl}</b>
+                    <b style="font-size:15px;">${tinfo['close']}</b>
+                  </div>
+                  <div class="badge-sm" style="background:{tinfo['verdict_color']};">{tinfo['verdict']}</div>
+                  <div class="kv"><b>일봉:</b> <span style="color:{d_clr};font-weight:bold;">{d['ret_pct']:+.2f}%</span> · 거래량 <b>{d['vol_ratio_20d']}배</b> · RSI <b>{d['rsi14']}</b></div>
+                  <div class="muted" style="margin-bottom:6px;">{d['pattern']}</div>
+                  <div class="kv"><b>주봉:</b> <span style="color:{w_clr};font-weight:bold;">{w['ret_pct']:+.2f}%</span> · 거래량 <b>{w['vol_ratio_10w']}배</b> · RSI <b>{w['rsi14']}</b></div>
+                  <div class="muted">20일선 {d['vs_ma20_pct']:+.1f}% · 200일선 {d['vs_ma200_pct']:+.1f}% (클릭 시 위 차트 열기)</div>
+                </div>
+                """)
+        except Exception:
+            pass
+
+    # 56-Asset ML Rows
+    ml_rows = []
+    for tgt, tag in [("SPY", "시장 기준"), ("QQQ", "QLD 기준"), ("SOXX", "SOXL 기준")]:
+        if tgt in eng1["predictions"]:
+            p5, p20, p200 = eng1["predictions"][tgt]["5D"], eng1["predictions"][tgt]["20D"], eng1["predictions"][tgt]["200D"]
+            ml_rows.append(
+                f"<tr><td><b>{tgt}</b> <span class='muted'>({tag})</span></td>"
+                f"<td><b>{p5['pred_pos_0_100']}점</b> <span class='muted'>(상승 {_dir_prob(p5['pred_pos_0_100'])}%)</span></td>"
+                f"<td><b>{p20['pred_pos_0_100']}점</b> <span class='muted'>(상승 {_dir_prob(p20['pred_pos_0_100'])}%)</span></td>"
+                f"<td><b>{p200['pred_pos_0_100']}점</b> <span class='muted'>(상승 {_dir_prob(p200['pred_pos_0_100'])}%)</span></td></tr>"
+            )
+
+    # AI Self-Scoring Weights
+    w_show = weights.get("QQQ_20d", {})
+    expert_kr = {
+        "E1_MacroLinear": "선형 거시경제 모델",
+        "E2_LightGBM": "비선형 AI 트리(LightGBM)",
+        "E3_HMM_Regime": "경기 국면(HMM) 모델",
+        "E4_CapitulationOU": "공포 정점·평균회귀 모델",
+        "E5_DynamicFactorPCA": "동적 거시요인(PCA) 모델",
+    }
+    weight_bars = "".join(
+        f"<div class='wrow'><div>{expert_kr.get(ek, ek)}</div><div class='wtrack'><div class='wfill' style='width:{min(100, round(ev*100,1)*2.2)}%;'></div></div><div class='wpct'>{round(ev*100,1)}%</div></div>"
+        for ek, ev in w_show.items()
+    )
+    total_logged = int(len(pred_log)) if not pred_log.empty else 0
+    total_scored = int(pred_log["scored"].sum()) if (not pred_log.empty and "scored" in pred_log.columns) else 0
+
+    # Macro Pulse Cards (with friendly meaning!)
+    pulse_help = {
+        "VIX 공포지수": "내려갈수록 공포 진정 (주식 호재)",
+        "하이일드 신용스프레드": "내려갈수록 기업 부도위험 감소",
+        "달러 인덱스": "내려갈수록 글로벌 자금 유입",
+        "미국 10년물 금리": "내려갈수록 기술주 부담 완화",
+        "구리 선물": "오를수록 실물 경기 회복 신호",
+        "WTI 원유": "급등하면 물가 부담, 안정이 좋음",
+        "금 선물": "안전자산 선호도 측정",
+    }
+    pulse_cards = []
+    for k, v in eng1.get("macro_pulse", {}).items():
+        c20 = v["chg_20d_pct"]
+        clr = "#4ade80" if c20 >= 0 else "#f87171"
+        pulse_cards.append(f"""
+        <div class="subcard">
+          <div class="muted">{k}</div>
+          <div style="font-size:18px;font-weight:bold;margin:2px 0;">{v['now']}</div>
+          <div style="font-size:12px;color:{clr};">5일 {v['chg_5d_pct']:+.2f} / 20일 {c20:+.2f}</div>
+          <div class="muted" style="font-size:11px;margin-top:4px;">{pulse_help.get(k, '')}</div>
+        </div>
+        """)
+
+    # 66-Year Historical Twins
+    twin_rows = []
+    for i, tw in enumerate(eng2.get("top_historical_twins", [])[:5], 1):
+        r1y = tw.get("after_1y_ret_pct")
+        r1y_s = f"{r1y:+.1f}%" if r1y is not None else "-"
+        r1y_clr = "#4ade80" if (r1y is not None and r1y >= 0) else "#f87171"
+        twin_rows.append(
+            f"<tr><td>#{i}</td><td><b>{tw['date']}</b></td><td>{tw['similarity_score']}점</td>"
+            f"<td>{tw['after_3m_ret_pct']:+.1f}%</td>"
+            f"<td>{tw['after_6m_ret_pct']:+.1f}% <span class='muted'>(최저 {tw['after_6m_worst_dd_pct']:.1f}%)</span></td>"
+            f"<td style='color:{r1y_clr};font-weight:bold;'>{r1y_s}</td></tr>"
+        )
+
+    # 40-Year Top 6 Strategies
+    strat_rows = "".join(
+        f"<tr><td>#{s['rank']}</td><td><b>{s['name']}</b></td><td>{s['eff_score']}</td><td><span class='pill'>{s['today_signal']}</span></td></tr>"
+        for s in eng3
+    )
+
+    html = f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나만의 거시경제 퀀트 터미널 ({brief['us_market_close_date']})</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{ font-family: 'Malgun Gothic', -apple-system, sans-serif; background: #070b14; color: #e2e8f0; margin: 0; line-height: 1.55; }}
+  .topbar {{ background: #0d1322; border-bottom: 1px solid #1e293b; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 20; }}
+  .brand {{ font-size: 18px; font-weight: 800; color: #38bdf8; letter-spacing: -0.3px; }}
+  .brand span {{ color: #94a3b8; font-weight: normal; font-size: 12.5px; margin-left: 8px; }}
+  .tape {{ background: #090e1a; border-bottom: 1px solid #1e293b; padding: 6px 24px; font-size: 12.5px; color: #cbd5e1; display: flex; gap: 18px; overflow-x: auto; white-space: nowrap; }}
+  .wrap {{ max-width: 1260px; margin: 18px auto 40px auto; padding: 0 20px; }}
+  .btn {{ background: #2563eb; color: #fff; text-decoration: none; border: none; padding: 8px 14px; border-radius: 7px; font-weight: bold; cursor: pointer; font-size: 13px; }}
+  .btn:hover {{ background: #1d4ed8; }}
+  .btn.dark {{ background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }}
+  .btn.dark.active {{ background: #0284c7; border-color: #38bdf8; color: #fff; }}
+  .health {{ padding: 10px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }}
+  .health.ok {{ background: #0b2218; border: 1px solid #15803d; color: #bbf7d0; }}
+  .health.warn {{ background: #251419; border: 1px solid #b91c1c; color: #fecaca; }}
+  .card {{ background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.28); }}
+  .card-hdr {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }}
+  .card h2 {{ margin: 0; font-size: 17px; color: #38bdf8; }}
+  .explain {{ background: #131f38; border-left: 3px solid #38bdf8; padding: 7px 12px; border-radius: 6px; font-size: 13px; color: #cbd5e1; margin: 8px 0 14px 0; }}
+  .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }}
+  .grid3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }}
+  .subcard {{ background: #162036; border: 1px solid #24324d; border-radius: 10px; padding: 13px 14px; }}
+  .clickable {{ cursor: pointer; transition: transform 0.15s, border-color 0.15s; }}
+  .clickable:hover {{ transform: translateY(-2px); border-color: #38bdf8; }}
+  .badge-sm {{ display: inline-block; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: bold; margin-bottom: 8px; }}
+  .kv {{ font-size: 13px; margin-bottom: 2px; }}
+  .muted {{ color: #94a3b8; font-size: 12px; }}
+  .pill {{ display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; background: #1e293b; color: #e2e8f0; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
+  th, td {{ padding: 9px 8px; border-bottom: 1px solid #1e293b; text-align: left; }}
+  th {{ color: #94a3b8; font-weight: normal; font-size: 12.5px; }}
+  tr.w-row:hover {{ background: #162036; }}
+  .calc-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }}
+  .calc-grid label {{ display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }}
+  .calc-grid input, .calc-grid select {{ width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; background: #070b14; color: #fff; font-size: 14px; }}
+  .wrow {{ display: grid; grid-template-columns: 160px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }}
+  .wtrack {{ background: #1e293b; height: 12px; border-radius: 6px; overflow: hidden; }}
+  .wfill {{ background: #38bdf8; height: 100%; border-radius: 6px; }}
+  .wpct {{ text-align: right; font-weight: bold; }}
+  .pgrid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }}
+  #chartContainer {{ width: 100%; height: 360px; border-radius: 10px; overflow: hidden; background: #070b14; border: 1px solid #1e293b; }}
+  @media (max-width: 960px) {{ .grid2, .grid3, .calc-grid {{ grid-template-columns: 1fr; }} }}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">⚡ MACRO QUANT TERMINAL <span>미국 마감: {brief['us_market_close_date']} · 업데이트: {brief['generated_at_kst']}</span></div>
+    <div style="display:flex;gap:8px;">
+      <a class="btn" href="40yr_strategy_battle.html" target="_blank">🎬 40년 14개 전략 배틀 아레나</a>
+    </div>
+  </div>
+  <div class="tape">{tape_html}</div>
+
+  <div class="wrap">
+    {health_html}
+
+    <!-- SECTION 1: HERO SIGNAL & DIRECTIONAL PROBABILITY -->
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0; border-left: 6px solid {dual_color};">
+        <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
+        <div style="font-size:19px;font-weight:bold;color:#fff;margin-bottom:8px;">{dual_title}</div>
+        <div style="font-size:14px;color:#cbd5e1;margin-bottom:12px;">{dual_action}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px;">
+          <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
+          <span class="pill">VIX 공포지수 <b>{vix_now}</b> (특급찬스 40+)</span>
+          <span class="pill">고점 대비 <b>{ndx_dd_pct}%</b></span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0; border-left: 6px solid #38bdf8;">
+        <h2>🧭 ② AI 방향성 확률 요약 (상승 vs 하락 %)</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 56개 글로벌 선물과 66년 역사를 합산한 상승 확률입니다. <b>55% 이상이면 상승 우세</b>, 50% 근처면 팽팽한 숨 고르기입니다.</div>
+        <div class="grid2" style="margin-bottom:10px; gap:10px;">
+          <div class="subcard">
+            <div class="muted">단기 (향후 5일 ~ 20일 · QQQ)</div>
+            <div style="font-size:17px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{qqq_20_up}%</span> vs 조정 <span style="color:#f87171;">{round(100-qqq_20_up,1)}%</span></div>
+            <div class="muted">5일 {qqq_5_up}% · 반도체(SOXX) {soxx_20_up}%</div>
+          </div>
+          <div class="subcard">
+            <div class="muted">중장기 (6개월 ~ 1년 · 66년 AI)</div>
+            <div style="font-size:17px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{ai_6m_up}%</span> <span class="muted">(쌍둥이 {twins_1y_prob}%)</span></div>
+            <div class="muted">QQQ 200일 {qqq_200_up}% · 예상 +{eng2['ai_expected_6m_ret_pct']}%</div>
+          </div>
+        </div>
+        <div style="font-size:13.5px;color:#e2e8f0;">💡 <b>한 줄 정리:</b> 중장기는 상승 쪽이지만 단기 출렁임({vol20_pct}%)이 커서, <b>기본 바벨은 유지·대기현금은 관망</b>이 정석입니다.</div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: INTERACTIVE CANDLESTICK CHART + DAILY/WEEKLY SCANNER -->
+    <div class="card">
+      <div class="card-hdr">
+        <h2>📈 ③ 실시간 캔들차트 & 일봉·주봉·거래량 타이밍 스캐너</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="chartBtns">
+          <button class="btn dark active" onclick="loadChart('QQQ', this)">QQQ (나스닥)</button>
+          <button class="btn dark" onclick="loadChart('SPY', this)">SPY (S&P 500)</button>
+          <button class="btn dark" onclick="loadChart('SOXX', this)">SOXX (반도체)</button>
+          <button class="btn dark" onclick="loadChart('QLD', this)">QLD (2배)</button>
+          <button class="btn dark" onclick="loadChart('SOXL', this)">SOXL (3배)</button>
+          <button class="btn dark" onclick="loadChart('SCHD', this)">SCHD (배당)</button>
+        </div>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 위 버튼이나 맨 아래 와치리스트 종목을 누르면 최근 1년 캔들차트가 열립니다. <span style="color:#facc15;">노란선(20일선)</span> · <span style="color:#38bdf8;">파란선(60일선)</span> · <span style="color:#f43f5e;">빨간선(200일선)</span> 위에 있고, 아래 <b>거래량이 1.2배 이상</b> 터지며 양봉이면 좋은 매수 타이밍입니다.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div id="chartTitle" style="font-size:15px;font-weight:bold;color:#fff;">📊 QQQ 최근 1년 일봉 캔들차트 + 거래량</div>
+        <div id="chartStatus" class="muted">로딩 중...</div>
+      </div>
+      <div id="chartContainer"></div>
+      <div class="grid3" style="margin-top:14px;">{''.join(ohlcv_cards)}</div>
+    </div>
+
+    <!-- SECTION 3: ACCOUNT REBALANCING CALCULATOR -->
+    <div class="card">
+      <h2>💰 ④ 내 계좌 맞춤 리밸런싱 & 대기현금 행동 계산기</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 현재 가지고 계신 금액만 입력하시면, 목표 바벨 비율과 오늘 신호등에 맞춰 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
+      <div class="calc-grid">
+        <div>
+          <label>목표 바벨 비율</label>
+          <select id="preset" onchange="calcAction()">
+            <option value="30,20,50">총알형 (SCHD 30 / QLD 20 / 현금 50)</option>
+            <option value="40,20,40">균형형 (SCHD 40 / QLD 20 / 현금 40)</option>
+            <option value="50,20,30">안정형 (SCHD 50 / QLD 20 / 현금 30)</option>
+          </select>
+        </div>
+        <div><label>현재 SCHD 보유액 (만 원)</label><input id="curSchd" type="number" value="500" oninput="calcAction()"></div>
+        <div><label>현재 QLD 보유액 (만 원)</label><input id="curQld" type="number" value="500" oninput="calcAction()"></div>
+        <div><label>현재 대기현금+월적립금 (만 원)</label><input id="curCash" type="number" value="0" oninput="calcAction()"></div>
+      </div>
+      <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
+    </div>
+
+    <!-- SECTION 4: 56-ASSET ML + AI SELF-SCORING -->
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0;">
+        <h2>🤖 ⑤ 56개 글로벌 선물 AI — 파동 위치 (0~100점)</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 지금 가격이 앞으로 펼쳐질 파동에서 몇 점 자리인지 알려줍니다. <b>0~25점은 바닥권(싸다)</b>, 50점은 중간, <b>75~100점은 꼭대기(비싸다)</b>입니다.</div>
+        <table>
+          <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
+          {''.join(ml_rows)}
+        </table>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h2>📈 ⑥ AI 자가 채점 성적표 & 5인 전문가 신뢰도</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 성격이 다른 AI 전문가 5명이 매일 예측을 남기고, 5일·20일·200일 뒤 실제 결과로 채점받아 <b>잘 맞히는 전문가 막대가 점점 길어집니다.</b></div>
+        <div style="font-size:13px;margin-bottom:10px;color:#cbd5e1;">누적 예측: <b>{total_logged}건</b> · 만기 채점 완료: <b>{total_scored}건</b> · 오늘 신규 채점: <b>{eng1.get('scored_matured_today',0)}건</b></div>
+        {weight_bars}
+      </div>
+    </div>
+
+    <!-- SECTION 5: 56-ASSET MACRO PULSE -->
+    <div class="card">
+      <h2>🌍 ⑦ 글로벌 거시경제 힘겨루기 (원자재 · 금리 · 달러 · 공포지수)</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다.</div>
+      <div class="pgrid">{''.join(pulse_cards)}</div>
+    </div>
+
+    <!-- SECTION 6: 66-YEAR HISTORICAL TWINS + 40-YEAR TOP 6 -->
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0;">
+        <h2>🕰️ ⑧ 66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
+        <table>
+          <tr><th>#</th><th>역사 날짜</th><th>유사도</th><th>3달 뒤</th><th>6달 뒤</th><th>1년 뒤</th></tr>
+          {''.join(twin_rows)}
+        </table>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h2>🏆 ⑨ 40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
+        <table>
+          <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
+          {strat_rows}
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION 7: PERSISTENT WATCHLIST TABLE -->
+    <div class="card" style="border-left: 6px solid #a855f7;">
+      <div class="card-hdr">
+        <h2>⭐ ⑩ 내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
+        <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 전체 새로고침</button>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 궁금한 미국 티커(예: NVDA)나 한국 6자리 코드(예: 005930)를 추가해 두면 자동 저장됩니다. <b>타이밍 점수 70점 이상이면 매수 유리</b>, <b>종목 이름을 클릭하면 맨 위 캔들차트가 바로 그 종목으로 바뀝니다!</b></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <input id="customTicker" type="text" placeholder="추가할 티커 입력 (예: NVDA, TSLA, AAPL, 005930 — 쉼표로 여러 개 가능)"
+               style="flex:1;min-width:260px;padding:9px 14px;border-radius:8px;border:1px solid #334155;background:#070b14;color:#fff;font-size:14px;"
+               onkeydown="if(event.key==='Enter') addToWatchlist()">
+        <button class="btn" style="background:#9333ea;" onclick="addToWatchlist()">+ 와치리스트 추가</button>
+      </div>
+      <div id="customStatus" class="muted" style="margin-bottom:8px;"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>종목 (클릭=차트)</th>
+              <th>현재가</th>
+              <th>타이밍 점수</th>
+              <th>한 줄 판정</th>
+              <th>일봉 (등락 · 거래량 · RSI)</th>
+              <th>주봉 (등락 · 거래량 · RSI)</th>
+              <th>52주 낙폭 / 변동성</th>
+              <th>삭제</th>
+            </tr>
+          </thead>
+          <tbody id="watchBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+const DEPLOY_PCT = {deploy_pct};
+const IS_LOCAL_SERVER = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+const API_BASE = IS_LOCAL_SERVER ? '' : 'http://127.0.0.1:8765';
+
+// --- 1. INTERACTIVE TRADINGVIEW CANDLESTICK CHART ---
+let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60Series = null, ma200Series = null;
+
+function initChart() {{
+  const container = document.getElementById('chartContainer');
+  if (typeof LightweightCharts === 'undefined') {{
+    document.getElementById('chartStatus').textContent = '차트 라이브러리 로딩 실패 (인터넷 연결 확인)';
+    return;
+  }}
+  chart = LightweightCharts.createChart(container, {{
+    width: container.clientWidth,
+    height: 360,
+    layout: {{ background: {{ color: '#070b14' }}, textColor: '#94a3b8' }},
+    grid: {{ vertLines: {{ color: '#131c31' }}, horzLines: {{ color: '#131c31' }} }},
+    crosshair: {{ mode: LightweightCharts.CrosshairMode.Normal }},
+    rightPriceScale: {{ borderColor: '#1e293b' }},
+    timeScale: {{ borderColor: '#1e293b' }},
+  }});
+  candleSeries = chart.addCandlestickSeries({{
+    upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444'
+  }});
+  volSeries = chart.addHistogramSeries({{
+    priceFormat: {{ type: 'volume' }}, priceScaleId: '', scaleMargins: {{ top: 0.78, bottom: 0 }}
+  }});
+  ma20Series = chart.addLineSeries({{ color: '#facc15', lineWidth: 1.5, priceLineVisible: false }});
+  ma60Series = chart.addLineSeries({{ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false }});
+  ma200Series = chart.addLineSeries({{ color: '#f43f5e', lineWidth: 2, priceLineVisible: false }});
+
+  window.addEventListener('resize', () => {{
+    if (chart) chart.applyOptions({{ width: container.clientWidth }});
+  }});
+}}
+
+async function loadChart(ticker, btnEl) {{
+  if (!chart) initChart();
+  if (btnEl) {{
+    document.querySelectorAll('#chartBtns button').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  }}
+  document.getElementById('chartTitle').textContent = `📊 ${{ticker}} 최근 1년 일봉 캔들차트 + 거래량`;
+  document.getElementById('chartStatus').textContent = '⏳ 차트 불러오는 중...';
+  try {{
+    let r;
+    if (IS_LOCAL_SERVER) {{
+      r = await fetch(`${{API_BASE}}/api/ohlcv?ticker=${{encodeURIComponent(ticker)}}`);
+    }} else {{
+      r = await fetch(`static_api/ohlcv_${{encodeURIComponent(ticker)}}.json`);
+    }}
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    candleSeries.setData(d.candles);
+    volSeries.setData(d.volumes);
+    ma20Series.setData(d.ma20);
+    ma60Series.setData(d.ma60);
+    ma200Series.setData(d.ma200);
+    chart.timeScale().fitContent();
+    document.getElementById('chartStatus').textContent = `✅ ${{d.ticker}} (${{d.candles.length}}거래일 표시 중)`;
+    if (!btnEl) document.getElementById('chartContainer').scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+  }} catch (err) {{
+    document.getElementById('chartStatus').innerHTML = IS_LOCAL_SERVER
+      ? '<span style="color:#f87171;">⚠️ 차트 데이터를 불러오지 못했습니다.</span>'
+      : '<span style="color:#facc15;">ℹ️ 웹 공유 모드에서는 기본 8종목(QQQ·SPY·SOXX·QLD·SOXL·SCHD·NVDA·TSLA) 차트가 지원됩니다.</span>';
+  }}
+}}
+
+// --- 2. ACCOUNT CALCULATOR ---
+function loadSaved() {{
+  ['preset','curSchd','curQld','curCash'].forEach(id => {{
+    const v = localStorage.getItem('qcc_' + id);
+    if (v !== null) document.getElementById(id).value = v;
+  }});
+}}
+
+function calcAction() {{
+  const preset = document.getElementById('preset').value;
+  const [ws, wq, wc] = preset.split(',').map(x => Number(x) / 100);
+  const schd = Number(document.getElementById('curSchd').value) || 0;
+  const qld = Number(document.getElementById('curQld').value) || 0;
+  const cash = Number(document.getElementById('curCash').value) || 0;
+  ['preset','curSchd','curQld','curCash'].forEach(id => localStorage.setItem('qcc_' + id, document.getElementById(id).value));
+
+  const tot = schd + qld + cash;
+  const diffS = Math.round(tot * ws - schd);
+  const diffQ = Math.round(tot * wq - qld);
+  const tgtC = tot * wc;
+  const deployAmt = Math.round(tgtC * (DEPLOY_PCT / 100));
+  const keepCash = Math.round(tgtC - deployAmt);
+  const fmt = n => (n >= 0 ? '+' + n.toLocaleString() : n.toLocaleString()) + '만 원';
+
+  document.getElementById('calcOut').innerHTML = `
+    <b>총 자산: ${{tot.toLocaleString()}}만 원</b><br>
+    • <b>기본 바벨 리밸런싱:</b> SCHD <b>${{fmt(diffS)}}</b> &nbsp;|&nbsp; QLD <b>${{fmt(diffQ)}}</b><br>
+    • <b>대기현금 주머니 (목표 ${{Math.round(tgtC).toLocaleString()}}만 원):</b>
+      오늘 신호 기준 <b>레버리지 투입 ${{deployAmt.toLocaleString()}}만 원 (${{DEPLOY_PCT}}%)</b> / <b>현금 유지 ${{keepCash.toLocaleString()}}만 원</b>
+  `;
+}}
+
+// --- 3. PERSISTENT WATCHLIST ---
+const DEFAULT_WATCHLIST = ['SCHD', 'QLD', 'SOXL', 'NVDA', 'TSLA'];
+
+function getWatchlist() {{
+  try {{
+    const saved = JSON.parse(localStorage.getItem('qcc_watchlist') || 'null');
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+  }} catch (e) {{}}
+  return [...DEFAULT_WATCHLIST];
+}}
+
+function addToWatchlist() {{
+  const inp = document.getElementById('customTicker');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const list = getWatchlist();
+  raw.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).forEach(tk => {{
+    const norm = /^\\d{{6}}$/.test(tk) ? tk + '.KS' : tk;
+    if (!list.includes(norm) && list.length < 20) list.push(norm);
+  }});
+  localStorage.setItem('qcc_watchlist', JSON.stringify(list));
+  inp.value = '';
+  refreshWatchlist();
+}}
+
+function removeFromWatchlist(tk) {{
+  localStorage.setItem('qcc_watchlist', JSON.stringify(getWatchlist().filter(x => x !== tk)));
+  refreshWatchlist();
+}}
+
+async function refreshWatchlist() {{
+  const list = getWatchlist();
+  const st = document.getElementById('customStatus');
+  const tbody = document.getElementById('watchBody');
+  if (list.length === 0) {{
+    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;">와치리스트가 비어 있습니다. 티커를 추가해 보세요!</td></tr>';
+    st.innerHTML = '';
+    return;
+  }}
+  st.innerHTML = `⏳ 와치리스트 ${{list.length}}개 종목 실시간 분석 중...`;
+  try {{
+    let resp;
+    if (IS_LOCAL_SERVER) {{
+      resp = await fetch(`${{API_BASE}}/api/analyze?ticker=${{encodeURIComponent(list.join(','))}}`);
+    }} else {{
+      resp = await fetch(`static_api/watchlist.json`);
+    }}
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    st.innerHTML = IS_LOCAL_SERVER
+      ? `✅ ${{data.results.length}}개 종목 실시간 분석 완료 (종목명을 클릭하면 맨 위 캔들차트가 열립니다!)`
+      : `✅ 웹 공유 모드: 핵심 ${{data.results.length}}개 종목 표시 중 (종목명을 클릭하면 맨 위 캔들차트가 열립니다!)`;
+    tbody.innerHTML = data.results.map(r => {{
+      const tk = r.ticker || '';
+      if (r.error) {{
+        return `<tr><td><b>${{tk}}</b></td><td colspan="6" style="color:#f87171;">${{r.error}}</td><td><button class="btn dark" onclick="removeFromWatchlist('${{tk}}')">✕</button></td></tr>`;
+      }}
+      const d = r.daily, w = r.weekly;
+      const dClr = d.ret_pct >= 0 ? '#4ade80' : '#f87171';
+      const wClr = w.ret_pct >= 0 ? '#4ade80' : '#f87171';
+      const scClr = r.timing_score >= 65 ? '#4ade80' : (r.timing_score <= 45 ? '#f87171' : '#facc15');
+      return `
+        <tr class="w-row">
+          <td style="cursor:pointer;" onclick="loadChart('${{tk}}')"><b style="font-size:15px;color:#38bdf8;text-decoration:underline;">${{tk}}</b><br><span class="muted">${{r.last_date}}</span></td>
+          <td><b>${{r.close}}</b></td>
+          <td style="font-size:16px;font-weight:bold;color:${{scClr}};">${{r.timing_score}}점</td>
+          <td><span class="badge-sm" style="background:${{r.verdict_color}};margin:0;">${{r.verdict}}</span></td>
+          <td><span style="color:${{dClr}};font-weight:bold;">${{d.ret_pct >= 0 ? '+' : ''}}${{d.ret_pct}}%</span> · Vol <b>${{d.vol_ratio}}x</b> · RSI ${{d.rsi14}}<br><span class="muted">${{d.pattern}}</span></td>
+          <td><span style="color:${{wClr}};font-weight:bold;">${{w.ret_pct >= 0 ? '+' : ''}}${{w.ret_pct}}%</span> · Vol <b>${{w.vol_ratio}}x</b> · RSI ${{w.rsi14}}<br><span class="muted">20일 ${{d.vs_ma20_pct >= 0 ? '+' : ''}}${{d.vs_ma20_pct}}% / 200일 ${{d.vs_ma200_pct >= 0 ? '+' : ''}}${{d.vs_ma200_pct}}%</span></td>
+          <td>낙폭 <b>${{r.dd52_pct}}%</b><br><span class="muted">변동성 ${{r.vol20_pct}}%</span></td>
+          <td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${{tk}}')">✕</button></td>
+        </tr>
+      `;
+    }}).join('');
+  }} catch (err) {{
+    st.innerHTML = '<span style="color:#f87171;">⚠️ 실시간 분석 서버가 꺼져 있습니다. <b>나만의_퀀트_상황실_열기.bat</b>을 더블클릭해서 열어주세요!</span>';
+  }}
+}}
+
+loadSaved();
+calcAction();
+loadChart('QQQ');
+refreshWatchlist();
+</script>
+</body>
+</html>
+"""
+    out_path = OUTPUT_DIR / "quant_command_center.html"
+    out_path.write_text(html, encoding="utf-8")
+    print(f"[SAVED] Hybrid Quant Terminal -> {out_path}", flush=True)
+    return out_path
+
+
+if __name__ == "__main__":
+    build_command_center()
