@@ -75,15 +75,41 @@ def build_command_center() -> Path:
         tape_items.append(f"<span class='tape-item'><b>{k}</b> {v['now']} <span style='color:{clr};'>({c5:+.2f})</span></span>")
     tape_html = "".join(tape_items)
 
-    # Data Health Banner
+    # Data Health Banner (100% honest, never hides failures — compact 1-line collapsible by default!)
     h_status = health.get("status", "UNKNOWN")
     h_fred_fail = health.get("fred_failed", [])
+    h_yahoo_fail = health.get("yahoo_failed", [])
     h_proxies = health.get("proxy_patches_applied", [])
-    if h_status == "OK":
-        health_html = f"<div class='health ok'>📡 <b>데이터 정상 수신 (100% 최신)</b> · 미국 장 마감일 <b>{brief['us_market_close_date']}</b> · Yahoo {health.get('yahoo_ok_count','-')}개 · FRED {health.get('fred_ok_count','-')}개</div>"
+    poly_failed = eng4_poly.get("status") != "OK"
+    hard_fail_cnt = len(h_yahoo_fail) + (1 if poly_failed else 0)
+
+    if h_status == "OK" and hard_fail_cnt == 0:
+        health_html = (
+            f"<details class='health ok'><summary style='cursor:pointer;list-style:none;'>"
+            f"📡 <b>데이터 100% 정상 최신</b> · 미국 마감 <b>{brief['us_market_close_date']}</b> · 상세 내역 보기 ▾</summary>"
+            f"<div style='margin-top:8px;font-size:12px;opacity:0.9;'>Yahoo {health.get('yahoo_ok_count','-')}개 정상 · FRED {health.get('fred_ok_count','-')}개 정상 · Polymarket 정상 수신</div></details>"
+        )
     else:
-        p_txt = " / ".join(h_proxies) if h_proxies else "직전 캐시 유지"
-        health_html = f"<div class='health warn'>⚠️ <b>일부 외부 서버 지연 알림:</b> FRED {len(h_fred_fail)}개 응답 지연 → <b>{p_txt}</b> (Yahoo 60개 전 종목은 {brief['us_market_close_date']} 정상 최신)</div>"
+        detail_lines = []
+        if h_yahoo_fail:
+            detail_lines.append(f"❌ <b>Yahoo 수집 실패 ({len(h_yahoo_fail)}개):</b> {', '.join(h_yahoo_fail[:10])}")
+        if poly_failed:
+            detail_lines.append("❌ <b>Polymarket 도박사 API 수집 실패</b> (이번 회차 제외)")
+        if h_fred_fail:
+            detail_lines.append(f"⚠️ <b>FRED 응답 지연 ({len(h_fred_fail)}개):</b> {', '.join(h_fred_fail)}")
+        if h_proxies:
+            detail_lines.extend([f"↳ {p}" for p in h_proxies])
+        if not detail_lines:
+            detail_lines.append("직전 정상 캐시 유지")
+        sum_prefix = f"❌ <b>수집 실패 {hard_fail_cnt}건</b> · " if hard_fail_cnt > 0 else "⚠️ "
+        health_html = (
+            f"<details class='health warn'><summary style='cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;'>"
+            f"<span>{sum_prefix}데이터 상태 알림: Yahoo {health.get('yahoo_ok_count','-')}개 최신 · FRED {len(h_fred_fail)}개 대체 적용</span>"
+            f"<span style='font-size:11.5px;opacity:0.85;'>상세 내역 보기 ▾</span></summary>"
+            f"<div style='margin-top:9px;padding-top:8px;border-top:1px dashed rgba(248,113,113,0.3);font-size:12px;line-height:1.6;'>"
+            + "<br>".join(detail_lines)
+            + "</div></details>"
+        )
 
     # Directional Probabilities
     def _dir_prob(pos_score: float) -> float:
