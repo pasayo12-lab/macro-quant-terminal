@@ -64,8 +64,10 @@ def build_command_center() -> Path:
 
     poly_path = STATE_DIR / "polymarket_pulse.json"
     league_path = STATE_DIR / "expert_league.json"
+    evo_path = STATE_DIR / "evolution_genome.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
+    eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
 
     # Top Terminal Ticker Tape (strict None-guard so FAILED indicators never crash render!)
     tape_items = []
@@ -416,6 +418,44 @@ def build_command_center() -> Path:
         for s in eng3
     )
 
+    # v1.1 Weekly Autonomous Evolution & Adversarial Bull vs Trap Panel
+    if eng6_evo.get("status") == "OK":
+        evo_gen = eng6_evo.get("generation", 1)
+        evo_champ = eng6_evo.get("champion_summary", {})
+        evo_elim = eng6_evo.get("eliminated_summary", {})
+        adv = eng6_evo.get("adversarial_pair", {})
+        evo_ts = eng6_evo.get("updated_at", gen_ts)
+        evolution_panel_html = f"""
+        <div class="grid2" style="margin-top:14px;margin-bottom:0;gap:12px;">
+          <div class="subcard" style="border-left:4px solid #a855f7;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+              <b style="font-size:13.5px;color:#e9d5ff;">🧬 주간 자동 진화 리그 (현재 Gen {evo_gen})</b>
+              <span class="pill" style="font-size:11px;">후보 {eng6_evo.get('candidates_tested', 12)}명 경쟁</span>
+            </div>
+            <div style="font-size:13px;color:#fff;font-weight:bold;margin-bottom:5px;">{eng6_evo.get('outcome_kr', '')}</div>
+            <div class="muted" style="font-size:12px;">
+              🏆 진화 챔피언: <b>{evo_champ.get('label','-')}</b> (오늘 5일 상승 <b>{evo_champ.get('today_p5_up_pct','-')}%</b> · 다양성 보너스 +{evo_champ.get('diversity_bonus',0)})<br>
+              🔻 이번 주 최하위 탈락: {evo_elim.get('label','-')} (점수 {evo_elim.get('fitness_score','-')}) · 매주 일요일 21:00 KST 자동 진화
+            </div>
+            <div class="src-tag">📡 출처: 주간 진화 토너먼트 (불변 기준선 + 다양성 보너스) · 🕒 {evo_ts}</div>
+          </div>
+          <div class="subcard" style="border-left:4px solid {adv.get('verdict_color', '#eab308')};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+              <b style="font-size:13.5px;color:#fff;">⚔️ 공격수 AI vs 감별사 AI (적대적 검증)</b>
+              <span class="pill" style="font-size:11px;">GAN 스타일 공방</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:bold;color:#fff;margin-bottom:6px;">{adv.get('verdict_kr', '')}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:4px;">
+              <span class="pill">🗡️ 공격수(상승 기회): <b style="color:#4ade80;">{adv.get('bull_hunter_prob_pct', 50)}%</b></span>
+              <span class="pill">🛡️ 감별사(가짜반등 함정): <b style="color:#f87171;">{adv.get('trap_detector_prob_pct', 25)}%</b></span>
+            </div>
+            <div class="src-tag">📡 출처: 적대적 함정 탐지기 (5일 -2% 이상 급락 패턴 학습) · 🕒 {evo_ts}</div>
+          </div>
+        </div>
+        """
+    else:
+        evolution_panel_html = ""
+
     html = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -676,7 +716,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">⚡ MACRO QUANT TERMINAL <span>미국 마감: {brief['us_market_close_date']} · 업데이트: {brief['generated_at_kst']}</span></div>
+    <div class="brand">⚡ MACRO QUANT TERMINAL <span style="background:rgba(168,85,247,0.22);color:#e9d5ff;border:1px solid rgba(168,85,247,0.45);padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;">v1.1</span><span>미국 마감: {brief['us_market_close_date']} · 업데이트: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <a class="nav-pill" href="#part1">① 결론</a>
       <a class="nav-pill" href="#part2">③ 거시·도박사</a>
@@ -829,9 +869,10 @@ def build_command_center() -> Path:
       <span class="part-line"></span>
     </div>
     <div class="card" style="border-left: 4px solid #0ea5e9;">
-      <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 장세별 오답노트</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해, <b>1등 에이스에게 맨 위 한줄 판정 발언권을 몰아줍니다.</b></div>
+      <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 주간 진화 (v1.1)</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div>
       {league_table_html}
+      {evolution_panel_html}
       <div class="sec-src">{league_src_html}</div>
     </div>
 

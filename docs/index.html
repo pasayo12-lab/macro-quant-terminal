@@ -258,7 +258,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">⚡ MACRO QUANT TERMINAL <span>미국 마감: 2026-12-22 · 업데이트: 2026-12-23 14:43:25</span></div>
+    <div class="brand">⚡ MACRO QUANT TERMINAL <span style="background:rgba(168,85,247,0.22);color:#e9d5ff;border:1px solid rgba(168,85,247,0.45);padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;">v1.1</span><span>미국 마감: 2026-12-22 · 업데이트: 2026-12-23 14:43:25</span></div>
     <div class="nav-pills">
       <a class="nav-pill" href="#part1">① 결론</a>
       <a class="nav-pill" href="#part2">③ 거시·도박사</a>
@@ -659,8 +659,8 @@
       <span class="part-line"></span>
     </div>
     <div class="card" style="border-left: 4px solid #0ea5e9;">
-      <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 장세별 오답노트</h2>
-      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해, <b>1등 에이스에게 맨 위 한줄 판정 발언권을 몰아줍니다.</b></div></details>
+      <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 주간 진화 (v1.1)</h2>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div></details>
       
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;">
           <span class="pill">🏆 현재 1등 에이스: <b style="color:#4ade80;">VIX 공포·변동성 반등</b> (1년 적중 50.0%)</span>
@@ -674,6 +674,34 @@
             <tr><th>순위</th><th>전문가 모델</th><th>1년 적중률 (현 장세)</th><th>오늘 5일 상승</th><th>어제</th><th>발언권</th></tr>
             <tr><td><b>#1</b></td><td><b>VIX 공포·변동성 반등</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>VIX 꺾임과 20일 변동성 구간별 반등 확률</div></td><td><b>50.0%</b> <span class='muted'>(하락장 52.8%)</span></td><td><b>51.7%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:74.9%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>19.7%</div></td></tr><tr><td><b>#2</b></td><td><b>비선형 AI 트리 (LightGBM)</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>복잡한 지표 조합 패턴을 학습해 방향 계산</div></td><td><b>46.0%</b> <span class='muted'>(하락장 52.8%)</span></td><td><b>47.9%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:65.7%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>17.3%</div></td></tr><tr><td><b>#3</b></td><td><b>거래량·추세 모멘텀</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>이평선 이격·추세 기울기·RSI 모멘텀 확률</div></td><td><b>49.2%</b> <span class='muted'>(하락장 43.4%)</span></td><td><b>56.0%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:49.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.1%</div></td></tr><tr><td><b>#4</b></td><td><b>동적 거시요인 (PCA) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>10개 핵심 거시 축으로 압축해 방향 계산</div></td><td><b>49.2%</b> <span class='muted'>(하락장 43.4%)</span></td><td><b>49.8%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:49.4%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.0%</div></td></tr><tr><td><b>#5</b></td><td><b>경기 국면 (HMM) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>성장·물가·공포 4개 경기 국면별 확률 계산</div></td><td><b>49.2%</b> <span class='muted'>(하락장 43.4%)</span></td><td><b>56.8%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:42.6%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>11.2%</div></td></tr><tr><td><b>#6</b></td><td><b>폴리마켓 도박사 컨센서스</b> <span style='background:#0284c7;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입·실시간</span><div class='muted' style='font-size:11px;'>실제 현금이 걸린 연준·거시 베팅 오즈 확률</div></td><td><b>신규누적</b> <span class='muted'>(하락장 -)</span></td><td><b>45.0%</b></td><td style='color:#38bdf8;font-weight:bold;'>실시간</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:38.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>10.0%</div></td></tr><tr><td><b>#7</b></td><td><b>공포 평균회귀 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>과매도·신용경색 바닥 반등 확률 계산</div></td><td><b>48.8%</b> <span class='muted'>(하락장 35.8%)</span></td><td><b>57.8%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:35.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>9.2%</div></td></tr><tr><td><b>#8</b></td><td><b>금리·신용·구리 선행</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>10년물 금리·하이일드·구리/금 선행 신호 확률</div></td><td><b>50.0%</b> <span class='muted'>(하락장 34.0%)</span></td><td><b>48.9%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:21.3%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>5.6%</div></td></tr><tr><td><b>#9</b></td><td><b>선형 거시경제 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>56개 거시 선물의 선형 추세로 방향 계산</div></td><td><b>48.0%</b> <span class='muted'>(하락장 32.1%)</span></td><td><b>50.9%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:3.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>1.0%</div></td></tr>
           </table>
+        </div>
+        
+      
+        <div class="grid2" style="margin-top:14px;margin-bottom:0;gap:12px;">
+          <div class="subcard" style="border-left:4px solid #a855f7;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+              <b style="font-size:13.5px;color:#e9d5ff;">🧬 주간 자동 진화 리그 (현재 Gen 1)</b>
+              <span class="pill" style="font-size:11px;">후보 10명 경쟁</span>
+            </div>
+            <div style="font-size:13px;color:#fff;font-weight:bold;margin-bottom:5px;">🧬 Gen 1 승격! [VIX·변동성 특화·로지스틱 (4.8년기억)] (종합점수 +1.77, 1년 적중 54.8%)</div>
+            <div class="muted" style="font-size:12px;">
+              🏆 진화 챔피언: <b>VIX·변동성 특화·로지스틱 (4.8년기억)</b> (오늘 5일 상승 <b>57.5%</b> · 다양성 보너스 +0.62)<br>
+              🔻 이번 주 최하위 탈락: 금리·신용·구리 거시·로지스틱 (4.8년기억) (점수 -35.31) · 매주 일요일 21:00 KST 자동 진화
+            </div>
+            <div class="src-tag">📡 출처: 주간 진화 토너먼트 (불변 기준선 + 다양성 보너스) · 🕒 2026-12-23 19:45 KST</div>
+          </div>
+          <div class="subcard" style="border-left:4px solid #eab308;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+              <b style="font-size:13.5px;color:#fff;">⚔️ 공격수 AI vs 감별사 AI (적대적 검증)</b>
+              <span class="pill" style="font-size:11px;">GAN 스타일 공방</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:bold;color:#fff;margin-bottom:6px;">⚖️ 공방 팽팽! 공격수 상승 53.4% vs 감별사 함정경고 25.9% — 확실한 바닥 확인 후 진입</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:4px;">
+              <span class="pill">🗡️ 공격수(상승 기회): <b style="color:#4ade80;">53.4%</b></span>
+              <span class="pill">🛡️ 감별사(가짜반등 함정): <b style="color:#f87171;">25.9%</b></span>
+            </div>
+            <div class="src-tag">📡 출처: 적대적 함정 탐지기 (5일 -2% 이상 급락 패턴 학습) · 🕒 2026-12-23 19:45 KST</div>
+          </div>
         </div>
         
       <div class="sec-src">📡 출처: 9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket) &nbsp;|&nbsp; 🕒 2026-12-23 14:42 KST</div>

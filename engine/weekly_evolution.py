@@ -1,0 +1,380 @@
+"""
+Patch v1.1 — Weekly Autonomous Evolution & Adversarial Detector ("스스로 진화하는 AI 리그")
+- Standalone modular engine (zero edits to core 56-asset / 66-yr / 40-yr engines).
+- Part A: Evolutionary Challenger Tournament
+    Generates 12 mutated/crossed genomes (feature_group x model_family x lookback x regularization),
+    tests all of them strictly causally on 250-day Walk-Forward (gap=6d, no leakage),
+    scores with Brier Skill Score + Diversity Bonus (anti-Model Collapse),
+    and enforces a Hall-of-Fame Guard (only promotes Gen N -> Gen N+1 if genuinely superior!).
+- Part B: Adversarial Pair (공격수 AI vs 감별사 AI — GAN-style)
+    - 공격수 AI (Opportunity Hunter): Estimates 5D upside probability.
+    - 감별사 AI (Bull-Trap Detector): Specifically trained to catch fake bottoms / >=2% trap drops.
+- Persists generation lineage & history in state/evolution_genome.json.
+"""
+
+from datetime import datetime
+import json
+import random
+from typing import Dict, List, Tuple
+import warnings
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+from config import DATA_DIR, STATE_DIR
+from features_and_labels import build_macro_features, build_target_features_and_labels
+
+warnings.filterwarnings("ignore")
+
+GENOME_PATH = STATE_DIR / "evolution_genome.json"
+
+FEATURE_GROUPS = {
+    "vix_vol": ("vix_", "tgt_vol", "tgt_dd_", "tgt_rsi"),
+    "credit_macro": ("hy_oas", "yc_10y2y", "copper", "dxy", "rate", "gold", "oil"),
+    "momentum_rsi": ("tgt_ret_", "tgt_dist_ma", "tgt_rsi", "tgt_dd_"),
+    "hybrid_core": ("vix_", "hy_oas", "copper", "dxy", "tgt_dist_ma", "tgt_rsi", "tgt_vol", "macro_growth"),
+}
+
+GROUP_KR = {
+    "vix_vol": "VIX·변동성 특화",
+    "credit_macro": "금리·신용·구리 거시",
+    "momentum_rsi": "추세·RSI 모멘텀",
+    "hybrid_core": "거시+변동성 융합",
+}
+
+MODEL_FAMILIES = ["logreg", "lgbm"]
+LOOKBACK_CHOICES = [600, 1200, 2200]
+REG_CHOICES = [0.15, 0.35, 0.8]
+
+
+def _pick_group_cols(X: pd.DataFrame, group_key: str) -> List[str]:
+    pats = FEATURE_GROUPS.get(group_key, FEATURE_GROUPS["hybrid_core"])
+    cols = [c for c in X.columns if any(p in c for p in pats)]
+    return cols if len(cols) >= 4 else list(X.columns[: min(20, X.shape[1])])
+
+
+def _build_from_genome(g: dict):
+    fam = g.get("model_family", "logreg")
+    reg = float(g.get("reg", 0.35))
+    if fam == "lgbm":
+        depth = 2 if reg <= 0.2 else 3
+        return lgb.LGBMClassifier(
+            n_estimators=55,
+            learning_rate=0.04,
+            max_depth=depth,
+            num_leaves=5 if depth == 2 else 7,
+            min_child_samples=35,
+            subsample=0.8,
+            colsample_bytree=0.75,
+            reg_alpha=1.0,
+            reg_lambda=max(2.0, reg * 10.0),
+            random_state=42,
+            verbose=-1,
+            n_jobs=4,
+        )
+    return Pipeline(
+        [
+            ("imp", SimpleImputer(strategy="median")),
+            ("sc", StandardScaler()),
+            ("clf", LogisticRegression(C=reg, max_iter=300)),
+        ]
+    )
+
+
+def _genome_label(g: dict) -> str:
+    fam_kr = "AI트리" if g["model_family"] == "lgbm" else "로지스틱"
+    grp_kr = GROUP_KR.get(g["feature_group"], g["feature_group"])
+    yrs = round(g["lookback_days"] / 252.0, 1)
+    return f"{grp_kr}·{fam_kr} ({yrs}년기억)"
+
+
+def _mutate_genome(base: dict, rng: random.Random) -> dict:
+    child = dict(base)
+    field = rng.choice(["feature_group", "model_family", "lookback_days", "reg"])
+    if field == "feature_group":
+        child["feature_group"] = rng.choice(list(FEATURE_GROUPS.keys()))
+    elif field == "model_family":
+        child["model_family"] = rng.choice(MODEL_FAMILIES)
+    elif field == "lookback_days":
+        child["lookback_days"] = rng.choice(LOOKBACK_CHOICES)
+    else:
+        child["reg"] = rng.choice(REG_CHOICES)
+    return child
+
+
+def _evaluate_genome_walkforward(
+    g: dict,
+    X: pd.DataFrame,
+    y_5d: pd.Series,
+    eval_start: int,
+    eval_end: int,
+    retrain_step: int = 25,
+) -> Tuple[np.ndarray, float, float, float]:
+    """Strict causal walk-forward evaluation returning (probs_on_eval, hit_rate, brier_skill, today_prob)."""
+    cols = _pick_group_cols(X, g["feature_group"])
+    lb = int(g["lookback_days"])
+    n_total = len(X)
+    probs = np.full(n_total, np.nan)
+
+    for blk_start in range(eval_start, eval_end, retrain_step):
+        blk_end = min(blk_start + retrain_step, eval_end)
+        tr_end = blk_start - 6
+        tr_start = max(200, tr_end - lb)
+        y_slice = y_5d.iloc[tr_start:tr_end]
+        mask = (~y_slice.isna()).to_numpy(copy=True)
+        if mask.sum() < 120:
+            continue
+        model = _build_from_genome(g)
+        try:
+            model.fit(X.iloc[tr_start:tr_end][cols].iloc[mask], y_slice.values[mask].astype(int))
+            probs[blk_start:blk_end] = np.clip(model.predict_proba(X.iloc[blk_start:blk_end][cols])[:, 1], 0.12, 0.88)
+        except Exception:
+            probs[blk_start:blk_end] = 0.5
+
+    p_eval = probs[eval_start:eval_end]
+    y_eval = y_5d.values[eval_start:eval_end]
+    valid = ~np.isnan(p_eval) & ~np.isnan(y_eval)
+    if valid.sum() < 30:
+        return p_eval, 50.0, -50.0, 50.0
+
+    pv, yv = p_eval[valid], y_eval[valid]
+    hit_rate = round(float(np.mean((pv >= 0.5) == (yv == 1.0)) * 100.0), 1)
+    brier = float(np.mean((pv - yv) ** 2))
+    bss = round(((0.25 - brier) / 0.25) * 100.0, 2)
+
+    # Today's live prediction
+    tr_end_now = n_total - 5
+    tr_start_now = max(200, tr_end_now - lb)
+    y_now = y_5d.iloc[tr_start_now:tr_end_now]
+    m_now = (~y_now.isna()).to_numpy(copy=True)
+    today_p = 50.0
+    if m_now.sum() >= 120:
+        try:
+            mdl_now = _build_from_genome(g)
+            mdl_now.fit(X.iloc[tr_start_now:tr_end_now][cols].iloc[m_now], y_now.values[m_now].astype(int))
+            today_p = round(float(np.clip(mdl_now.predict_proba(X.iloc[-1:][cols])[:, 1][0], 0.12, 0.88)) * 100.0, 1)
+        except Exception:
+            pass
+
+    return p_eval, hit_rate, bss, today_p
+
+
+def _run_adversarial_bull_vs_trap(X: pd.DataFrame, qqq_close: pd.Series) -> Dict:
+    """
+    GAN-inspired Adversarial Pair:
+      - 공격수 AI (Bull Opportunity Hunter): P(5D return > 0%)
+      - 감별사 AI (Fake-Bottom / Trap Detector): P(5D return <= -2.0%)
+    """
+    ret_5d = qqq_close.shift(-5) / qqq_close - 1.0
+    y_bull = (ret_5d > 0.0).astype(float)
+    y_bull[ret_5d.isna()] = np.nan
+    y_trap = (ret_5d <= -0.02).astype(float)
+    y_trap[ret_5d.isna()] = np.nan
+
+    bull_cols = _pick_group_cols(X, "hybrid_core")
+    trap_cols = _pick_group_cols(X, "vix_vol")
+
+    valid_b = (~y_bull.isna()).to_numpy(copy=True)
+    valid_b[:220] = False
+    valid_t = (~y_trap.isna()).to_numpy(copy=True)
+    valid_t[:220] = False
+
+    bull_mdl = Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler()), ("clf", LogisticRegression(C=0.3, max_iter=300))])
+    trap_mdl = lgb.LGBMClassifier(
+        n_estimators=60, learning_rate=0.04, max_depth=3, num_leaves=7,
+        min_child_samples=35, subsample=0.8, colsample_bytree=0.75,
+        reg_alpha=1.0, reg_lambda=5.0, random_state=77, verbose=-1, n_jobs=4,
+    )
+
+    bull_prob, trap_prob = 50.0, 25.0
+    try:
+        bull_mdl.fit(X.iloc[valid_b][bull_cols], y_bull.values[valid_b].astype(int))
+        bull_prob = round(float(np.clip(bull_mdl.predict_proba(X.iloc[-1:][bull_cols])[:, 1][0], 0.15, 0.85)) * 100.0, 1)
+    except Exception:
+        pass
+    try:
+        trap_mdl.fit(X.iloc[valid_t][trap_cols], y_trap.values[valid_t].astype(int))
+        trap_prob = round(float(np.clip(trap_mdl.predict_proba(X.iloc[-1:][trap_cols])[:, 1][0], 0.05, 0.85)) * 100.0, 1)
+    except Exception:
+        pass
+
+    net_edge = round(bull_prob - trap_prob, 1)
+    if trap_prob >= 42.0:
+        verdict = f"🚨 감별사 경고! 가짜 반등(급락 함정) 위험 {trap_prob}% — 공격수({bull_prob}%) 의견 기각, 추격 매수 금지"
+        v_color = "#ef4444"
+    elif bull_prob >= 56.0 and trap_prob <= 28.0:
+        verdict = f"🟢 공격수 승리! 상승 기회 {bull_prob}% · 함정 위험 낮음({trap_prob}%) — 분할 매수 우호"
+        v_color = "#10b981"
+    else:
+        verdict = f"⚖️ 공방 팽팽! 공격수 상승 {bull_prob}% vs 감별사 함정경고 {trap_prob}% — 확실한 바닥 확인 후 진입"
+        v_color = "#eab308"
+
+    return {
+        "bull_hunter_prob_pct": bull_prob,
+        "trap_detector_prob_pct": trap_prob,
+        "net_edge_pct": net_edge,
+        "verdict_kr": verdict,
+        "verdict_color": v_color,
+    }
+
+
+def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
+    fetched_ts = datetime.now().strftime("%Y-%m-%d %H:%M KST")
+    if df is None:
+        df = pd.read_parquet(DATA_DIR / "market_data.parquet")
+
+    macro_feats = build_macro_features(df)
+    X_qqq, _ = build_target_features_and_labels(df, macro_feats, "QQQ")
+    qqq_close = df["QQQ"].ffill()
+    ret_5d = qqq_close.shift(-5) / qqq_close - 1.0
+    y_5d = (ret_5d > 0).astype(float)
+    y_5d[ret_5d.isna()] = np.nan
+
+    n_total = len(X_qqq)
+    eval_start = max(320, n_total - 255)
+    eval_end = n_total - 5
+
+    # Load previous generation state if exists
+    prev = json.loads(GENOME_PATH.read_text(encoding="utf-8")) if GENOME_PATH.exists() else {}
+    cur_gen = int(prev.get("generation", 0))
+    history = list(prev.get("history", []))
+    prev_champ = prev.get("champion_genome") or {
+        "feature_group": "vix_vol",
+        "model_family": "logreg",
+        "lookback_days": 1200,
+        "reg": 0.35,
+    }
+
+    # Build 12 diverse challengers (champion + mutations + random explorers)
+    seed_val = int(datetime.now().strftime("%Y%W")) + cur_gen
+    rng = random.Random(seed_val)
+    candidates = [prev_champ]
+    # Add 4 systematic baseline archetypes (Hall of Fame anchors)
+    for fg in FEATURE_GROUPS.keys():
+        candidates.append({"feature_group": fg, "model_family": "logreg", "lookback_days": 1200, "reg": 0.35})
+        candidates.append({"feature_group": fg, "model_family": "lgbm", "lookback_days": 1200, "reg": 0.35})
+    # Add 5 mutated challengers from champion
+    for _ in range(5):
+        candidates.append(_mutate_genome(prev_champ, rng))
+
+    # Deduplicate candidate genomes
+    unique_cands = []
+    seen = set()
+    for c in candidates:
+        k = (c["feature_group"], c["model_family"], c["lookback_days"], c["reg"])
+        if k not in seen:
+            seen.add(k)
+            unique_cands.append(c)
+
+    # Evaluate all candidates on strict causal 1-year walk-forward
+    eval_records = []
+    prob_matrix = []
+    for c in unique_cands:
+        p_arr, hit, bss, today_p = _evaluate_genome_walkforward(c, X_qqq, y_5d, eval_start, eval_end)
+        eval_records.append(
+            {
+                "genome": c,
+                "label": _genome_label(c),
+                "hit_5d_1y_pct": hit,
+                "brier_skill_5d": bss,
+                "today_p5_up_pct": today_p,
+                "p_arr": p_arr,
+            }
+        )
+        prob_matrix.append(p_arr)
+
+    # Compute Diversity Bonus (anti-Model Collapse): reward candidates uncorrelated with consensus
+    valid_mat = np.nan_to_num(np.vstack(prob_matrix), nan=0.5)
+    mean_vec = np.mean(valid_mat, axis=0)
+    for idx, rec in enumerate(eval_records):
+        vec = valid_mat[idx]
+        if np.std(vec) > 1e-6 and np.std(mean_vec) > 1e-6:
+            corr = float(np.corrcoef(vec, mean_vec)[0, 1])
+        else:
+            corr = 1.0
+        div_bonus = round(max(0.0, (1.0 - corr)) * 2.5, 2)  # up to +2.5 pts for genuine diversity
+        rec["diversity_bonus"] = div_bonus
+        rec["fitness_score"] = round(rec["brier_skill_5d"] + div_bonus, 2)
+
+    # Hall-of-Fame Guard: compare best challenger vs previous champion
+    champ_rec = eval_records[0]
+    best_rec = max(eval_records, key=lambda r: r["fitness_score"])
+    worst_rec = min(eval_records, key=lambda r: r["fitness_score"])
+
+    promoted = (cur_gen == 0) or (best_rec["label"] != champ_rec["label"] and best_rec["fitness_score"] > champ_rec["fitness_score"] + 0.25)
+    if promoted:
+        new_gen = cur_gen + 1
+        winner = best_rec
+        outcome_kr = f"🧬 Gen {new_gen} 승격! [{winner['label']}] (종합점수 {winner['fitness_score']:+.2f}, 1년 적중 {winner['hit_5d_1y_pct']}%)"
+    else:
+        new_gen = max(1, cur_gen)
+        winner = champ_rec
+        outcome_kr = f"🛡️ Gen {new_gen} 챔피언 방어 성공! [{winner['label']}] 유지 (도전자 {len(unique_cands)-1}명 기각 → 퇴화 방지)"
+
+    # Adversarial Pair (공격수 vs 감별사)
+    adversarial = _run_adversarial_bull_vs_trap(X_qqq, qqq_close)
+
+    history.append(
+        {
+            "date": fetched_ts[:10],
+            "generation": new_gen,
+            "promoted": promoted,
+            "champion_label": winner["label"],
+            "fitness_score": winner["fitness_score"],
+            "hit_5d_1y_pct": winner["hit_5d_1y_pct"],
+            "eliminated_label": worst_rec["label"],
+        }
+    )
+    history = history[-15:]
+
+    top3_clean = [
+        {
+            "label": r["label"],
+            "hit_5d_1y_pct": r["hit_5d_1y_pct"],
+            "brier_skill_5d": r["brier_skill_5d"],
+            "diversity_bonus": r["diversity_bonus"],
+            "fitness_score": r["fitness_score"],
+            "today_p5_up_pct": r["today_p5_up_pct"],
+        }
+        for r in sorted(eval_records, key=lambda x: x["fitness_score"], reverse=True)[:3]
+    ]
+
+    result = {
+        "patch_version": "v1.1",
+        "status": "OK",
+        "updated_at": fetched_ts,
+        "generation": new_gen,
+        "promoted_this_round": promoted,
+        "outcome_kr": outcome_kr,
+        "candidates_tested": len(unique_cands),
+        "champion_genome": winner["genome"],
+        "champion_summary": {
+            "label": winner["label"],
+            "hit_5d_1y_pct": winner["hit_5d_1y_pct"],
+            "brier_skill_5d": winner["brier_skill_5d"],
+            "diversity_bonus": winner["diversity_bonus"],
+            "fitness_score": winner["fitness_score"],
+            "today_p5_up_pct": winner["today_p5_up_pct"],
+        },
+        "eliminated_summary": {
+            "label": worst_rec["label"],
+            "fitness_score": worst_rec["fitness_score"],
+        },
+        "top3_challengers": top3_clean,
+        "adversarial_pair": adversarial,
+        "history": history,
+    }
+
+    GENOME_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[EVOLUTION v1.1] {outcome_kr}", flush=True)
+    print(f"[ADVERSARIAL] {adversarial['verdict_kr']}", flush=True)
+    return result
+
+
+if __name__ == "__main__":
+    run_weekly_evolution()

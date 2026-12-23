@@ -1,0 +1,55 @@
+name: Weekly AI Evolution Tournament (v1.1)
+
+on:
+  schedule:
+    # Every Sunday 21:00 KST (12:00 UTC Sunday — while US markets are closed)
+    - cron: "0 12 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: macro-quant-auto-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  evolve-ai-league:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore historical market data cache
+        uses: actions/cache@v4
+        with:
+          path: data/
+          key: macro-data-v1-${{ github.run_id }}
+          restore-keys: |
+            macro-data-v1-
+
+      - name: Run Weekly Evolution Tournament & Rebuild Terminal
+        run: |
+          python -u engine/data_collector.py
+          python -u engine/weekly_evolution.py
+          python -u engine/build_quant_command_center.py
+          cp outputs/quant_command_center.html docs/index.html
+
+      - name: Commit & Push Evolved Generation
+        run: |
+          git config user.name "Quant Evolution Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/index.html state/evolution_genome.json
+          git diff --staged --quiet || git commit -m "chore(v1.1): weekly AI evolution tournament update"
+          git push

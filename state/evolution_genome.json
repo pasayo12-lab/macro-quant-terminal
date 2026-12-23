@@ -1,0 +1,71 @@
+{
+  "patch_version": "v1.1",
+  "status": "OK",
+  "updated_at": "2026-12-23 19:45 KST",
+  "generation": 1,
+  "promoted_this_round": true,
+  "outcome_kr": "🧬 Gen 1 승격! [VIX·변동성 특화·로지스틱 (4.8년기억)] (종합점수 +1.77, 1년 적중 54.8%)",
+  "candidates_tested": 10,
+  "champion_genome": {
+    "feature_group": "vix_vol",
+    "model_family": "logreg",
+    "lookback_days": 1200,
+    "reg": 0.8
+  },
+  "champion_summary": {
+    "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+    "hit_5d_1y_pct": 54.8,
+    "brier_skill_5d": 1.15,
+    "diversity_bonus": 0.62,
+    "fitness_score": 1.77,
+    "today_p5_up_pct": 57.5
+  },
+  "eliminated_summary": {
+    "label": "금리·신용·구리 거시·로지스틱 (4.8년기억)",
+    "fitness_score": -35.31
+  },
+  "top3_challengers": [
+    {
+      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+      "hit_5d_1y_pct": 54.8,
+      "brier_skill_5d": 1.15,
+      "diversity_bonus": 0.62,
+      "fitness_score": 1.77,
+      "today_p5_up_pct": 57.5
+    },
+    {
+      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+      "hit_5d_1y_pct": 54.0,
+      "brier_skill_5d": 0.71,
+      "diversity_bonus": 0.6,
+      "fitness_score": 1.31,
+      "today_p5_up_pct": 56.3
+    },
+    {
+      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+      "hit_5d_1y_pct": 54.4,
+      "brier_skill_5d": -0.07,
+      "diversity_bonus": 0.59,
+      "fitness_score": 0.52,
+      "today_p5_up_pct": 54.4
+    }
+  ],
+  "adversarial_pair": {
+    "bull_hunter_prob_pct": 53.4,
+    "trap_detector_prob_pct": 25.9,
+    "net_edge_pct": 27.5,
+    "verdict_kr": "⚖️ 공방 팽팽! 공격수 상승 53.4% vs 감별사 함정경고 25.9% — 확실한 바닥 확인 후 진입",
+    "verdict_color": "#eab308"
+  },
+  "history": [
+    {
+      "date": "2026-12-23",
+      "generation": 1,
+      "promoted": true,
+      "champion_label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+      "fitness_score": 1.77,
+      "hit_5d_1y_pct": 54.8,
+      "eliminated_label": "금리·신용·구리 거시·로지스틱 (4.8년기억)"
+    }
+  ]
+}
