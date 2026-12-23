@@ -244,6 +244,12 @@ def build_command_center() -> Path:
     poly_status = eng4_poly.get("status", "FAILED")
     poly_src = eng4_poly.get("source", "❌ 수집 실패 (Polymarket API)")
     poly_ts = eng4_poly.get("fetched_at", brief.get("generated_at_kst", "")[:16] + " KST")
+    poly_cat_guide = {
+        "연준/금리": "연준(미국 중앙은행)이 금리를 내릴지 올릴지에 실제 돈을 건 베팅입니다. <b>금리 인하 확률이 높을수록 주식(특히 나스닥·반도체) 호재</b>, <b>인상·동결 확률이 높으면 주가에 부담</b>입니다. 24h 금액이 클수록 신뢰도가 높습니다.",
+        "거시/지정학": "전쟁·해상 물류·경기침체 같은 대형 거시 이슈 베팅입니다. <b>갈등 해소·침체 회피 쪽 확률이 높으면 주식 호재</b>, <b>긴장 지속·침체 쪽이 높으면 유가·증시 부담</b> 신호입니다.",
+        "금융/AI": "AI 기업들의 부도 위험이나 신용 강등 가능성에 돈을 건 베팅입니다. <b>부도 확률이 낮으면 AI·반도체(SOXX) 투자 심리가 건강함</b>을 뜻하고, <b>40% 이상 치솟으면 AI 거품 경계 신호</b>입니다.",
+        "크립토 위험선호": "비트코인은 글로벌 자금의 '위험자산 선호도'를 가장 먼저 보여주는 온도계입니다. <b>상승 목표가 베팅이 몰릴수록 나스닥·레버리지 투자 심리도 함께 강해지는 경향</b>이 있습니다.",
+    }
     if poly_status == "OK" and eng4_poly.get("top_markets"):
         poly_prob = eng4_poly.get("gambler_up_prob_pct", 50.0)
         poly_rscore = eng4_poly.get("risk_on_score_0_100", 50.0)
@@ -251,16 +257,22 @@ def build_command_center() -> Path:
         poly_cards = []
         for pm in eng4_poly["top_markets"]:
             t_clr = "#4ade80" if pm["sentiment_tilt"] > 0.05 else ("#f87171" if pm["sentiment_tilt"] < -0.05 else "#cbd5e1")
+            impact_badge = "🟢 주식 호재 쪽" if pm["sentiment_tilt"] > 0.05 else ("🔴 주식 경계 쪽" if pm["sentiment_tilt"] < -0.05 else "🟡 중립 참고")
             vol_k = f"${pm['volume_24h_usd']/1000:,.0f}K"
+            guide_txt = poly_cat_guide.get(pm["category"], "글로벌 참가자들이 실제 현금을 걸고 예측한 실시간 확률입니다. 24h 거래대금이 클수록 신뢰도가 높습니다.")
             poly_cards.append(f"""
             <div class="subcard">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <span class="pill" style="font-size:11px;">{pm['category']}</span>
-                <span class="muted">24h {vol_k}</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
+                <span class="pill" style="font-size:11px;">{pm['category']} · {impact_badge}</span>
+                <span class="muted">24h 베팅액 {vol_k}</span>
               </div>
-              <div style="font-size:13px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">{pm['title']}</div>
-              <div style="font-size:14px;font-weight:bold;color:{t_clr};margin-bottom:4px;">▶ {pm['lead_outcome']} ({pm['lead_prob_pct']}%)</div>
-              <div class="muted" style="font-size:11.5px;">{pm['interp_kr']}</div>
+              <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">{pm['title']}</div>
+              <div style="font-size:14.5px;font-weight:bold;color:{t_clr};margin-bottom:4px;">▶ 유력: {pm['lead_outcome']} ({pm['lead_prob_pct']}%)</div>
+              <div class="muted" style="font-size:12px;margin-bottom:6px;">{pm['interp_kr']}</div>
+              <details class="mini-help">
+                <summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary>
+                <div class="mini-help-body">{guide_txt}</div>
+              </details>
             </div>
             """)
         polymarket_section_html = f"""
@@ -286,16 +298,55 @@ def build_command_center() -> Path:
         </div>
         """
 
-    # Macro Pulse Cards (with exact source, fetch time & explicit FAILED notice!)
+    # Macro Pulse Cards (with auto status badge, detailed beginner threshold guide, exact source & fetch time!)
     pulse_help = {
-        "VIX 공포지수": "내려갈수록 공포 진정 (주식 호재)",
-        "하이일드 신용스프레드": "내려갈수록 기업 부도위험 감소",
-        "달러 인덱스": "내려갈수록 글로벌 자금 유입",
-        "미국 10년물 금리": "내려갈수록 기술주 부담 완화",
-        "구리 선물": "오를수록 실물 경기 회복 신호",
-        "WTI 원유": "급등하면 물가 부담, 안정이 좋음",
-        "금 선물": "안전자산 선호도 측정",
+        "VIX 공포지수": "월가 공포 온도계 (낮을수록 평온)",
+        "하이일드 신용스프레드": "부실기업 대출 가산금리 (낮을수록 안전)",
+        "달러 인덱스": "미국 달러의 힘 (낮을수록 증시 우호)",
+        "미국 10년물 금리": "전 세계 금리의 기준 (낮을수록 기술주 호재)",
+        "구리 선물": "실물 경기 온도계 (오를수록 경기 호황)",
+        "WTI 원유": "국제 유가·물가 압력 (안정적일수록 좋음)",
+        "금 선물": "위기·인플레 피난처 (안전자산 선호도)",
     }
+    pulse_guide = {
+        "VIX 공포지수": "• <b>20 미만:</b> 🟢 평온 (상승장 유리)<br>• <b>20~30:</b> 🟡 긴장 (출렁임 주의)<br>• <b>30~40:</b> 🟠 공포 (급락·방어 구간)<br>• <b>40 이상:</b> 🚨 극단적 공포 (몇 년에 한 번 오는 바닥 세일 찬스!)",
+        "하이일드 신용스프레드": "• <b>4.0 미만:</b> 🟢 기업 부도위험 낮음 (주식 호재)<br>• <b>4.0~6.0:</b> 🟡 경기 둔화 경계<br>• <b>6.0 이상:</b> 🔴 기업 줄도산 공포 (금융위기급 방어 필수)",
+        "달러 인덱스": "• <b>100 미만:</b> 🟢 약달러 (글로벌 자금이 주식·신흥국 유입)<br>• <b>100~105:</b> 🟡 보통 구간<br>• <b>105 이상:</b> 🟠 강달러 (미국 대기업 실적·증시 부담)",
+        "미국 10년물 금리": "• <b>4.0% 미만:</b> 🟢 저금리 (나스닥·반도체 강력 호재)<br>• <b>4.0~4.5%:</b> 🟡 적정 구간<br>• <b>4.5~5.0%:</b> 🟠 고금리 부담<br>• <b>5.0% 이상:</b> 🔴 채권으로 돈이 빠져나가 기술주 압박",
+        "구리 선물": "• <b>상승 추세:</b> 🟢 전 세계 공장·AI 데이터센터가 활발히 돌아가는 경기 호황 신호<br>• <b>급락 추세:</b> 🔴 실물 경기 침체 우려 신호 (닥터 코퍼)",
+        "WTI 원유": "• <b>$60~$80:</b> 🟢 물가와 경기가 모두 안정된 최적 구간<br>• <b>$90 이상 급등:</b> 🔴 물가(인플레) 자극 → 금리 인하 막힘 (악재)<br>• <b>$55 이하 급락:</b> 🟠 경기 침체 공포 신호",
+        "금 선물": "• <b>주식과 동반 상승:</b> 🟢 시중에 돈이 많이 풀리는 유동성 장세<br>• <b>주식 하락 + 금만 급등:</b> 🟠 전쟁·금융위기 안전자산 피난 신호",
+    }
+
+    def _macro_status_badge(name: str, val: float, c20: float) -> str:
+        if name == "VIX 공포지수":
+            if val >= 40: return "🚨 극단 공포(바닥찬스)"
+            if val >= 30: return "🔴 공포 구간"
+            if val >= 20: return "🟡 긴장 구간"
+            return "🟢 평온(정상)"
+        if name == "하이일드 신용스프레드":
+            if val >= 6.0: return "🔴 신용경색 경계"
+            if val >= 4.0: return "🟡 슬슬 경계"
+            return "🟢 기업 안전"
+        if name == "달러 인덱스":
+            if val >= 105: return "🟠 강달러(부담)"
+            if val < 100: return "🟢 약달러(호재)"
+            return "🟡 보통 구간"
+        if name == "미국 10년물 금리":
+            if val >= 5.0: return "🔴 고금리 압박"
+            if val >= 4.5: return "🟠 금리 부담"
+            if val < 4.0: return "🟢 저금리 호재"
+            return "🟡 적정 구간"
+        if name == "구리 선물":
+            return "🟢 경기 회복세" if c20 >= 0 else "🟠 경기 둔화세"
+        if name == "WTI 원유":
+            if val >= 90: return "🔴 물가 부담"
+            if val <= 55: return "🟠 침체 우려"
+            return "🟢 안정 구간"
+        if name == "금 선물":
+            return "🟡 안전자산 강세" if c20 >= 2.0 else "🟢 안정 흐름"
+        return "🟡 참고"
+
     default_src = {
         "VIX 공포지수": "Yahoo Finance (^VIX)",
         "하이일드 신용스프레드": "❌ FRED 실패 → Yahoo (IEF/HYG 대체)" if "FRED_HY_OAS" in h_fred_fail else "FRED (BAMLH0A0HYM2)",
@@ -323,12 +374,21 @@ def build_command_center() -> Path:
             c20 = v["chg_20d_pct"]
             clr = "#4ade80" if c20 >= 0 else "#f87171"
             src_cls = "src-tag warn" if st_code == "FALLBACK" else "src-tag"
+            st_badge = _macro_status_badge(k, float(v["now"]), float(c20))
+            guide_html = pulse_guide.get(k, "")
             pulse_cards.append(f"""
             <div class="subcard">
-              <div class="muted">{k}</div>
-              <div style="font-size:18px;font-weight:bold;margin:2px 0;">{v['now']}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:#cbd5e1;">{k}</span>
+                <span style="font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.2);">{st_badge}</span>
+              </div>
+              <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">{v['now']}</div>
               <div style="font-size:12px;color:{clr};">5일 {v['chg_5d_pct']:+.2f} / 20일 {c20:+.2f}</div>
-              <div class="muted" style="font-size:11px;margin-top:4px;">{pulse_help.get(k, '')}</div>
+              <div class="muted" style="font-size:11.5px;margin-top:4px;">{pulse_help.get(k, '')}</div>
+              <details class="mini-help">
+                <summary>ℹ️ 숫자 기준 보기 ▾</summary>
+                <div class="mini-help-body">{guide_html}</div>
+              </details>
               <div class="{src_cls}">📡 {src}<br>🕒 {fts}</div>
             </div>
             """)
@@ -470,6 +530,31 @@ def build_command_center() -> Path:
   .help-toggle summary:hover {{ color: #e2e8f0; border-color: rgba(56, 189, 248, 0.5); }}
   .help-toggle[open] summary {{ color: #38bdf8; border-color: rgba(56, 189, 248, 0.5); background: rgba(14, 165, 233, 0.12); }}
   .help-toggle .explain {{ margin: 8px 0 0 0; }}
+  .mini-help {{ margin-top: 6px; }}
+  .mini-help summary {{
+    list-style: none;
+    display: inline-block;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    color: #7dd3fc;
+    background: rgba(14, 165, 233, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 2px 8px;
+    border-radius: 999px;
+    user-select: none;
+  }}
+  .mini-help summary::-webkit-details-marker {{ display: none; }}
+  .mini-help-body {{
+    margin-top: 6px;
+    padding: 8px 9px;
+    border-radius: 8px;
+    background: rgba(7, 11, 20, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 11.8px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }}
   .explain {{
     background: rgba(15, 29, 56, 0.8);
     border-left: 3px solid rgba(56, 189, 248, 0.7);
