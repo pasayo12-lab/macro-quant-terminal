@@ -685,7 +685,7 @@ const DEPLOY_PCT = {deploy_pct};
 const IS_LOCAL_SERVER = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
 const IS_VERCEL = window.location.hostname.endsWith('.vercel.app');
 const API_BASE = IS_LOCAL_SERVER ? '' : 'http://127.0.0.1:8765';
-const LIVE_RELAY_BASE = IS_VERCEL ? '' : '';  // Set to Vercel URL to power GitHub Pages live too
+const LIVE_RELAY_BASE = IS_VERCEL ? '' : 'https://macro-quant-terminal.vercel.app';
 
 // --- CLIENT-SIDE LIVE YAHOO v8 PARSER (FOR ALL GLOBAL TICKERS ON WEB) ---
 function calcRSI(closes, period = 14) {{
