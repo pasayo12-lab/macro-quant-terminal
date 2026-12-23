@@ -1,10 +1,14 @@
-name: Daily Macro Quant Terminal Auto-Update
+name: Hourly Macro Quant Terminal Auto-Update
 
 on:
   schedule:
-    # Tue-Sat 00:17 UTC == 09:17 KST (off-peak minute right after Mon-Fri US Market Close!)
-    - cron: "17 0 * * 2-6"
+    # Runs every hour, 24/7 at :17 past the hour (off-peak minute to avoid GitHub cron queue)
+    - cron: "17 * * * *"
   workflow_dispatch:
+
+concurrency:
+  group: macro-quant-auto-update
+  cancel-in-progress: false
 
 permissions:
   contents: write
