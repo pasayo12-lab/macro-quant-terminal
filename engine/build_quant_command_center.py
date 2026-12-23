@@ -282,7 +282,7 @@ def build_command_center() -> Path:
             </div>
             """)
         polymarket_section_html = f"""
-        <div class="card" style="border-left: 4px solid #ec4899;">
+        <div class="card">
           <div class="card-hdr">
             <h2>🎲 ④ 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -462,98 +462,141 @@ def build_command_center() -> Path:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>나만의 거시경제 퀀트 터미널 ({brief['us_market_close_date']})</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
+  :root {{
+    --bg: #09090b;
+    --surface: #121215;
+    --surface-2: #18181c;
+    --surface-hover: #1f1f25;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f4f4f5;
+    --text-2: #a1a1aa;
+    --text-3: #71717a;
+    --accent: #f4f4f5;
+    --up: #22c55e;
+    --down: #ef4444;
+    --warn: #f59e0b;
+  }}
   * {{ box-sizing: border-box; }}
   html {{ scroll-behavior: smooth; }}
   body {{
-    font-family: 'Pretendard', 'Malgun Gothic', -apple-system, sans-serif;
-    background: radial-gradient(circle at 15% 0%, #0f1b33 0%, #060a14 48%, #050811 100%);
-    background-attachment: fixed;
-    color: #e2e8f0;
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
     margin: 0;
     line-height: 1.6;
+    font-size: 14.5px;
+    letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }}
   .topbar {{
-    background: rgba(10, 16, 30, 0.86);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-    padding: 10px 24px;
+    background: rgba(9, 9, 11, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
     position: sticky;
     top: 0;
     z-index: 30;
   }}
-  .brand {{ font-size: 17px; font-weight: 800; color: #38bdf8; letter-spacing: -0.3px; }}
-  .brand span {{ color: #94a3b8; font-weight: normal; font-size: 12px; margin-left: 8px; }}
+  .brand {{ font-size: 15.5px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }}
+  .brand span {{ color: var(--text-2); font-weight: 400; font-size: 12.5px; }}
+  .ver-tag {{
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }}
   .nav-pills {{ display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }}
   .nav-pill {{
-    color: #cbd5e1;
+    color: var(--text-2);
     text-decoration: none;
-    font-size: 12px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(30, 41, 59, 0.65);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    transition: all 0.15s;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
   }}
-  .nav-pill:hover {{ background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; color: #fff; }}
+  .nav-pill:hover {{ background: var(--surface-2); border-color: var(--border); color: var(--text); }}
   .tape {{
-    background: rgba(7, 11, 20, 0.9);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-    padding: 7px 24px;
+    background: #0d0d10;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 24px;
     font-size: 12.5px;
-    color: #cbd5e1;
+    color: var(--text-2);
     display: flex;
-    gap: 20px;
+    gap: 24px;
     overflow-x: auto;
     white-space: nowrap;
   }}
-  .wrap {{ max-width: 1280px; margin: 20px auto 56px auto; padding: 0 22px; }}
+  .tape b {{ color: var(--text); font-weight: 600; }}
+  .wrap {{ max-width: 1200px; margin: 28px auto 72px auto; padding: 0 24px; }}
   .part-hdr {{
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 28px 0 12px 0;
-    scroll-margin-top: 72px;
+    align-items: baseline;
+    gap: 10px;
+    margin: 40px 0 14px 0;
+    scroll-margin-top: 76px;
   }}
   .part-badge {{
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.6px;
-    color: #38bdf8;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    padding: 3px 10px;
-    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
     white-space: nowrap;
   }}
-  .part-title {{ font-size: 14px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }}
-  .part-line {{ flex: 1; height: 1px; background: linear-gradient(90deg, rgba(148, 163, 184, 0.25), rgba(148, 163, 184, 0.02)); }}
-  .btn {{ background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; text-decoration: none; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12.5px; transition: opacity 0.15s; }}
-  .btn:hover {{ opacity: 0.9; }}
-  .btn.dark {{ background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.22); }}
-  .btn.dark.active {{ background: #0284c7; border-color: #38bdf8; color: #fff; }}
-  .health {{ padding: 10px 16px; border-radius: 10px; font-size: 12.5px; margin-bottom: 14px; }}
-  .health.ok {{ background: rgba(11, 34, 24, 0.78); border: 1px solid rgba(21, 128, 61, 0.6); color: #bbf7d0; }}
-  .health.warn {{ background: rgba(37, 20, 25, 0.78); border: 1px solid rgba(185, 28, 28, 0.6); color: #fecaca; }}
-  .card {{
-    background: linear-gradient(180deg, rgba(17, 26, 46, 0.92) 0%, rgba(13, 20, 36, 0.95) 100%);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 16px;
-    padding: 20px 24px;
-    margin-bottom: 16px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  .part-title {{ font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.015em; white-space: nowrap; }}
+  .part-line {{ flex: 1; height: 1px; background: var(--border); }}
+  .btn {{
+    background: var(--text);
+    color: #09090b;
+    text-decoration: none;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+    transition: opacity 0.15s;
   }}
-  .card-hdr {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }}
-  .card h2 {{ margin: 0; font-size: 16.5px; font-weight: 800; color: #f1f5f9; letter-spacing: -0.2px; }}
-  .help-toggle {{ margin: 6px 0 12px 0; }}
+  .btn:hover {{ opacity: 0.88; }}
+  .btn.dark {{
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }}
+  .btn.dark:hover {{ background: var(--surface-hover); }}
+  .btn.dark.active {{
+    background: var(--text);
+    border-color: var(--text);
+    color: #09090b;
+  }}
+  .health {{ padding: 11px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 18px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); }}
+  .health.ok {{ border-color: rgba(34, 197, 94, 0.28); color: #bbf7d0; }}
+  .health.warn {{ border-color: rgba(245, 158, 11, 0.3); color: #fde68a; }}
+  .card {{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 16px;
+  }}
+  .card-hdr {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }}
+  .card h2 {{ margin: 0; font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }}
+  .help-toggle {{ margin: 8px 0 16px 0; }}
   .help-toggle summary {{
     list-style: none;
     display: inline-flex;
@@ -561,127 +604,146 @@ def build_command_center() -> Path:
     gap: 5px;
     cursor: pointer;
     font-size: 12px;
-    font-weight: 600;
-    color: #94a3b8;
-    background: rgba(30, 41, 59, 0.7);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    font-weight: 500;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 6px;
     user-select: none;
-    transition: all 0.15s;
+    transition: border-color 0.15s, color 0.15s;
   }}
   .help-toggle summary::-webkit-details-marker {{ display: none; }}
-  .help-toggle summary:hover {{ color: #e2e8f0; border-color: rgba(56, 189, 248, 0.5); }}
-  .help-toggle[open] summary {{ color: #38bdf8; border-color: rgba(56, 189, 248, 0.5); background: rgba(14, 165, 233, 0.12); }}
-  .help-toggle .explain {{ margin: 8px 0 0 0; }}
-  .mini-help {{ margin-top: 6px; }}
+  .help-toggle summary:hover {{ color: var(--text); border-color: var(--border-strong); }}
+  .help-toggle[open] summary {{ color: var(--text); border-color: var(--border-strong); }}
+  .help-toggle .explain {{ margin: 10px 0 0 0; }}
+  .mini-help {{ margin-top: 8px; }}
   .mini-help summary {{
     list-style: none;
     display: inline-block;
     cursor: pointer;
-    font-size: 11px;
-    font-weight: 600;
-    color: #7dd3fc;
-    background: rgba(14, 165, 233, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    padding: 2px 8px;
-    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-2);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 6px;
     user-select: none;
   }}
+  .mini-help summary:hover {{ color: var(--text); border-color: var(--border-strong); }}
   .mini-help summary::-webkit-details-marker {{ display: none; }}
   .mini-help-body {{
-    margin-top: 6px;
-    padding: 8px 9px;
+    margin-top: 8px;
+    padding: 10px 12px;
     border-radius: 8px;
-    background: rgba(7, 11, 20, 0.78);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    font-size: 11.8px;
-    color: #cbd5e1;
-    line-height: 1.5;
+    background: #0d0d10;
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.55;
   }}
   .explain {{
-    background: rgba(15, 29, 56, 0.8);
-    border-left: 3px solid rgba(56, 189, 248, 0.7);
-    padding: 9px 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 11px 14px;
     border-radius: 8px;
-    font-size: 12.8px;
-    color: #cbd5e1;
+    font-size: 13px;
+    color: var(--text-2);
     margin: 10px 0 14px 0;
+    line-height: 1.6;
   }}
+  .explain b {{ color: var(--text); }}
   .mobile-dock {{ display: none; }}
-  .swipe-hint {{ display: none; font-size: 11.5px; color: #64748b; text-align: right; margin-bottom: 4px; }}
+  .swipe-hint {{ display: none; font-size: 12px; color: var(--text-3); text-align: right; margin-bottom: 6px; }}
   .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }}
   .grid3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }}
   .subcard {{
-    background: rgba(22, 33, 56, 0.72);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 12px;
-    padding: 14px 15px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 16px;
   }}
-  .clickable {{ cursor: pointer; transition: transform 0.15s, border-color 0.15s, background 0.15s; }}
-  .clickable:hover {{ transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.7); background: rgba(26, 40, 68, 0.9); }}
-  .badge-sm {{ display: inline-block; color: #fff; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; margin-bottom: 8px; }}
-  .kv {{ font-size: 13px; margin-bottom: 2px; }}
-  .muted {{ color: #94a3b8; font-size: 12px; }}
-  .pill {{ display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.15); color: #e2e8f0; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-  th, td {{ padding: 10px 9px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); text-align: left; }}
-  th {{ color: #94a3b8; font-weight: 600; font-size: 12px; }}
-  tr.w-row:hover {{ background: rgba(56, 189, 248, 0.06); }}
+  .clickable {{ cursor: pointer; transition: border-color 0.15s, background 0.15s; }}
+  .clickable:hover {{ border-color: var(--border-strong); background: var(--surface-hover); }}
+  .badge-sm {{ display: inline-block; color: #fff; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600; margin-bottom: 8px; }}
+  .kv {{ font-size: 13.5px; margin-bottom: 3px; color: var(--text); }}
+  .muted {{ color: var(--text-2); font-size: 12.5px; }}
+  .pill {{
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }}
+  .pill b {{ color: var(--text); }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 13.5px; }}
+  th, td {{ padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; }}
+  th {{ color: var(--text-3); font-weight: 500; font-size: 12px; }}
+  tr.w-row:hover {{ background: rgba(255, 255, 255, 0.03); }}
   .calc-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }}
-  .calc-grid label {{ display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; }}
-  .calc-grid input, .calc-grid select {{ width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.25); background: #070b14; color: #fff; font-size: 14px; }}
+  .calc-grid label {{ display: block; font-size: 12.5px; color: var(--text-2); margin-bottom: 6px; }}
+  .calc-grid input, .calc-grid select {{
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }}
   .wrow {{ display: grid; grid-template-columns: 160px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }}
-  .wtrack {{ background: rgba(30, 41, 59, 0.9); height: 10px; border-radius: 999px; overflow: hidden; }}
-  .wfill {{ background: linear-gradient(90deg, #0284c7, #38bdf8); height: 100%; border-radius: 999px; }}
-  .wpct {{ text-align: right; font-weight: bold; }}
-  .pgrid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 11px; }}
-  .src-tag {{ margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(148, 163, 184, 0.18); font-size: 10.5px; color: #94a3b8; line-height: 1.4; }}
+  .wtrack {{ background: rgba(255, 255, 255, 0.08); height: 7px; border-radius: 999px; overflow: hidden; }}
+  .wfill {{ background: var(--text); height: 100%; border-radius: 999px; }}
+  .wpct {{ text-align: right; font-weight: 600; }}
+  .pgrid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }}
+  .src-tag {{ margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-3); line-height: 1.45; }}
   .src-tag.warn {{ color: #fca5a5; }}
-  .sec-src {{ font-size: 11.5px; color: #94a3b8; margin-top: 12px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.15); }}
+  .sec-src {{ font-size: 11.5px; color: var(--text-3); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }}
   .tbl-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
   .tbl-wrap table {{ min-width: 520px; }}
-  #chartContainer {{ width: 100%; height: 370px; border-radius: 12px; overflow: hidden; background: #070b14; border: 1px solid rgba(148, 163, 184, 0.15); }}
+  #chartContainer {{ width: 100%; height: 370px; border-radius: 10px; overflow: hidden; background: #09090b; border: 1px solid var(--border); }}
   @media (max-width: 960px) {{ .grid2, .grid3, .calc-grid {{ grid-template-columns: 1fr; }} }}
   @media (max-width: 768px) {{
-    body {{ font-size: 15px; line-height: 1.55; }}
-    .topbar {{ padding: 9px 14px; gap: 6px; }}
-    .brand {{ font-size: 15.5px; flex: 1; }}
-    .brand span {{ display: block; margin-left: 0; margin-top: 2px; font-size: 11.5px; }}
+    body {{ font-size: 15px; line-height: 1.6; }}
+    .topbar {{ padding: 10px 16px; gap: 6px; }}
+    .brand {{ font-size: 15px; flex: 1; gap: 5px; }}
+    .brand span#liveSyncMeta {{ display: block; width: 100%; font-size: 11.5px; }}
     .nav-pills .nav-pill {{ display: none; }}
+    .nav-pills #liveRefreshBtn {{ display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }}
     .topbar .btn {{ white-space: nowrap; font-size: 12px; padding: 6px 10px; min-height: 32px; }}
-    .tape {{ padding: 7px 14px; font-size: 13px; gap: 14px; }}
-    .wrap {{ margin: 12px auto 0 auto; padding: 0 12px 92px 12px; }}
-    .part-hdr {{ margin: 20px 0 10px 0; scroll-margin-top: 72px; }}
-    .part-badge {{ font-size: 11px; padding: 3px 9px; }}
-    .part-title {{ font-size: 14px; }}
-    .card {{ padding: 15px 14px; border-radius: 15px; margin-bottom: 13px; }}
-    .card h2 {{ font-size: 16.8px; line-height: 1.35; }}
-    .help-toggle {{ margin: 6px 0 10px 0; }}
+    .tape {{ padding: 8px 16px; font-size: 13px; gap: 16px; }}
+    .wrap {{ margin: 14px auto 0 auto; padding: 0 14px 96px 14px; }}
+    .part-hdr {{ margin: 26px 0 12px 0; scroll-margin-top: 76px; }}
+    .part-title {{ font-size: 14.5px; }}
+    .card {{ padding: 18px 16px; border-radius: 14px; margin-bottom: 14px; }}
+    .card h2 {{ font-size: 17px; line-height: 1.35; }}
     .help-toggle summary {{ font-size: 12.5px; padding: 5px 11px; }}
-    .explain {{ font-size: 13.5px; padding: 10px 12px; line-height: 1.55; }}
-    .subcard {{ padding: 13px 12px; }}
-    .kv {{ font-size: 13.8px; }}
-    .muted {{ font-size: 12.5px; }}
+    .explain {{ font-size: 13.8px; padding: 11px 13px; }}
+    .subcard {{ padding: 14px 14px; }}
+    .kv {{ font-size: 14px; }}
+    .muted {{ font-size: 13px; }}
     .pill {{ font-size: 12.5px; padding: 5px 10px; }}
     .badge-sm {{ font-size: 12px; padding: 4px 9px; }}
-    .pgrid {{ grid-template-columns: 1fr 1fr; gap: 9px; }}
+    .pgrid {{ grid-template-columns: 1fr 1fr; gap: 10px; }}
     .src-tag {{ font-size: 11px; }}
-    .sec-src {{ font-size: 11.8px; line-height: 1.45; }}
+    .sec-src {{ font-size: 11.8px; }}
     .swipe-hint {{ display: block; }}
     .tbl-wrap th:first-child, .tbl-wrap td:first-child {{
       position: sticky;
       left: 0;
-      background: #10192d;
+      background: #121215;
       z-index: 2;
-      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.35);
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.45);
     }}
     table {{ font-size: 13.5px; }}
     th {{ font-size: 12px; white-space: nowrap; }}
-    td {{ padding: 10px 8px; }}
-    .btn, .btn.dark {{ min-height: 38px; font-size: 13px; padding: 7px 12px; }}
+    td {{ padding: 11px 8px; }}
+    .btn, .btn.dark {{ min-height: 38px; font-size: 13.5px; padding: 7px 13px; }}
     input, select {{ font-size: 16px !important; min-height: 44px; }}
-    #chartContainer {{ height: 280px; }}
+    #chartContainer {{ height: 285px; }}
     .mobile-dock {{
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -690,11 +752,11 @@ def build_command_center() -> Path:
       left: 0;
       right: 0;
       z-index: 50;
-      background: rgba(9, 14, 28, 0.95);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) 4px;
+      background: rgba(12, 12, 15, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 7px 4px calc(7px + env(safe-area-inset-bottom, 0px)) 4px;
     }}
     .dock-item {{
       display: flex;
@@ -703,28 +765,28 @@ def build_command_center() -> Path:
       justify-content: center;
       gap: 2px;
       text-decoration: none;
-      color: #cbd5e1;
+      color: var(--text-2);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       padding: 4px 2px;
       border-radius: 8px;
     }}
-    .dock-item span.ico {{ font-size: 18px; line-height: 1.1; }}
-    .dock-item:active {{ background: rgba(56, 189, 248, 0.15); color: #38bdf8; }}
+    .dock-item span.ico {{ font-size: 17px; line-height: 1.15; }}
+    .dock-item:active {{ background: rgba(255, 255, 255, 0.08); color: var(--text); }}
   }}
 </style>
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">⚡ MACRO QUANT TERMINAL <span style="background:rgba(14,165,233,0.22);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;">v1.2</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.3</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
-      <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:#7dd3fc;border-color:rgba(56,189,248,0.4);" onclick="refreshLiveMacroAndPoly(true)">🔄 실시간 갱신</button>
-      <a class="nav-pill" href="#part1">① 결론</a>
-      <a class="nav-pill" href="#part2">③ 거시·도박사</a>
-      <a class="nav-pill" href="#part3">⑤ 차트·관심종목</a>
-      <a class="nav-pill" href="#part4">⑦ AI 검증·역사</a>
-      <a class="nav-pill" href="#part5">⑪ 계좌 계산기</a>
-      <a class="btn" href="40yr_strategy_battle.html" target="_blank">🎬 40년 배틀 아레나</a>
+      <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">🔄 실시간 갱신</button>
+      <a class="nav-pill" href="#part1">결론</a>
+      <a class="nav-pill" href="#part2">거시·도박사</a>
+      <a class="nav-pill" href="#part3">차트·관심종목</a>
+      <a class="nav-pill" href="#part4">AI 검증·역사</a>
+      <a class="nav-pill" href="#part5">계좌 계산기</a>
+      <a class="btn" href="40yr_strategy_battle.html" target="_blank">40년 배틀 아레나</a>
     </div>
   </div>
   <div class="tape" id="macroTape">{tape_html}</div>
@@ -752,7 +814,7 @@ def build_command_center() -> Path:
         <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts} &nbsp;|&nbsp; 기준일: {brief['us_market_close_date']}</div>
       </div>
 
-      <div class="card" style="margin-bottom:0; border-left: 4px solid #38bdf8;">
+      <div class="card" style="margin-bottom:0;">
         <h2>🧭 ② 실력 1등 에이스 한줄 판정 & 방향성 확률</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div>
         {ace_box_html}
@@ -814,7 +876,7 @@ def build_command_center() -> Path:
       <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉 OHLCV + 실시간 fast_info &nbsp;|&nbsp; 🕒 수집시각: {gen_ts}</div>
     </div>
 
-    <div class="card" style="border-left: 4px solid #a855f7;">
+    <div class="card">
       <div class="card-hdr">
         <h2>⭐ ⑥ 내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -827,7 +889,7 @@ def build_command_center() -> Path:
         <input id="customTicker" type="text" placeholder="추가할 티커 또는 한글 종목명 (예: NVDA, TSLA, 삼성전자, 하이닉스, 005930)"
                style="flex:1;min-width:260px;padding:9px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#070b14;color:#fff;font-size:14px;"
                onkeydown="if(event.key==='Enter') addToWatchlist()">
-        <button class="btn" style="background:linear-gradient(135deg,#9333ea,#7e22ce);" onclick="addToWatchlist()">+ 와치리스트 추가</button>
+        <button class="btn" onclick="addToWatchlist()">+ 와치리스트 추가</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
         <span class="muted">빠른 추가:</span>
@@ -869,7 +931,7 @@ def build_command_center() -> Path:
       <span class="part-title">AI 심층 검증 & 역사적 근거 — 믿을 만한가?</span>
       <span class="part-line"></span>
     </div>
-    <div class="card" style="border-left: 4px solid #0ea5e9;">
+    <div class="card">
       <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 주간 진화 (v1.1)</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div>
       {league_table_html}
@@ -915,7 +977,7 @@ def build_command_center() -> Path:
       <span class="part-title">내 계좌 실전 실행 — 얼마를 사고팔까?</span>
       <span class="part-line"></span>
     </div>
-    <div class="card" style="border-left: 4px solid #10b981;">
+    <div class="card">
       <h2>💰 ⑪ 내 계좌 맞춤 리밸런싱 & 대기현금 행동 계산기</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
       <div class="calc-grid">
@@ -1083,11 +1145,11 @@ function initChart() {{
   chart = LightweightCharts.createChart(container, {{
     width: container.clientWidth,
     height: 360,
-    layout: {{ background: {{ color: '#070b14' }}, textColor: '#94a3b8' }},
-    grid: {{ vertLines: {{ color: '#131c31' }}, horzLines: {{ color: '#131c31' }} }},
+    layout: {{ background: {{ color: '#09090b' }}, textColor: '#a1a1aa' }},
+    grid: {{ vertLines: {{ color: 'rgba(255,255,255,0.04)' }}, horzLines: {{ color: 'rgba(255,255,255,0.04)' }} }},
     crosshair: {{ mode: LightweightCharts.CrosshairMode.Normal }},
-    rightPriceScale: {{ borderColor: '#1e293b' }},
-    timeScale: {{ borderColor: '#1e293b' }},
+    rightPriceScale: {{ borderColor: 'rgba(255,255,255,0.08)' }},
+    timeScale: {{ borderColor: 'rgba(255,255,255,0.08)' }},
   }});
   candleSeries = chart.addCandlestickSeries({{
     upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444'
