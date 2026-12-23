@@ -328,6 +328,7 @@ def build_command_center() -> Path:
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>나만의 거시경제 퀀트 터미널 ({brief['us_market_close_date']})</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
@@ -458,8 +459,40 @@ def build_command_center() -> Path:
   .src-tag {{ margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(148, 163, 184, 0.18); font-size: 10.5px; color: #94a3b8; line-height: 1.4; }}
   .src-tag.warn {{ color: #fca5a5; }}
   .sec-src {{ font-size: 11.5px; color: #94a3b8; margin-top: 12px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.15); }}
+  .tbl-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+  .tbl-wrap table {{ min-width: 520px; }}
   #chartContainer {{ width: 100%; height: 370px; border-radius: 12px; overflow: hidden; background: #070b14; border: 1px solid rgba(148, 163, 184, 0.15); }}
   @media (max-width: 960px) {{ .grid2, .grid3, .calc-grid {{ grid-template-columns: 1fr; }} }}
+  @media (max-width: 768px) {{
+    body {{ font-size: 15px; line-height: 1.6; }}
+    .topbar {{ padding: 10px 14px; gap: 8px; }}
+    .brand {{ font-size: 16px; width: 100%; }}
+    .brand span {{ display: block; margin-left: 0; margin-top: 2px; font-size: 12px; }}
+    .nav-pills {{ width: 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }}
+    .nav-pill, .topbar .btn {{ white-space: nowrap; font-size: 13px; padding: 7px 12px; }}
+    .tape {{ padding: 8px 14px; font-size: 13.5px; gap: 16px; }}
+    .wrap {{ margin: 14px auto 44px auto; padding: 0 12px; }}
+    .part-hdr {{ margin: 22px 0 10px 0; scroll-margin-top: 108px; }}
+    .part-badge {{ font-size: 11.5px; padding: 4px 10px; }}
+    .part-title {{ font-size: 14.5px; }}
+    .card {{ padding: 16px 14px; border-radius: 14px; margin-bottom: 14px; }}
+    .card h2 {{ font-size: 17.5px; line-height: 1.35; }}
+    .explain {{ font-size: 14px; padding: 10px 12px; line-height: 1.55; }}
+    .subcard {{ padding: 14px 13px; }}
+    .kv {{ font-size: 14px; }}
+    .muted {{ font-size: 13px; }}
+    .pill {{ font-size: 13px; padding: 5px 10px; }}
+    .badge-sm {{ font-size: 12.5px; padding: 4px 9px; }}
+    .pgrid {{ grid-template-columns: 1fr 1fr; gap: 10px; }}
+    .src-tag {{ font-size: 11.5px; }}
+    .sec-src {{ font-size: 12.5px; line-height: 1.5; }}
+    table {{ font-size: 13.5px; }}
+    th {{ font-size: 12.5px; white-space: nowrap; }}
+    td {{ padding: 10px 8px; }}
+    .btn, .btn.dark {{ min-height: 38px; font-size: 13.5px; padding: 8px 13px; }}
+    input, select {{ font-size: 16px !important; min-height: 44px; }}
+    #chartContainer {{ height: 290px; }}
+  }}
 </style>
 </head>
 <body>
@@ -626,20 +659,20 @@ def build_command_center() -> Path:
       <div class="card" style="margin-bottom:0;">
         <h2>🤖 ⑧ 56개 글로벌 선물 AI — 파동 위치 (0~100점)</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 지금 가격이 앞으로 펼쳐질 파동에서 몇 점 자리인지 알려줍니다. <b>0~25점은 바닥권(싸다)</b>, 50점은 중간, <b>75~100점은 꼭대기(비싸다)</b>입니다.</div>
-        <table>
+        <div class="tbl-wrap"><table>
           <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
           {''.join(ml_rows)}
-        </table>
+        </table></div>
         <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
       </div>
 
       <div class="card" style="margin-bottom:0;">
         <h2>🕰️ ⑨ 66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
-        <table>
+        <div class="tbl-wrap"><table>
           <tr><th>#</th><th>역사 날짜</th><th>유사도</th><th>3달 뒤</th><th>6달 뒤</th><th>1년 뒤</th></tr>
           {''.join(twin_rows)}
-        </table>
+        </table></div>
         <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
       </div>
     </div>
@@ -647,10 +680,10 @@ def build_command_center() -> Path:
     <div class="card">
       <h2>🏆 ⑩ 40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
-      <table>
+      <div class="tbl-wrap"><table>
         <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
         {strat_rows}
-      </table>
+      </table></div>
       <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 {gen_ts}</div>
     </div>
 
