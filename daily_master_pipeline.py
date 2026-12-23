@@ -164,6 +164,24 @@ def run_master_pipeline():
     df_56, cov = collect_all_data()
     eng1 = run_engine1_56asset_ml(df_56, cov)
 
+    # 1B. Engine 4: Polymarket Live Macro Gambler Consensus + 9-Expert Daily Scoring League
+    polymarket_res = {"status": "FAILED", "source": "❌ 수집 실패", "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M KST"), "top_markets": []}
+    league_res = {"status": "FAILED"}
+    try:
+        from polymarket_collector import collect_polymarket_consensus
+        polymarket_res = collect_polymarket_consensus()
+        print(f"[POLYMARKET] status={polymarket_res.get('status')} | gambler_up={polymarket_res.get('gambler_up_prob_pct')}%", flush=True)
+    except Exception as exc:
+        print(f"[WARN] Polymarket collector failed: {exc}", flush=True)
+
+    try:
+        from expert_league import run_daily_expert_league
+        macro_feats_56 = build_macro_features(df_56)
+        league_res = run_daily_expert_league(df_56, macro_feats_56, build_target_features_and_labels, polymarket_res)
+        print(f"[EXPERT LEAGUE] Regime={league_res.get('today_regime')} | TopAce={league_res.get('top_ace', {}).get('name_kr')} | Ace5D={league_res.get('ace_verdict', {}).get('ace_5d_up_prob_pct')}%", flush=True)
+    except Exception as exc:
+        print(f"[WARN] Expert league failed: {exc}", flush=True)
+
     # 2. Engine 2: 66-Year Historical Macro AI & Top 7 Historical Twins
     w64 = collect_64yr_weekly_data()
     f64 = build_64yr_features(w64)
@@ -187,6 +205,8 @@ def run_master_pipeline():
         "engine1_56asset_ml": eng1,
         "engine2_66yr_historical_ai": eng2,
         "engine3_40yr_top_strategies": top_strats,
+        "engine4_polymarket": polymarket_res,
+        "engine5_expert_league": league_res,
     }
 
     out_json = STATE_DIR / "daily_briefing.json"

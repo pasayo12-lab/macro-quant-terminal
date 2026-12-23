@@ -61,6 +61,11 @@ def build_command_center() -> Path:
     eng3 = brief["engine3_40yr_top_strategies"]
     health = brief.get("data_health", {})
 
+    poly_path = STATE_DIR / "polymarket_pulse.json"
+    league_path = STATE_DIR / "expert_league.json"
+    eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
+    eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
+
     # Top Terminal Ticker Tape
     tape_items = []
     for k, v in eng1.get("macro_pulse", {}).items():
@@ -133,21 +138,125 @@ def build_command_center() -> Path:
                 f"<td><b>{p200['pred_pos_0_100']}점</b> <span class='muted'>(상승 {_dir_prob(p200['pred_pos_0_100'])}%)</span></td></tr>"
             )
 
-    # AI Self-Scoring Weights
-    w_show = weights.get("QQQ_20d", {})
-    expert_kr = {
-        "E1_MacroLinear": "선형 거시경제 모델",
-        "E2_LightGBM": "비선형 AI 트리(LightGBM)",
-        "E3_HMM_Regime": "경기 국면(HMM) 모델",
-        "E4_CapitulationOU": "공포 정점·평균회귀 모델",
-        "E5_DynamicFactorPCA": "동적 거시요인(PCA) 모델",
-    }
-    weight_bars = "".join(
-        f"<div class='wrow'><div>{expert_kr.get(ek, ek)}</div><div class='wtrack'><div class='wfill' style='width:{min(100, round(ev*100,1)*2.2)}%;'></div></div><div class='wpct'>{round(ev*100,1)}%</div></div>"
-        for ek, ev in w_show.items()
-    )
+    # AI Self-Scoring 9-Expert League Leaderboard + Fallback
     total_logged = int(len(pred_log)) if not pred_log.empty else 0
     total_scored = int(pred_log["scored"].sum()) if (not pred_log.empty and "scored" in pred_log.columns) else 0
+
+    league_ok = eng5_league.get("status") == "OK" and bool(eng5_league.get("leaderboard"))
+    if league_ok:
+        l_ace = eng5_league["top_ace"]
+        l_verd = eng5_league["ace_verdict"]
+        l_yest = eng5_league["yesterday_scorecard"]
+        l_reg = eng5_league.get("today_regime", "횡보장")
+        l_rows = []
+        for ex in eng5_league["leaderboard"]:
+            tag_bg = "#0284c7" if "실시간" in ex["tag"] else ("#7c3aed" if ex["tag"] == "신입" else "#334155")
+            hit1y = f"{ex['hit_5d_1y_pct']}%" if ex.get("hit_5d_1y_pct") is not None else "신규누적"
+            hitreg = f"{ex['hit_regime_pct']}%" if ex.get("hit_regime_pct") is not None else "-"
+            p5_txt = f"{ex['today_p5_up_pct']}%" if ex.get("today_p5_up_pct") is not None else "❌"
+            arr = ex.get("delta_1d_arrow", "-")
+            arr_clr = "#4ade80" if arr == "▲" else ("#f87171" if arr == "▼" else "#38bdf8")
+            bar_w = min(100, round(ex["weight_pct"] * 3.8, 1))
+            l_rows.append(
+                f"<tr>"
+                f"<td><b>#{ex['rank']}</b></td>"
+                f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>"
+                f"<div class='muted' style='font-size:11px;'>{ex['desc']}</div></td>"
+                f"<td><b>{hit1y}</b> <span class='muted'>({l_reg} {hitreg})</span></td>"
+                f"<td><b>{p5_txt}</b></td>"
+                f"<td style='color:{arr_clr};font-weight:bold;'>{arr}</td>"
+                f"<td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:{bar_w}%;'></div></div>"
+                f"<div style='font-size:11px;font-weight:bold;margin-top:2px;'>{ex['weight_pct']}%</div></td>"
+                f"</tr>"
+            )
+        league_table_html = f"""
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;">
+          <span class="pill">🏆 현재 1등 에이스: <b style="color:#4ade80;">{l_ace['name_kr']}</b> (1년 적중 {l_ace['hit_5d_1y_pct']}%)</span>
+          <span class="pill">🌦️ 오늘 장세: <b>{l_reg}</b></span>
+          <span class="pill">📝 어제({l_yest['date']}) 즉시 채점: <b>{l_yest['hits']}/{l_yest['total']}명 적중</b> (QQQ {l_yest['qqq_ret_pct']:+.2f}%)</span>
+          <span class="pill">📚 1년 워밍업: <b>{eng5_league.get('warmup_days_scored', 250)}거래일</b> + 만기로그 {total_logged}건</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <tr><th>순위</th><th>전문가 모델</th><th>1년 적중률 (현 장세)</th><th>오늘 5일 상승</th><th>어제</th><th>발언권</th></tr>
+            {''.join(l_rows)}
+          </table>
+        </div>
+        """
+        ace_box_html = f"""
+        <div class="subcard" style="margin-bottom:10px;border-left:4px solid {l_verd['color']};">
+          <div style="font-size:12px;color:#94a3b8;">🏆 실력 1등 에이스 필두 한줄 판정 (상위 에이스 가중 · 현재 장세: <b>{l_reg}</b>)</div>
+          <div style="font-size:15px;font-weight:bold;color:#fff;margin:4px 0;">{l_verd['one_line']}</div>
+          <div style="font-size:12.5px;color:#cbd5e1;">
+            내일(1일) 상승 <b>{l_verd['ace_1d_up_prob_pct']}%</b> · 5일 상승 <b style="color:#4ade80;">{l_verd['ace_5d_up_prob_pct']}%</b> ·
+            🎲 <b>도박사 켈리 공식 추천 대기현금 투입: {l_verd['tactical_cash_deploy_pct']}%</b>
+            <span class="muted">(우위 엣지 {l_verd['kelly_full_edge_pct']}%)</span>
+          </div>
+        </div>
+        """
+        league_src_html = f"📡 출처: {eng5_league.get('source', '9인 AI 리그')} &nbsp;|&nbsp; 🕒 {eng5_league.get('fetched_at', brief.get('generated_at_kst','')[:16]+' KST')}"
+    else:
+        w_show = weights.get("QQQ_20d", {})
+        expert_kr = {
+            "E1_MacroLinear": "선형 거시경제 모델",
+            "E2_LightGBM": "비선형 AI 트리(LightGBM)",
+            "E3_HMM_Regime": "경기 국면(HMM) 모델",
+            "E4_CapitulationOU": "공포 정점·평균회귀 모델",
+            "E5_DynamicFactorPCA": "동적 거시요인(PCA) 모델",
+        }
+        weight_bars = "".join(
+            f"<div class='wrow'><div>{expert_kr.get(ek, ek)}</div><div class='wtrack'><div class='wfill' style='width:{min(100, round(ev*100,1)*2.2)}%;'></div></div><div class='wpct'>{round(ev*100,1)}%</div></div>"
+            for ek, ev in w_show.items()
+        )
+        league_table_html = f"<div style='font-size:13px;margin-bottom:10px;color:#cbd5e1;'>누적 예측: <b>{total_logged}건</b> · 만기 채점 완료: <b>{total_scored}건</b></div>{weight_bars}"
+        ace_box_html = ""
+        league_src_html = f"📡 출처: 로컬 자가채점 DB (state/prediction_log.parquet) &nbsp;|&nbsp; 🕒 갱신시각: {brief.get('generated_at_kst','')[:16]} KST"
+
+    # Polymarket Live Gambler Consensus Card
+    poly_status = eng4_poly.get("status", "FAILED")
+    poly_src = eng4_poly.get("source", "❌ 수집 실패 (Polymarket API)")
+    poly_ts = eng4_poly.get("fetched_at", brief.get("generated_at_kst", "")[:16] + " KST")
+    if poly_status == "OK" and eng4_poly.get("top_markets"):
+        poly_prob = eng4_poly.get("gambler_up_prob_pct", 50.0)
+        poly_rscore = eng4_poly.get("risk_on_score_0_100", 50.0)
+        poly_clr = "#4ade80" if poly_prob >= 54.0 else ("#f87171" if poly_prob <= 46.0 else "#facc15")
+        poly_cards = []
+        for pm in eng4_poly["top_markets"]:
+            t_clr = "#4ade80" if pm["sentiment_tilt"] > 0.05 else ("#f87171" if pm["sentiment_tilt"] < -0.05 else "#cbd5e1")
+            vol_k = f"${pm['volume_24h_usd']/1000:,.0f}K"
+            poly_cards.append(f"""
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <span class="pill" style="font-size:11px;">{pm['category']}</span>
+                <span class="muted">24h {vol_k}</span>
+              </div>
+              <div style="font-size:13px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">{pm['title']}</div>
+              <div style="font-size:14px;font-weight:bold;color:{t_clr};margin-bottom:4px;">▶ {pm['lead_outcome']} ({pm['lead_prob_pct']}%)</div>
+              <div class="muted" style="font-size:11.5px;">{pm['interp_kr']}</div>
+            </div>
+            """)
+        polymarket_section_html = f"""
+        <div class="card" style="border-left: 6px solid #ec4899;">
+          <div class="card-hdr">
+            <h2>🎲 ⑦-B 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="pill">도박사 상승 우세 확률: <b style="color:{poly_clr};">{poly_prob}%</b></span>
+              <span class="pill">위험선호 지수: <b>{poly_rscore} / 100</b></span>
+            </div>
+          </div>
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> 말로만 예측하는 애널리스트가 아니라, <b>실제 현금을 걸고 베팅하는 글로벌 예측 시장(Polymarket)</b>의 연준 금리·지정학·신용·크립토 실시간 확률입니다. <b>{eng4_poly.get('summary_kr','')}</b></div>
+          <div class="grid3">{''.join(poly_cards)}</div>
+          <div class="sec-src">📡 출처: {poly_src} &nbsp;|&nbsp; 🕒 수집시각: {poly_ts}</div>
+        </div>
+        """
+    else:
+        polymarket_section_html = f"""
+        <div class="card" style="border-left: 6px solid #b91c1c;">
+          <h2>🎲 ⑦-B 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
+          <div style="color:#fca5a5;font-size:14px;font-weight:bold;margin:8px 0;">❌ 폴리마켓 API 수집 실패 — 이번 회차 도박사 지표는 제외되었습니다.</div>
+          <div class="sec-src" style="color:#fca5a5;">📡 출처: {poly_src} &nbsp;|&nbsp; 🕒 시도 시각: {poly_ts}</div>
+        </div>
+        """
 
     # Macro Pulse Cards (with exact source, fetch time & explicit FAILED notice!)
     pulse_help = {
@@ -296,11 +405,12 @@ def build_command_center() -> Path:
       </div>
 
       <div class="card" style="margin-bottom:0; border-left: 6px solid #38bdf8;">
-        <h2>🧭 ② AI 방향성 확률 요약 (상승 vs 하락 %)</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 56개 글로벌 선물과 66년 역사를 합산한 상승 확률입니다. <b>55% 이상이면 상승 우세</b>, 50% 근처면 팽팽한 숨 고르기입니다.</div>
+        <h2>🧭 ② AI 방향성 확률 요약 & 실력 1등 에이스 한줄 판정</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div>
+        {ace_box_html}
         <div class="grid2" style="margin-bottom:10px; gap:10px;">
           <div class="subcard">
-            <div class="muted">단기 (향후 5일 ~ 20일 · QQQ)</div>
+            <div class="muted">중단기 파동 (5일 ~ 20일 · QQQ)</div>
             <div style="font-size:17px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{qqq_20_up}%</span> vs 조정 <span style="color:#f87171;">{round(100-qqq_20_up,1)}%</span></div>
             <div class="muted">5일 {qqq_5_up}% · 반도체(SOXX) {soxx_20_up}%</div>
           </div>
@@ -310,8 +420,7 @@ def build_command_center() -> Path:
             <div class="muted">QQQ 200일 {qqq_200_up}% · 예상 +{eng2['ai_expected_6m_ret_pct']}%</div>
           </div>
         </div>
-        <div style="font-size:13.5px;color:#e2e8f0;">💡 <b>한 줄 정리:</b> 중장기는 상승 쪽이지만 단기 출렁임({vol20_pct}%)이 커서, <b>기본 바벨은 유지·대기현금은 관망</b>이 정석입니다.</div>
-        <div class="sec-src">📡 출처: 56개 선물 ML (Yahoo) + 66년 거시 AI (Yahoo+FRED 캐시) &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
+        <div class="sec-src">📡 출처: 9인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
       </div>
     </div>
 
@@ -371,20 +480,21 @@ def build_command_center() -> Path:
       </div>
 
       <div class="card" style="margin-bottom:0;">
-        <h2>📈 ⑥ AI 자가 채점 성적표 & 5인 전문가 신뢰도</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 성격이 다른 AI 전문가 5명이 매일 예측을 남기고, 5일·20일·200일 뒤 실제 결과로 채점받아 <b>잘 맞히는 전문가 막대가 점점 길어집니다.</b></div>
-        <div style="font-size:13px;margin-bottom:10px;color:#cbd5e1;">누적 예측: <b>{total_logged}건</b> · 만기 채점 완료: <b>{total_scored}건</b> · 오늘 신규 채점: <b>{eng1.get('scored_matured_today',0)}건</b></div>
-        {weight_bars}
-        <div class="sec-src">📡 출처: 로컬 자가채점 DB (state/prediction_log.parquet) &nbsp;|&nbsp; 🕒 갱신시각: {gen_ts}</div>
+        <h2>📈 ⑥ 9인 AI 전문가 리그 — 매일 자가 채점 & 장세별 오답노트</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해, <b>1등 에이스에게 맨 위 한줄 판정 발언권을 몰아줍니다.</b></div>
+        {league_table_html}
+        <div class="sec-src">{league_src_html}</div>
       </div>
     </div>
 
-    <!-- SECTION 5: 56-ASSET MACRO PULSE -->
+    <!-- SECTION 5: 56-ASSET MACRO PULSE + POLYMARKET GAMBLER CONSENSUS -->
     <div class="card">
       <h2>🌍 ⑦ 글로벌 거시경제 힘겨루기 (원자재 · 금리 · 달러 · 공포지수)</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다. 각 카드 하단에 실제 출처와 수집시각이 표기됩니다.</div>
       <div class="pgrid">{''.join(pulse_cards)}</div>
     </div>
+
+    {polymarket_section_html}
 
     <!-- SECTION 6: 66-YEAR HISTORICAL TWINS + 40-YEAR TOP 6 -->
     <div class="grid2">

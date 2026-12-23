@@ -1,5 +1,5 @@
 {
-  "generated_at_kst": "2026-12-23 14:08:54",
+  "generated_at_kst": "2026-12-23 14:43:25",
   "us_market_close_date": "2026-12-22",
   "data_health": {
     "status": "PARTIAL_FALLBACK",
@@ -38,19 +38,19 @@
     "predictions": {
       "SPY": {
         "5D": {
-          "pred_pos_0_100": 46.1,
-          "low_zone_prob_pct": 41.1,
+          "pred_pos_0_100": 46.2,
+          "low_zone_prob_pct": 41.0,
           "high_zone_warn_pct": 29.6
         },
         "20D": {
           "pred_pos_0_100": 42.4,
-          "low_zone_prob_pct": 39.7,
-          "high_zone_warn_pct": 25.2
+          "low_zone_prob_pct": 39.6,
+          "high_zone_warn_pct": 25.3
         },
         "200D": {
-          "pred_pos_0_100": 38.0,
+          "pred_pos_0_100": 38.1,
           "low_zone_prob_pct": 39.4,
-          "high_zone_warn_pct": 27.5
+          "high_zone_warn_pct": 27.6
         }
       },
       "QQQ": {
@@ -60,31 +60,31 @@
           "high_zone_warn_pct": 32.8
         },
         "20D": {
-          "pred_pos_0_100": 45.7,
-          "low_zone_prob_pct": 37.6,
+          "pred_pos_0_100": 45.8,
+          "low_zone_prob_pct": 37.5,
           "high_zone_warn_pct": 29.2
         },
         "200D": {
-          "pred_pos_0_100": 39.4,
-          "low_zone_prob_pct": 38.1,
-          "high_zone_warn_pct": 26.1
+          "pred_pos_0_100": 39.5,
+          "low_zone_prob_pct": 38.0,
+          "high_zone_warn_pct": 26.2
         }
       },
       "SOXX": {
         "5D": {
-          "pred_pos_0_100": 48.2,
+          "pred_pos_0_100": 48.3,
           "low_zone_prob_pct": 35.6,
-          "high_zone_warn_pct": 33.9
+          "high_zone_warn_pct": 34.0
         },
         "20D": {
           "pred_pos_0_100": 49.2,
           "low_zone_prob_pct": 31.6,
-          "high_zone_warn_pct": 28.1
+          "high_zone_warn_pct": 28.2
         },
         "200D": {
           "pred_pos_0_100": 45.6,
           "low_zone_prob_pct": 37.5,
-          "high_zone_warn_pct": 28.4
+          "high_zone_warn_pct": 28.6
         }
       }
     },
@@ -92,37 +92,58 @@
       "VIX 공포지수": {
         "now": 17.35,
         "chg_5d_pct": -31.69,
-        "chg_20d_pct": -34.82
+        "chg_20d_pct": -34.82,
+        "source": "Yahoo Finance (^VIX)",
+        "fetched_at": "2026-12-23 14:42 KST",
+        "status": "OK"
       },
       "하이일드 신용스프레드": {
         "now": 3.49,
         "chg_5d_pct": -0.06,
-        "chg_20d_pct": -0.14
+        "chg_20d_pct": -0.14,
+        "source": "❌ FRED 실패 → Yahoo (IEF/HYG 대체)",
+        "fetched_at": "2026-12-23 14:42 KST",
+        "status": "FALLBACK"
       },
       "달러 인덱스": {
-        "now": 106.32,
-        "chg_5d_pct": 0.57,
-        "chg_20d_pct": 1.92
+        "now": 106.28,
+        "chg_5d_pct": 0.53,
+        "chg_20d_pct": 1.88,
+        "source": "Yahoo Finance (DX-Y.NYB)",
+        "fetched_at": "2026-12-23 14:42 KST",
+        "status": "OK"
       },
       "미국 10년물 금리": {
         "now": 5.01,
         "chg_5d_pct": 0.17,
-        "chg_20d_pct": 0.09
+        "chg_20d_pct": 0.09,
+        "source": "❌ FRED 실패 → Yahoo (^TNX 대체)",
+        "fetched_at": "2026-12-23 14:42 KST",
+        "status": "FALLBACK"
       },
       "구리 선물": {
-        "now": 5.44,
-        "chg_5d_pct": 3.73,
-        "chg_20d_pct": -3.34
+        "now": 5.43,
+        "chg_5d_pct": 3.63,
+        "chg_20d_pct": -3.43,
+        "source": "Yahoo Finance (HG=F)",
+        "fetched_at": "2026-12-23 14:42 KST",
+        "status": "OK"
       },
       "WTI 원유": {
-        "now": 83.82,
-        "chg_5d_pct": 10.17,
-        "chg_20d_pct": 4.55
+        "now": 83.72,
+        "chg_5d_pct": 10.04,
+        "chg_20d_pct": 4.43,
+        "source": "Yahoo Finance (CL=F)",
+        "fetched_at": "2026-12-23 14:42 KST",
+        "status": "OK"
       },
       "금 선물": {
-        "now": 3598.5,
-        "chg_5d_pct": -3.73,
-        "chg_20d_pct": -1.45
+        "now": 3602.8,
+        "chg_5d_pct": -3.62,
+        "chg_20d_pct": -1.33,
+        "source": "Yahoo Finance (GC=F)",
+        "fetched_at": "2026-12-23 14:42 KST",
+        "status": "OK"
       }
     },
     "scored_matured_today": 0,
@@ -251,5 +272,302 @@
       "eff_score": 0.407,
       "today_signal": "비중 리밸런싱 유지"
     }
-  ]
+  ],
+  "engine4_polymarket": {
+    "status": "OK",
+    "source": "Polymarket Gamma API (실시간 베팅 오즈)",
+    "fetched_at": "2026-12-23 14:42 KST",
+    "errors": [],
+    "total_scanned_events": 26,
+    "gambler_up_prob_pct": 45.0,
+    "risk_on_score_0_100": 40.3,
+    "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 45.0%)로 쏠려 있습니다.",
+    "top_markets": [
+      {
+        "category": "크립토 위험선호",
+        "title": "What price will Bitcoin hit in 2026?",
+        "lead_outcome": "↓ 40,000",
+        "lead_prob_pct": 14.4,
+        "volume_24h_usd": 953666.0,
+        "sentiment_tilt": -0.15,
+        "interp_kr": "크립토 위험자산 심리 반영",
+        "slug": "what-price-will-bitcoin-hit-before-2027"
+      },
+      {
+        "category": "금융/AI",
+        "title": "Which AI companies default before 2028?",
+        "lead_outcome": "Nscale",
+        "lead_prob_pct": 28.5,
+        "volume_24h_usd": 678643.0,
+        "sentiment_tilt": 0.2,
+        "interp_kr": "신용 리스크 제한적",
+        "slug": "which-ai-companies-default-before-2028"
+      },
+      {
+        "category": "연준/금리",
+        "title": "Fed Decision in January?",
+        "lead_outcome": "25 bps increase",
+        "lead_prob_pct": 84.5,
+        "volume_24h_usd": 403470.0,
+        "sentiment_tilt": -0.591,
+        "interp_kr": "금리 인상 경계 (주식 부담)",
+        "slug": "fed-decision-in-january-20260729233815502"
+      },
+      {
+        "category": "거시/지정학",
+        "title": "Largest Company end of December 2026?",
+        "lead_outcome": "Apple",
+        "lead_prob_pct": 98.9,
+        "volume_24h_usd": 57189.0,
+        "sentiment_tilt": 0.0,
+        "interp_kr": "거시 이벤트 실시간 모니터링",
+        "slug": "largest-company-end-of-december-2026"
+      },
+      {
+        "category": "거시/지정학",
+        "title": "Strait of Hormuz traffic returns to normal by December 31?",
+        "lead_outcome": "No (미달성)",
+        "lead_prob_pct": 99.7,
+        "volume_24h_usd": 54182.0,
+        "sentiment_tilt": -0.349,
+        "interp_kr": "지정학 긴장 지속 (유가 경계)",
+        "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
+      },
+      {
+        "category": "연준/금리",
+        "title": "How many Fed rate cuts in 2026?",
+        "lead_outcome": "0 (0 bps)",
+        "lead_prob_pct": 99.8,
+        "volume_24h_usd": 44299.0,
+        "sentiment_tilt": 0.0,
+        "interp_kr": "연준 금리 경로 탐색 중",
+        "slug": "how-many-fed-rate-cuts-in-2026"
+      }
+    ]
+  },
+  "engine5_expert_league": {
+    "status": "OK",
+    "source": "9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)",
+    "fetched_at": "2026-12-23 14:42 KST",
+    "as_of_date": "2026-12-22",
+    "today_regime": "하락장",
+    "warmup_days_scored": 250,
+    "top_ace": {
+      "id": "E8_VixVolReversal",
+      "name_kr": "VIX 공포·변동성 반등",
+      "hit_5d_1y_pct": 50.0,
+      "hit_regime_pct": 52.8,
+      "brier_skill_5d": -1.27,
+      "weight_pct": 19.7
+    },
+    "ace_verdict": {
+      "one_line": "🟡 중립 탐색 (향후 5일 상승 확률 51.7%) — 확실한 우위 없음, 현금 지키며 대기",
+      "color": "#eab308",
+      "ace_1d_up_prob_pct": 52.1,
+      "ace_5d_up_prob_pct": 51.7,
+      "top3_5d_up_prob_pct": 51.9,
+      "kelly_full_edge_pct": 9.7,
+      "kelly_quarter_total_pct": 2.4,
+      "tactical_cash_deploy_pct": 15
+    },
+    "yesterday_scorecard": {
+      "date": "2026-12-21",
+      "qqq_ret_pct": -1.3,
+      "spy_ret_pct": -0.38,
+      "soxx_ret_pct": -4.68,
+      "hits": 2,
+      "total": 8
+    },
+    "leaderboard": [
+      {
+        "id": "E8_VixVolReversal",
+        "name_kr": "VIX 공포·변동성 반등",
+        "tag": "신입",
+        "desc": "VIX 꺾임과 20일 변동성 구간별 반등 확률",
+        "scored_days": 250,
+        "hit_5d_1y_pct": 50.0,
+        "hit_5d_30d_pct": 46.7,
+        "hit_1d_1y_pct": 52.4,
+        "hit_regime_pct": 52.8,
+        "regime_samples": 53,
+        "brier_skill_5d": -1.27,
+        "comp_score": 0.12,
+        "today_p1_up_pct": 51.8,
+        "today_p5_up_pct": 51.7,
+        "yesterday_p1_up_pct": 47.2,
+        "yesterday_correct": true,
+        "delta_1d_arrow": "▲",
+        "weight_pct": 19.7,
+        "rank": 1
+      },
+      {
+        "id": "E2_LightGBM",
+        "name_kr": "비선형 AI 트리 (LightGBM)",
+        "tag": "기존",
+        "desc": "복잡한 지표 조합 패턴을 학습해 방향 계산",
+        "scored_days": 250,
+        "hit_5d_1y_pct": 46.0,
+        "hit_5d_30d_pct": 56.7,
+        "hit_1d_1y_pct": 51.2,
+        "hit_regime_pct": 52.8,
+        "regime_samples": 53,
+        "brier_skill_5d": -3.43,
+        "comp_score": -1.53,
+        "today_p1_up_pct": 54.5,
+        "today_p5_up_pct": 47.9,
+        "yesterday_p1_up_pct": 51.9,
+        "yesterday_correct": false,
+        "delta_1d_arrow": "▼",
+        "weight_pct": 17.3,
+        "rank": 2
+      },
+      {
+        "id": "E6_VolumeMomentum",
+        "name_kr": "거래량·추세 모멘텀",
+        "tag": "신입",
+        "desc": "이평선 이격·추세 기울기·RSI 모멘텀 확률",
+        "scored_days": 250,
+        "hit_5d_1y_pct": 49.2,
+        "hit_5d_30d_pct": 40.0,
+        "hit_1d_1y_pct": 52.0,
+        "hit_regime_pct": 43.4,
+        "regime_samples": 53,
+        "brier_skill_5d": -4.75,
+        "comp_score": -5.03,
+        "today_p1_up_pct": 52.9,
+        "today_p5_up_pct": 56.0,
+        "yesterday_p1_up_pct": 51.4,
+        "yesterday_correct": false,
+        "delta_1d_arrow": "▼",
+        "weight_pct": 13.1,
+        "rank": 3
+      },
+      {
+        "id": "E5_DynamicFactorPCA",
+        "name_kr": "동적 거시요인 (PCA) 모델",
+        "tag": "기존",
+        "desc": "10개 핵심 거시 축으로 압축해 방향 계산",
+        "scored_days": 250,
+        "hit_5d_1y_pct": 49.2,
+        "hit_5d_30d_pct": 40.0,
+        "hit_1d_1y_pct": 52.8,
+        "hit_regime_pct": 43.4,
+        "regime_samples": 53,
+        "brier_skill_5d": -5.62,
+        "comp_score": -5.05,
+        "today_p1_up_pct": 50.1,
+        "today_p5_up_pct": 49.8,
+        "yesterday_p1_up_pct": 50.2,
+        "yesterday_correct": false,
+        "delta_1d_arrow": "▼",
+        "weight_pct": 13.0,
+        "rank": 4
+      },
+      {
+        "id": "E3_HMM_Regime",
+        "name_kr": "경기 국면 (HMM) 모델",
+        "tag": "기존",
+        "desc": "성장·물가·공포 4개 경기 국면별 확률 계산",
+        "scored_days": 250,
+        "hit_5d_1y_pct": 49.2,
+        "hit_5d_30d_pct": 40.0,
+        "hit_1d_1y_pct": 53.5,
+        "hit_regime_pct": 43.4,
+        "regime_samples": 53,
+        "brier_skill_5d": -6.53,
+        "comp_score": -6.94,
+        "today_p1_up_pct": 53.2,
+        "today_p5_up_pct": 56.8,
+        "yesterday_p1_up_pct": 53.5,
+        "yesterday_correct": false,
+        "delta_1d_arrow": "▼",
+        "weight_pct": 11.2,
+        "rank": 5
+      },
+      {
+        "id": "E9_PolymarketGambler",
+        "name_kr": "폴리마켓 도박사 컨센서스",
+        "tag": "신입·실시간",
+        "desc": "실제 현금이 걸린 연준·거시 베팅 오즈 확률",
+        "scored_days": 0,
+        "hit_5d_1y_pct": null,
+        "hit_5d_30d_pct": null,
+        "hit_1d_1y_pct": null,
+        "hit_regime_pct": null,
+        "regime_samples": 0,
+        "brier_skill_5d": null,
+        "comp_score": null,
+        "today_p1_up_pct": 45.0,
+        "today_p5_up_pct": 45.0,
+        "yesterday_p1_up_pct": null,
+        "yesterday_correct": null,
+        "delta_1d_arrow": "실시간",
+        "weight_pct": 10.0,
+        "rank": 6
+      },
+      {
+        "id": "E4_CapitulationOU",
+        "name_kr": "공포 평균회귀 모델",
+        "tag": "기존",
+        "desc": "과매도·신용경색 바닥 반등 확률 계산",
+        "scored_days": 250,
+        "hit_5d_1y_pct": 48.8,
+        "hit_5d_30d_pct": 40.0,
+        "hit_1d_1y_pct": 51.2,
+        "hit_regime_pct": 35.8,
+        "regime_samples": 53,
+        "brier_skill_5d": -2.57,
+        "comp_score": -9.47,
+        "today_p1_up_pct": 54.8,
+        "today_p5_up_pct": 57.8,
+        "yesterday_p1_up_pct": 54.1,
+        "yesterday_correct": false,
+        "delta_1d_arrow": "▼",
+        "weight_pct": 9.2,
+        "rank": 7
+      },
+      {
+        "id": "E7_CreditCopperLead",
+        "name_kr": "금리·신용·구리 선행",
+        "tag": "신입",
+        "desc": "10년물 금리·하이일드·구리/금 선행 신호 확률",
+        "scored_days": 250,
+        "hit_5d_1y_pct": 50.0,
+        "hit_5d_30d_pct": 40.0,
+        "hit_1d_1y_pct": 49.6,
+        "hit_regime_pct": 34.0,
+        "regime_samples": 53,
+        "brier_skill_5d": -10.08,
+        "comp_score": -15.54,
+        "today_p1_up_pct": 51.2,
+        "today_p5_up_pct": 48.9,
+        "yesterday_p1_up_pct": 50.0,
+        "yesterday_correct": false,
+        "delta_1d_arrow": "▼",
+        "weight_pct": 5.6,
+        "rank": 8
+      },
+      {
+        "id": "E1_MacroLinear",
+        "name_kr": "선형 거시경제 모델",
+        "tag": "기존",
+        "desc": "56개 거시 선물의 선형 추세로 방향 계산",
+        "scored_days": 250,
+        "hit_5d_1y_pct": 48.0,
+        "hit_5d_30d_pct": 36.7,
+        "hit_1d_1y_pct": 50.8,
+        "hit_regime_pct": 32.1,
+        "regime_samples": 53,
+        "brier_skill_5d": -32.83,
+        "comp_score": -37.82,
+        "today_p1_up_pct": 66.3,
+        "today_p5_up_pct": 50.9,
+        "yesterday_p1_up_pct": 38.7,
+        "yesterday_correct": true,
+        "delta_1d_arrow": "▲",
+        "weight_pct": 1.0,
+        "rank": 9
+      }
+    ]
+  }
 }
