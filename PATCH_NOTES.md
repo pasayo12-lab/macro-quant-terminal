@@ -8,6 +8,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v1.1** | 2026-12-23 | Weekly Autonomous Evolution Engine (`engine/weekly_evolution.py`): Evolutionary Challenger Tournament (12 mutated genomes + Walk-Forward + Brier Skill + Diversity Bonus + Hall-of-Fame Guard) + Adversarial Bull vs Trap Detector (GAN-style) + Weekly Sunday GitHub Action | `v1.1` |
 | **v1.2** | 2026-12-23 | 5-Minute Shared Edge-Cached Live APIs (`api/macro.js`, `api/polymarket.js`) + Auto-Refresh while tab is visible + Manual `🔄 실시간 갱신` button (eliminates GitHub cron delay, handles 10,000+ users within 0.8% of Vercel free tier) | `v1.2` |
 | **v1.3** | 2026-12-23 | **Taste Skill 2.6 (`Leonxlnx/taste-skill`) Visual Redesign:** Installed `design-taste-frontend` skill locally; replaced generic neon-blue/purple AI gradients with calm Obsidian/Zinc hairline surfaces, Pretendard Variable Korean webfont, generous editorial spacing, and high-contrast semantic hierarchy | `v1.3` |
+| **v1.4** | 2026-12-23 | **Security Audit, Dead-Code Cleanup & Full Backup System:** Audited all code (0 backdoors/hardcoded secrets), stripped external skill shell hook, whitelisted Vercel API query params + `nosniff` header, removed unused `cloudflare_worker/`, hardened `.gitignore`, backed up `.bat` launchers, and added `BACKUP_AND_RESTORE.md` | `v1.4` |
 
 ## Instant Rollback Command (to any version)
 ```powershell

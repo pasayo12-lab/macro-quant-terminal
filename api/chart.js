@@ -5,10 +5,14 @@
  * - Zero secrets, zero database, 100% free tier on Vercel Hobby plan.
  */
 
+const ALLOWED_RANGES = new Set(["5d", "1mo", "3mo", "6mo", "1y", "2y", "5y"]);
+const ALLOWED_INTERVALS = new Set(["1d", "1wk"]);
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("X-Content-Type-Options", "nosniff");
 
   if (req.method === "OPTIONS") {
     return res.status(204).end();
@@ -19,8 +23,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "올바른 티커를 입력해 주세요." });
   }
 
-  const range = String(req.query.range || "1y");
-  const interval = String(req.query.interval || "1d");
+  const reqRange = String(req.query.range || "1y");
+  const reqInterval = String(req.query.interval || "1d");
+  const range = ALLOWED_RANGES.has(reqRange) ? reqRange : "1y";
+  const interval = ALLOWED_INTERVALS.has(reqInterval) ? reqInterval : "1d";
   const yhUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(raw)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
 
   try {

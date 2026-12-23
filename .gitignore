@@ -5,9 +5,14 @@ __pycache__/
 archive/
 secrets/
 .env
+.env.*
+*.key
+*.pem
+*.secret
 *kis_config*
 *kis_token*
 state/paper_trade_log.json
+cloudflare_worker/
 data/*.parquet
 !data/coverage_report.json
 outputs/*.png
