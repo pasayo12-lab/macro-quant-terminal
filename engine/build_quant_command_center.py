@@ -286,13 +286,13 @@ def build_command_center() -> Path:
           <div class="card-hdr">
             <h2>🎲 ④ 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span class="pill">도박사 상승 우세 확률: <b style="color:{poly_clr};">{poly_prob}%</b></span>
-              <span class="pill">위험선호 지수: <b>{poly_rscore} / 100</b></span>
+              <span class="pill">도박사 상승 우세 확률: <b id="polyProbVal" style="color:{poly_clr};">{poly_prob}%</b></span>
+              <span class="pill">위험선호 지수: <b id="polyRiskVal">{poly_rscore} / 100</b></span>
             </div>
           </div>
-          <div class="explain">👉 <b>이 카드 읽는 법:</b> 말로만 예측하는 애널리스트가 아니라, <b>실제 현금을 걸고 베팅하는 글로벌 예측 시장(Polymarket)</b>의 연준 금리·지정학·신용·크립토 실시간 확률입니다. <b>{eng4_poly.get('summary_kr','')}</b></div>
-          <div class="grid3">{''.join(poly_cards)}</div>
-          <div class="sec-src">📡 출처: {poly_src} &nbsp;|&nbsp; 🕒 수집시각: {poly_ts}</div>
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> 말로만 예측하는 애널리스트가 아니라, <b>실제 현금을 걸고 베팅하는 글로벌 예측 시장(Polymarket)</b>의 연준 금리·지정학·신용·크립토 실시간 확률입니다. <b id="polySummaryTxt">{eng4_poly.get('summary_kr','')}</b></div>
+          <div class="grid3" id="polyCardsGrid">{''.join(poly_cards)}</div>
+          <div class="sec-src" id="polySrcLine">📡 출처: {poly_src} &nbsp;|&nbsp; 🕒 수집시각: {poly_ts}</div>
         </div>
         """
     else:
@@ -716,8 +716,9 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">⚡ MACRO QUANT TERMINAL <span style="background:rgba(168,85,247,0.22);color:#e9d5ff;border:1px solid rgba(168,85,247,0.45);padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;">v1.1</span><span>미국 마감: {brief['us_market_close_date']} · 업데이트: {brief['generated_at_kst']}</span></div>
+    <div class="brand">⚡ MACRO QUANT TERMINAL <span style="background:rgba(14,165,233,0.22);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;">v1.2</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
+      <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:#7dd3fc;border-color:rgba(56,189,248,0.4);" onclick="refreshLiveMacroAndPoly(true)">🔄 실시간 갱신</button>
       <a class="nav-pill" href="#part1">① 결론</a>
       <a class="nav-pill" href="#part2">③ 거시·도박사</a>
       <a class="nav-pill" href="#part3">⑤ 차트·관심종목</a>
@@ -726,7 +727,7 @@ def build_command_center() -> Path:
       <a class="btn" href="40yr_strategy_battle.html" target="_blank">🎬 40년 배틀 아레나</a>
     </div>
   </div>
-  <div class="tape">{tape_html}</div>
+  <div class="tape" id="macroTape">{tape_html}</div>
 
   <div class="wrap">
     {health_html}
@@ -780,7 +781,7 @@ def build_command_center() -> Path:
     <div class="card">
       <h2>🌍 ③ 글로벌 거시경제 힘겨루기 (원자재 · 금리 · 달러 · 공포지수)</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다. 각 카드 하단에 실제 출처와 수집시각이 표기됩니다.</div>
-      <div class="pgrid">{''.join(pulse_cards)}</div>
+      <div class="pgrid" id="macroPulseGrid">{''.join(pulse_cards)}</div>
     </div>
 
     {polymarket_section_html}
@@ -1318,10 +1319,142 @@ async function refreshWatchlist() {{
   }}
 }}
 
+// --- 4. PATCH v1.2 LIVE 5-MINUTE EDGE-CACHED AUTO-REFRESH (MACRO + POLYMARKET) ---
+const MACRO_HELP_JS = {{
+  "VIX 공포지수": "월가 공포 온도계 (낮을수록 평온)",
+  "하이일드 신용스프레드": "부실기업 대출 가산금리 (낮을수록 안전)",
+  "달러 인덱스": "미국 달러의 힘 (낮을수록 증시 우호)",
+  "미국 10년물 금리": "전 세계 금리의 기준 (낮을수록 기술주 호재)",
+  "구리 선물": "실물 경기 온도계 (오를수록 경기 호황)",
+  "WTI 원유": "국제 유가·물가 압력 (안정적일수록 좋음)",
+  "금 선물": "위기·인플레 피난처 (안전자산 선호도)"
+}};
+const MACRO_GUIDE_JS = {{
+  "VIX 공포지수": "• <b>20 미만:</b> 🟢 평온 (상승장 유리)<br>• <b>20~30:</b> 🟡 긴장 (출렁임 주의)<br>• <b>30~40:</b> 🟠 공포 (급락·방어 구간)<br>• <b>40 이상:</b> 🚨 극단적 공포 (역사적 바닥 세일 찬스!)",
+  "하이일드 신용스프레드": "• <b>4.0 미만:</b> 🟢 기업 부도위험 낮음 (주식 호재)<br>• <b>4.0~6.0:</b> 🟡 경기 둔화 경계<br>• <b>6.0 이상:</b> 🔴 기업 줄도산 공포 (방어 필수)",
+  "달러 인덱스": "• <b>100 미만:</b> 🟢 약달러 (글로벌 자금 주식 유입)<br>• <b>100~105:</b> 🟡 보통 구간<br>• <b>105 이상:</b> 🟠 강달러 (증시 부담)",
+  "미국 10년물 금리": "• <b>4.0% 미만:</b> 🟢 저금리 (나스닥·반도체 호재)<br>• <b>4.0~4.5%:</b> 🟡 적정 구간<br>• <b>4.5~5.0%:</b> 🟠 고금리 부담<br>• <b>5.0% 이상:</b> 🔴 채권으로 자금 이탈, 기술주 압박",
+  "구리 선물": "• <b>상승 추세:</b> 🟢 실물 경기·AI 데이터센터 호황 신호<br>• <b>급락 추세:</b> 🔴 실물 경기 침체 우려 신호",
+  "WTI 원유": "• <b>$60~$80:</b> 🟢 물가·경기 안정 구간<br>• <b>$90 이상:</b> 🔴 물가 자극 → 금리 인하 막힘<br>• <b>$55 이하:</b> 🟠 경기 침체 공포",
+  "금 선물": "• <b>주식과 동반 상승:</b> 🟢 유동성 장세<br>• <b>주식 하락 + 금 급등:</b> 🟠 위기 안전자산 피난 신호"
+}};
+const POLY_GUIDE_JS = {{
+  "연준/금리": "연준(미국 중앙은행) 금리 결정 베팅입니다. <b>금리 인하 확률이 높을수록 주식 호재</b>, <b>인상·동결 확률이 높으면 주가에 부담</b>입니다.",
+  "거시/지정학": "전쟁·해상 물류·경기침체 베팅입니다. <b>갈등 해소·침체 회피가 높으면 호재</b>, <b>긴장 지속이면 유가·증시 부담</b> 신호입니다.",
+  "금융/AI": "AI 기업 부도·신용 강등 베팅입니다. <b>부도 확률이 낮으면 AI·반도체 투자 심리가 건강함</b>을 뜻합니다.",
+  "크립토 위험선호": "비트코인은 글로벌 위험자산 선호 온도계입니다. <b>상승 베팅이 몰릴수록 나스닥·레버리지 심리도 강해집니다.</b>"
+}};
+
+function macroBadgeJS(name, val, c20) {{
+  if (name === "VIX 공포지수") return val >= 40 ? "🚨 극단 공포(바닥찬스)" : val >= 30 ? "🔴 공포 구간" : val >= 20 ? "🟡 긴장 구간" : "🟢 평온(정상)";
+  if (name === "하이일드 신용스프레드") return val >= 6 ? "🔴 신용경색 경계" : val >= 4 ? "🟡 슬슬 경계" : "🟢 기업 안전";
+  if (name === "달러 인덱스") return val >= 105 ? "🟠 강달러(부담)" : val < 100 ? "🟢 약달러(호재)" : "🟡 보통 구간";
+  if (name === "미국 10년물 금리") return val >= 5 ? "🔴 고금리 압박" : val >= 4.5 ? "🟠 금리 부담" : val < 4 ? "🟢 저금리 호재" : "🟡 적정 구간";
+  if (name === "구리 선물") return c20 >= 0 ? "🟢 경기 회복세" : "🟠 경기 둔화세";
+  if (name === "WTI 원유") return val >= 90 ? "🔴 물가 부담" : val <= 55 ? "🟠 침체 우려" : "🟢 안정 구간";
+  if (name === "금 선물") return c20 >= 2 ? "🟡 안전자산 강세" : "🟢 안정 흐름";
+  return "🟡 참고";
+}}
+
+async function refreshLiveMacroAndPoly(manual = false) {{
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  if (!base && !IS_VERCEL) return;
+  const btn = document.getElementById('liveRefreshBtn');
+  if (btn && manual) btn.textContent = '⏳ 갱신 중...';
+  try {{
+    const [mResp, pResp] = await Promise.all([
+      fetch(`${{base}}/api/macro`).catch(() => null),
+      fetch(`${{base}}/api/polymarket`).catch(() => null),
+    ]);
+
+    if (mResp && mResp.ok) {{
+      const md = await mResp.json();
+      if (md && md.macro_pulse) {{
+        const tapeEl = document.getElementById('macroTape');
+        const gridEl = document.getElementById('macroPulseGrid');
+        const metaEl = document.getElementById('liveSyncMeta');
+        const tapeArr = [], cardArr = [];
+        for (const [k, v] of Object.entries(md.macro_pulse)) {{
+          if (!v || v.now == null || v.chg_5d_pct == null || v.chg_20d_pct == null || v.status === 'FAILED') {{
+            tapeArr.push(`<span class='tape-item'><b>${{k}}</b> <span style='color:#f87171;'>❌ 수집실패</span></span>`);
+            cardArr.push(`<div class="subcard" style="border-color:#b91c1c;background:#251419;"><div class="muted">${{k}}</div><div style="font-size:16px;font-weight:bold;color:#f87171;margin:6px 0;">❌ 수집 실패</div><div class="src-tag warn">${{v ? v.source : '응답 없음'}}<br>🕒 ${{md.fetched_at}}</div></div>`);
+          }} else {{
+            const c5 = Number(v.chg_5d_pct), c20 = Number(v.chg_20d_pct);
+            const c5Clr = c5 >= 0 ? '#4ade80' : '#f87171';
+            const c20Clr = c20 >= 0 ? '#4ade80' : '#f87171';
+            const sign5 = c5 >= 0 ? '+' : '', sign20 = c20 >= 0 ? '+' : '';
+            tapeArr.push(`<span class='tape-item'><b>${{k}}</b> ${{v.now}} <span style='color:${{c5Clr}};'>(${{sign5}}${{c5.toFixed(2)}})</span></span>`);
+            const badge = macroBadgeJS(k, Number(v.now), c20);
+            const srcCls = v.status === 'FALLBACK' ? 'src-tag warn' : 'src-tag';
+            cardArr.push(`
+              <div class="subcard">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <span class="muted" style="font-weight:600;color:#cbd5e1;">${{k}}</span>
+                  <span style="font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.2);">${{badge}}</span>
+                </div>
+                <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">${{v.now}}</div>
+                <div style="font-size:12px;color:${{c20Clr}};">5일 ${{sign5}}${{c5.toFixed(2)}} / 20일 ${{sign20}}${{c20.toFixed(2)}}</div>
+                <div class="muted" style="font-size:11.5px;margin-top:4px;">${{MACRO_HELP_JS[k] || ''}}</div>
+                <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">${{MACRO_GUIDE_JS[k] || ''}}</div></details>
+                <div class="${{srcCls}}">📡 ${{v.source}}<br>🕒 ${{v.fetched_at}} (5분 자동)</div>
+              </div>`);
+          }}
+        }}
+        if (tapeEl) tapeEl.innerHTML = tapeArr.join('');
+        if (gridEl) gridEl.innerHTML = cardArr.join('');
+        if (metaEl) metaEl.innerHTML = `🟢 실시간 시세: <b>${{md.fetched_at}}</b> (5분 공용캐시) · AI 기준: {brief['us_market_close_date']}`;
+      }}
+    }}
+
+    if (pResp && pResp.ok) {{
+      const pd = await pResp.json();
+      if (pd && pd.status === 'OK' && Array.isArray(pd.top_markets) && pd.top_markets.length > 0) {{
+        const probEl = document.getElementById('polyProbVal');
+        const riskEl = document.getElementById('polyRiskVal');
+        const sumEl = document.getElementById('polySummaryTxt');
+        const gridEl = document.getElementById('polyCardsGrid');
+        const srcEl = document.getElementById('polySrcLine');
+        if (probEl) {{
+          probEl.textContent = pd.gambler_up_prob_pct + '%';
+          probEl.style.color = pd.gambler_up_prob_pct >= 54 ? '#4ade80' : (pd.gambler_up_prob_pct <= 46 ? '#f87171' : '#facc15');
+        }}
+        if (riskEl) riskEl.textContent = pd.risk_on_score_0_100 + ' / 100';
+        if (sumEl) sumEl.textContent = pd.summary_kr || '';
+        if (srcEl) srcEl.innerHTML = `📡 출처: ${{pd.source}} &nbsp;|&nbsp; 🕒 수집시각: ${{pd.fetched_at}} (5분 자동)`;
+        if (gridEl) {{
+          gridEl.innerHTML = pd.top_markets.map(pm => {{
+            const tClr = pm.sentiment_tilt > 0.05 ? '#4ade80' : (pm.sentiment_tilt < -0.05 ? '#f87171' : '#cbd5e1');
+            const badge = pm.sentiment_tilt > 0.05 ? '🟢 주식 호재 쪽' : (pm.sentiment_tilt < -0.05 ? '🔴 주식 경계 쪽' : '🟡 중립 참고');
+            const volK = '$' + Math.round(pm.volume_24h_usd / 1000).toLocaleString() + 'K';
+            const gTxt = POLY_GUIDE_JS[pm.category] || '실제 현금이 걸린 글로벌 예측 시장 실시간 확률입니다.';
+            return `
+              <div class="subcard">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
+                  <span class="pill" style="font-size:11px;">${{pm.category}} · ${{badge}}</span>
+                  <span class="muted">24h 베팅액 ${{volK}}</span>
+                </div>
+                <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">${{pm.title}}</div>
+                <div style="font-size:14.5px;font-weight:bold;color:${{tClr}};margin-bottom:4px;">▶ 유력: ${{pm.lead_outcome}} (${{pm.lead_prob_pct}}%)</div>
+                <div class="muted" style="font-size:12px;margin-bottom:6px;">${{pm.interp_kr}}</div>
+                <details class="mini-help"><summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary><div class="mini-help-body">${{gTxt}}</div></details>
+              </div>`;
+          }}).join('');
+        }}
+      }}
+    }}
+  }} catch (e) {{}}
+  if (btn) btn.textContent = '🔄 실시간 갱신';
+}}
+
 loadSaved();
 calcAction();
 loadChart('QQQ');
 refreshWatchlist();
+refreshLiveMacroAndPoly(false);
+// Auto-refresh every 5 minutes ONLY while user is actively viewing the tab!
+setInterval(() => {{
+  if (document.visibilityState === 'visible') refreshLiveMacroAndPoly(false);
+}}, 300000);
 </script>
   <nav class="mobile-dock" aria-label="모바일 빠른 이동">
     <a class="dock-item" href="#part1"><span class="ico">🚦</span><span>결론</span></a>

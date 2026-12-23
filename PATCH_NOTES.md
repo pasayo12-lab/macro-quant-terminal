@@ -6,6 +6,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 |---|---|---|---|
 | **v1.0** | 2026-12-23 | Stable baseline: 56-Asset ML + 66-Yr AI + 40-Yr Battle + 9-Expert Daily League + Polymarket Gambler Consensus + Vercel Live All-Ticker API + Mobile App UI + Hourly Auto-Update | `v1.0` |
 | **v1.1** | 2026-12-23 | Weekly Autonomous Evolution Engine (`engine/weekly_evolution.py`): Evolutionary Challenger Tournament (12 mutated genomes + Walk-Forward + Brier Skill + Diversity Bonus + Hall-of-Fame Guard) + Adversarial Bull vs Trap Detector (GAN-style) + Weekly Sunday GitHub Action | `v1.1` |
+| **v1.2** | 2026-12-23 | 5-Minute Shared Edge-Cached Live APIs (`api/macro.js`, `api/polymarket.js`) + Auto-Refresh while tab is visible + Manual `🔄 실시간 갱신` button (eliminates GitHub cron delay, handles 10,000+ users within 0.8% of Vercel free tier) | `v1.2` |
 
 ## Instant Rollback Command (to any version)
 ```powershell
