@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 14:42:25",
+  "updated_at": "2026-12-23 04:36:05",
   "targets": {
     "SPY": {
       "last_date": "2026-12-21",
@@ -8,7 +8,7 @@
         "ret_pct": 0.56,
         "is_green": true,
         "vol_ratio_20d": 0.86,
-        "volume_m": 49.9,
+        "volume_m": 50.0,
         "rsi14": 47.6,
         "vs_ma20_pct": 1.9,
         "vs_ma60_pct": -1.6,
@@ -20,7 +20,7 @@
         "ret_pct": 0.56,
         "is_green": true,
         "vol_ratio_10w": 0.2,
-        "volume_m": 49.9,
+        "volume_m": 50.0,
         "rsi14": 44.1,
         "vs_ma20w_pct": -2.2,
         "vs_ma40w_pct": -0.5,
@@ -36,7 +36,7 @@
         "ret_pct": 0.19,
         "is_green": false,
         "vol_ratio_20d": 0.85,
-        "volume_m": 43.5,
+        "volume_m": 43.6,
         "rsi14": 53.2,
         "vs_ma20_pct": 4.2,
         "vs_ma60_pct": -1.4,
@@ -48,7 +48,7 @@
         "ret_pct": 0.19,
         "is_green": false,
         "vol_ratio_10w": 0.18,
-        "volume_m": 43.5,
+        "volume_m": 43.6,
         "rsi14": 43.5,
         "vs_ma20w_pct": -2.3,
         "vs_ma40w_pct": -1.6,
