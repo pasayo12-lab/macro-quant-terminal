@@ -320,7 +320,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.6</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-23 23:55:28</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.7</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-23 23:55:28</span></div>
     <div class="nav-pills">
       <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">🔄 실시간 갱신</button>
       <a class="nav-pill" href="#part1">결론</a>
@@ -867,12 +867,37 @@
       <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 2026-12-23 23:55 KST</div>
     </div>
 
-    <!-- PART 5: FINAL ACTION — ACCOUNT CALCULATOR -->
+    <!-- PART 5: FINAL ACTION — LOSS-RECOVERY HEDGE COACH + ACCOUNT CALCULATOR -->
     <div class="part-hdr" id="part5">
       <span class="part-badge">PART 5</span>
-      <span class="part-title">내 계좌 실전 실행 — 얼마를 사고팔까?</span>
+      <span class="part-title">내 계좌 실전 실행 — 손실 종목 AI 코치 & 리밸런싱</span>
       <span class="part-line"></span>
     </div>
+    <div class="card">
+      <h2>🩹 손실 종목 AI 진단 &amp; 분할 헷징 코치</h2>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 물려 있거나 하락 중인 종목의 <b>티커(또는 한글명)·내 평단가·보유 수량</b>을 입력하면, AI가 실시간 차트를 분석해 <b>① 지금 팔면 바닥 투매인지 vs 추가 하락 위험이 큰지</b> 판정하고, <b>② 전량 손절 대신 25~30%만 부분 현금화해 아래 지지선에서 재매수하는 평단가 개선 시나리오</b>를 계산해 드립니다.</div></details>
+      <div class="calc-grid" style="grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end;">
+        <div>
+          <label>보유 종목 (티커 또는 한글명)</label>
+          <input id="hedgeTicker" type="text" placeholder="예: NVDA, TSLA, SOXL, 삼성전자" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+        </div>
+        <div>
+          <label>내 평균 매수가 ($ 또는 원)</label>
+          <input id="hedgeAvg" type="number" step="any" placeholder="예: 150 또는 75000" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+        </div>
+        <div>
+          <label>보유 수량 (주)</label>
+          <input id="hedgeQty" type="number" step="any" placeholder="예: 20" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+        </div>
+        <div>
+          <button class="btn" style="width:100%;height:42px;" onclick="runHedgeCoach()">🔍 AI 진단</button>
+        </div>
+      </div>
+      <div class="subcard" id="hedgeOut" style="font-size:13.8px;line-height:1.65;">
+        <span class="muted">보유 중인 종목과 평단가, 수량을 입력하고 <b>[🔍 AI 진단]</b>을 누르시면 실시간 차트 기반 분할 헷징 전략을 바로 계산해 드립니다. (미국 주식은 달러 기준, 한국 주식은 원화 기준으로 입력)</span>
+      </div>
+    </div>
+
     <div class="card">
       <h2>💰 ⑪ 내 계좌 맞춤 리밸런싱 & 대기현금 행동 계산기</h2>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div></details>
@@ -1440,8 +1465,175 @@ async function refreshLiveMacroAndPoly(manual = false) {
   if (btn) btn.textContent = '🔄 실시간 갱신';
 }
 
+// --- 5. PATCH v1.7 VISITOR COUNTER & AI LOSS-RECOVERY SPLIT-HEDGE COACH ---
+async function loadVisitCounter() {
+  const el = document.getElementById('visitBadge');
+  if (!el) return;
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  if (!base && !IS_VERCEL) { el.style.display = 'none'; return; }
+  const counted = sessionStorage.getItem('qcc_visit_counted');
+  const mode = counted ? 'get' : 'hit';
+  try {
+    const r = await fetch(`${base}/api/visits?mode=${mode}`);
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.ok && d.total != null) {
+        sessionStorage.setItem('qcc_visit_counted', '1');
+        el.textContent = `👁️ 오늘 ${Number(d.today || 1).toLocaleString()} · 누적 ${Number(d.total).toLocaleString()}`;
+        return;
+      }
+    }
+  } catch (e) {}
+  el.style.display = 'none';
+}
+
+function loadHedgeSaved() {
+  ['hedgeTicker', 'hedgeAvg', 'hedgeQty'].forEach(id => {
+    const v = localStorage.getItem('qcc_' + id);
+    if (v !== null && document.getElementById(id)) document.getElementById(id).value = v;
+  });
+}
+
+async function runHedgeCoach() {
+  const rawTk = (document.getElementById('hedgeTicker').value || '').trim();
+  const avgP = Number(document.getElementById('hedgeAvg').value);
+  const qty = Number(document.getElementById('hedgeQty').value);
+  const out = document.getElementById('hedgeOut');
+  if (!rawTk || !(avgP > 0) || !(qty > 0)) {
+    out.innerHTML = '<span style="color:#f59e0b;">⚠️ 종목명(예: NVDA, 삼성전자), 평균 매수가, 보유 수량을 모두 입력해 주세요.</span>';
+    return;
+  }
+  localStorage.setItem('qcc_hedgeTicker', rawTk);
+  localStorage.setItem('qcc_hedgeAvg', String(avgP));
+  localStorage.setItem('qcc_hedgeQty', String(qty));
+
+  const normTk = normalizeTicker(rawTk);
+  out.innerHTML = `⏳ <b>${normTk}</b> 실시간 1년 차트를 불러와 추가 하락 위험도와 분할 헷징 지지선을 계산 중...`;
+
+  try {
+    let cd = null;
+    if (IS_LOCAL_SERVER) {
+      const r = await fetch(`${API_BASE}/api/ohlcv?ticker=${encodeURIComponent(normTk)}`);
+      if (r.ok) cd = await r.json();
+    } else {
+      const live = await fetchLiveYahooChart(normTk);
+      if (live) cd = parseYahooToChartData(live.res, live.resolvedTicker);
+    }
+    if (!cd || !cd.candles || cd.candles.length < 30) {
+      out.innerHTML = `<span style="color:#ef4444;">❌ <b>${normTk}</b>의 실시간 시세를 찾지 못했습니다. 미국 티커(예: NVDA) 또는 한국 6자리 코드(예: 005930)를 확인해 주세요.</span>`;
+      return;
+    }
+
+    const c = cd.candles;
+    const closes = c.map(x => x.close);
+    const highs = c.map(x => x.high);
+    const lows = c.map(x => x.low);
+    const nowP = closes[closes.length - 1];
+    const isKR = (cd.ticker || normTk).endsWith('.KS') || (cd.ticker || normTk).endsWith('.KQ');
+    const fmtP = p => isKR ? Math.round(p).toLocaleString() + '원' : '$' + Number(p).toFixed(2);
+
+    const pnlPct = ((nowP / avgP) - 1) * 100;
+    const needUpPct = pnlPct < 0 ? ((avgP / nowP) - 1) * 100 : 0;
+    const rsi14 = calcRSI(closes, 14);
+    const ma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+    const ma60 = closes.slice(-Math.min(60, closes.length)).reduce((a, b) => a + b, 0) / Math.min(60, closes.length);
+    const ma200 = closes.slice(-Math.min(200, closes.length)).reduce((a, b) => a + b, 0) / Math.min(200, closes.length);
+    const vs20 = ((nowP / ma20) - 1) * 100;
+    const vs60 = ((nowP / ma60) - 1) * 100;
+    const vs200 = ((nowP / ma200) - 1) * 100;
+
+    // 14-day ATR (volatility range) for realistic support re-entry zones
+    let atrSum = 0;
+    const atrN = Math.min(14, c.length - 1);
+    for (let i = c.length - atrN; i < c.length; i++) {
+      const tr = Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1]));
+      atrSum += tr;
+    }
+    const atr14 = atrSum / atrN;
+    const atrPct = (atr14 / nowP) * 100;
+
+    // Downside Risk Score (0~100): higher = stronger downtrend risk, lower = oversold bounce likely
+    let risk = 50;
+    if (vs200 < 0) risk += 15; else risk -= 12;
+    if (vs60 < 0) risk += 10; else risk -= 8;
+    if (vs20 < -2) risk += 8; else if (vs20 > 2) risk -= 6;
+    if (ma20 < ma60) risk += 7; else risk -= 6;
+    if (rsi14 <= 32) risk -= 24;       // Oversold brake! Selling here risks selling at the bottom
+    else if (rsi14 <= 40) risk -= 8;
+    else if (rsi14 >= 68) risk += 10;  // Bounce resistance
+    risk = Math.max(15, Math.min(85, Math.round(risk)));
+    const bounceProb = 100 - risk;
+
+    // Support re-entry prices (1st support = -2.2 ATR or -7%, 2nd support = -4.0 ATR or -14%)
+    const drop1 = Math.max(0.06, Math.min(0.12, (atrPct * 2.2) / 100));
+    const drop2 = Math.max(0.12, Math.min(0.22, (atrPct * 4.0) / 100));
+    const sup1 = nowP * (1 - drop1);
+    const sup2 = nowP * (1 - drop2);
+    const rebuyAvg = (sup1 + sup2) / 2;
+
+    // Split-hedge math (30% trim -> rebuy at avg of sup1 & sup2)
+    const trimFrac = risk >= 60 ? 0.30 : 0.20;
+    const trimQty = Math.max(1, Math.round(qty * trimFrac));
+    const cashFreed = trimQty * nowP;
+    const rebuyQty = cashFreed / rebuyAvg;
+    const extraShares = Math.max(0, rebuyQty - trimQty);
+    const newTotalQty = (qty - trimQty) + rebuyQty;
+    const newAvgP = (qty * avgP) / newTotalQty; // same original invested cost spread over more shares!
+
+    let verdictTitle = '', verdictColor = '#f59e0b', actionHtml = '';
+    if (rsi14 <= 33) {
+      verdictTitle = '🛡️ 바닥 투매 주의 — 지금은 팔지 말고 반등 대기가 유리합니다';
+      verdictColor = '#22c55e';
+      actionHtml = `
+        • <b>AI 진단:</b> 현재 RSI가 <b>${rsi14}</b>로 이미 단기 과매도(너무 많이 빠진 자리)입니다. 지금 겁나서 팔면 <b>최저점에 던지고 바로 반등 구경할 위험</b>이 큽니다.<br>
+        • <b>권장 대응:</b> 당장 손절 대신 보유 유지 → 단기 반등으로 <b>20일선(${fmtP(ma20)})</b> 부근까지 올라올 때 부담되는 비중의 20% 정도만 덜어내는 편이 훨씬 안전합니다.
+      `;
+    } else if (risk >= 60) {
+      verdictTitle = `⚡ 하락 추세 경계 (추가 하락 위험 ${risk}%) — 전량 매도 금지, 30% 분할 헷징 고려`;
+      verdictColor = '#ef4444';
+      actionHtml = `
+        • <b>AI 진단:</b> 20일선(${vs20.toFixed(1)}%)·60일선(${vs60.toFixed(1)}%)·200일선(${vs200.toFixed(1)}%) 대비 약세 흐름이라 추가 하락 위험이 높습니다.<br>
+        • <b>안전한 분할 헷징 시나리오 (전량 손절 절대 금지!):</b><br>
+          &nbsp;&nbsp;1) 보유 <b>${qty}주 중 ${trimQty}주(약 30%)</b>만 지금 현금화 (확보 현금 약 <b>${fmtP(cashFreed)}</b>)<br>
+          &nbsp;&nbsp;2) 만약 더 빠지면 → <b>1차 지지선 ${fmtP(sup1)} (-${(drop1*100).toFixed(0)}%)</b>에 절반 재매수, <b>2차 지지선 ${fmtP(sup2)} (-${(drop2*100).toFixed(0)}%)</b>에 나머지 재매수<br>
+          &nbsp;&nbsp;3) <b>기대 효과:</b> 추가 돈을 안 넣어도 보유 수량이 <b>+${extraShares.toFixed(1)}주</b> 늘어나고, 내 평단가가 <b>${fmtP(avgP)} → ${fmtP(newAvgP)}</b>로 낮아집니다! (반대로 바로 반등해도 나머지 70% 물량이 수익 회복에 참여)
+      `;
+    } else {
+      verdictTitle = `⚖️ 중립·방향성 탐색 (하락 위험 ${risk}% / 반등 ${bounceProb}%) — 성급한 손절보다 기준선 대기`;
+      verdictColor = '#f59e0b';
+      actionHtml = `
+        • <b>AI 진단:</b> 뚜렷한 붕괴도, 극단적 과매도도 아닌 숨 고르기 구간입니다. 지금 성급하게 팔면 수수료·세금만 내고 방향을 놓치기 쉽습니다.<br>
+        • <b>대응 기준선:</b> <b>20일선(${fmtP(ma20)})</b> 위로 안착하면 보유 유지 / 반대로 <b>1차 지지선(${fmtP(sup1)})</b>이 깨질 때만 <b>${trimQty}주(20%)</b> 부분 방어 현금화 후 <b>${fmtP(sup2)}</b> 부근 재매수를 검토하세요.
+      `;
+    }
+
+    const pnlClr = pnlPct >= 0 ? '#22c55e' : '#ef4444';
+    out.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <b style="font-size:15.5px;color:${verdictColor};">${verdictTitle}</b>
+        <span class="pill">${cd.ticker || normTk} 현재가 <b>${fmtP(nowP)}</b></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="pill">현재 손익률: <b style="color:${pnlClr};">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%</b></span>
+        <span class="pill">본전 필요 상승률: <b>+${needUpPct.toFixed(1)}%</b></span>
+        <span class="pill">추가 하락 위험도: <b style="color:#ef4444;">${risk}%</b></span>
+        <span class="pill">과매도 반등 가능성: <b style="color:#22c55e;">${bounceProb}%</b></span>
+        <span class="pill">RSI(14): <b>${rsi14}</b></span>
+      </div>
+      <div style="margin-bottom:10px;">${actionHtml}</div>
+      <div class="src-tag" style="color:var(--text-3);">
+        ⚠️ <b>중요 안전 안내:</b> 어떤 AI도 단기 저점을 100% 맞출 수 없습니다. 한 번에 전량 매도·재매수(올인)는 반등 시 손실만 확정할 위험이 크므로, 반드시 <b>20~30% 분할 대응 참고용</b>으로만 활용해 주세요.
+      </div>
+    `;
+  } catch (err) {
+    out.innerHTML = '<span style="color:#ef4444;">⚠️ 시세 조회 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.</span>';
+  }
+}
+
 loadSaved();
 calcAction();
+loadHedgeSaved();
+loadVisitCounter();
 loadChart('QQQ');
 refreshWatchlist();
 refreshLiveMacroAndPoly(false);
