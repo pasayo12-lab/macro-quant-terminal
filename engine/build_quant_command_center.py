@@ -67,12 +67,16 @@ def build_command_center() -> Path:
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
 
-    # Top Terminal Ticker Tape
+    # Top Terminal Ticker Tape (strict None-guard so FAILED indicators never crash render!)
     tape_items = []
     for k, v in eng1.get("macro_pulse", {}).items():
-        c5 = v["chg_5d_pct"]
-        clr = "#4ade80" if c5 >= 0 else "#f87171"
-        tape_items.append(f"<span class='tape-item'><b>{k}</b> {v['now']} <span style='color:{clr};'>({c5:+.2f})</span></span>")
+        now_v = v.get("now")
+        c5 = v.get("chg_5d_pct")
+        if now_v is None or c5 is None:
+            tape_items.append(f"<span class='tape-item'><b>{k}</b> <span style='color:#f87171;'>❌ 수집실패</span></span>")
+        else:
+            clr = "#4ade80" if c5 >= 0 else "#f87171"
+            tape_items.append(f"<span class='tape-item'><b>{k}</b> {now_v} <span style='color:{clr};'>({c5:+.2f})</span></span>")
     tape_html = "".join(tape_items)
 
     # Data Health Banner (100% honest, never hides failures — compact 1-line collapsible by default!)
@@ -362,7 +366,7 @@ def build_command_center() -> Path:
         src = v.get("source") or default_src.get(k, "Yahoo Finance")
         fts = v.get("fetched_at") or gen_ts
         st_code = v.get("status", "FALLBACK" if "❌" in src else "OK")
-        if st_code == "FAILED" or v.get("now") is None:
+        if st_code == "FAILED" or v.get("now") is None or v.get("chg_20d_pct") is None or v.get("chg_5d_pct") is None:
             pulse_cards.append(f"""
             <div class="subcard" style="border-color:#b91c1c; background:#251419;">
               <div class="muted">{k}</div>
