@@ -221,6 +221,12 @@ def run_master_pipeline():
         print(f"[WARN] OHLCV scanner skipped: {exc}", flush=True)
 
     try:
+        from quant_tools import build_quant_tools
+        build_quant_tools()
+    except Exception as exc:
+        print(f"[WARN] Quant tools v1.6 skipped: {exc}", flush=True)
+
+    try:
         from build_quant_command_center import build_command_center
         build_command_center()
     except Exception as exc:

@@ -10,6 +10,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v1.3** | 2026-12-23 | **Taste Skill 2.6 (`Leonxlnx/taste-skill`) Visual Redesign:** Installed `design-taste-frontend` skill locally; replaced generic neon-blue/purple AI gradients with calm Obsidian/Zinc hairline surfaces, Pretendard Variable Korean webfont, generous editorial spacing, and high-contrast semantic hierarchy | `v1.3` |
 | **v1.4** | 2026-12-23 | **Security Audit, Dead-Code Cleanup & Full Backup System:** Audited all code (0 backdoors/hardcoded secrets), stripped external skill shell hook, whitelisted Vercel API query params + `nosniff` header, removed unused `cloudflare_worker/`, hardened `.gitignore`, backed up `.bat` launchers, and added `BACKUP_AND_RESTORE.md` | `v1.4` |
 | **v1.5** | 2026-12-23 | **GRPO Group-Relative Scoring & KL-Divergence Regularization (`engine/weekly_evolution.py`):** Added DeepSeek-R1 style GRPO normalized group advantage + NeurIPS 2025 KL-divergence anchor penalty to prevent model collapse across generations (zero edits to core 13 engines) | `v1.5` |
+| **v1.6** | 2026-12-24 | **eSignal Inspiration Pack (`engine/quant_tools.py`):** Added Auto One-Line Market Commentary (한줄시황), Quant TOOLS Board (Coppock Curve, Fear & Greed 0~100, S&P500 ES Basis, VIX/VIX3M Term Structure), 20D SVG Sparklines on Macro cards, and Curated Quant Links Hub | `v1.6` |
 
 ## Instant Rollback Command (to any version)
 ```powershell

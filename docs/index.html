@@ -320,7 +320,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.5</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-23 18:29:10</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.6</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-23 18:29:10</span></div>
     <div class="nav-pills">
       <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">🔄 실시간 갱신</button>
       <a class="nav-pill" href="#part1">결론</a>
@@ -342,6 +342,18 @@
       <span class="part-title">오늘의 결론 — 10초 핵심 파악</span>
       <span class="part-line"></span>
     </div>
+    
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-hdr">
+            <h2>📰 오늘의 미장 자동 한줄시황</h2>
+            <span class="pill">기준일 2026-12-23</span>
+          </div>
+          <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div></details>
+          <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.45;">[2026-12-23] 반도체(-5.23%) 급락 여파에 나스닥(-0.93%)·S&P500(-0.39%) 약세 마감</div>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.6;"><li style='margin-bottom:4px;'><b>지수·반도체:</b> S&P500 <b>7,320.64 (-0.39%)</b>, 나스닥 <b>24,783.88 (-0.93%)</b>, 다우 <b>49,804.78 (+0.01%)</b> 마감. 반도체 ETF(SOXX)는 <b>-5.23%</b> 기록.</li><li style='margin-bottom:4px;'><b>금리·유가·달러:</b> 미국 10년물 국채금리 <b>5.02% (+1.0bp)</b>, WTI 원유 <b>$81.06 (-3.89%)</b>, 달러 인덱스 <b>106.43 (+0.25%)</b>.</li><li style='margin-bottom:4px;'><b>기술적 위치·공포:</b> 나스닥은 <b>50일선 하회(단기 저항) · 200일선 하회(장기 침체 주의)</b> 상태이며, 공포지수(VIX)는 <b>16.79 (-1.24%)</b>로 마감.</li></ul>
+          <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: 2026-12-24 01:00 KST</div>
+        </div>
+        
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid #f97316;">
         <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
@@ -403,7 +415,8 @@
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">17.23</div>
               <div style="font-size:12px;color:#f87171;">5일 -32.17 / 20일 -34.64</div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px;">월가 공포 온도계 (낮을수록 평온)</div>
+              <svg viewBox='0 0 120 26' style='width:100%;height:26px;display:block;margin:6px 0 4px 0;overflow:visible;'><polyline fill='none' stroke='#ef4444' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' points='0.0,6.4 6.3,3.0 12.6,10.9 18.9,14.2 25.3,19.0 31.6,20.6 37.9,20.4 44.2,14.7 50.5,11.9 56.8,14.4 63.2,16.4 69.5,6.6 75.8,11.9 82.1,9.5 88.4,8.1 94.7,11.0 101.1,17.0 107.4,22.3 113.7,23.0 120.0,22.4' /><circle cx='120.0' cy='22.4' r='2.4' fill='#ef4444' /></svg>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">월가 공포 온도계 (낮을수록 평온)</div>
               <details class="mini-help">
                 <summary>ℹ️ 숫자 기준 보기 ▾</summary>
                 <div class="mini-help-body">• <b>20 미만:</b> 🟢 평온 (상승장 유리)<br>• <b>20~30:</b> 🟡 긴장 (출렁임 주의)<br>• <b>30~40:</b> 🟠 공포 (급락·방어 구간)<br>• <b>40 이상:</b> 🚨 극단적 공포 (몇 년에 한 번 오는 바닥 세일 찬스!)</div>
@@ -418,7 +431,8 @@
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">2.57</div>
               <div style="font-size:12px;color:#f87171;">5일 -0.05 / 20일 -0.02</div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px;">부실기업 대출 가산금리 (낮을수록 안전)</div>
+              <svg viewBox='0 0 120 26' style='width:100%;height:26px;display:block;margin:6px 0 4px 0;overflow:visible;'><polyline fill='none' stroke='#ef4444' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' points='0.0,6.4 6.3,3.0 12.6,9.2 18.9,14.7 25.3,20.9 31.6,23.0 37.9,23.0 44.2,23.0 50.5,21.6 56.8,21.6 63.2,21.0 69.5,19.1 75.8,19.1 82.1,18.2 88.4,17.7 94.7,18.8 101.1,21.0 107.4,21.3 113.7,22.3 120.0,22.1' /><circle cx='120.0' cy='22.1' r='2.4' fill='#ef4444' /></svg>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">부실기업 대출 가산금리 (낮을수록 안전)</div>
               <details class="mini-help">
                 <summary>ℹ️ 숫자 기준 보기 ▾</summary>
                 <div class="mini-help-body">• <b>4.0 미만:</b> 🟢 기업 부도위험 낮음 (주식 호재)<br>• <b>4.0~6.0:</b> 🟡 경기 둔화 경계<br>• <b>6.0 이상:</b> 🔴 기업 줄도산 공포 (금융위기급 방어 필수)</div>
@@ -433,7 +447,8 @@
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">106.19</div>
               <div style="font-size:12px;color:#4ade80;">5일 +0.45 / 20일 +2.29</div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px;">미국 달러의 힘 (낮을수록 증시 우호)</div>
+              <svg viewBox='0 0 120 26' style='width:100%;height:26px;display:block;margin:6px 0 4px 0;overflow:visible;'><polyline fill='none' stroke='#22c55e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' points='0.0,22.1 6.3,23.0 12.6,20.7 18.9,18.1 25.3,15.9 31.6,15.1 37.9,13.7 44.2,14.7 50.5,16.4 56.8,15.7 63.2,16.4 69.5,9.4 75.8,10.5 82.1,7.7 88.4,9.1 94.7,3.0 101.1,6.9 107.4,5.2 113.7,6.1 120.0,5.3' /><circle cx='120.0' cy='5.3' r='2.4' fill='#22c55e' /></svg>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">미국 달러의 힘 (낮을수록 증시 우호)</div>
               <details class="mini-help">
                 <summary>ℹ️ 숫자 기준 보기 ▾</summary>
                 <div class="mini-help-body">• <b>100 미만:</b> 🟢 약달러 (글로벌 자금이 주식·신흥국 유입)<br>• <b>100~105:</b> 🟡 보통 구간<br>• <b>105 이상:</b> 🟠 강달러 (미국 대기업 실적·증시 부담)</div>
@@ -448,7 +463,8 @@
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">5.01</div>
               <div style="font-size:12px;color:#4ade80;">5일 +0.17 / 20일 +0.11</div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px;">전 세계 금리의 기준 (낮을수록 기술주 호재)</div>
+              <svg viewBox='0 0 120 26' style='width:100%;height:26px;display:block;margin:6px 0 4px 0;overflow:visible;'><polyline fill='none' stroke='#22c55e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' points='0.0,17.0 6.3,22.1 12.6,14.5 18.9,15.3 25.3,4.4 31.6,3.5 37.9,3.0 44.2,7.6 50.5,9.1 56.8,9.1 63.2,14.7 69.5,15.4 75.8,19.3 82.1,21.3 88.4,23.0 94.7,18.3 101.1,11.9 107.4,11.2 113.7,8.6 120.0,8.5' /><circle cx='120.0' cy='8.5' r='2.4' fill='#22c55e' /></svg>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">전 세계 금리의 기준 (낮을수록 기술주 호재)</div>
               <details class="mini-help">
                 <summary>ℹ️ 숫자 기준 보기 ▾</summary>
                 <div class="mini-help-body">• <b>4.0% 미만:</b> 🟢 저금리 (나스닥·반도체 강력 호재)<br>• <b>4.0~4.5%:</b> 🟡 적정 구간<br>• <b>4.5~5.0%:</b> 🟠 고금리 부담<br>• <b>5.0% 이상:</b> 🔴 채권으로 돈이 빠져나가 기술주 압박</div>
@@ -463,7 +479,8 @@
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">5.46</div>
               <div style="font-size:12px;color:#4ade80;">5일 +4.08 / 20일 +1.77</div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px;">실물 경기 온도계 (오를수록 경기 호황)</div>
+              <svg viewBox='0 0 120 26' style='width:100%;height:26px;display:block;margin:6px 0 4px 0;overflow:visible;'><polyline fill='none' stroke='#22c55e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' points='0.0,15.9 6.3,17.4 12.6,8.1 18.9,10.9 25.3,8.8 31.6,4.5 37.9,3.0 44.2,5.0 50.5,10.5 56.8,8.8 63.2,5.0 69.5,10.2 75.8,14.6 82.1,22.3 88.4,21.9 94.7,23.0 101.1,13.5 107.4,14.9 113.7,13.2 120.0,12.3' /><circle cx='120.0' cy='12.3' r='2.4' fill='#22c55e' /></svg>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">실물 경기 온도계 (오를수록 경기 호황)</div>
               <details class="mini-help">
                 <summary>ℹ️ 숫자 기준 보기 ▾</summary>
                 <div class="mini-help-body">• <b>상승 추세:</b> 🟢 전 세계 공장·AI 데이터센터가 활발히 돌아가는 경기 호황 신호<br>• <b>급락 추세:</b> 🔴 실물 경기 침체 우려 신호 (닥터 코퍼)</div>
@@ -478,7 +495,8 @@
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">82.17</div>
               <div style="font-size:12px;color:#4ade80;">5일 +8.00 / 20일 +0.15</div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px;">국제 유가·물가 압력 (안정적일수록 좋음)</div>
+              <svg viewBox='0 0 120 26' style='width:100%;height:26px;display:block;margin:6px 0 4px 0;overflow:visible;'><polyline fill='none' stroke='#22c55e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' points='0.0,12.1 6.3,9.1 12.6,10.2 18.9,11.4 25.3,4.1 31.6,3.0 37.9,7.8 44.2,10.0 50.5,12.9 56.8,11.6 63.2,12.1 69.5,12.3 75.8,20.9 82.1,20.4 88.4,23.0 94.7,18.9 101.1,13.0 107.4,13.5 113.7,12.3 120.0,9.0' /><circle cx='120.0' cy='9.0' r='2.4' fill='#22c55e' /></svg>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">국제 유가·물가 압력 (안정적일수록 좋음)</div>
               <details class="mini-help">
                 <summary>ℹ️ 숫자 기준 보기 ▾</summary>
                 <div class="mini-help-body">• <b>$60~$80:</b> 🟢 물가와 경기가 모두 안정된 최적 구간<br>• <b>$90 이상 급등:</b> 🔴 물가(인플레) 자극 → 금리 인하 막힘 (악재)<br>• <b>$55 이하 급락:</b> 🟠 경기 침체 공포 신호</div>
@@ -493,7 +511,8 @@
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">3621.1</div>
               <div style="font-size:12px;color:#4ade80;">5일 -3.13 / 20일 +1.66</div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px;">위기·인플레 피난처 (안전자산 선호도)</div>
+              <svg viewBox='0 0 120 26' style='width:100%;height:26px;display:block;margin:6px 0 4px 0;overflow:visible;'><polyline fill='none' stroke='#22c55e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' points='0.0,21.0 6.3,23.0 12.6,15.2 18.9,13.2 25.3,16.1 31.6,12.2 37.9,5.3 44.2,4.4 50.5,4.3 56.8,3.4 63.2,3.0 69.5,7.2 75.8,7.4 82.1,11.4 88.4,7.8 94.7,15.3 101.1,8.1 107.4,12.3 113.7,15.5 120.0,18.0' /><circle cx='120.0' cy='18.0' r='2.4' fill='#22c55e' /></svg>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">위기·인플레 피난처 (안전자산 선호도)</div>
               <details class="mini-help">
                 <summary>ℹ️ 숫자 기준 보기 ▾</summary>
                 <div class="mini-help-body">• <b>주식과 동반 상승:</b> 🟢 시중에 돈이 많이 풀리는 유동성 장세<br>• <b>주식 하락 + 금만 급등:</b> 🟠 전쟁·금융위기 안전자산 피난 신호</div>
@@ -599,6 +618,52 @@
             </div>
             </div>
           <div class="sec-src" id="polySrcLine">📡 출처: Polymarket Gamma API (실시간 베팅 오즈) &nbsp;|&nbsp; 🕒 수집시각: 2026-12-23 18:28 KST</div>
+        </div>
+        
+
+    
+        <div class="card">
+          <h2>🧰 퀀트 TOOLS 보드 (장기 바닥 · 공포탐욕 · 선물 베이시스 · 변동성 기간구조)</h2>
+          <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 전문 선물·옵션 트레이더들이 보는 4가지 핵심 보조 지표입니다. <b>코폭 0선 아래 반전 + 공포탐욕 25 이하 + VIX/VIX3M 1.0 돌파</b>가 겹치면 역사적 대바닥 세일 구간입니다.</div></details>
+          <div class="grid2" style="margin-bottom:0;gap:12px;">
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:var(--text);">코폭 곡선 (Coppock · S&amp;P500 월봉)</span>
+                <span class="pill">🟡 상승 탄력 둔화</span>
+              </div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 3px 0;color:var(--text);">30.4 <span class="muted" style="font-size:12.5px;">(전월 대비 -4.58)</span></div>
+              <div class="muted" style="font-size:12.5px;">0선 위(30.4)이나 기울기 둔화(-4.58) — 고점 숨 고르기 구간</div>
+              <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0 아래에서 상승 반전:</b> 🚨 역사적 장기 대바닥 매수 신호<br>• <b>0 위 상승:</b> 🟢 중장기 상승장 건강<br>• <b>0 위 하락:</b> 🟡 상승 탄력 둔화·숨 고르기</div></details>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:var(--text);">미국 공포탐욕 온도계 (0~100점)</span>
+                <span class="pill">🟢 탐욕 (강세)</span>
+              </div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 3px 0;color:var(--text);">58.7점 <span class="muted" style="font-size:12.5px;">/ 100</span></div>
+              <div class="muted" style="font-size:12.5px;">58.7점 — 매수 심리 우세, 추세 유지 구간</div>
+              <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0~25점:</b> 🚨 극단적 공포 (대중 투매 → 분할 매수 찬스)<br>• <b>45~55점:</b> 🟡 중립 눈치보기<br>• <b>75~100점:</b> 🔴 극단적 탐욕 (단기 과열 주의)</div></details>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:var(--text);">S&amp;P500 선물 베이시스 (ES=F − 현물)</span>
+                <span class="pill">🟢 정상 콘탱고</span>
+              </div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 3px 0;color:var(--text);">+72.36pt <span class="muted" style="font-size:12.5px;">(+0.99%)</span></div>
+              <div class="muted" style="font-size:12.5px;">선물이 현물보다 +72.36pt(+0.99%) 높음 — 기관 투매 없는 정상 시장</div>
+              <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>양수(+) 콘탱고:</b> 🟢 정상적인 상승·안정 시장<br>• <b>음수(-) 백워데이션:</b> 🔴 기관들이 급하게 선물 매도(헤지) 중이라는 경계 신호</div></details>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:var(--text);">변동성 기간구조 (VIX ÷ VIX3M)</span>
+                <span class="pill">🟢 평온 (정상 구조)</span>
+              </div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 3px 0;color:var(--text);">0.846 <span class="muted" style="font-size:12.5px;">(VIX 16.79 / 3M 19.85 · 나스닥 VXN 22.81)</span></div>
+              <div class="muted" style="font-size:12.5px;">VIX/VIX3M = 0.846 (나스닥 VXN 22.81) — 공포 역전 없는 안정적 시장</div>
+              <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0.90 미만:</b> 🟢 평온한 정상 구조<br>• <b>0.90~1.00:</b> 🟡 단기 긴장 고조<br>• <b>1.00 이상 역전:</b> 🚨 단기 공포가 장기 공포를 역전한 투매 끝물(바닥 임박) 신호!</div></details>
+            </div>
+          </div>
+          <div class="sec-src">📡 출처: Yahoo Finance 실시간 (^GSPC 월봉 · ES=F · ^VIX · ^VIX3M · ^VXN · HYG/IEF) &nbsp;|&nbsp; 🕒 계산시각: 2026-12-24 01:00 KST</div>
         </div>
         
 
@@ -826,6 +891,42 @@
       </div>
       <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
     </div>
+
+    
+    <div class="card">
+      <h2>🔗 퀀트 필수 바로가기 링크 모음</h2>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 전문 트레이더들이 매일 아침 확인하는 글로벌 히트맵·연준 금리 확률·거시지표·리서치 핵심 사이트만 한곳에 모았습니다.</div></details>
+      <div class="grid3">
+        <div class="subcard">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--text);">📊 시세 · 히트맵</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <a href="https://finviz.com/map.ashx" target="_blank" style="color:var(--text-2);text-decoration:none;">• Finviz S&amp;P 500 섹터 히트맵 ↗</a>
+            <a href="https://kr.investing.com/indices/indices-futures" target="_blank" style="color:var(--text-2);text-decoration:none;">• 인베스팅닷컴 글로벌 지수 선물 ↗</a>
+            <a href="https://tradingeconomics.com/calendar" target="_blank" style="color:var(--text-2);text-decoration:none;">• 트레이딩이코노믹스 경제 캘린더 ↗</a>
+            <a href="https://finance.naver.com/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 네이버 금융 (국내·해외 시세) ↗</a>
+          </div>
+        </div>
+        <div class="subcard">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--text);">🏦 연준 · 공포 · 거시지표</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" style="color:var(--text-2);text-decoration:none;">• CME FedWatch (연준 금리 확률) ↗</a>
+            <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" style="color:var(--text-2);text-decoration:none;">• CNN 공포·탐욕 지수 (원본) ↗</a>
+            <a href="https://www.chicagofed.org/research/data/nfci/current-data" target="_blank" style="color:var(--text-2);text-decoration:none;">• 시카고 연은 금융환경지수 (NFCI) ↗</a>
+            <a href="https://fred.stlouisfed.org/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 미국 연준 FRED 경제 데이터베이스 ↗</a>
+          </div>
+        </div>
+        <div class="subcard">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--text);">📰 리서치 · 뉴스 · 국내</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <a href="https://www.kcif.or.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 국제금융센터 (KCIF 글로벌 리포트) ↗</a>
+            <a href="https://www.marketwatch.com/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 마켓와치 (미국 증시 속보) ↗</a>
+            <a href="https://data.krx.co.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• KRX 정보데이터시스템 (공매도·수급) ↗</a>
+            <a href="https://www.google.com/search?q=site%3Ayardeni.com+filetype%3Apdf" target="_blank" style="color:var(--text-2);text-decoration:none;">• 야데니 리서치 PDF 자료 검색 ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
   </div>
 
 <script>

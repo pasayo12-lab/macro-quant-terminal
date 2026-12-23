@@ -65,9 +65,31 @@ def build_command_center() -> Path:
     poly_path = STATE_DIR / "polymarket_pulse.json"
     league_path = STATE_DIR / "expert_league.json"
     evo_path = STATE_DIR / "evolution_genome.json"
+    tools_path = STATE_DIR / "quant_tools.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
+    eng7_tools = json.loads(tools_path.read_text(encoding="utf-8")) if tools_path.exists() else {}
+    spark_map = eng7_tools.get("sparklines", {})
+
+    def _svg_sparkline(vals, color="#a1a1aa"):
+        if not vals or len(vals) < 3:
+            return ""
+        mn, mx = min(vals), max(vals)
+        span = (mx - mn) if (mx - mn) > 1e-9 else 1.0
+        w, h = 120, 26
+        pts = []
+        for idx_v, v_num in enumerate(vals):
+            x = round((idx_v / (len(vals) - 1)) * w, 1)
+            y = round(h - 3 - ((v_num - mn) / span) * (h - 6), 1)
+            pts.append(f"{x},{y}")
+        last_x, last_y = pts[-1].split(",")
+        return (
+            f"<svg viewBox='0 0 {w} {h}' style='width:100%;height:26px;display:block;margin:6px 0 4px 0;overflow:visible;'>"
+            f"<polyline fill='none' stroke='{color}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' points='{' '.join(pts)}' />"
+            f"<circle cx='{last_x}' cy='{last_y}' r='2.4' fill='{color}' />"
+            f"</svg>"
+        )
 
     # Top Terminal Ticker Tape (strict None-guard so FAILED indicators never crash render!)
     tape_items = []
@@ -382,6 +404,7 @@ def build_command_center() -> Path:
             src_cls = "src-tag warn" if st_code == "FALLBACK" else "src-tag"
             st_badge = _macro_status_badge(k, float(v["now"]), float(c20))
             guide_html = pulse_guide.get(k, "")
+            spark_svg = _svg_sparkline(spark_map.get(k), "#22c55e" if c20 >= 0 else "#ef4444")
             pulse_cards.append(f"""
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
@@ -390,7 +413,8 @@ def build_command_center() -> Path:
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">{v['now']}</div>
               <div style="font-size:12px;color:{clr};">5일 {v['chg_5d_pct']:+.2f} / 20일 {c20:+.2f}</div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px;">{pulse_help.get(k, '')}</div>
+              {spark_svg}
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">{pulse_help.get(k, '')}</div>
               <details class="mini-help">
                 <summary>ℹ️ 숫자 기준 보기 ▾</summary>
                 <div class="mini-help-body">{guide_html}</div>
@@ -455,6 +479,114 @@ def build_command_center() -> Path:
         """
     else:
         evolution_panel_html = ""
+
+    # v1.6 Auto One-Line Market Commentary + Quant TOOLS Board + Curated Links
+    if eng7_tools.get("status") == "OK":
+        olc = eng7_tools.get("one_line_commentary", {})
+        t_ts = eng7_tools.get("fetched_at", gen_ts)
+        olc_bullets = "".join(f"<li style='margin-bottom:4px;'>{b}</li>" for b in olc.get("bullets", []))
+        one_line_html = f"""
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-hdr">
+            <h2>📰 오늘의 미장 자동 한줄시황</h2>
+            <span class="pill">기준일 {eng7_tools.get('as_of_date', brief['us_market_close_date'])}</span>
+          </div>
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.45;">{olc.get('headline','')}</div>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.6;">{olc_bullets}</ul>
+          <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: {t_ts}</div>
+        </div>
+        """
+
+        tls = eng7_tools.get("tools", {})
+        cop = tls.get("coppock_spx", {})
+        fgi = tls.get("fear_greed", {})
+        esb = tls.get("es_basis", {})
+        vxt = tls.get("vix_term", {})
+        quant_tools_html = f"""
+        <div class="card">
+          <h2>🧰 퀀트 TOOLS 보드 (장기 바닥 · 공포탐욕 · 선물 베이시스 · 변동성 기간구조)</h2>
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> 전문 선물·옵션 트레이더들이 보는 4가지 핵심 보조 지표입니다. <b>코폭 0선 아래 반전 + 공포탐욕 25 이하 + VIX/VIX3M 1.0 돌파</b>가 겹치면 역사적 대바닥 세일 구간입니다.</div>
+          <div class="grid2" style="margin-bottom:0;gap:12px;">
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:var(--text);">코폭 곡선 (Coppock · S&amp;P500 월봉)</span>
+                <span class="pill">{cop.get('badge','-')}</span>
+              </div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 3px 0;color:var(--text);">{cop.get('value','-')} <span class="muted" style="font-size:12.5px;">(전월 대비 {cop.get('delta',0):+.2f})</span></div>
+              <div class="muted" style="font-size:12.5px;">{cop.get('signal_kr','')}</div>
+              <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0 아래에서 상승 반전:</b> 🚨 역사적 장기 대바닥 매수 신호<br>• <b>0 위 상승:</b> 🟢 중장기 상승장 건강<br>• <b>0 위 하락:</b> 🟡 상승 탄력 둔화·숨 고르기</div></details>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:var(--text);">미국 공포탐욕 온도계 (0~100점)</span>
+                <span class="pill">{fgi.get('badge','-')}</span>
+              </div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 3px 0;color:var(--text);">{fgi.get('score','-')}점 <span class="muted" style="font-size:12.5px;">/ 100</span></div>
+              <div class="muted" style="font-size:12.5px;">{fgi.get('signal_kr','')}</div>
+              <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0~25점:</b> 🚨 극단적 공포 (대중 투매 → 분할 매수 찬스)<br>• <b>45~55점:</b> 🟡 중립 눈치보기<br>• <b>75~100점:</b> 🔴 극단적 탐욕 (단기 과열 주의)</div></details>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:var(--text);">S&amp;P500 선물 베이시스 (ES=F − 현물)</span>
+                <span class="pill">{esb.get('badge','-')}</span>
+              </div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 3px 0;color:var(--text);">{esb.get('basis_pt',0):+.2f}pt <span class="muted" style="font-size:12.5px;">({esb.get('basis_pct',0):+.2f}%)</span></div>
+              <div class="muted" style="font-size:12.5px;">{esb.get('signal_kr','')}</div>
+              <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>양수(+) 콘탱고:</b> 🟢 정상적인 상승·안정 시장<br>• <b>음수(-) 백워데이션:</b> 🔴 기관들이 급하게 선물 매도(헤지) 중이라는 경계 신호</div></details>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="muted" style="font-weight:600;color:var(--text);">변동성 기간구조 (VIX ÷ VIX3M)</span>
+                <span class="pill">{vxt.get('badge','-')}</span>
+              </div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 3px 0;color:var(--text);">{vxt.get('ratio','-')} <span class="muted" style="font-size:12.5px;">(VIX {vxt.get('vix','-')} / 3M {vxt.get('vix3m','-')} · 나스닥 VXN {vxt.get('vxn','-')})</span></div>
+              <div class="muted" style="font-size:12.5px;">{vxt.get('signal_kr','')}</div>
+              <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0.90 미만:</b> 🟢 평온한 정상 구조<br>• <b>0.90~1.00:</b> 🟡 단기 긴장 고조<br>• <b>1.00 이상 역전:</b> 🚨 단기 공포가 장기 공포를 역전한 투매 끝물(바닥 임박) 신호!</div></details>
+            </div>
+          </div>
+          <div class="sec-src">📡 출처: Yahoo Finance 실시간 (^GSPC 월봉 · ES=F · ^VIX · ^VIX3M · ^VXN · HYG/IEF) &nbsp;|&nbsp; 🕒 계산시각: {t_ts}</div>
+        </div>
+        """
+    else:
+        one_line_html = ""
+        quant_tools_html = ""
+
+    curated_links_html = """
+    <div class="card">
+      <h2>🔗 퀀트 필수 바로가기 링크 모음</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 전문 트레이더들이 매일 아침 확인하는 글로벌 히트맵·연준 금리 확률·거시지표·리서치 핵심 사이트만 한곳에 모았습니다.</div>
+      <div class="grid3">
+        <div class="subcard">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--text);">📊 시세 · 히트맵</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <a href="https://finviz.com/map.ashx" target="_blank" style="color:var(--text-2);text-decoration:none;">• Finviz S&amp;P 500 섹터 히트맵 ↗</a>
+            <a href="https://kr.investing.com/indices/indices-futures" target="_blank" style="color:var(--text-2);text-decoration:none;">• 인베스팅닷컴 글로벌 지수 선물 ↗</a>
+            <a href="https://tradingeconomics.com/calendar" target="_blank" style="color:var(--text-2);text-decoration:none;">• 트레이딩이코노믹스 경제 캘린더 ↗</a>
+            <a href="https://finance.naver.com/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 네이버 금융 (국내·해외 시세) ↗</a>
+          </div>
+        </div>
+        <div class="subcard">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--text);">🏦 연준 · 공포 · 거시지표</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" style="color:var(--text-2);text-decoration:none;">• CME FedWatch (연준 금리 확률) ↗</a>
+            <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" style="color:var(--text-2);text-decoration:none;">• CNN 공포·탐욕 지수 (원본) ↗</a>
+            <a href="https://www.chicagofed.org/research/data/nfci/current-data" target="_blank" style="color:var(--text-2);text-decoration:none;">• 시카고 연은 금융환경지수 (NFCI) ↗</a>
+            <a href="https://fred.stlouisfed.org/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 미국 연준 FRED 경제 데이터베이스 ↗</a>
+          </div>
+        </div>
+        <div class="subcard">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--text);">📰 리서치 · 뉴스 · 국내</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <a href="https://www.kcif.or.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 국제금융센터 (KCIF 글로벌 리포트) ↗</a>
+            <a href="https://www.marketwatch.com/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 마켓와치 (미국 증시 속보) ↗</a>
+            <a href="https://data.krx.co.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• KRX 정보데이터시스템 (공매도·수급) ↗</a>
+            <a href="https://www.google.com/search?q=site%3Ayardeni.com+filetype%3Apdf" target="_blank" style="color:var(--text-2);text-decoration:none;">• 야데니 리서치 PDF 자료 검색 ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -778,7 +910,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.5</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.6</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">🔄 실시간 갱신</button>
       <a class="nav-pill" href="#part1">결론</a>
@@ -800,6 +932,7 @@ def build_command_center() -> Path:
       <span class="part-title">오늘의 결론 — 10초 핵심 파악</span>
       <span class="part-line"></span>
     </div>
+    {one_line_html}
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
         <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
@@ -847,6 +980,8 @@ def build_command_center() -> Path:
     </div>
 
     {polymarket_section_html}
+
+    {quant_tools_html}
 
     <!-- PART 3: INTERACTIVE CHART & WATCHLIST -->
     <div class="part-hdr" id="part3">
@@ -995,6 +1130,8 @@ def build_command_center() -> Path:
       </div>
       <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
     </div>
+
+    {curated_links_html}
   </div>
 
 <script>
