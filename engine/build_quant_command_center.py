@@ -236,9 +236,9 @@ def build_command_center() -> Path:
             </div>
             """)
         polymarket_section_html = f"""
-        <div class="card" style="border-left: 6px solid #ec4899;">
+        <div class="card" style="border-left: 4px solid #ec4899;">
           <div class="card-hdr">
-            <h2>🎲 ⑦-B 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
+            <h2>🎲 ④ 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <span class="pill">도박사 상승 우세 확률: <b style="color:{poly_clr};">{poly_prob}%</b></span>
               <span class="pill">위험선호 지수: <b>{poly_rscore} / 100</b></span>
@@ -251,8 +251,8 @@ def build_command_center() -> Path:
         """
     else:
         polymarket_section_html = f"""
-        <div class="card" style="border-left: 6px solid #b91c1c;">
-          <h2>🎲 ⑦-B 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
+        <div class="card" style="border-left: 4px solid #b91c1c;">
+          <h2>🎲 ④ 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
           <div style="color:#fca5a5;font-size:14px;font-weight:bold;margin:8px 0;">❌ 폴리마켓 API 수집 실패 — 이번 회차 도박사 지표는 제외되었습니다.</div>
           <div class="sec-src" style="color:#fca5a5;">📡 출처: {poly_src} &nbsp;|&nbsp; 🕒 시도 시각: {poly_ts}</div>
         </div>
@@ -332,56 +332,146 @@ def build_command_center() -> Path:
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
   * {{ box-sizing: border-box; }}
-  body {{ font-family: 'Malgun Gothic', -apple-system, sans-serif; background: #070b14; color: #e2e8f0; margin: 0; line-height: 1.55; }}
-  .topbar {{ background: #0d1322; border-bottom: 1px solid #1e293b; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 20; }}
-  .brand {{ font-size: 18px; font-weight: 800; color: #38bdf8; letter-spacing: -0.3px; }}
-  .brand span {{ color: #94a3b8; font-weight: normal; font-size: 12.5px; margin-left: 8px; }}
-  .tape {{ background: #090e1a; border-bottom: 1px solid #1e293b; padding: 6px 24px; font-size: 12.5px; color: #cbd5e1; display: flex; gap: 18px; overflow-x: auto; white-space: nowrap; }}
-  .wrap {{ max-width: 1260px; margin: 18px auto 40px auto; padding: 0 20px; }}
-  .btn {{ background: #2563eb; color: #fff; text-decoration: none; border: none; padding: 8px 14px; border-radius: 7px; font-weight: bold; cursor: pointer; font-size: 13px; }}
-  .btn:hover {{ background: #1d4ed8; }}
-  .btn.dark {{ background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }}
+  html {{ scroll-behavior: smooth; }}
+  body {{
+    font-family: 'Pretendard', 'Malgun Gothic', -apple-system, sans-serif;
+    background: radial-gradient(circle at 15% 0%, #0f1b33 0%, #060a14 48%, #050811 100%);
+    background-attachment: fixed;
+    color: #e2e8f0;
+    margin: 0;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }}
+  .topbar {{
+    background: rgba(10, 16, 30, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }}
+  .brand {{ font-size: 17px; font-weight: 800; color: #38bdf8; letter-spacing: -0.3px; }}
+  .brand span {{ color: #94a3b8; font-weight: normal; font-size: 12px; margin-left: 8px; }}
+  .nav-pills {{ display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }}
+  .nav-pill {{
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    transition: all 0.15s;
+  }}
+  .nav-pill:hover {{ background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; color: #fff; }}
+  .tape {{
+    background: rgba(7, 11, 20, 0.9);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    padding: 7px 24px;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }}
+  .wrap {{ max-width: 1280px; margin: 20px auto 56px auto; padding: 0 22px; }}
+  .part-hdr {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 12px 0;
+    scroll-margin-top: 72px;
+  }}
+  .part-badge {{
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }}
+  .part-title {{ font-size: 14px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }}
+  .part-line {{ flex: 1; height: 1px; background: linear-gradient(90deg, rgba(148, 163, 184, 0.25), rgba(148, 163, 184, 0.02)); }}
+  .btn {{ background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; text-decoration: none; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12.5px; transition: opacity 0.15s; }}
+  .btn:hover {{ opacity: 0.9; }}
+  .btn.dark {{ background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.22); }}
   .btn.dark.active {{ background: #0284c7; border-color: #38bdf8; color: #fff; }}
-  .health {{ padding: 10px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }}
-  .health.ok {{ background: #0b2218; border: 1px solid #15803d; color: #bbf7d0; }}
-  .health.warn {{ background: #251419; border: 1px solid #b91c1c; color: #fecaca; }}
-  .card {{ background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.28); }}
+  .health {{ padding: 10px 16px; border-radius: 10px; font-size: 12.5px; margin-bottom: 14px; }}
+  .health.ok {{ background: rgba(11, 34, 24, 0.78); border: 1px solid rgba(21, 128, 61, 0.6); color: #bbf7d0; }}
+  .health.warn {{ background: rgba(37, 20, 25, 0.78); border: 1px solid rgba(185, 28, 28, 0.6); color: #fecaca; }}
+  .card {{
+    background: linear-gradient(180deg, rgba(17, 26, 46, 0.92) 0%, rgba(13, 20, 36, 0.95) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }}
   .card-hdr {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }}
-  .card h2 {{ margin: 0; font-size: 17px; color: #38bdf8; }}
-  .explain {{ background: #131f38; border-left: 3px solid #38bdf8; padding: 7px 12px; border-radius: 6px; font-size: 13px; color: #cbd5e1; margin: 8px 0 14px 0; }}
-  .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }}
-  .grid3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }}
-  .subcard {{ background: #162036; border: 1px solid #24324d; border-radius: 10px; padding: 13px 14px; }}
-  .clickable {{ cursor: pointer; transition: transform 0.15s, border-color 0.15s; }}
-  .clickable:hover {{ transform: translateY(-2px); border-color: #38bdf8; }}
-  .badge-sm {{ display: inline-block; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: bold; margin-bottom: 8px; }}
+  .card h2 {{ margin: 0; font-size: 16.5px; font-weight: 800; color: #f1f5f9; letter-spacing: -0.2px; }}
+  .explain {{
+    background: rgba(15, 29, 56, 0.75);
+    border-left: 3px solid rgba(56, 189, 248, 0.7);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 12.8px;
+    color: #cbd5e1;
+    margin: 10px 0 16px 0;
+  }}
+  .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }}
+  .grid3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }}
+  .subcard {{
+    background: rgba(22, 33, 56, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 12px;
+    padding: 14px 15px;
+  }}
+  .clickable {{ cursor: pointer; transition: transform 0.15s, border-color 0.15s, background 0.15s; }}
+  .clickable:hover {{ transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.7); background: rgba(26, 40, 68, 0.9); }}
+  .badge-sm {{ display: inline-block; color: #fff; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; margin-bottom: 8px; }}
   .kv {{ font-size: 13px; margin-bottom: 2px; }}
   .muted {{ color: #94a3b8; font-size: 12px; }}
-  .pill {{ display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; background: #1e293b; color: #e2e8f0; }}
+  .pill {{ display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.15); color: #e2e8f0; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-  th, td {{ padding: 9px 8px; border-bottom: 1px solid #1e293b; text-align: left; }}
-  th {{ color: #94a3b8; font-weight: normal; font-size: 12.5px; }}
-  tr.w-row:hover {{ background: #162036; }}
-  .calc-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }}
-  .calc-grid label {{ display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }}
-  .calc-grid input, .calc-grid select {{ width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; background: #070b14; color: #fff; font-size: 14px; }}
+  th, td {{ padding: 10px 9px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); text-align: left; }}
+  th {{ color: #94a3b8; font-weight: 600; font-size: 12px; }}
+  tr.w-row:hover {{ background: rgba(56, 189, 248, 0.06); }}
+  .calc-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }}
+  .calc-grid label {{ display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; }}
+  .calc-grid input, .calc-grid select {{ width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.25); background: #070b14; color: #fff; font-size: 14px; }}
   .wrow {{ display: grid; grid-template-columns: 160px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }}
-  .wtrack {{ background: #1e293b; height: 12px; border-radius: 6px; overflow: hidden; }}
-  .wfill {{ background: #38bdf8; height: 100%; border-radius: 6px; }}
+  .wtrack {{ background: rgba(30, 41, 59, 0.9); height: 10px; border-radius: 999px; overflow: hidden; }}
+  .wfill {{ background: linear-gradient(90deg, #0284c7, #38bdf8); height: 100%; border-radius: 999px; }}
   .wpct {{ text-align: right; font-weight: bold; }}
-  .pgrid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }}
-  .src-tag {{ margin-top: 8px; padding-top: 6px; border-top: 1px dashed #24324d; font-size: 10.5px; color: #94a3b8; line-height: 1.4; }}
+  .pgrid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 11px; }}
+  .src-tag {{ margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(148, 163, 184, 0.18); font-size: 10.5px; color: #94a3b8; line-height: 1.4; }}
   .src-tag.warn {{ color: #fca5a5; }}
-  .sec-src {{ font-size: 11.5px; color: #94a3b8; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #1e293b; }}
-  #chartContainer {{ width: 100%; height: 360px; border-radius: 10px; overflow: hidden; background: #070b14; border: 1px solid #1e293b; }}
+  .sec-src {{ font-size: 11.5px; color: #94a3b8; margin-top: 12px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.15); }}
+  #chartContainer {{ width: 100%; height: 370px; border-radius: 12px; overflow: hidden; background: #070b14; border: 1px solid rgba(148, 163, 184, 0.15); }}
   @media (max-width: 960px) {{ .grid2, .grid3, .calc-grid {{ grid-template-columns: 1fr; }} }}
 </style>
 </head>
 <body>
   <div class="topbar">
     <div class="brand">⚡ MACRO QUANT TERMINAL <span>미국 마감: {brief['us_market_close_date']} · 업데이트: {brief['generated_at_kst']}</span></div>
-    <div style="display:flex;gap:8px;">
-      <a class="btn" href="40yr_strategy_battle.html" target="_blank">🎬 40년 14개 전략 배틀 아레나</a>
+    <div class="nav-pills">
+      <a class="nav-pill" href="#part1">① 결론</a>
+      <a class="nav-pill" href="#part2">③ 거시·도박사</a>
+      <a class="nav-pill" href="#part3">⑤ 차트·관심종목</a>
+      <a class="nav-pill" href="#part4">⑦ AI 검증·역사</a>
+      <a class="nav-pill" href="#part5">⑪ 계좌 계산기</a>
+      <a class="btn" href="40yr_strategy_battle.html" target="_blank">🎬 40년 배틀 아레나</a>
     </div>
   </div>
   <div class="tape">{tape_html}</div>
@@ -389,14 +479,19 @@ def build_command_center() -> Path:
   <div class="wrap">
     {health_html}
 
-    <!-- SECTION 1: HERO SIGNAL & DIRECTIONAL PROBABILITY -->
+    <!-- PART 1: EXECUTIVE VERDICT -->
+    <div class="part-hdr" id="part1" style="margin-top:8px;">
+      <span class="part-badge">PART 1</span>
+      <span class="part-title">오늘의 결론 — 10초 핵심 파악</span>
+      <span class="part-line"></span>
+    </div>
     <div class="grid2">
-      <div class="card" style="margin-bottom:0; border-left: 6px solid {dual_color};">
+      <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
         <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
-        <div style="font-size:19px;font-weight:bold;color:#fff;margin-bottom:8px;">{dual_title}</div>
-        <div style="font-size:14px;color:#cbd5e1;margin-bottom:12px;">{dual_action}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px;">
+        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">{dual_title}</div>
+        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">{dual_action}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
           <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
           <span class="pill">VIX 공포지수 <b>{vix_now}</b> (특급찬스 40+)</span>
           <span class="pill">고점 대비 <b>{ndx_dd_pct}%</b></span>
@@ -404,19 +499,19 @@ def build_command_center() -> Path:
         <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts} &nbsp;|&nbsp; 기준일: {brief['us_market_close_date']}</div>
       </div>
 
-      <div class="card" style="margin-bottom:0; border-left: 6px solid #38bdf8;">
-        <h2>🧭 ② AI 방향성 확률 요약 & 실력 1등 에이스 한줄 판정</h2>
+      <div class="card" style="margin-bottom:0; border-left: 4px solid #38bdf8;">
+        <h2>🧭 ② 실력 1등 에이스 한줄 판정 & 방향성 확률</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div>
         {ace_box_html}
-        <div class="grid2" style="margin-bottom:10px; gap:10px;">
+        <div class="grid2" style="margin-bottom:0; gap:10px;">
           <div class="subcard">
             <div class="muted">중단기 파동 (5일 ~ 20일 · QQQ)</div>
-            <div style="font-size:17px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{qqq_20_up}%</span> vs 조정 <span style="color:#f87171;">{round(100-qqq_20_up,1)}%</span></div>
+            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{qqq_20_up}%</span> vs 조정 <span style="color:#f87171;">{round(100-qqq_20_up,1)}%</span></div>
             <div class="muted">5일 {qqq_5_up}% · 반도체(SOXX) {soxx_20_up}%</div>
           </div>
           <div class="subcard">
             <div class="muted">중장기 (6개월 ~ 1년 · 66년 AI)</div>
-            <div style="font-size:17px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{ai_6m_up}%</span> <span class="muted">(쌍둥이 {twins_1y_prob}%)</span></div>
+            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{ai_6m_up}%</span> <span class="muted">(쌍둥이 {twins_1y_prob}%)</span></div>
             <div class="muted">QQQ 200일 {qqq_200_up}% · 예상 +{eng2['ai_expected_6m_ret_pct']}%</div>
           </div>
         </div>
@@ -424,10 +519,29 @@ def build_command_center() -> Path:
       </div>
     </div>
 
-    <!-- SECTION 2: INTERACTIVE CANDLESTICK CHART + DAILY/WEEKLY SCANNER -->
+    <!-- PART 2: MACRO & GAMBLER CONSENSUS -->
+    <div class="part-hdr" id="part2">
+      <span class="part-badge">PART 2</span>
+      <span class="part-title">지금 세상과 돈의 흐름 — 거시경제 & 도박사 심리</span>
+      <span class="part-line"></span>
+    </div>
+    <div class="card">
+      <h2>🌍 ③ 글로벌 거시경제 힘겨루기 (원자재 · 금리 · 달러 · 공포지수)</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다. 각 카드 하단에 실제 출처와 수집시각이 표기됩니다.</div>
+      <div class="pgrid">{''.join(pulse_cards)}</div>
+    </div>
+
+    {polymarket_section_html}
+
+    <!-- PART 3: INTERACTIVE CHART & WATCHLIST -->
+    <div class="part-hdr" id="part3">
+      <span class="part-badge">PART 3</span>
+      <span class="part-title">차트 & 내 관심 종목 — 지금 들어갈 자리인가?</span>
+      <span class="part-line"></span>
+    </div>
     <div class="card">
       <div class="card-hdr">
-        <h2>📈 ③ 실시간 캔들차트 & 일봉·주봉·거래량 타이밍 스캐너</h2>
+        <h2>📈 ⑤ 실시간 캔들차트 & 일봉·주봉·거래량 타이밍 스캐너</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;" id="chartBtns">
           <button class="btn dark active" onclick="loadChart('QQQ', this)">QQQ (나스닥)</button>
           <button class="btn dark" onclick="loadChart('SPY', this)">SPY (S&P 500)</button>
@@ -437,7 +551,7 @@ def build_command_center() -> Path:
           <button class="btn dark" onclick="loadChart('SCHD', this)">SCHD (배당)</button>
         </div>
       </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 위 버튼이나 맨 아래 와치리스트 종목을 누르면 최근 1년 캔들차트가 열립니다. <span style="color:#facc15;">노란선(20일선)</span> · <span style="color:#38bdf8;">파란선(60일선)</span> · <span style="color:#f43f5e;">빨간선(200일선)</span> 위에 있고, 아래 <b>거래량이 1.2배 이상</b> 터지며 양봉이면 좋은 매수 타이밍입니다.</div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 위 버튼이나 바로 아래 와치리스트 종목을 누르면 최근 1년 캔들차트가 열립니다. <span style="color:#facc15;">노란선(20일선)</span> · <span style="color:#38bdf8;">파란선(60일선)</span> · <span style="color:#f43f5e;">빨간선(200일선)</span> 위에 있고, 아래 <b>거래량이 1.2배 이상</b> 터지며 양봉이면 좋은 매수 타이밍입니다.</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <div id="chartTitle" style="font-size:15px;font-weight:bold;color:#fff;">📊 QQQ 최근 1년 일봉 캔들차트 + 거래량</div>
         <div id="chartStatus" class="muted">로딩 중...</div>
@@ -447,10 +561,92 @@ def build_command_center() -> Path:
       <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉 OHLCV + 실시간 fast_info &nbsp;|&nbsp; 🕒 수집시각: {gen_ts}</div>
     </div>
 
-    <!-- SECTION 3: ACCOUNT REBALANCING CALCULATOR -->
+    <div class="card" style="border-left: 4px solid #a855f7;">
+      <div class="card-hdr">
+        <h2>⭐ ⑥ 내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
+        <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 전체 새로고침</button>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 궁금한 미국 티커(예: NVDA)나 한국 6자리 코드(예: 005930)를 추가해 두면 자동 저장됩니다. <b>타이밍 점수 70점 이상이면 매수 유리</b>, <b>종목 이름을 클릭하면 바로 위 캔들차트가 그 종목으로 바뀝니다!</b></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <input id="customTicker" type="text" placeholder="추가할 티커 입력 (예: NVDA, TSLA, AAPL, 005930 — 쉼표로 여러 개 가능)"
+               style="flex:1;min-width:260px;padding:9px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#070b14;color:#fff;font-size:14px;"
+               onkeydown="if(event.key==='Enter') addToWatchlist()">
+        <button class="btn" style="background:linear-gradient(135deg,#9333ea,#7e22ce);" onclick="addToWatchlist()">+ 와치리스트 추가</button>
+      </div>
+      <div id="customStatus" class="muted" style="margin-bottom:8px;"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>종목 (클릭=위 차트)</th>
+              <th>현재가</th>
+              <th>타이밍 점수</th>
+              <th>한 줄 판정</th>
+              <th>일봉 (등락 · 거래량 · RSI)</th>
+              <th>주봉 (등락 · 거래량 · RSI)</th>
+              <th>52주 낙폭 / 변동성</th>
+              <th>삭제</th>
+            </tr>
+          </thead>
+          <tbody id="watchBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 4: AI PROOF & HISTORICAL BACKBONE -->
+    <div class="part-hdr" id="part4">
+      <span class="part-badge">PART 4</span>
+      <span class="part-title">AI 심층 검증 & 역사적 근거 — 믿을 만한가?</span>
+      <span class="part-line"></span>
+    </div>
+    <div class="card" style="border-left: 4px solid #0ea5e9;">
+      <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 장세별 오답노트</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해, <b>1등 에이스에게 맨 위 한줄 판정 발언권을 몰아줍니다.</b></div>
+      {league_table_html}
+      <div class="sec-src">{league_src_html}</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0;">
+        <h2>🤖 ⑧ 56개 글로벌 선물 AI — 파동 위치 (0~100점)</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 지금 가격이 앞으로 펼쳐질 파동에서 몇 점 자리인지 알려줍니다. <b>0~25점은 바닥권(싸다)</b>, 50점은 중간, <b>75~100점은 꼭대기(비싸다)</b>입니다.</div>
+        <table>
+          <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
+          {''.join(ml_rows)}
+        </table>
+        <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h2>🕰️ ⑨ 66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
+        <table>
+          <tr><th>#</th><th>역사 날짜</th><th>유사도</th><th>3달 뒤</th><th>6달 뒤</th><th>1년 뒤</th></tr>
+          {''.join(twin_rows)}
+        </table>
+        <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+      </div>
+    </div>
+
     <div class="card">
-      <h2>💰 ④ 내 계좌 맞춤 리밸런싱 & 대기현금 행동 계산기</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 현재 가지고 계신 금액만 입력하시면, 목표 바벨 비율과 오늘 신호등에 맞춰 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
+      <h2>🏆 ⑩ 40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
+      <table>
+        <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
+        {strat_rows}
+      </table>
+      <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+    </div>
+
+    <!-- PART 5: FINAL ACTION — ACCOUNT CALCULATOR -->
+    <div class="part-hdr" id="part5">
+      <span class="part-badge">PART 5</span>
+      <span class="part-title">내 계좌 실전 실행 — 얼마를 사고팔까?</span>
+      <span class="part-line"></span>
+    </div>
+    <div class="card" style="border-left: 4px solid #10b981;">
+      <h2>💰 ⑪ 내 계좌 맞춤 리밸런싱 & 대기현금 행동 계산기</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
       <div class="calc-grid">
         <div>
           <label>목표 바벨 비율</label>
@@ -465,91 +661,6 @@ def build_command_center() -> Path:
         <div><label>현재 대기현금+월적립금 (만 원)</label><input id="curCash" type="number" value="0" oninput="calcAction()"></div>
       </div>
       <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
-    </div>
-
-    <!-- SECTION 4: 56-ASSET ML + AI SELF-SCORING -->
-    <div class="grid2">
-      <div class="card" style="margin-bottom:0;">
-        <h2>🤖 ⑤ 56개 글로벌 선물 AI — 파동 위치 (0~100점)</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 지금 가격이 앞으로 펼쳐질 파동에서 몇 점 자리인지 알려줍니다. <b>0~25점은 바닥권(싸다)</b>, 50점은 중간, <b>75~100점은 꼭대기(비싸다)</b>입니다.</div>
-        <table>
-          <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
-          {''.join(ml_rows)}
-        </table>
-        <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
-      </div>
-
-      <div class="card" style="margin-bottom:0;">
-        <h2>📈 ⑥ 9인 AI 전문가 리그 — 매일 자가 채점 & 장세별 오답노트</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해, <b>1등 에이스에게 맨 위 한줄 판정 발언권을 몰아줍니다.</b></div>
-        {league_table_html}
-        <div class="sec-src">{league_src_html}</div>
-      </div>
-    </div>
-
-    <!-- SECTION 5: 56-ASSET MACRO PULSE + POLYMARKET GAMBLER CONSENSUS -->
-    <div class="card">
-      <h2>🌍 ⑦ 글로벌 거시경제 힘겨루기 (원자재 · 금리 · 달러 · 공포지수)</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다. 각 카드 하단에 실제 출처와 수집시각이 표기됩니다.</div>
-      <div class="pgrid">{''.join(pulse_cards)}</div>
-    </div>
-
-    {polymarket_section_html}
-
-    <!-- SECTION 6: 66-YEAR HISTORICAL TWINS + 40-YEAR TOP 6 -->
-    <div class="grid2">
-      <div class="card" style="margin-bottom:0;">
-        <h2>🕰️ ⑧ 66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
-        <table>
-          <tr><th>#</th><th>역사 날짜</th><th>유사도</th><th>3달 뒤</th><th>6달 뒤</th><th>1년 뒤</th></tr>
-          {''.join(twin_rows)}
-        </table>
-        <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
-      </div>
-
-      <div class="card" style="margin-bottom:0;">
-        <h2>🏆 ⑨ 40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
-        <table>
-          <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
-          {strat_rows}
-        </table>
-        <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 {gen_ts}</div>
-      </div>
-    </div>
-
-    <!-- SECTION 7: PERSISTENT WATCHLIST TABLE -->
-    <div class="card" style="border-left: 6px solid #a855f7;">
-      <div class="card-hdr">
-        <h2>⭐ ⑩ 내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
-        <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 전체 새로고침</button>
-      </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 궁금한 미국 티커(예: NVDA)나 한국 6자리 코드(예: 005930)를 추가해 두면 자동 저장됩니다. <b>타이밍 점수 70점 이상이면 매수 유리</b>, <b>종목 이름을 클릭하면 맨 위 캔들차트가 바로 그 종목으로 바뀝니다!</b></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-        <input id="customTicker" type="text" placeholder="추가할 티커 입력 (예: NVDA, TSLA, AAPL, 005930 — 쉼표로 여러 개 가능)"
-               style="flex:1;min-width:260px;padding:9px 14px;border-radius:8px;border:1px solid #334155;background:#070b14;color:#fff;font-size:14px;"
-               onkeydown="if(event.key==='Enter') addToWatchlist()">
-        <button class="btn" style="background:#9333ea;" onclick="addToWatchlist()">+ 와치리스트 추가</button>
-      </div>
-      <div id="customStatus" class="muted" style="margin-bottom:8px;"></div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>종목 (클릭=차트)</th>
-              <th>현재가</th>
-              <th>타이밍 점수</th>
-              <th>한 줄 판정</th>
-              <th>일봉 (등락 · 거래량 · RSI)</th>
-              <th>주봉 (등락 · 거래량 · RSI)</th>
-              <th>52주 낙폭 / 변동성</th>
-              <th>삭제</th>
-            </tr>
-          </thead>
-          <tbody id="watchBody"></tbody>
-        </table>
-      </div>
     </div>
   </div>
 
