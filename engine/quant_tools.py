@@ -86,6 +86,7 @@ def _compute_coppock_spx(spx_monthly: pd.Series) -> Dict:
         "delta": diff,
         "badge": badge,
         "signal_kr": sig,
+        "series_24m": [round(float(x), 2) for x in wma.iloc[-24:].tolist()],
     }
 
 
