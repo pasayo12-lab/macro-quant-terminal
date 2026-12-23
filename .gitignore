@@ -3,6 +3,11 @@ __pycache__/
 *.pyc
 *.pyo
 archive/
+secrets/
+.env
+*kis_config*
+*kis_token*
+state/paper_trade_log.json
 data/*.parquet
 !data/coverage_report.json
 outputs/*.png

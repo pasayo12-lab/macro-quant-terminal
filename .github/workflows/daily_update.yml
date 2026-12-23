@@ -2,8 +2,8 @@ name: Daily Macro Quant Terminal Auto-Update
 
 on:
   schedule:
-    # Tue-Sat 00:00 UTC == 09:00 KST (right after Mon-Fri US Market Close!)
-    - cron: "0 0 * * 2-6"
+    # Tue-Sat 00:17 UTC == 09:17 KST (off-peak minute right after Mon-Fri US Market Close!)
+    - cron: "17 0 * * 2-6"
   workflow_dispatch:
 
 permissions:
@@ -12,6 +12,8 @@ permissions:
 jobs:
   update-dashboard:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Seoul
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
