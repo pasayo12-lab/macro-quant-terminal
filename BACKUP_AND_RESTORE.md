@@ -4,7 +4,7 @@
 - 모든 AI 엔진 (`engine/*.py`, `daily_master_pipeline.py`)
 - 모든 실시간 Vercel API (`api/chart.js`, `api/macro.js`, `api/polymarket.js`)
 - 자동 업데이트 스케줄 (`.github/workflows/daily_update.yml`, `weekly_evolution.yml`)
-- 실행 버튼 (`나만의_퀀트_상황실_열기.bat`, `전체_데이터_새로고침.bat`, `친구링크_업데이트_배포.bat`)
+- 통합 실행 버튼 (`퀀트_상황실_실행.bat` — 1개 통합 메뉴로 열기·새로고침·웹배포·모의투자 모두 실행)
 - 모든 패치 버전 롤백 지점 (`v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.4` ...)
 
 ## 2. 절대 클라우드에 올리지 않는 보안 항목 (`.gitignore` 자동 차단)
