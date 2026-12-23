@@ -683,7 +683,138 @@ def build_command_center() -> Path:
 <script>
 const DEPLOY_PCT = {deploy_pct};
 const IS_LOCAL_SERVER = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+const IS_VERCEL = window.location.hostname.endsWith('.vercel.app');
 const API_BASE = IS_LOCAL_SERVER ? '' : 'http://127.0.0.1:8765';
+const LIVE_RELAY_BASE = IS_VERCEL ? '' : '';  // Set to Vercel URL to power GitHub Pages live too
+
+// --- CLIENT-SIDE LIVE YAHOO v8 PARSER (FOR ALL GLOBAL TICKERS ON WEB) ---
+function calcRSI(closes, period = 14) {{
+  if (closes.length <= period) return 50.0;
+  let gains = 0, losses = 0;
+  for (let i = closes.length - period; i < closes.length; i++) {{
+    const diff = closes[i] - closes[i - 1];
+    if (diff > 0) gains += diff; else losses -= diff;
+  }}
+  const rs = (gains / period) / Math.max(losses / period, 1e-9);
+  return Math.round((100 - 100 / (1 + rs)) * 10) / 10;
+}}
+
+function calcMA(candles, period) {{
+  const out = [];
+  for (let i = period - 1; i < candles.length; i++) {{
+    let sum = 0;
+    for (let j = i - period + 1; j <= i; j++) sum += candles[j].close;
+    out.push({{ time: candles[i].time, value: Math.round((sum / period) * 100) / 100 }});
+  }}
+  return out;
+}}
+
+async function fetchLiveYahooChart(ticker) {{
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  if (!IS_VERCEL && !LIVE_RELAY_BASE) return null;
+  let tkTry = ticker;
+  for (let attempt = 0; attempt < 2; attempt++) {{
+    const r = await fetch(`${{base}}/api/chart?ticker=${{encodeURIComponent(tkTry)}}`);
+    if (r.ok) {{
+      const j = await r.json();
+      const res = j && j.chart && j.chart.result && j.chart.result[0];
+      if (res && res.timestamp && res.timestamp.length > 20) return {{ res, resolvedTicker: tkTry }};
+    }}
+    if (attempt === 0 && tkTry.endsWith('.KS')) {{
+      tkTry = tkTry.replace('.KS', '.KQ'); // Auto-retry KOSDAQ
+    }} else break;
+  }}
+  return null;
+}}
+
+function parseYahooToChartData(res, ticker) {{
+  const ts = res.timestamp || [];
+  const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {{}};
+  const candles = [], volumes = [];
+  for (let i = 0; i < ts.length; i++) {{
+    const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], v = q.volume[i] || 0;
+    if (o == null || h == null || l == null || c == null) continue;
+    const dStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
+    candles.push({{ time: dStr, open: +o.toFixed(2), high: +h.toFixed(2), low: +l.toFixed(2), close: +c.toFixed(2) }});
+    volumes.push({{ time: dStr, value: v, color: c >= o ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)' }});
+  }}
+  return {{
+    ticker,
+    candles,
+    volumes,
+    ma20: calcMA(candles, 20),
+    ma60: calcMA(candles, 60),
+    ma200: calcMA(candles, 200),
+  }};
+}}
+
+function analyzeYahooForWatchlist(res, ticker) {{
+  const cd = parseYahooToChartData(res, ticker);
+  const c = cd.candles;
+  if (c.length < 25) return {{ ticker, error: '데이터가 부족합니다.' }};
+  const closes = c.map(x => x.close);
+  const vols = cd.volumes.map(x => x.value);
+  const last = c[c.length - 1], prev = c[c.length - 2];
+  const dRet = ((last.close / prev.close) - 1) * 100;
+  const avgVol20 = vols.slice(-21, -1).reduce((a, b) => a + b, 0) / Math.max(1, Math.min(20, vols.length - 1));
+  const volRatio = avgVol20 > 0 ? vols[vols.length - 1] / avgVol20 : 1.0;
+  const rsi14 = calcRSI(closes, 14);
+  const ma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+  const ma200Arr = closes.slice(-Math.min(200, closes.length));
+  const ma200 = ma200Arr.reduce((a, b) => a + b, 0) / ma200Arr.length;
+  const vsMa20 = ((last.close / ma20) - 1) * 100;
+  const vsMa200 = ((last.close / ma200) - 1) * 100;
+  const high52 = Math.max(...closes);
+  const dd52 = ((last.close / high52) - 1) * 100;
+  const rets20 = [];
+  for (let i = closes.length - 20; i < closes.length; i++) rets20.push(closes[i] / closes[i - 1] - 1);
+  const meanR = rets20.reduce((a, b) => a + b, 0) / rets20.length;
+  const stdR = Math.sqrt(rets20.reduce((a, b) => a + (b - meanR) ** 2, 0) / rets20.length);
+  const vol20Pct = stdR * Math.sqrt(252) * 100;
+
+  // Weekly approximation (5 trading days)
+  const wPrev = closes[Math.max(0, closes.length - 6)];
+  const wRet = ((last.close / wPrev) - 1) * 100;
+  const wCloses = closes.filter((_, idx) => (closes.length - 1 - idx) % 5 === 0);
+  const wRsi = calcRSI(wCloses, 14);
+
+  let score = 50;
+  if (vsMa200 > 0) score += 12; else score -= 10;
+  if (vsMa20 > 0) score += 8; else score -= 6;
+  if (rsi14 < 35) score += 14; else if (rsi14 > 72) score -= 12;
+  if (dRet > 0 && volRatio >= 1.2) score += 10;
+  if (dd52 <= -15 && dRet > 0) score += 8;
+  score = Math.max(10, Math.min(95, Math.round(score)));
+
+  let verdict = '중립 / 방향성 탐색', vColor = '#eab308';
+  if (score >= 70) {{ verdict = '매수 타이밍 유리'; vColor = '#10b981'; }}
+  else if (score <= 42) {{ verdict = '과열·하락 경계'; vColor = '#ef4444'; }}
+  const pat = dRet >= 1.5 && volRatio >= 1.2 ? '거래량 동반 강세 양봉' : (dRet <= -1.5 ? '단기 매도 압력' : '숨 고르기 캔들');
+
+  return {{
+    ticker,
+    last_date: last.time,
+    close: Math.round(last.close * 100) / 100,
+    timing_score: score,
+    verdict,
+    verdict_color: vColor,
+    dd52_pct: Math.round(dd52 * 10) / 10,
+    vol20_pct: Math.round(vol20Pct * 10) / 10,
+    daily: {{
+      ret_pct: Math.round(dRet * 100) / 100,
+      vol_ratio: Math.round(volRatio * 100) / 100,
+      rsi14,
+      pattern: pat,
+      vs_ma20_pct: Math.round(vsMa20 * 10) / 10,
+      vs_ma200_pct: Math.round(vsMa200 * 10) / 10,
+    }},
+    weekly: {{
+      ret_pct: Math.round(wRet * 100) / 100,
+      vol_ratio: Math.round(volRatio * 100) / 100,
+      rsi14: wRsi,
+    }},
+  }};
+}}
 
 // --- 1. INTERACTIVE TRADINGVIEW CANDLESTICK CHART ---
 let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60Series = null, ma200Series = null;
@@ -727,14 +858,20 @@ async function loadChart(ticker, btnEl) {{
   document.getElementById('chartTitle').textContent = `📊 ${{ticker}} 최근 1년 일봉 캔들차트 + 거래량`;
   document.getElementById('chartStatus').textContent = '⏳ 차트 불러오는 중...';
   try {{
-    let r;
+    let d = null;
     if (IS_LOCAL_SERVER) {{
-      r = await fetch(`${{API_BASE}}/api/ohlcv?ticker=${{encodeURIComponent(ticker)}}`);
-    }} else {{
-      r = await fetch(`static_api/ohlcv_${{encodeURIComponent(ticker)}}.json`);
+      const r = await fetch(`${{API_BASE}}/api/ohlcv?ticker=${{encodeURIComponent(ticker)}}`);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      d = await r.json();
+    }} else if (IS_VERCEL || LIVE_RELAY_BASE) {{
+      const live = await fetchLiveYahooChart(ticker);
+      if (live) d = parseYahooToChartData(live.res, live.resolvedTicker);
     }}
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json();
+    if (!d) {{
+      const r = await fetch(`static_api/ohlcv_${{encodeURIComponent(ticker)}}.json`);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      d = await r.json();
+    }}
     if (d.error) throw new Error(d.error);
     candleSeries.setData(d.candles);
     volSeries.setData(d.volumes);
@@ -742,12 +879,12 @@ async function loadChart(ticker, btnEl) {{
     ma60Series.setData(d.ma60);
     ma200Series.setData(d.ma200);
     chart.timeScale().fitContent();
-    document.getElementById('chartStatus').textContent = `✅ ${{d.ticker}} (${{d.candles.length}}거래일 표시 중)`;
+    document.getElementById('chartStatus').textContent = `✅ ${{d.ticker}} (${{d.candles.length}}거래일 실시간 표시 중)`;
     if (!btnEl) document.getElementById('chartContainer').scrollIntoView({{ behavior: 'smooth', block: 'center' }});
   }} catch (err) {{
-    document.getElementById('chartStatus').innerHTML = IS_LOCAL_SERVER
-      ? '<span style="color:#f87171;">⚠️ 차트 데이터를 불러오지 못했습니다.</span>'
-      : '<span style="color:#facc15;">ℹ️ 웹 공유 모드에서는 기본 8종목(QQQ·SPY·SOXX·QLD·SOXL·SCHD·NVDA·TSLA) 차트가 지원됩니다.</span>';
+    document.getElementById('chartStatus').innerHTML = IS_LOCAL_SERVER || IS_VERCEL || LIVE_RELAY_BASE
+      ? '<span style="color:#f87171;">⚠️ 해당 티커의 차트 데이터를 찾지 못했습니다. 티커 철자를 확인해 주세요.</span>'
+      : '<span style="color:#facc15;">ℹ️ 정적 공유 모드에서는 기본 26종목 차트가 지원됩니다.</span>';
   }}
 }}
 
@@ -867,6 +1004,25 @@ async function refreshWatchlist() {{
       const data = await resp.json();
       rows = data.results || [];
       st.innerHTML = `✅ ${{rows.length}}개 종목 실시간 분석 완료 (종목명 클릭 시 바로 위 캔들차트가 열립니다!)`;
+    }} else if (IS_VERCEL || LIVE_RELAY_BASE) {{
+      // Live ALL-ticker mode via Vercel Serverless Yahoo Relay!
+      let catalog = {{}};
+      try {{
+        const cResp = await fetch(`static_api/watchlist.json`);
+        if (cResp.ok) {{
+          const cData = await cResp.json();
+          (cData.results || []).forEach(item => {{ if (item.ticker) catalog[item.ticker] = item; }});
+        }}
+      }} catch (e) {{}}
+      rows = await Promise.all(list.map(async tk => {{
+        try {{
+          const live = await fetchLiveYahooChart(tk);
+          if (live) return analyzeYahooForWatchlist(live.res, live.resolvedTicker);
+        }} catch (e) {{}}
+        if (catalog[tk]) return catalog[tk];
+        return {{ ticker: tk, error: '해당 티커를 찾지 못했습니다. (미국 티커 또는 한국 6자리 코드 확인)' }};
+      }}));
+      st.innerHTML = `✅ 실시간 웹 모드: 전 세계 모든 티커 무제한 조회 가능 (${{rows.length}}개 표시 중)`;
     }} else {{
       const resp = await fetch(`static_api/watchlist.json`);
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -875,7 +1031,7 @@ async function refreshWatchlist() {{
       (data.results || []).forEach(item => {{ if (item.ticker) catalog[item.ticker] = item; }});
       rows = list.map(tk => catalog[tk] || {{
         ticker: tk,
-        error: '웹 공유 모드 기본 26개 인기 종목 외 티커입니다 (내 PC 로컬 버전에서 전 세계 모든 티커 실시간 조회 가능)'
+        error: '웹 공유 모드 기본 26개 인기 종목 외 티커입니다 (Vercel 실시간 웹 또는 내 PC 버전에서 전 세계 모든 티커 조회 가능)'
       }});
       st.innerHTML = `✅ 웹 공유 모드: 내 와치리스트 ${{list.length}}개 표시 중 (인기 26종목 자유 추가·삭제 & 차트 지원!)`;
     }}
