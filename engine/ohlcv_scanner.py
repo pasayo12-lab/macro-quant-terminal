@@ -81,10 +81,31 @@ def scan_ohlcv_targets() -> dict:
     out = {"updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "targets": {}}
 
     for tk in TARGETS:
-        df = yf.Ticker(tk).history(period="2y", auto_adjust=True)
+        t_obj = yf.Ticker(tk)
+        df = t_obj.history(period="2y", auto_adjust=True)
         if df is None or df.empty:
             continue
         df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
+
+        # Parallel-safe live patch: if latest row has NaN Close (ex-div/settlement lag), patch with live fast_info!
+        try:
+            fi = t_obj.fast_info
+            lp = fi.get("lastPrice")
+            if lp is not None and np.isfinite(float(lp)) and float(lp) > 0:
+                lp = float(lp)
+                if pd.isna(df["Close"].iloc[-1]):
+                    prev_c = float(df["Close"].dropna().iloc[-1])
+                    df.iloc[-1, df.columns.get_loc("Close")] = lp
+                    df.iloc[-1, df.columns.get_loc("Open")] = prev_c if pd.isna(df["Open"].iloc[-1]) else df["Open"].iloc[-1]
+                    df.iloc[-1, df.columns.get_loc("High")] = max(lp, df["Open"].iloc[-1]) if pd.isna(df["High"].iloc[-1]) else df["High"].iloc[-1]
+                    df.iloc[-1, df.columns.get_loc("Low")] = min(lp, df["Open"].iloc[-1]) if pd.isna(df["Low"].iloc[-1]) else df["Low"].iloc[-1]
+                    if pd.isna(df["Volume"].iloc[-1]) or df["Volume"].iloc[-1] == 0:
+                        df.iloc[-1, df.columns.get_loc("Volume")] = float(df["Volume"].dropna().tail(5).mean())
+                else:
+                    df.iloc[-1, df.columns.get_loc("Close")] = lp
+        except Exception:
+            pass
+
         df = df.dropna(subset=["Open", "High", "Low", "Close", "Volume"])
 
         # Daily stats

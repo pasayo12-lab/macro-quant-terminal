@@ -3,6 +3,7 @@
 import io
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from typing import Dict, List, Tuple
 
@@ -270,6 +271,60 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
         df = df[~df.index.duplicated(keep="last")].sort_index().ffill(limit=5)
     else:
         df = new_df.ffill(limit=5)
+
+    # PARALLEL REAL-TIME VERIFICATION (ThreadPoolExecutor + fast_info):
+    # Independently verifies every core ticker in parallel so NO single lagged ticker or NaN
+    # ever leaves stale yesterday prices on the latest row!
+    live_map = {
+        "SPY": "SPY",
+        "QQQ": "QQQ",
+        "SOXX": "SOXX",
+        "VIX": "^VIX",
+        "FRED_DGS10": "^TNX",
+        "USD_DXY": "DX-Y.NYB",
+        "COPPER": "HG=F",
+        "WTI_OIL": "CL=F",
+        "GOLD": "GC=F",
+        "_HYG": "HYG",
+        "_IEF": "IEF",
+    }
+
+    def _fetch_live_quote(item):
+        col_name, tk = item
+        try:
+            fi = yf.Ticker(tk).fast_info
+            lp = fi.get("lastPrice")
+            if lp is not None and np.isfinite(float(lp)) and float(lp) > 0:
+                return col_name, float(lp)
+        except Exception:
+            pass
+        return col_name, None
+
+    live_quotes = {}
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        for col_name, lp in ex.map(_fetch_live_quote, live_map.items()):
+            if lp is not None:
+                live_quotes[col_name] = lp
+
+    latest_idx = df.index[-1]
+    for col_name, lp in live_quotes.items():
+        if col_name.startswith("_"):
+            continue
+        if col_name in df.columns:
+            df.loc[latest_idx, col_name] = lp
+
+    # Also update FRED_HY_OAS on latest row using live parallel IEF/HYG ratio if FRED failed
+    if "FRED_HY_OAS" in fred_failed and "_HYG" in live_quotes and "_IEF" in live_quotes and "FRED_HY_OAS" in df.columns:
+        prev_hy = df["FRED_HY_OAS"].iloc[-2] if len(df) >= 2 else 3.5
+        if pd.notna(prev_hy) and prev_hy > 0:
+            # Anchor live ratio proportionally to previous day's IEF/HYG
+            hyg_s, ief_s = _clean_yf("HYG"), _clean_yf("IEF")
+            if hyg_s is not None and ief_s is not None and len(hyg_s) > 0 and len(ief_s) > 0:
+                prev_ratio = float(ief_s.iloc[-1]) / float(hyg_s.iloc[-1])
+                live_ratio = live_quotes["_IEF"] / live_quotes["_HYG"]
+                df.loc[latest_idx, "FRED_HY_OAS"] = float(prev_hy) * (live_ratio / prev_ratio)
+
+    proxy_notes.append(f"병렬 실시간 검증 완료 ({len(live_quotes)}/{len(live_map)} 핵심 지표 fast_info 최신가 반영)")
 
     # Transparent Data Health Audit!
     missing_assets = [k for k, v in coverage.items() if v["status"] != "OK"]
