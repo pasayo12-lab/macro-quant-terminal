@@ -564,14 +564,30 @@ def build_command_center() -> Path:
     <div class="card" style="border-left: 4px solid #a855f7;">
       <div class="card-hdr">
         <h2>⭐ ⑥ 내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
-        <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 전체 새로고침</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn dark" onclick="resetWatchlist()">↺ 기본 6종목 초기화</button>
+          <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 새로고침</button>
+        </div>
       </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 궁금한 미국 티커(예: NVDA)나 한국 6자리 코드(예: 005930)를 추가해 두면 자동 저장됩니다. <b>타이밍 점수 70점 이상이면 매수 유리</b>, <b>종목 이름을 클릭하면 바로 위 캔들차트가 그 종목으로 바뀝니다!</b></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-        <input id="customTicker" type="text" placeholder="추가할 티커 입력 (예: NVDA, TSLA, AAPL, 005930 — 쉼표로 여러 개 가능)"
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 티커(예: <b>NVDA</b>)나 한글 이름(예: <b>삼성전자, 하이닉스, 엔비디아</b>)을 입력하거나 아래 빠른 추가 버튼을 눌러 자유롭게 추가·삭제할 수 있습니다. <b>종목 이름을 클릭하면 바로 위 캔들차트가 바뀝니다!</b></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+        <input id="customTicker" type="text" placeholder="추가할 티커 또는 한글 종목명 (예: NVDA, TSLA, 삼성전자, 하이닉스, 005930)"
                style="flex:1;min-width:260px;padding:9px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#070b14;color:#fff;font-size:14px;"
                onkeydown="if(event.key==='Enter') addToWatchlist()">
         <button class="btn" style="background:linear-gradient(135deg,#9333ea,#7e22ce);" onclick="addToWatchlist()">+ 와치리스트 추가</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+        <span class="muted">빠른 추가:</span>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('QLD')">+ QLD</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('SOXL')">+ SOXL</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TQQQ')">+ TQQQ</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('NVDA')">+ NVDA</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TSLA')">+ TSLA</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('AAPL')">+ AAPL</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('MSFT')">+ MSFT</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('AVGO')">+ AVGO</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TLT')">+ TLT(채권)</button>
+        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('035420.KS')">+ 네이버</button>
       </div>
       <div id="customStatus" class="muted" style="margin-bottom:8px;"></div>
       <div style="overflow-x:auto;">
@@ -767,15 +783,52 @@ function calcAction() {{
   `;
 }}
 
-// --- 3. PERSISTENT WATCHLIST ---
-const DEFAULT_WATCHLIST = ['SCHD', 'QLD', 'SOXL', 'NVDA', 'TSLA'];
+// --- 3. PERSISTENT WATCHLIST (WORKS ON BOTH LOCAL & GITHUB PAGES WEB) ---
+const DEFAULT_WATCHLIST = ['SPY', 'QQQ', 'SOXX', '005930.KS', '000660.KS', 'SCHD'];
+const WL_STORAGE_KEY = 'qcc_watchlist_v2';
+const TICKER_LABELS = {{
+  'SPY': 'SPY (S&P 500)', 'QQQ': 'QQQ (나스닥)', 'SOXX': 'SOXX (반도체)',
+  '005930.KS': '삼성전자 (005930)', '000660.KS': 'SK하이닉스 (000660)', 'SCHD': 'SCHD (배당)',
+  '035420.KS': '네이버 (035420)', '005380.KS': '현대차 (005380)',
+  'QLD': 'QLD (나스닥 2배)', 'TQQQ': 'TQQQ (나스닥 3배)', 'SOXL': 'SOXL (반도체 3배)',
+  'TLT': 'TLT (미국 장기채)', 'GLD': 'GLD (금 ETF)', 'IBIT': 'IBIT (비트코인)'
+}};
+const TICKER_ALIASES = {{
+  'S&P': 'SPY', 'S&P500': 'SPY', 'SP500': 'SPY', '나스닥': 'QQQ', '반도체': 'SOXX', '슈드': 'SCHD',
+  '삼성전자': '005930.KS', '삼성': '005930.KS', 'SK하이닉스': '000660.KS', 'SK 하이닉스': '000660.KS', '하이닉스': '000660.KS',
+  '네이버': '035420.KS', '현대차': '005380.KS', '엔비디아': 'NVDA', '테슬라': 'TSLA', '애플': 'AAPL',
+  '마소': 'MSFT', '마이크로소프트': 'MSFT', '구글': 'GOOGL', '아마존': 'AMZN', '메타': 'META', '브로드컴': 'AVGO', '팔란티어': 'PLTR'
+}};
+
+function normalizeTicker(raw) {{
+  const s = raw.trim();
+  if (!s) return '';
+  const up = s.toUpperCase();
+  if (TICKER_ALIASES[s]) return TICKER_ALIASES[s];
+  if (TICKER_ALIASES[up]) return TICKER_ALIASES[up];
+  return /^\\d{{6}}$/.test(up) ? up + '.KS' : up;
+}}
 
 function getWatchlist() {{
   try {{
-    const saved = JSON.parse(localStorage.getItem('qcc_watchlist') || 'null');
+    const saved = JSON.parse(localStorage.getItem(WL_STORAGE_KEY) || 'null');
     if (Array.isArray(saved) && saved.length > 0) return saved;
   }} catch (e) {{}}
   return [...DEFAULT_WATCHLIST];
+}}
+
+function quickAdd(tk) {{
+  const list = getWatchlist();
+  if (!list.includes(tk) && list.length < 20) {{
+    list.push(tk);
+    localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(list));
+  }}
+  refreshWatchlist();
+}}
+
+function resetWatchlist() {{
+  localStorage.setItem(WL_STORAGE_KEY, JSON.stringify([...DEFAULT_WATCHLIST]));
+  refreshWatchlist();
 }}
 
 function addToWatchlist() {{
@@ -783,17 +836,16 @@ function addToWatchlist() {{
   const raw = inp.value.trim();
   if (!raw) return;
   const list = getWatchlist();
-  raw.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).forEach(tk => {{
-    const norm = /^\\d{{6}}$/.test(tk) ? tk + '.KS' : tk;
+  raw.split(',').map(normalizeTicker).filter(Boolean).forEach(norm => {{
     if (!list.includes(norm) && list.length < 20) list.push(norm);
   }});
-  localStorage.setItem('qcc_watchlist', JSON.stringify(list));
+  localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(list));
   inp.value = '';
   refreshWatchlist();
 }}
 
 function removeFromWatchlist(tk) {{
-  localStorage.setItem('qcc_watchlist', JSON.stringify(getWatchlist().filter(x => x !== tk)));
+  localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(getWatchlist().filter(x => x !== tk)));
   refreshWatchlist();
 }}
 
@@ -802,37 +854,47 @@ async function refreshWatchlist() {{
   const st = document.getElementById('customStatus');
   const tbody = document.getElementById('watchBody');
   if (list.length === 0) {{
-    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;">와치리스트가 비어 있습니다. 티커를 추가해 보세요!</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;">와치리스트가 비어 있습니다. 위 입력창이나 빠른 추가 버튼으로 종목을 넣어보세요!</td></tr>';
     st.innerHTML = '';
     return;
   }}
-  st.innerHTML = `⏳ 와치리스트 ${{list.length}}개 종목 실시간 분석 중...`;
+  st.innerHTML = `⏳ 와치리스트 ${{list.length}}개 종목 불러오는 중...`;
   try {{
-    let resp;
+    let rows = [];
     if (IS_LOCAL_SERVER) {{
-      resp = await fetch(`${{API_BASE}}/api/analyze?ticker=${{encodeURIComponent(list.join(','))}}`);
+      const resp = await fetch(`${{API_BASE}}/api/analyze?ticker=${{encodeURIComponent(list.join(','))}}`);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      rows = data.results || [];
+      st.innerHTML = `✅ ${{rows.length}}개 종목 실시간 분석 완료 (종목명 클릭 시 바로 위 캔들차트가 열립니다!)`;
     }} else {{
-      resp = await fetch(`static_api/watchlist.json`);
+      const resp = await fetch(`static_api/watchlist.json`);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      const catalog = {{}};
+      (data.results || []).forEach(item => {{ if (item.ticker) catalog[item.ticker] = item; }});
+      rows = list.map(tk => catalog[tk] || {{
+        ticker: tk,
+        error: '웹 공유 모드 기본 26개 인기 종목 외 티커입니다 (내 PC 로컬 버전에서 전 세계 모든 티커 실시간 조회 가능)'
+      }});
+      st.innerHTML = `✅ 웹 공유 모드: 내 와치리스트 ${{list.length}}개 표시 중 (인기 26종목 자유 추가·삭제 & 차트 지원!)`;
     }}
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const data = await resp.json();
-    st.innerHTML = IS_LOCAL_SERVER
-      ? `✅ ${{data.results.length}}개 종목 실시간 분석 완료 (종목명을 클릭하면 맨 위 캔들차트가 열립니다!)`
-      : `✅ 웹 공유 모드: 핵심 ${{data.results.length}}개 종목 표시 중 (종목명을 클릭하면 맨 위 캔들차트가 열립니다!)`;
-    tbody.innerHTML = data.results.map(r => {{
+    tbody.innerHTML = rows.map(r => {{
       const tk = r.ticker || '';
+      const dispName = TICKER_LABELS[tk] || tk;
       if (r.error) {{
-        return `<tr><td><b>${{tk}}</b></td><td colspan="6" style="color:#f87171;">${{r.error}}</td><td><button class="btn dark" onclick="removeFromWatchlist('${{tk}}')">✕</button></td></tr>`;
+        return `<tr><td><b>${{dispName}}</b></td><td colspan="6" style="color:#facc15;font-size:12.5px;">${{r.error}}</td><td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${{tk}}')">✕</button></td></tr>`;
       }}
       const d = r.daily, w = r.weekly;
       const dClr = d.ret_pct >= 0 ? '#4ade80' : '#f87171';
       const wClr = w.ret_pct >= 0 ? '#4ade80' : '#f87171';
       const scClr = r.timing_score >= 65 ? '#4ade80' : (r.timing_score <= 45 ? '#f87171' : '#facc15');
+      const priceTxt = tk.endsWith('.KS') ? Number(r.close).toLocaleString() + '원' : '$' + r.close;
       return `
         <tr class="w-row">
-          <td style="cursor:pointer;" onclick="loadChart('${{tk}}')"><b style="font-size:15px;color:#38bdf8;text-decoration:underline;">${{tk}}</b><br><span class="muted">${{r.last_date}}</span></td>
-          <td><b>${{r.close}}</b></td>
-          <td style="font-size:16px;font-weight:bold;color:${{scClr}};">${{r.timing_score}}점</td>
+          <td style="cursor:pointer;" onclick="loadChart('${{tk}}')"><b style="font-size:14.5px;color:#38bdf8;text-decoration:underline;">${{dispName}}</b><br><span class="muted">${{r.last_date}}</span></td>
+          <td><b>${{priceTxt}}</b></td>
+          <td style="font-size:15.5px;font-weight:bold;color:${{scClr}};">${{r.timing_score}}점</td>
           <td><span class="badge-sm" style="background:${{r.verdict_color}};margin:0;">${{r.verdict}}</span></td>
           <td><span style="color:${{dClr}};font-weight:bold;">${{d.ret_pct >= 0 ? '+' : ''}}${{d.ret_pct}}%</span> · Vol <b>${{d.vol_ratio}}x</b> · RSI ${{d.rsi14}}<br><span class="muted">${{d.pattern}}</span></td>
           <td><span style="color:${{wClr}};font-weight:bold;">${{w.ret_pct >= 0 ? '+' : ''}}${{w.ret_pct}}%</span> · Vol <b>${{w.vol_ratio}}x</b> · RSI ${{w.rsi14}}<br><span class="muted">20일 ${{d.vs_ma20_pct >= 0 ? '+' : ''}}${{d.vs_ma20_pct}}% / 200일 ${{d.vs_ma200_pct >= 0 ? '+' : ''}}${{d.vs_ma200_pct}}%</span></td>
