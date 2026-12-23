@@ -1,11 +1,11 @@
 {
-  "patch_version": "v1.1",
+  "patch_version": "v1.5",
   "status": "OK",
-  "updated_at": "2026-12-23 19:45 KST",
+  "updated_at": "2026-12-23 20:30 KST",
   "generation": 1,
-  "promoted_this_round": true,
-  "outcome_kr": "🧬 Gen 1 승격! [VIX·변동성 특화·로지스틱 (4.8년기억)] (종합점수 +1.77, 1년 적중 54.8%)",
-  "candidates_tested": 10,
+  "promoted_this_round": false,
+  "outcome_kr": "🛡️ Gen 1 챔피언 방어 성공! [VIX·변동성 특화·로지스틱 (4.8년기억)] 유지 (GRPO +1.13σ · 도전자 10명 기각)",
+  "candidates_tested": 11,
   "champion_genome": {
     "feature_group": "vix_vol",
     "model_family": "logreg",
@@ -16,38 +16,40 @@
     "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
     "hit_5d_1y_pct": 54.8,
     "brier_skill_5d": 1.15,
-    "diversity_bonus": 0.62,
-    "fitness_score": 1.77,
+    "grpo_adv": 1.13,
+    "kl_penalty": 0.0,
+    "diversity_bonus": 0.42,
+    "fitness_score": 2.68,
     "today_p5_up_pct": 57.5
   },
   "eliminated_summary": {
     "label": "금리·신용·구리 거시·로지스틱 (4.8년기억)",
-    "fitness_score": -35.31
+    "fitness_score": -5.75
   },
   "top3_challengers": [
     {
       "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
       "hit_5d_1y_pct": 54.8,
       "brier_skill_5d": 1.15,
-      "diversity_bonus": 0.62,
-      "fitness_score": 1.77,
+      "diversity_bonus": 0.42,
+      "fitness_score": 2.68,
       "today_p5_up_pct": 57.5
     },
     {
       "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
       "hit_5d_1y_pct": 54.0,
       "brier_skill_5d": 0.71,
-      "diversity_bonus": 0.6,
-      "fitness_score": 1.31,
+      "diversity_bonus": 0.41,
+      "fitness_score": 2.59,
       "today_p5_up_pct": 56.3
     },
     {
-      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
-      "hit_5d_1y_pct": 54.4,
-      "brier_skill_5d": -0.07,
-      "diversity_bonus": 0.59,
-      "fitness_score": 0.52,
-      "today_p5_up_pct": 54.4
+      "label": "추세·RSI 모멘텀·AI트리 (4.8년기억)",
+      "hit_5d_1y_pct": 49.2,
+      "brier_skill_5d": -6.17,
+      "diversity_bonus": 0.97,
+      "fitness_score": 1.58,
+      "today_p5_up_pct": 53.3
     }
   ],
   "adversarial_pair": {
@@ -64,6 +66,15 @@
       "promoted": true,
       "champion_label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
       "fitness_score": 1.77,
+      "hit_5d_1y_pct": 54.8,
+      "eliminated_label": "금리·신용·구리 거시·로지스틱 (4.8년기억)"
+    },
+    {
+      "date": "2026-12-23",
+      "generation": 1,
+      "promoted": false,
+      "champion_label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+      "fitness_score": 2.68,
       "hit_5d_1y_pct": 54.8,
       "eliminated_label": "금리·신용·구리 거시·로지스틱 (4.8년기억)"
     }

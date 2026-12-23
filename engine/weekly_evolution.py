@@ -288,33 +288,55 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
         )
         prob_matrix.append(p_arr)
 
-    # Compute Diversity Bonus (anti-Model Collapse): reward candidates uncorrelated with consensus
-    valid_mat = np.nan_to_num(np.vstack(prob_matrix), nan=0.5)
+    # v1.5: GRPO Group-Relative Advantage + KL-Divergence Anchor Regularization + Diversity Bonus
+    valid_mat = np.clip(np.nan_to_num(np.vstack(prob_matrix), nan=0.5), 0.05, 0.95)
     mean_vec = np.mean(valid_mat, axis=0)
+    anchor_vec = valid_mat[0]  # Hall-of-Fame champion reference distribution (KL anchor)
+
+    bss_arr = np.array([r["brier_skill_5d"] for r in eval_records], dtype=float)
+    grp_mean = float(np.mean(bss_arr))
+    grp_std = max(float(np.std(bss_arr)), 0.5)
+
     for idx, rec in enumerate(eval_records):
         vec = valid_mat[idx]
+        # 1) GRPO Group-Relative Advantage: (score - group_mean) / group_std
+        grpo_adv = round((rec["brier_skill_5d"] - grp_mean) / grp_std, 2)
+
+        # 2) KL-Divergence Penalty vs Champion Anchor (prevents Model Collapse)
+        kl_daily = vec * np.log(vec / anchor_vec) + (1.0 - vec) * np.log((1.0 - vec) / (1.0 - anchor_vec))
+        kl_div = float(np.mean(kl_daily))
+        kl_pen = round(4.0 * kl_div, 2)
+
+        # 3) Diversity Bonus (rewards genuine uncorrelated edge)
         if np.std(vec) > 1e-6 and np.std(mean_vec) > 1e-6:
             corr = float(np.corrcoef(vec, mean_vec)[0, 1])
         else:
             corr = 1.0
-        div_bonus = round(max(0.0, (1.0 - corr)) * 2.5, 2)  # up to +2.5 pts for genuine diversity
+        div_bonus = round(max(0.0, (1.0 - corr)) * 1.5, 2)
+
+        rec["grpo_adv"] = grpo_adv
+        rec["kl_penalty"] = kl_pen
         rec["diversity_bonus"] = div_bonus
-        rec["fitness_score"] = round(rec["brier_skill_5d"] + div_bonus, 2)
+        rec["fitness_score"] = round(grpo_adv * 2.0 + div_bonus - kl_pen, 2)
 
     # Hall-of-Fame Guard: compare best challenger vs previous champion
     champ_rec = eval_records[0]
     best_rec = max(eval_records, key=lambda r: r["fitness_score"])
     worst_rec = min(eval_records, key=lambda r: r["fitness_score"])
 
-    promoted = (cur_gen == 0) or (best_rec["label"] != champ_rec["label"] and best_rec["fitness_score"] > champ_rec["fitness_score"] + 0.25)
+    promoted = (cur_gen == 0) or (
+        best_rec["label"] != champ_rec["label"]
+        and best_rec["fitness_score"] > champ_rec["fitness_score"] + 0.15
+        and best_rec["brier_skill_5d"] >= champ_rec["brier_skill_5d"] - 0.5
+    )
     if promoted:
         new_gen = cur_gen + 1
         winner = best_rec
-        outcome_kr = f"🧬 Gen {new_gen} 승격! [{winner['label']}] (종합점수 {winner['fitness_score']:+.2f}, 1년 적중 {winner['hit_5d_1y_pct']}%)"
+        outcome_kr = f"🧬 Gen {new_gen} 승격! [{winner['label']}] (GRPO {winner['grpo_adv']:+.2f}σ · KL제동 -{winner['kl_penalty']:.2f} · 1년 적중 {winner['hit_5d_1y_pct']}%)"
     else:
         new_gen = max(1, cur_gen)
         winner = champ_rec
-        outcome_kr = f"🛡️ Gen {new_gen} 챔피언 방어 성공! [{winner['label']}] 유지 (도전자 {len(unique_cands)-1}명 기각 → 퇴화 방지)"
+        outcome_kr = f"🛡️ Gen {new_gen} 챔피언 방어 성공! [{winner['label']}] 유지 (GRPO {winner['grpo_adv']:+.2f}σ · 도전자 {len(unique_cands)-1}명 기각)"
 
     # Adversarial Pair (공격수 vs 감별사)
     adversarial = _run_adversarial_bull_vs_trap(X_qqq, qqq_close)
@@ -345,7 +367,7 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     ]
 
     result = {
-        "patch_version": "v1.1",
+        "patch_version": "v1.5",
         "status": "OK",
         "updated_at": fetched_ts,
         "generation": new_gen,
@@ -357,6 +379,8 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
             "label": winner["label"],
             "hit_5d_1y_pct": winner["hit_5d_1y_pct"],
             "brier_skill_5d": winner["brier_skill_5d"],
+            "grpo_adv": winner["grpo_adv"],
+            "kl_penalty": winner["kl_penalty"],
             "diversity_bonus": winner["diversity_bonus"],
             "fitness_score": winner["fitness_score"],
             "today_p5_up_pct": winner["today_p5_up_pct"],
@@ -371,7 +395,7 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     }
 
     GENOME_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[EVOLUTION v1.1] {outcome_kr}", flush=True)
+    print(f"[EVOLUTION v1.5 GRPO+KL] {outcome_kr}", flush=True)
     print(f"[ADVERSARIAL] {adversarial['verdict_kr']}", flush=True)
     return result
 

@@ -437,7 +437,7 @@ def build_command_center() -> Path:
               🏆 진화 챔피언: <b>{evo_champ.get('label','-')}</b> (오늘 5일 상승 <b>{evo_champ.get('today_p5_up_pct','-')}%</b> · 다양성 보너스 +{evo_champ.get('diversity_bonus',0)})<br>
               🔻 이번 주 최하위 탈락: {evo_elim.get('label','-')} (점수 {evo_elim.get('fitness_score','-')}) · 매주 일요일 21:00 KST 자동 진화
             </div>
-            <div class="src-tag">📡 출처: 주간 진화 토너먼트 (불변 기준선 + 다양성 보너스) · 🕒 {evo_ts}</div>
+            <div class="src-tag">📡 출처: 주간 진화 토너먼트 v1.5 (RLVR + GRPO 상대평가 + KL 고무줄 안전핀) · 🕒 {evo_ts}</div>
           </div>
           <div class="subcard" style="border-left:4px solid {adv.get('verdict_color', '#eab308')};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
@@ -778,7 +778,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.3</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.5</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">🔄 실시간 갱신</button>
       <a class="nav-pill" href="#part1">결론</a>
@@ -932,7 +932,7 @@ def build_command_center() -> Path:
       <span class="part-line"></span>
     </div>
     <div class="card">
-      <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 주간 진화 (v1.1)</h2>
+      <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 주간 진화 (v1.5 GRPO·KL)</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div>
       {league_table_html}
       {evolution_panel_html}
