@@ -6,6 +6,7 @@ Hybrid Card + Terminal Quant Command Center ("나만의 거시경제 퀀트 상�
 """
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -176,7 +177,8 @@ def build_command_center() -> Path:
           <span class="pill">📝 어제({l_yest['date']}) 즉시 채점: <b>{l_yest['hits']}/{l_yest['total']}명 적중</b> (QQQ {l_yest['qqq_ret_pct']:+.2f}%)</span>
           <span class="pill">📚 1년 워밍업: <b>{eng5_league.get('warmup_days_scored', 250)}거래일</b> + 만기로그 {total_logged}건</span>
         </div>
-        <div style="overflow-x:auto;">
+        <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+        <div class="tbl-wrap">
           <table>
             <tr><th>순위</th><th>전문가 모델</th><th>1년 적중률 (현 장세)</th><th>오늘 5일 상승</th><th>어제</th><th>발언권</th></tr>
             {''.join(l_rows)}
@@ -421,15 +423,38 @@ def build_command_center() -> Path:
   }}
   .card-hdr {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }}
   .card h2 {{ margin: 0; font-size: 16.5px; font-weight: 800; color: #f1f5f9; letter-spacing: -0.2px; }}
+  .help-toggle {{ margin: 6px 0 12px 0; }}
+  .help-toggle summary {{
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 4px 10px;
+    border-radius: 999px;
+    user-select: none;
+    transition: all 0.15s;
+  }}
+  .help-toggle summary::-webkit-details-marker {{ display: none; }}
+  .help-toggle summary:hover {{ color: #e2e8f0; border-color: rgba(56, 189, 248, 0.5); }}
+  .help-toggle[open] summary {{ color: #38bdf8; border-color: rgba(56, 189, 248, 0.5); background: rgba(14, 165, 233, 0.12); }}
+  .help-toggle .explain {{ margin: 8px 0 0 0; }}
   .explain {{
-    background: rgba(15, 29, 56, 0.75);
+    background: rgba(15, 29, 56, 0.8);
     border-left: 3px solid rgba(56, 189, 248, 0.7);
-    padding: 8px 13px;
+    padding: 9px 13px;
     border-radius: 8px;
     font-size: 12.8px;
     color: #cbd5e1;
-    margin: 10px 0 16px 0;
+    margin: 10px 0 14px 0;
   }}
+  .mobile-dock {{ display: none; }}
+  .swipe-hint {{ display: none; font-size: 11.5px; color: #64748b; text-align: right; margin-bottom: 4px; }}
   .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }}
   .grid3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }}
   .subcard {{
@@ -464,34 +489,73 @@ def build_command_center() -> Path:
   #chartContainer {{ width: 100%; height: 370px; border-radius: 12px; overflow: hidden; background: #070b14; border: 1px solid rgba(148, 163, 184, 0.15); }}
   @media (max-width: 960px) {{ .grid2, .grid3, .calc-grid {{ grid-template-columns: 1fr; }} }}
   @media (max-width: 768px) {{
-    body {{ font-size: 15px; line-height: 1.6; }}
-    .topbar {{ padding: 10px 14px; gap: 8px; }}
-    .brand {{ font-size: 16px; width: 100%; }}
-    .brand span {{ display: block; margin-left: 0; margin-top: 2px; font-size: 12px; }}
-    .nav-pills {{ width: 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }}
-    .nav-pill, .topbar .btn {{ white-space: nowrap; font-size: 13px; padding: 7px 12px; }}
-    .tape {{ padding: 8px 14px; font-size: 13.5px; gap: 16px; }}
-    .wrap {{ margin: 14px auto 44px auto; padding: 0 12px; }}
-    .part-hdr {{ margin: 22px 0 10px 0; scroll-margin-top: 108px; }}
-    .part-badge {{ font-size: 11.5px; padding: 4px 10px; }}
-    .part-title {{ font-size: 14.5px; }}
-    .card {{ padding: 16px 14px; border-radius: 14px; margin-bottom: 14px; }}
-    .card h2 {{ font-size: 17.5px; line-height: 1.35; }}
-    .explain {{ font-size: 14px; padding: 10px 12px; line-height: 1.55; }}
-    .subcard {{ padding: 14px 13px; }}
-    .kv {{ font-size: 14px; }}
-    .muted {{ font-size: 13px; }}
-    .pill {{ font-size: 13px; padding: 5px 10px; }}
-    .badge-sm {{ font-size: 12.5px; padding: 4px 9px; }}
-    .pgrid {{ grid-template-columns: 1fr 1fr; gap: 10px; }}
-    .src-tag {{ font-size: 11.5px; }}
-    .sec-src {{ font-size: 12.5px; line-height: 1.5; }}
+    body {{ font-size: 15px; line-height: 1.55; }}
+    .topbar {{ padding: 9px 14px; gap: 6px; }}
+    .brand {{ font-size: 15.5px; flex: 1; }}
+    .brand span {{ display: block; margin-left: 0; margin-top: 2px; font-size: 11.5px; }}
+    .nav-pills .nav-pill {{ display: none; }}
+    .topbar .btn {{ white-space: nowrap; font-size: 12px; padding: 6px 10px; min-height: 32px; }}
+    .tape {{ padding: 7px 14px; font-size: 13px; gap: 14px; }}
+    .wrap {{ margin: 12px auto 0 auto; padding: 0 12px 92px 12px; }}
+    .part-hdr {{ margin: 20px 0 10px 0; scroll-margin-top: 72px; }}
+    .part-badge {{ font-size: 11px; padding: 3px 9px; }}
+    .part-title {{ font-size: 14px; }}
+    .card {{ padding: 15px 14px; border-radius: 15px; margin-bottom: 13px; }}
+    .card h2 {{ font-size: 16.8px; line-height: 1.35; }}
+    .help-toggle {{ margin: 6px 0 10px 0; }}
+    .help-toggle summary {{ font-size: 12.5px; padding: 5px 11px; }}
+    .explain {{ font-size: 13.5px; padding: 10px 12px; line-height: 1.55; }}
+    .subcard {{ padding: 13px 12px; }}
+    .kv {{ font-size: 13.8px; }}
+    .muted {{ font-size: 12.5px; }}
+    .pill {{ font-size: 12.5px; padding: 5px 10px; }}
+    .badge-sm {{ font-size: 12px; padding: 4px 9px; }}
+    .pgrid {{ grid-template-columns: 1fr 1fr; gap: 9px; }}
+    .src-tag {{ font-size: 11px; }}
+    .sec-src {{ font-size: 11.8px; line-height: 1.45; }}
+    .swipe-hint {{ display: block; }}
+    .tbl-wrap th:first-child, .tbl-wrap td:first-child {{
+      position: sticky;
+      left: 0;
+      background: #10192d;
+      z-index: 2;
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.35);
+    }}
     table {{ font-size: 13.5px; }}
-    th {{ font-size: 12.5px; white-space: nowrap; }}
+    th {{ font-size: 12px; white-space: nowrap; }}
     td {{ padding: 10px 8px; }}
-    .btn, .btn.dark {{ min-height: 38px; font-size: 13.5px; padding: 8px 13px; }}
+    .btn, .btn.dark {{ min-height: 38px; font-size: 13px; padding: 7px 12px; }}
     input, select {{ font-size: 16px !important; min-height: 44px; }}
-    #chartContainer {{ height: 290px; }}
+    #chartContainer {{ height: 280px; }}
+    .mobile-dock {{
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(9, 14, 28, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) 4px;
+    }}
+    .dock-item {{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 2px;
+      border-radius: 8px;
+    }}
+    .dock-item span.ico {{ font-size: 18px; line-height: 1.1; }}
+    .dock-item:active {{ background: rgba(56, 189, 248, 0.15); color: #38bdf8; }}
   }}
 </style>
 </head>
@@ -623,7 +687,8 @@ def build_command_center() -> Path:
         <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('035420.KS')">+ 네이버</button>
       </div>
       <div id="customStatus" class="muted" style="margin-bottom:8px;"></div>
-      <div style="overflow-x:auto;">
+      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+      <div class="tbl-wrap">
         <table>
           <thead>
             <tr>
@@ -1102,9 +1167,23 @@ calcAction();
 loadChart('QQQ');
 refreshWatchlist();
 </script>
+  <nav class="mobile-dock" aria-label="모바일 빠른 이동">
+    <a class="dock-item" href="#part1"><span class="ico">🚦</span><span>결론</span></a>
+    <a class="dock-item" href="#part2"><span class="ico">🌍</span><span>거시</span></a>
+    <a class="dock-item" href="#part3"><span class="ico">📈</span><span>차트</span></a>
+    <a class="dock-item" href="#part4"><span class="ico">🤖</span><span>AI리그</span></a>
+    <a class="dock-item" href="#part5"><span class="ico">💰</span><span>계산기</span></a>
+  </nav>
 </body>
 </html>
 """
+    # Convert all permanent .explain boxes into clean collapsible "설명 보기" toggles
+    html = re.sub(
+        r'<div class="explain">(.*?)</div>',
+        r'<details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">\1</div></details>',
+        html,
+        flags=re.DOTALL,
+    )
     out_path = OUTPUT_DIR / "quant_command_center.html"
     out_path.write_text(html, encoding="utf-8")
     print(f"[SAVED] Hybrid Quant Terminal -> {out_path}", flush=True)

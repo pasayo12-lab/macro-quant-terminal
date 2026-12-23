@@ -95,15 +95,38 @@
   }
   .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
   .card h2 { margin: 0; font-size: 16.5px; font-weight: 800; color: #f1f5f9; letter-spacing: -0.2px; }
+  .help-toggle { margin: 6px 0 12px 0; }
+  .help-toggle summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 4px 10px;
+    border-radius: 999px;
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .help-toggle summary::-webkit-details-marker { display: none; }
+  .help-toggle summary:hover { color: #e2e8f0; border-color: rgba(56, 189, 248, 0.5); }
+  .help-toggle[open] summary { color: #38bdf8; border-color: rgba(56, 189, 248, 0.5); background: rgba(14, 165, 233, 0.12); }
+  .help-toggle .explain { margin: 8px 0 0 0; }
   .explain {
-    background: rgba(15, 29, 56, 0.75);
+    background: rgba(15, 29, 56, 0.8);
     border-left: 3px solid rgba(56, 189, 248, 0.7);
-    padding: 8px 13px;
+    padding: 9px 13px;
     border-radius: 8px;
     font-size: 12.8px;
     color: #cbd5e1;
-    margin: 10px 0 16px 0;
+    margin: 10px 0 14px 0;
   }
+  .mobile-dock { display: none; }
+  .swipe-hint { display: none; font-size: 11.5px; color: #64748b; text-align: right; margin-bottom: 4px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
   .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .subcard {
@@ -138,34 +161,73 @@
   #chartContainer { width: 100%; height: 370px; border-radius: 12px; overflow: hidden; background: #070b14; border: 1px solid rgba(148, 163, 184, 0.15); }
   @media (max-width: 960px) { .grid2, .grid3, .calc-grid { grid-template-columns: 1fr; } }
   @media (max-width: 768px) {
-    body { font-size: 15px; line-height: 1.6; }
-    .topbar { padding: 10px 14px; gap: 8px; }
-    .brand { font-size: 16px; width: 100%; }
-    .brand span { display: block; margin-left: 0; margin-top: 2px; font-size: 12px; }
-    .nav-pills { width: 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
-    .nav-pill, .topbar .btn { white-space: nowrap; font-size: 13px; padding: 7px 12px; }
-    .tape { padding: 8px 14px; font-size: 13.5px; gap: 16px; }
-    .wrap { margin: 14px auto 44px auto; padding: 0 12px; }
-    .part-hdr { margin: 22px 0 10px 0; scroll-margin-top: 108px; }
-    .part-badge { font-size: 11.5px; padding: 4px 10px; }
-    .part-title { font-size: 14.5px; }
-    .card { padding: 16px 14px; border-radius: 14px; margin-bottom: 14px; }
-    .card h2 { font-size: 17.5px; line-height: 1.35; }
-    .explain { font-size: 14px; padding: 10px 12px; line-height: 1.55; }
-    .subcard { padding: 14px 13px; }
-    .kv { font-size: 14px; }
-    .muted { font-size: 13px; }
-    .pill { font-size: 13px; padding: 5px 10px; }
-    .badge-sm { font-size: 12.5px; padding: 4px 9px; }
-    .pgrid { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .src-tag { font-size: 11.5px; }
-    .sec-src { font-size: 12.5px; line-height: 1.5; }
+    body { font-size: 15px; line-height: 1.55; }
+    .topbar { padding: 9px 14px; gap: 6px; }
+    .brand { font-size: 15.5px; flex: 1; }
+    .brand span { display: block; margin-left: 0; margin-top: 2px; font-size: 11.5px; }
+    .nav-pills .nav-pill { display: none; }
+    .topbar .btn { white-space: nowrap; font-size: 12px; padding: 6px 10px; min-height: 32px; }
+    .tape { padding: 7px 14px; font-size: 13px; gap: 14px; }
+    .wrap { margin: 12px auto 0 auto; padding: 0 12px 92px 12px; }
+    .part-hdr { margin: 20px 0 10px 0; scroll-margin-top: 72px; }
+    .part-badge { font-size: 11px; padding: 3px 9px; }
+    .part-title { font-size: 14px; }
+    .card { padding: 15px 14px; border-radius: 15px; margin-bottom: 13px; }
+    .card h2 { font-size: 16.8px; line-height: 1.35; }
+    .help-toggle { margin: 6px 0 10px 0; }
+    .help-toggle summary { font-size: 12.5px; padding: 5px 11px; }
+    .explain { font-size: 13.5px; padding: 10px 12px; line-height: 1.55; }
+    .subcard { padding: 13px 12px; }
+    .kv { font-size: 13.8px; }
+    .muted { font-size: 12.5px; }
+    .pill { font-size: 12.5px; padding: 5px 10px; }
+    .badge-sm { font-size: 12px; padding: 4px 9px; }
+    .pgrid { grid-template-columns: 1fr 1fr; gap: 9px; }
+    .src-tag { font-size: 11px; }
+    .sec-src { font-size: 11.8px; line-height: 1.45; }
+    .swipe-hint { display: block; }
+    .tbl-wrap th:first-child, .tbl-wrap td:first-child {
+      position: sticky;
+      left: 0;
+      background: #10192d;
+      z-index: 2;
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.35);
+    }
     table { font-size: 13.5px; }
-    th { font-size: 12.5px; white-space: nowrap; }
+    th { font-size: 12px; white-space: nowrap; }
     td { padding: 10px 8px; }
-    .btn, .btn.dark { min-height: 38px; font-size: 13.5px; padding: 8px 13px; }
+    .btn, .btn.dark { min-height: 38px; font-size: 13px; padding: 7px 12px; }
     input, select { font-size: 16px !important; min-height: 44px; }
-    #chartContainer { height: 290px; }
+    #chartContainer { height: 280px; }
+    .mobile-dock {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(9, 14, 28, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) 4px;
+    }
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 2px;
+      border-radius: 8px;
+    }
+    .dock-item span.ico { font-size: 18px; line-height: 1.1; }
+    .dock-item:active { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
   }
 </style>
 </head>
@@ -195,7 +257,7 @@
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid #f97316;">
         <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
+        <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div></details>
         <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 37.9%) — 대기현금은 현금 유지</div>
         <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 37.9%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기본 바벨(SCHD+QLD)만 유지하세요.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
@@ -208,7 +270,7 @@
 
       <div class="card" style="margin-bottom:0; border-left: 4px solid #38bdf8;">
         <h2>🧭 ② 실력 1등 에이스 한줄 판정 & 방향성 확률</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div>
+        <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div></details>
         
         <div class="subcard" style="margin-bottom:10px;border-left:4px solid #eab308;">
           <div style="font-size:12px;color:#94a3b8;">🏆 실력 1등 에이스 필두 한줄 판정 (상위 에이스 가중 · 현재 장세: <b>하락장</b>)</div>
@@ -244,7 +306,7 @@
     </div>
     <div class="card">
       <h2>🌍 ③ 글로벌 거시경제 힘겨루기 (원자재 · 금리 · 달러 · 공포지수)</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다. 각 카드 하단에 실제 출처와 수집시각이 표기됩니다.</div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다. 각 카드 하단에 실제 출처와 수집시각이 표기됩니다.</div></details>
       <div class="pgrid">
             <div class="subcard">
               <div class="muted">VIX 공포지수</div>
@@ -313,7 +375,7 @@
               <span class="pill">위험선호 지수: <b>40.3 / 100</b></span>
             </div>
           </div>
-          <div class="explain">👉 <b>이 카드 읽는 법:</b> 말로만 예측하는 애널리스트가 아니라, <b>실제 현금을 걸고 베팅하는 글로벌 예측 시장(Polymarket)</b>의 연준 금리·지정학·신용·크립토 실시간 확률입니다. <b>폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 45.0%)로 쏠려 있습니다.</b></div>
+          <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 말로만 예측하는 애널리스트가 아니라, <b>실제 현금을 걸고 베팅하는 글로벌 예측 시장(Polymarket)</b>의 연준 금리·지정학·신용·크립토 실시간 확률입니다. <b>폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 45.0%)로 쏠려 있습니다.</b></div></details>
           <div class="grid3">
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -397,7 +459,7 @@
           <button class="btn dark" onclick="loadChart('SCHD', this)">SCHD (배당)</button>
         </div>
       </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 위 버튼이나 바로 아래 와치리스트 종목을 누르면 최근 1년 캔들차트가 열립니다. <span style="color:#facc15;">노란선(20일선)</span> · <span style="color:#38bdf8;">파란선(60일선)</span> · <span style="color:#f43f5e;">빨간선(200일선)</span> 위에 있고, 아래 <b>거래량이 1.2배 이상</b> 터지며 양봉이면 좋은 매수 타이밍입니다.</div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 위 버튼이나 바로 아래 와치리스트 종목을 누르면 최근 1년 캔들차트가 열립니다. <span style="color:#facc15;">노란선(20일선)</span> · <span style="color:#38bdf8;">파란선(60일선)</span> · <span style="color:#f43f5e;">빨간선(200일선)</span> 위에 있고, 아래 <b>거래량이 1.2배 이상</b> 터지며 양봉이면 좋은 매수 타이밍입니다.</div></details>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <div id="chartTitle" style="font-size:15px;font-weight:bold;color:#fff;">📊 QQQ 최근 1년 일봉 캔들차트 + 거래량</div>
         <div id="chartStatus" class="muted">로딩 중...</div>
@@ -451,7 +513,7 @@
           <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 새로고침</button>
         </div>
       </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 티커(예: <b>NVDA</b>)나 한글 이름(예: <b>삼성전자, 하이닉스, 엔비디아</b>)을 입력하거나 아래 빠른 추가 버튼을 눌러 자유롭게 추가·삭제할 수 있습니다. <b>종목 이름을 클릭하면 바로 위 캔들차트가 바뀝니다!</b></div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 티커(예: <b>NVDA</b>)나 한글 이름(예: <b>삼성전자, 하이닉스, 엔비디아</b>)을 입력하거나 아래 빠른 추가 버튼을 눌러 자유롭게 추가·삭제할 수 있습니다. <b>종목 이름을 클릭하면 바로 위 캔들차트가 바뀝니다!</b></div></details>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
         <input id="customTicker" type="text" placeholder="추가할 티커 또는 한글 종목명 (예: NVDA, TSLA, 삼성전자, 하이닉스, 005930)"
                style="flex:1;min-width:260px;padding:9px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#070b14;color:#fff;font-size:14px;"
@@ -472,7 +534,8 @@
         <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('035420.KS')">+ 네이버</button>
       </div>
       <div id="customStatus" class="muted" style="margin-bottom:8px;"></div>
-      <div style="overflow-x:auto;">
+      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+      <div class="tbl-wrap">
         <table>
           <thead>
             <tr>
@@ -499,7 +562,7 @@
     </div>
     <div class="card" style="border-left: 4px solid #0ea5e9;">
       <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 장세별 오답노트</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해, <b>1등 에이스에게 맨 위 한줄 판정 발언권을 몰아줍니다.</b></div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해, <b>1등 에이스에게 맨 위 한줄 판정 발언권을 몰아줍니다.</b></div></details>
       
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;">
           <span class="pill">🏆 현재 1등 에이스: <b style="color:#4ade80;">VIX 공포·변동성 반등</b> (1년 적중 50.0%)</span>
@@ -507,7 +570,8 @@
           <span class="pill">📝 어제(2026-12-21) 즉시 채점: <b>2/8명 적중</b> (QQQ -1.30%)</span>
           <span class="pill">📚 1년 워밍업: <b>250거래일</b> + 만기로그 18건</span>
         </div>
-        <div style="overflow-x:auto;">
+        <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+        <div class="tbl-wrap">
           <table>
             <tr><th>순위</th><th>전문가 모델</th><th>1년 적중률 (현 장세)</th><th>오늘 5일 상승</th><th>어제</th><th>발언권</th></tr>
             <tr><td><b>#1</b></td><td><b>VIX 공포·변동성 반등</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>VIX 꺾임과 20일 변동성 구간별 반등 확률</div></td><td><b>50.0%</b> <span class='muted'>(하락장 52.8%)</span></td><td><b>51.7%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:74.9%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>19.7%</div></td></tr><tr><td><b>#2</b></td><td><b>비선형 AI 트리 (LightGBM)</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>복잡한 지표 조합 패턴을 학습해 방향 계산</div></td><td><b>46.0%</b> <span class='muted'>(하락장 52.8%)</span></td><td><b>47.9%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:65.7%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>17.3%</div></td></tr><tr><td><b>#3</b></td><td><b>거래량·추세 모멘텀</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>이평선 이격·추세 기울기·RSI 모멘텀 확률</div></td><td><b>49.2%</b> <span class='muted'>(하락장 43.4%)</span></td><td><b>56.0%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:49.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.1%</div></td></tr><tr><td><b>#4</b></td><td><b>동적 거시요인 (PCA) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>10개 핵심 거시 축으로 압축해 방향 계산</div></td><td><b>49.2%</b> <span class='muted'>(하락장 43.4%)</span></td><td><b>49.8%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:49.4%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.0%</div></td></tr><tr><td><b>#5</b></td><td><b>경기 국면 (HMM) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>성장·물가·공포 4개 경기 국면별 확률 계산</div></td><td><b>49.2%</b> <span class='muted'>(하락장 43.4%)</span></td><td><b>56.8%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:42.6%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>11.2%</div></td></tr><tr><td><b>#6</b></td><td><b>폴리마켓 도박사 컨센서스</b> <span style='background:#0284c7;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입·실시간</span><div class='muted' style='font-size:11px;'>실제 현금이 걸린 연준·거시 베팅 오즈 확률</div></td><td><b>신규누적</b> <span class='muted'>(하락장 -)</span></td><td><b>45.0%</b></td><td style='color:#38bdf8;font-weight:bold;'>실시간</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:38.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>10.0%</div></td></tr><tr><td><b>#7</b></td><td><b>공포 평균회귀 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>과매도·신용경색 바닥 반등 확률 계산</div></td><td><b>48.8%</b> <span class='muted'>(하락장 35.8%)</span></td><td><b>57.8%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:35.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>9.2%</div></td></tr><tr><td><b>#8</b></td><td><b>금리·신용·구리 선행</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>10년물 금리·하이일드·구리/금 선행 신호 확률</div></td><td><b>50.0%</b> <span class='muted'>(하락장 34.0%)</span></td><td><b>48.9%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:21.3%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>5.6%</div></td></tr><tr><td><b>#9</b></td><td><b>선형 거시경제 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>56개 거시 선물의 선형 추세로 방향 계산</div></td><td><b>48.0%</b> <span class='muted'>(하락장 32.1%)</span></td><td><b>50.9%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:3.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>1.0%</div></td></tr>
@@ -520,7 +584,7 @@
     <div class="grid2">
       <div class="card" style="margin-bottom:0;">
         <h2>🤖 ⑧ 56개 글로벌 선물 AI — 파동 위치 (0~100점)</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 지금 가격이 앞으로 펼쳐질 파동에서 몇 점 자리인지 알려줍니다. <b>0~25점은 바닥권(싸다)</b>, 50점은 중간, <b>75~100점은 꼭대기(비싸다)</b>입니다.</div>
+        <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 지금 가격이 앞으로 펼쳐질 파동에서 몇 점 자리인지 알려줍니다. <b>0~25점은 바닥권(싸다)</b>, 50점은 중간, <b>75~100점은 꼭대기(비싸다)</b>입니다.</div></details>
         <div class="tbl-wrap"><table>
           <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
           <tr><td><b>SPY</b> <span class='muted'>(시장 기준)</span></td><td><b>46.2점</b> <span class='muted'>(상승 51.9%)</span></td><td><b>42.4점</b> <span class='muted'>(상승 53.8%)</span></td><td><b>38.1점</b> <span class='muted'>(상승 56.0%)</span></td></tr><tr><td><b>QQQ</b> <span class='muted'>(QLD 기준)</span></td><td><b>46.9점</b> <span class='muted'>(상승 51.5%)</span></td><td><b>45.8점</b> <span class='muted'>(상승 52.1%)</span></td><td><b>39.5점</b> <span class='muted'>(상승 55.2%)</span></td></tr><tr><td><b>SOXX</b> <span class='muted'>(SOXL 기준)</span></td><td><b>48.3점</b> <span class='muted'>(상승 50.9%)</span></td><td><b>49.2점</b> <span class='muted'>(상승 50.4%)</span></td><td><b>45.6점</b> <span class='muted'>(상승 52.2%)</span></td></tr>
@@ -530,7 +594,7 @@
 
       <div class="card" style="margin-bottom:0;">
         <h2>🕰️ ⑨ 66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
+        <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div></details>
         <div class="tbl-wrap"><table>
           <tr><th>#</th><th>역사 날짜</th><th>유사도</th><th>3달 뒤</th><th>6달 뒤</th><th>1년 뒤</th></tr>
           <tr><td>#1</td><td><b>2018-04-27</b></td><td>75.2점</td><td>+5.6%</td><td>-0.4% <span class='muted'>(최저 -0.4%)</span></td><td style='color:#4ade80;font-weight:bold;'>+10.1%</td></tr><tr><td>#2</td><td><b>2018-11-30</b></td><td>67.4점</td><td>+1.6%</td><td>-0.3% <span class='muted'>(최저 -12.4%)</span></td><td style='color:#4ade80;font-weight:bold;'>+13.8%</td></tr><tr><td>#3</td><td><b>2000-03-10</b></td><td>67.0점</td><td>+4.4%</td><td>+7.1% <span class='muted'>(최저 -2.8%)</span></td><td style='color:#f87171;font-weight:bold;'>-11.6%</td></tr><tr><td>#4</td><td><b>1996-09-06</b></td><td>66.1점</td><td>+12.8%</td><td>+22.8% <span class='muted'>(최저 0.0%)</span></td><td style='color:#4ade80;font-weight:bold;'>+41.7%</td></tr><tr><td>#5</td><td><b>2006-07-14</b></td><td>65.7점</td><td>+10.5%</td><td>+15.7% <span class='muted'>(최저 0.0%)</span></td><td style='color:#4ade80;font-weight:bold;'>+25.6%</td></tr>
@@ -541,7 +605,7 @@
 
     <div class="card">
       <h2>🏆 ⑩ 40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div></details>
       <div class="tbl-wrap"><table>
         <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
         <tr><td>#1</td><td><b>변동성 2선 타겟팅 (TQQQ/QLD/현금)</b></td><td>0.599</td><td><span class='pill'>현금 대피 (고변동성) (연변동성 38%)</span></td></tr><tr><td>#2</td><td><b>★ 바벨(SCHD40+QLD20) + 변동성2선(40%)</b></td><td>0.587</td><td><span class='pill'>바벨 유지 + 대기현금 현금</span></td></tr><tr><td>#3</td><td><b>★ 궁극 바벨(30/20) + 변동성·VIX40(50%)</b></td><td>0.552</td><td><span class='pill'>바벨 유지 + 대기현금 현금 대피</span></td></tr><tr><td>#4</td><td><b>거시 신용+추세 방패 (QLD)</b></td><td>0.464</td><td><span class='pill'>현금 대피 (신용/추세 경계)</span></td></tr><tr><td>#5</td><td><b>QQQ (1배) 단순 적립</b></td><td>0.409</td><td><span class='pill'>항상 매수 (기준선)</span></td></tr><tr><td>#6</td><td><b>바벨 (SCHD 50% + QLD 50%)</b></td><td>0.407</td><td><span class='pill'>비중 리밸런싱 유지</span></td></tr>
@@ -557,7 +621,7 @@
     </div>
     <div class="card" style="border-left: 4px solid #10b981;">
       <h2>💰 ⑪ 내 계좌 맞춤 리밸런싱 & 대기현금 행동 계산기</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div></details>
       <div class="calc-grid">
         <div>
           <label>목표 바벨 비율</label>
@@ -964,5 +1028,12 @@ calcAction();
 loadChart('QQQ');
 refreshWatchlist();
 </script>
+  <nav class="mobile-dock" aria-label="모바일 빠른 이동">
+    <a class="dock-item" href="#part1"><span class="ico">🚦</span><span>결론</span></a>
+    <a class="dock-item" href="#part2"><span class="ico">🌍</span><span>거시</span></a>
+    <a class="dock-item" href="#part3"><span class="ico">📈</span><span>차트</span></a>
+    <a class="dock-item" href="#part4"><span class="ico">🤖</span><span>AI리그</span></a>
+    <a class="dock-item" href="#part5"><span class="ico">💰</span><span>계산기</span></a>
+  </nav>
 </body>
 </html>
