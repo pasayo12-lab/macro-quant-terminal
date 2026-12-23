@@ -100,9 +100,9 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
         except Exception:
             existing_df = None
 
-    # Always fetch core underlying indices & Yahoo rate proxies (^GSPC, ^NDX, ^SOX, ^TNX, ^IRX, ^FVX)
-    # so we never miss a trading day when ETFs lag on ex-div days or FRED returns 403!
-    anchor_tickers = ["^GSPC", "^NDX", "^SOX", "^TNX", "^IRX", "^FVX"]
+    # Always fetch core underlying indices & Yahoo rate/credit proxies
+    # so we never miss a trading day when ^GSPC or ETFs lag or FRED returns 403!
+    anchor_tickers = ["^GSPC", "^NDX", "^SOX", "^TNX", "^IRX", "^FVX", "HYG", "IEF"]
     primary_tickers = [candidates[0] for _, (_, candidates) in ASSET_UNIVERSE.items()] + anchor_tickers
 
     print(f"[INFO] Downloading Yahoo Finance tickers ({len(set(primary_tickers))} unique, from {fetch_start})...", flush=True)
@@ -213,24 +213,45 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
             common = fvx.index.intersection(irx.index)
             series_dict["FRED_DGS2"] = 0.55 * fvx.loc[common] + 0.45 * irx.loc[common]
             proxy_notes.append("FRED_DGS2 -> Yahoo ^FVX/^IRX 보간으로 대체")
+    if "FRED_HY_OAS" in fred_failed:
+        hyg, ief = _clean_yf("HYG"), _clean_yf("IEF")
+        if hyg is not None and ief is not None:
+            common = hyg.index.intersection(ief.index)
+            if len(common) > 0:
+                # Calibrate IEF/HYG ratio to realistic HY OAS scale (~3.5% baseline)
+                ratio = ief.loc[common] / hyg.loc[common].replace(0, np.nan)
+                scale = 3.5 / float(ratio.iloc[0]) if pd.notna(ratio.iloc[0]) and ratio.iloc[0] > 0 else 2.8
+                series_dict["FRED_HY_OAS"] = (ratio * scale).dropna()
+                proxy_notes.append("FRED_HY_OAS -> Yahoo IEF/HYG 채권비율 신용스트레스로 대체")
 
-    # Anchor US trading calendar to ^GSPC (never lags on ETF ex-dividend days!)
+    # Multi-anchor US trading calendar: UNION of ^GSPC, ^NDX, ^VIX, ES=F
+    # Never drops latest day even if ^GSPC lags by 1 day!
     gspc = _clean_yf("^GSPC")
     ndx = _clean_yf("^NDX")
     sox = _clean_yf("^SOX")
-    if gspc is not None and len(gspc) > 0:
-        calendar = gspc.index
+    es_fut = _clean_yf("ES=F")
+    vix_s = _clean_yf("^VIX")
+
+    cal_parts = [s.index for s in (gspc, ndx, vix_s) if s is not None and len(s) > 0]
+    if cal_parts:
+        calendar = cal_parts[0]
+        for c_idx in cal_parts[1:]:
+            calendar = calendar.union(c_idx)
+        calendar = calendar.sort_values()
     elif "SPY" in series_dict:
         calendar = series_dict["SPY"].index
     else:
-        raise RuntimeError("Critical anchor ^GSPC and SPY both failed to download!")
+        raise RuntimeError("Critical anchors (^GSPC, ^NDX, ^VIX, SPY) all failed to download!")
 
     new_df = pd.DataFrame(index=calendar)
     for name, s in series_dict.items():
         new_df[name] = s.reindex(calendar)
 
-    # Project missing latest-day ETF close (e.g. ex-div NaN) using exact underlying index return!
-    for etf_col, idx_s, idx_name in [("SPY", gspc, "^GSPC"), ("QQQ", ndx, "^NDX"), ("SOXX", sox, "^SOX")]:
+    # Project missing latest-day ETF close (e.g. ex-div NaN or ^GSPC lag) using underlying index/futures return!
+    sp_proxy = gspc
+    if es_fut is not None and (gspc is None or es_fut.index.max() > gspc.index.max()):
+        sp_proxy = es_fut
+    for etf_col, idx_s, idx_name in [("SPY", sp_proxy, "ES=F/^GSPC"), ("QQQ", ndx, "^NDX"), ("SOXX", sox, "^SOX")]:
         if etf_col in new_df.columns and idx_s is not None:
             idx_aligned = idx_s.reindex(calendar)
             idx_ret = idx_aligned.pct_change()

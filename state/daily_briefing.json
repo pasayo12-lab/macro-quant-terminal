@@ -1,10 +1,10 @@
 {
-  "generated_at_kst": "2026-12-23 04:36:05",
-  "us_market_close_date": "2026-12-21",
+  "generated_at_kst": "2026-12-23 13:55:35",
+  "us_market_close_date": "2026-12-22",
   "data_health": {
     "status": "PARTIAL_FALLBACK",
-    "latest_trading_date": "2026-12-21",
-    "yahoo_ok_count": 59,
+    "latest_trading_date": "2026-12-22",
+    "yahoo_ok_count": 60,
     "fred_ok_count": 0,
     "fred_failed": [
       "FRED_DGS2",
@@ -18,10 +18,13 @@
     "proxy_patches_applied": [
       "FRED_DGS10 -> Yahoo ^TNX(실시간 10년물 금리)로 대체",
       "FRED_DGS3MO -> Yahoo ^IRX(실시간 3개월 금리)로 대체",
-      "FRED_DGS2 -> Yahoo ^FVX/^IRX 보간으로 대체"
+      "FRED_DGS2 -> Yahoo ^FVX/^IRX 보간으로 대체",
+      "FRED_HY_OAS -> Yahoo IEF/HYG 채권비율 신용스트레스로 대체",
+      "SPY 2026-12-22 종가 지연(NaN) -> 본주 ES=F/^GSPC 당일 등락률(-0.60%)로 정밀 보정",
+      "QQQ 2026-12-22 종가 지연(NaN) -> 본주 ^NDX 당일 등락률(-1.33%)로 정밀 보정",
+      "SOXX 2026-12-22 종가 지연(NaN) -> 본주 ^SOX 당일 등락률(-4.57%)로 정밀 보정"
     ],
     "missing_or_failed_series": [
-      "COCOA",
       "FRED_DGS2",
       "FRED_DGS10",
       "FRED_DGS3MO",
@@ -32,105 +35,110 @@
     ]
   },
   "engine1_56asset_ml": {
-    "as_of_date": "2026-12-21",
+    "as_of_date": "2026-12-22",
     "predictions": {
       "SPY": {
         "5D": {
-          "pred_pos_0_100": 44.7,
-          "low_zone_prob_pct": 43.7,
-          "high_zone_warn_pct": 30.5
+          "pred_pos_0_100": 46.0,
+          "low_zone_prob_pct": 41.4,
+          "high_zone_warn_pct": 29.5
         },
         "20D": {
-          "pred_pos_0_100": 41.8,
-          "low_zone_prob_pct": 43.4,
-          "high_zone_warn_pct": 23.7
+          "pred_pos_0_100": 42.2,
+          "low_zone_prob_pct": 40.1,
+          "high_zone_warn_pct": 24.8
         },
         "200D": {
-          "pred_pos_0_100": 40.8,
-          "low_zone_prob_pct": 38.2,
-          "high_zone_warn_pct": 19.8
+          "pred_pos_0_100": 37.9,
+          "low_zone_prob_pct": 39.8,
+          "high_zone_warn_pct": 27.6
         }
       },
       "QQQ": {
         "5D": {
-          "pred_pos_0_100": 47.7,
-          "low_zone_prob_pct": 39.1,
-          "high_zone_warn_pct": 32.9
+          "pred_pos_0_100": 46.7,
+          "low_zone_prob_pct": 41.0,
+          "high_zone_warn_pct": 32.6
         },
         "20D": {
-          "pred_pos_0_100": 46.9,
-          "low_zone_prob_pct": 35.9,
-          "high_zone_warn_pct": 32.0
+          "pred_pos_0_100": 46.1,
+          "low_zone_prob_pct": 37.7,
+          "high_zone_warn_pct": 29.3
         },
         "200D": {
-          "pred_pos_0_100": 42.6,
-          "low_zone_prob_pct": 35.4,
-          "high_zone_warn_pct": 28.2
+          "pred_pos_0_100": 39.1,
+          "low_zone_prob_pct": 37.5,
+          "high_zone_warn_pct": 26.7
         }
       },
       "SOXX": {
         "5D": {
-          "pred_pos_0_100": 48.8,
-          "low_zone_prob_pct": 34.4,
-          "high_zone_warn_pct": 34.0
+          "pred_pos_0_100": 48.4,
+          "low_zone_prob_pct": 35.8,
+          "high_zone_warn_pct": 34.5
         },
         "20D": {
-          "pred_pos_0_100": 50.9,
-          "low_zone_prob_pct": 30.7,
-          "high_zone_warn_pct": 31.7
+          "pred_pos_0_100": 49.5,
+          "low_zone_prob_pct": 31.3,
+          "high_zone_warn_pct": 28.5
         },
         "200D": {
-          "pred_pos_0_100": 49.0,
-          "low_zone_prob_pct": 36.1,
-          "high_zone_warn_pct": 35.3
+          "pred_pos_0_100": 45.8,
+          "low_zone_prob_pct": 38.1,
+          "high_zone_warn_pct": 28.3
         }
       }
     },
     "macro_pulse": {
       "VIX 공포지수": {
-        "now": 17.0,
-        "chg_5d_pct": -30.92,
-        "chg_20d_pct": -52.63
+        "now": 17.35,
+        "chg_5d_pct": -31.69,
+        "chg_20d_pct": -34.82
+      },
+      "하이일드 신용스프레드": {
+        "now": 3.48,
+        "chg_5d_pct": -0.07,
+        "chg_20d_pct": -0.15
       },
       "달러 인덱스": {
-        "now": 106.16,
-        "chg_5d_pct": 0.23,
-        "chg_20d_pct": 2.26
+        "now": 106.29,
+        "chg_5d_pct": 0.54,
+        "chg_20d_pct": 1.89
       },
       "미국 10년물 금리": {
         "now": 5.01,
-        "chg_5d_pct": 0.15,
-        "chg_20d_pct": 0.1
+        "chg_5d_pct": 0.17,
+        "chg_20d_pct": 0.09
       },
       "구리 선물": {
-        "now": 5.42,
-        "chg_5d_pct": 3.46,
-        "chg_20d_pct": -1.11
+        "now": 5.44,
+        "chg_5d_pct": 3.76,
+        "chg_20d_pct": -3.31
       },
       "WTI 원유": {
-        "now": 81.94,
-        "chg_5d_pct": 5.7,
-        "chg_20d_pct": -2.43
+        "now": 83.83,
+        "chg_5d_pct": 10.19,
+        "chg_20d_pct": 4.57
       },
       "금 선물": {
-        "now": 3635.9,
-        "chg_5d_pct": -1.46,
-        "chg_20d_pct": 3.43
+        "now": 3601.6,
+        "chg_5d_pct": -3.65,
+        "chg_20d_pct": -1.36
       }
     },
     "scored_matured_today": 0,
-    "total_logged_predictions": 9
+    "total_logged_predictions": 18
   },
   "engine2_66yr_historical_ai": {
     "date": "2026-12-25",
-    "ai_good_buy_prob_pct": 59.1,
+    "ai_good_buy_prob_pct": 59.5,
     "analog_twin_buy_prob_pct": 64.2,
-    "ai_expected_6m_ret_pct": 6.6,
+    "ai_expected_6m_ret_pct": 6.2,
     "weekly_macd_status": "데드크로스 (하락)",
     "top_historical_twins": [
       {
         "date": "2018-04-27",
-        "similarity_score": 75.9,
+        "similarity_score": 75.0,
         "dd_52w_then_pct": -7.1,
         "cpi_yoy_then_pct": 2.3,
         "credit_spread_then": 1.8,
@@ -141,7 +149,7 @@
       },
       {
         "date": "2018-11-30",
-        "similarity_score": 67.0,
+        "similarity_score": 67.2,
         "dd_52w_then_pct": -5.8,
         "cpi_yoy_then_pct": 2.2,
         "credit_spread_then": 2.1,
@@ -151,41 +159,8 @@
         "after_1y_ret_pct": 13.8
       },
       {
-        "date": "1996-09-06",
-        "similarity_score": 67.0,
-        "dd_52w_then_pct": -3.4,
-        "cpi_yoy_then_pct": 2.8,
-        "credit_spread_then": 1.52,
-        "after_3m_ret_pct": 12.8,
-        "after_6m_ret_pct": 22.8,
-        "after_6m_worst_dd_pct": 0.0,
-        "after_1y_ret_pct": 41.7
-      },
-      {
-        "date": "2006-07-14",
-        "similarity_score": 66.3,
-        "dd_52w_then_pct": -6.8,
-        "cpi_yoy_then_pct": 4.2,
-        "credit_spread_then": 1.67,
-        "after_3m_ret_pct": 10.5,
-        "after_6m_ret_pct": 15.7,
-        "after_6m_worst_dd_pct": 0.0,
-        "after_1y_ret_pct": 25.6
-      },
-      {
-        "date": "1990-01-12",
-        "similarity_score": 65.0,
-        "dd_52w_then_pct": -5.3,
-        "cpi_yoy_then_pct": 4.6,
-        "credit_spread_then": 1.73,
-        "after_3m_ret_pct": 1.3,
-        "after_6m_ret_pct": 8.1,
-        "after_6m_worst_dd_pct": -4.6,
-        "after_1y_ret_pct": -7.3
-      },
-      {
         "date": "2000-03-10",
-        "similarity_score": 64.6,
+        "similarity_score": 66.7,
         "dd_52w_then_pct": -5.0,
         "cpi_yoy_then_pct": 3.2,
         "credit_spread_then": 2.11,
@@ -195,15 +170,48 @@
         "after_1y_ret_pct": -11.6
       },
       {
-        "date": "2007-07-27",
-        "similarity_score": 64.4,
-        "dd_52w_then_pct": -6.0,
-        "cpi_yoy_then_pct": 2.7,
-        "credit_spread_then": 1.65,
-        "after_3m_ret_pct": 5.2,
-        "after_6m_ret_pct": -8.8,
-        "after_6m_worst_dd_pct": -9.2,
-        "after_1y_ret_pct": -13.8
+        "date": "2006-07-14",
+        "similarity_score": 66.0,
+        "dd_52w_then_pct": -6.8,
+        "cpi_yoy_then_pct": 4.2,
+        "credit_spread_then": 1.67,
+        "after_3m_ret_pct": 10.5,
+        "after_6m_ret_pct": 15.7,
+        "after_6m_worst_dd_pct": 0.0,
+        "after_1y_ret_pct": 25.6
+      },
+      {
+        "date": "1996-09-06",
+        "similarity_score": 65.8,
+        "dd_52w_then_pct": -3.4,
+        "cpi_yoy_then_pct": 2.8,
+        "credit_spread_then": 1.52,
+        "after_3m_ret_pct": 12.8,
+        "after_6m_ret_pct": 22.8,
+        "after_6m_worst_dd_pct": 0.0,
+        "after_1y_ret_pct": 41.7
+      },
+      {
+        "date": "1990-08-03",
+        "similarity_score": 64.5,
+        "dd_52w_then_pct": -6.1,
+        "cpi_yoy_then_pct": 4.8,
+        "credit_spread_then": 1.66,
+        "after_3m_ret_pct": -9.6,
+        "after_6m_ret_pct": -0.5,
+        "after_6m_worst_dd_pct": -13.0,
+        "after_1y_ret_pct": 12.3
+      },
+      {
+        "date": "1990-01-12",
+        "similarity_score": 64.2,
+        "dd_52w_then_pct": -5.3,
+        "cpi_yoy_then_pct": 4.6,
+        "credit_spread_then": 1.73,
+        "after_3m_ret_pct": 1.3,
+        "after_6m_ret_pct": 8.1,
+        "after_6m_worst_dd_pct": -4.6,
+        "after_1y_ret_pct": -7.3
       }
     ]
   },
