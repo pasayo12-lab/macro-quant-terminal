@@ -149,7 +149,7 @@ def build_command_center() -> Path:
     total_logged = int(len(pred_log)) if not pred_log.empty else 0
     total_scored = int(pred_log["scored"].sum()) if (not pred_log.empty and "scored" in pred_log.columns) else 0
 
-    # Macro Pulse Cards (with friendly meaning!)
+    # Macro Pulse Cards (with exact source, fetch time & explicit FAILED notice!)
     pulse_help = {
         "VIX 공포지수": "내려갈수록 공포 진정 (주식 호재)",
         "하이일드 신용스프레드": "내려갈수록 기업 부도위험 감소",
@@ -159,18 +159,42 @@ def build_command_center() -> Path:
         "WTI 원유": "급등하면 물가 부담, 안정이 좋음",
         "금 선물": "안전자산 선호도 측정",
     }
+    default_src = {
+        "VIX 공포지수": "Yahoo Finance (^VIX)",
+        "하이일드 신용스프레드": "❌ FRED 실패 → Yahoo (IEF/HYG 대체)" if "FRED_HY_OAS" in h_fred_fail else "FRED (BAMLH0A0HYM2)",
+        "달러 인덱스": "Yahoo Finance (DX-Y.NYB)",
+        "미국 10년물 금리": "❌ FRED 실패 → Yahoo (^TNX 대체)" if "FRED_DGS10" in h_fred_fail else "FRED (DGS10)",
+        "구리 선물": "Yahoo Finance (HG=F)",
+        "WTI 원유": "Yahoo Finance (CL=F)",
+        "금 선물": "Yahoo Finance (GC=F)",
+    }
+    gen_ts = brief.get("generated_at_kst", "")[:16] + " KST"
     pulse_cards = []
     for k, v in eng1.get("macro_pulse", {}).items():
-        c20 = v["chg_20d_pct"]
-        clr = "#4ade80" if c20 >= 0 else "#f87171"
-        pulse_cards.append(f"""
-        <div class="subcard">
-          <div class="muted">{k}</div>
-          <div style="font-size:18px;font-weight:bold;margin:2px 0;">{v['now']}</div>
-          <div style="font-size:12px;color:{clr};">5일 {v['chg_5d_pct']:+.2f} / 20일 {c20:+.2f}</div>
-          <div class="muted" style="font-size:11px;margin-top:4px;">{pulse_help.get(k, '')}</div>
-        </div>
-        """)
+        src = v.get("source") or default_src.get(k, "Yahoo Finance")
+        fts = v.get("fetched_at") or gen_ts
+        st_code = v.get("status", "FALLBACK" if "❌" in src else "OK")
+        if st_code == "FAILED" or v.get("now") is None:
+            pulse_cards.append(f"""
+            <div class="subcard" style="border-color:#b91c1c; background:#251419;">
+              <div class="muted">{k}</div>
+              <div style="font-size:16px;font-weight:bold;color:#f87171;margin:6px 0;">❌ 수집 실패</div>
+              <div class="src-tag warn">{src}<br>시각: {fts}</div>
+            </div>
+            """)
+        else:
+            c20 = v["chg_20d_pct"]
+            clr = "#4ade80" if c20 >= 0 else "#f87171"
+            src_cls = "src-tag warn" if st_code == "FALLBACK" else "src-tag"
+            pulse_cards.append(f"""
+            <div class="subcard">
+              <div class="muted">{k}</div>
+              <div style="font-size:18px;font-weight:bold;margin:2px 0;">{v['now']}</div>
+              <div style="font-size:12px;color:{clr};">5일 {v['chg_5d_pct']:+.2f} / 20일 {c20:+.2f}</div>
+              <div class="muted" style="font-size:11px;margin-top:4px;">{pulse_help.get(k, '')}</div>
+              <div class="{src_cls}">📡 {src}<br>🕒 {fts}</div>
+            </div>
+            """)
 
     # 66-Year Historical Twins
     twin_rows = []
@@ -237,6 +261,9 @@ def build_command_center() -> Path:
   .wfill {{ background: #38bdf8; height: 100%; border-radius: 6px; }}
   .wpct {{ text-align: right; font-weight: bold; }}
   .pgrid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }}
+  .src-tag {{ margin-top: 8px; padding-top: 6px; border-top: 1px dashed #24324d; font-size: 10.5px; color: #94a3b8; line-height: 1.4; }}
+  .src-tag.warn {{ color: #fca5a5; }}
+  .sec-src {{ font-size: 11.5px; color: #94a3b8; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #1e293b; }}
   #chartContainer {{ width: 100%; height: 360px; border-radius: 10px; overflow: hidden; background: #070b14; border: 1px solid #1e293b; }}
   @media (max-width: 960px) {{ .grid2, .grid3, .calc-grid {{ grid-template-columns: 1fr; }} }}
 </style>
@@ -265,6 +292,7 @@ def build_command_center() -> Path:
           <span class="pill">VIX 공포지수 <b>{vix_now}</b> (특급찬스 40+)</span>
           <span class="pill">고점 대비 <b>{ndx_dd_pct}%</b></span>
         </div>
+        <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts} &nbsp;|&nbsp; 기준일: {brief['us_market_close_date']}</div>
       </div>
 
       <div class="card" style="margin-bottom:0; border-left: 6px solid #38bdf8;">
@@ -283,6 +311,7 @@ def build_command_center() -> Path:
           </div>
         </div>
         <div style="font-size:13.5px;color:#e2e8f0;">💡 <b>한 줄 정리:</b> 중장기는 상승 쪽이지만 단기 출렁임({vol20_pct}%)이 커서, <b>기본 바벨은 유지·대기현금은 관망</b>이 정석입니다.</div>
+        <div class="sec-src">📡 출처: 56개 선물 ML (Yahoo) + 66년 거시 AI (Yahoo+FRED 캐시) &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
       </div>
     </div>
 
@@ -306,6 +335,7 @@ def build_command_center() -> Path:
       </div>
       <div id="chartContainer"></div>
       <div class="grid3" style="margin-top:14px;">{''.join(ohlcv_cards)}</div>
+      <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉 OHLCV + 실시간 fast_info &nbsp;|&nbsp; 🕒 수집시각: {gen_ts}</div>
     </div>
 
     <!-- SECTION 3: ACCOUNT REBALANCING CALCULATOR -->
@@ -337,6 +367,7 @@ def build_command_center() -> Path:
           <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
           {''.join(ml_rows)}
         </table>
+        <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
       </div>
 
       <div class="card" style="margin-bottom:0;">
@@ -344,13 +375,14 @@ def build_command_center() -> Path:
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 성격이 다른 AI 전문가 5명이 매일 예측을 남기고, 5일·20일·200일 뒤 실제 결과로 채점받아 <b>잘 맞히는 전문가 막대가 점점 길어집니다.</b></div>
         <div style="font-size:13px;margin-bottom:10px;color:#cbd5e1;">누적 예측: <b>{total_logged}건</b> · 만기 채점 완료: <b>{total_scored}건</b> · 오늘 신규 채점: <b>{eng1.get('scored_matured_today',0)}건</b></div>
         {weight_bars}
+        <div class="sec-src">📡 출처: 로컬 자가채점 DB (state/prediction_log.parquet) &nbsp;|&nbsp; 🕒 갱신시각: {gen_ts}</div>
       </div>
     </div>
 
     <!-- SECTION 5: 56-ASSET MACRO PULSE -->
     <div class="card">
       <h2>🌍 ⑦ 글로벌 거시경제 힘겨루기 (원자재 · 금리 · 달러 · 공포지수)</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다.</div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시 지표 7개입니다. <b>VIX·달러·금리가 내려가고 구리가 오르면</b> 주식에 가장 좋은 환경입니다. 각 카드 하단에 실제 출처와 수집시각이 표기됩니다.</div>
       <div class="pgrid">{''.join(pulse_cards)}</div>
     </div>
 
@@ -363,6 +395,7 @@ def build_command_center() -> Path:
           <tr><th>#</th><th>역사 날짜</th><th>유사도</th><th>3달 뒤</th><th>6달 뒤</th><th>1년 뒤</th></tr>
           {''.join(twin_rows)}
         </table>
+        <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
       </div>
 
       <div class="card" style="margin-bottom:0;">
@@ -372,6 +405,7 @@ def build_command_center() -> Path:
           <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
           {strat_rows}
         </table>
+        <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 {gen_ts}</div>
       </div>
     </div>
 

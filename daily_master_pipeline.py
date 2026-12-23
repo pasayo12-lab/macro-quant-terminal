@@ -27,7 +27,7 @@ from v6_64yr_macro_ai import build_64yr_features, collect_64yr_weekly_data, run_
 from v7_40yr_strategy_battle import generate_interactive_html, load_40yr_daily_data, run_14_strategy_battle
 
 
-def run_engine1_56asset_ml(df: pd.DataFrame) -> dict:
+def run_engine1_56asset_ml(df: pd.DataFrame, cov: dict = None) -> dict:
     macro_feats = build_macro_features(df)
     log_path = STATE_DIR / "prediction_log.parquet"
     weights_path = STATE_DIR / "hedge_weights.json"
@@ -112,25 +112,39 @@ def run_engine1_56asset_ml(df: pd.DataFrame) -> dict:
     combined = pd.concat([pred_log, new_df], ignore_index=True).drop_duplicates(subset=["date", "key"], keep="last") if not pred_log.empty else new_df
     combined.to_parquet(log_path, index=False)
 
-    # Extract key macro pulse snapshot
+    # Extract key macro pulse snapshot with exact source & fetch timestamp
+    fetched_ts = datetime.now().strftime("%Y-%m-%d %H:%M KST")
+    fred_failed_set = set(cov.get("data_health", {}).get("fred_failed", [])) if isinstance(cov, dict) else set()
+    pulse_specs = [
+        ("VIX", "VIX 공포지수", "Yahoo Finance (^VIX)", False),
+        ("FRED_HY_OAS", "하이일드 신용스프레드", "FRED (BAMLH0A0HYM2)" if "FRED_HY_OAS" not in fred_failed_set else "❌ FRED 실패 → Yahoo (IEF/HYG 대체)", "FRED_HY_OAS" in fred_failed_set),
+        ("USD_DXY", "달러 인덱스", "Yahoo Finance (DX-Y.NYB)", False),
+        ("FRED_DGS10", "미국 10년물 금리", "FRED (DGS10)" if "FRED_DGS10" not in fred_failed_set else "❌ FRED 실패 → Yahoo (^TNX 대체)", "FRED_DGS10" in fred_failed_set),
+        ("COPPER", "구리 선물", "Yahoo Finance (HG=F)", False),
+        ("WTI_OIL", "WTI 원유", "Yahoo Finance (CL=F)", False),
+        ("GOLD", "금 선물", "Yahoo Finance (GC=F)", False),
+    ]
     pulse = {}
-    for col, label in [
-        ("VIX", "VIX 공포지수"),
-        ("FRED_HY_OAS", "하이일드 신용스프레드"),
-        ("USD_DXY", "달러 인덱스"),
-        ("FRED_DGS10", "미국 10년물 금리"),
-        ("COPPER", "구리 선물"),
-        ("WTI_OIL", "WTI 원유"),
-        ("GOLD", "금 선물"),
-    ]:
-        if col in df.columns:
+    for col, label, src_txt, is_fb in pulse_specs:
+        if col in df.columns and len(df[col].dropna()) > 21:
             s = df[col].dropna()
-            if len(s) > 21:
-                pulse[label] = {
-                    "now": round(float(s.iloc[-1]), 2),
-                    "chg_5d_pct": round(float((s.iloc[-1] / s.iloc[-6] - 1) * 100), 2) if col not in ("FRED_HY_OAS", "FRED_DGS10") else round(float(s.iloc[-1] - s.iloc[-6]), 2),
-                    "chg_20d_pct": round(float((s.iloc[-1] / s.iloc[-21] - 1) * 100), 2) if col not in ("FRED_HY_OAS", "FRED_DGS10") else round(float(s.iloc[-1] - s.iloc[-21]), 2),
-                }
+            pulse[label] = {
+                "now": round(float(s.iloc[-1]), 2),
+                "chg_5d_pct": round(float((s.iloc[-1] / s.iloc[-6] - 1) * 100), 2) if col not in ("FRED_HY_OAS", "FRED_DGS10") else round(float(s.iloc[-1] - s.iloc[-6]), 2),
+                "chg_20d_pct": round(float((s.iloc[-1] / s.iloc[-21] - 1) * 100), 2) if col not in ("FRED_HY_OAS", "FRED_DGS10") else round(float(s.iloc[-1] - s.iloc[-21]), 2),
+                "source": src_txt,
+                "fetched_at": fetched_ts,
+                "status": "FALLBACK" if is_fb else "OK",
+            }
+        else:
+            pulse[label] = {
+                "now": None,
+                "chg_5d_pct": None,
+                "chg_20d_pct": None,
+                "source": f"❌ 수집 실패 ({col})",
+                "fetched_at": fetched_ts,
+                "status": "FAILED",
+            }
 
     return {
         "as_of_date": str(today_date.date()),
@@ -148,7 +162,7 @@ def run_master_pipeline():
 
     # 1. Engine 1: 56+ Global Futures 5-Expert ML & Delayed Self-Scoring
     df_56, cov = collect_all_data()
-    eng1 = run_engine1_56asset_ml(df_56)
+    eng1 = run_engine1_56asset_ml(df_56, cov)
 
     # 2. Engine 2: 66-Year Historical Macro AI & Top 7 Historical Twins
     w64 = collect_64yr_weekly_data()
