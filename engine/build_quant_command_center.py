@@ -1128,7 +1128,11 @@ def build_command_center() -> Path:
   .tag-dn {{ display: inline-block; color: var(--down); background: var(--down-bg); border: 1px solid var(--down-bd); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }}
   .tag-neu {{ display: inline-block; color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 600; }}
   * {{ box-sizing: border-box; }}
-  html {{ scroll-behavior: smooth; }}
+  html {{ scroll-behavior: smooth; color-scheme: dark; }}
+  ::-webkit-scrollbar {{ width: 7px; height: 7px; }}
+  ::-webkit-scrollbar-track {{ background: #09090b; }}
+  ::-webkit-scrollbar-thumb {{ background: rgba(255, 255, 255, 0.16); border-radius: 999px; }}
+  ::-webkit-scrollbar-thumb:hover {{ background: rgba(255, 255, 255, 0.28); }}
   body {{
     font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
     background: var(--bg);
@@ -1206,16 +1210,34 @@ def build_command_center() -> Path:
   }}
   .dock-item.tab-active {{ color: var(--text); background: rgba(255, 255, 255, 0.1); font-weight: 700; }}
   .tape {{
-    background: #0d0d10;
+    background: #0b0b0e;
     border-bottom: 1px solid var(--border);
-    padding: 8px 24px;
+    padding: 9px 0;
     font-size: 12.5px;
     color: var(--text-2);
-    display: flex;
-    gap: 24px;
     overflow-x: auto;
+    overflow-y: hidden;
     white-space: nowrap;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
   }}
+  .tape::-webkit-scrollbar {{ display: none; }}
+  .tape.dragging {{ cursor: grabbing; }}
+  .tape-track {{
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding: 0 24px;
+    width: max-content;
+  }}
+  .tape-item {{ display: inline-flex; align-items: center; gap: 5px; }}
+  .tape-item::after {{ content: "·"; color: var(--text-3); margin-left: 14px; opacity: 0.45; }}
   .tape b {{ color: var(--text); font-weight: 600; }}
   .wrap {{ max-width: 1200px; margin: 28px auto 72px auto; padding: 0 24px; }}
   .part-hdr {{
@@ -1389,7 +1411,8 @@ def build_command_center() -> Path:
     .nav-pills .nav-pill {{ display: none; }}
     .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn {{ display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }}
     .topbar .btn {{ white-space: nowrap; font-size: 12px; padding: 6px 10px; min-height: 32px; }}
-    .tape {{ padding: 8px 16px; font-size: 13px; gap: 16px; }}
+    .tape {{ padding: 8px 0; font-size: 13px; }}
+    .tape-track {{ gap: 20px; padding: 0 16px; }}
     .wrap {{ margin: 14px auto 0 auto; padding: 0 14px 96px 14px; }}
     .part-hdr {{ margin: 26px 0 12px 0; scroll-margin-top: 76px; }}
     .part-title {{ font-size: 14.5px; }}
@@ -1453,7 +1476,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.7.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.7.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1467,7 +1490,7 @@ def build_command_center() -> Path:
       <a class="btn" href="40yr_strategy_battle.html" target="_blank">40년 배틀</a>
     </div>
   </div>
-  <div class="tape" id="macroTape">{tape_html}</div>
+  <div class="tape" id="macroTape" title="마우스로 좌우 드래그하거나 올려두면 멈춥니다"><div class="tape-track" id="macroTapeTrack">{tape_html}{tape_html}</div></div>
 
   <div class="wrap">
     {health_html}
@@ -2224,7 +2247,13 @@ async function refreshLiveMacroAndPoly(manual = false) {{
               </div>`);
           }}
         }}
-        if (tapeEl) tapeEl.innerHTML = tapeArr.join('');
+        const tapeTrackEl = document.getElementById('macroTapeTrack');
+        if (tapeTrackEl) {{
+          const oneSet = tapeArr.join('');
+          tapeTrackEl.innerHTML = oneSet + oneSet;
+        }} else if (tapeEl) {{
+          tapeEl.innerHTML = tapeArr.join('');
+        }}
         if (gridEl) gridEl.innerHTML = cardArr.join('');
         if (metaEl) metaEl.innerHTML = `🟢 실시간 시세: <b>${{md.fetched_at}}</b> (5분 공용캐시) · AI 기준: {brief['us_market_close_date']}`;
       }}
@@ -2544,7 +2573,86 @@ function toggleColorScheme() {{
   applyColorScheme(next);
 }}
 
+// --- 7. PATCH v2.7.2 SEAMLESS INTERACTIVE LED TICKER MARQUEE (MOUSE + TOUCH DRAG) ---
+function initTickerMarquee() {{
+  const el = document.getElementById('macroTape');
+  if (!el) return;
+  let paused = false;
+  let isDown = false;
+  let startX = 0;
+  let startScroll = 0;
+  let resumeTimer = null;
+  let acc = 0;
+
+  const pauseBriefly = (ms = 1200) => {{
+    paused = true;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {{ if (!isDown) paused = false; }}, ms);
+  }};
+
+  el.addEventListener('mouseenter', () => {{ paused = true; clearTimeout(resumeTimer); }});
+  el.addEventListener('mouseleave', () => {{ isDown = false; el.classList.remove('dragging'); paused = false; }});
+
+  // Mouse drag
+  el.addEventListener('mousedown', (e) => {{
+    isDown = true;
+    paused = true;
+    el.classList.add('dragging');
+    startX = e.pageX;
+    startScroll = el.scrollLeft;
+  }});
+  window.addEventListener('mouseup', () => {{
+    if (!isDown) return;
+    isDown = false;
+    el.classList.remove('dragging');
+    pauseBriefly(900);
+  }});
+  window.addEventListener('mousemove', (e) => {{
+    if (!isDown) return;
+    e.preventDefault();
+    const walk = (e.pageX - startX) * 1.2;
+    el.scrollLeft = startScroll - walk;
+    const half = el.scrollWidth / 2;
+    if (half > 0) {{
+      if (el.scrollLeft >= half) {{ el.scrollLeft -= half; startScroll -= half; }}
+      else if (el.scrollLeft <= 0) {{ el.scrollLeft += half; startScroll += half; }}
+    }}
+  }});
+
+  // Wheel horizontal scrub
+  el.addEventListener('wheel', (e) => {{
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {{
+      e.preventDefault();
+      el.scrollLeft += e.deltaY * 0.8;
+      pauseBriefly(1200);
+    }}
+  }}, {{ passive: false }});
+
+  // Touch drag (native smooth scroll + auto pause/resume)
+  el.addEventListener('touchstart', () => {{ paused = true; clearTimeout(resumeTimer); }}, {{ passive: true }});
+  el.addEventListener('touchend', () => {{ pauseBriefly(1400); }}, {{ passive: true }});
+
+  // Smooth slow LED glide (~32px/sec)
+  function step() {{
+    if (!paused && !isDown && document.visibilityState === 'visible') {{
+      const half = el.scrollWidth / 2;
+      if (half > 50) {{
+        acc += 0.55;
+        if (acc >= 1) {{
+          const move = Math.floor(acc);
+          acc -= move;
+          el.scrollLeft += move;
+          if (el.scrollLeft >= half) el.scrollLeft -= half;
+        }}
+      }}
+    }}
+    requestAnimationFrame(step);
+  }}
+  requestAnimationFrame(step);
+}}
+
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
+initTickerMarquee();
 loadSaved();
 calcAction();
 loadHedgeSaved();
