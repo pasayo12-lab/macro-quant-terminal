@@ -13,6 +13,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v1.6** | 2026-12-24 | **eSignal Inspiration Pack (`engine/quant_tools.py`):** Added Auto One-Line Market Commentary (한줄시황), Quant TOOLS Board (Coppock Curve, Fear & Greed 0~100, S&P500 ES Basis, VIX/VIX3M Term Structure), 20D SVG Sparklines on Macro cards, and Curated Quant Links Hub | `v1.6` |
 | **v1.7** | 2026-12-24 | **Visitor Counter + AI Loss-Recovery & Split-Hedge Coach (`api/visits.js`):** Added live Today/Total visitor badge in topbar + interactive AI stock loss diagnosis & 20-30% split-hedging coach (calculates downside risk vs oversold bounce, ATR support re-entry targets, and improved average cost without all-in whipsaw risk) | `v1.7` |
 | **v1.8** | 2026-12-24 | **Tabbed App Architecture + Visual SVG Gauges/Charts:** Eliminated endless scrolling via 5-tab app navigation (`브리핑` / `거시·TOOLS` / `차트·관심종목` / `AI리그·역사` / `내 계좌 코치` + `전체 보기` toggle), added SVG Semicircle Fear & Greed Gauge, 24M Coppock Area Chart, Diverging ES Basis Bar, VIX/VIX3M/VXN Comparison Bars, and compact `🔗 링크` modal popup | `v1.8` |
+| **v1.9** | 2026-12-24 | **Multi-Horizon Orchestrator (`engine/orchestrator.py`):** Added 4-Horizon Alignment Board (Ultra-Short/Short/Medium/Long Mixed-Frequency integration), RMATS 4-Trigger Risk Circuit Breaker (hard blocks buys on 2+ systemic triggers), and TradingAgents Convergence Check (dynamically scales Kelly cash deployment when experts disagree) | `v1.9` |
 
 ## Instant Rollback Command (to any version)
 ```powershell

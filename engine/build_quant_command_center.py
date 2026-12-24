@@ -66,10 +66,12 @@ def build_command_center() -> Path:
     league_path = STATE_DIR / "expert_league.json"
     evo_path = STATE_DIR / "evolution_genome.json"
     tools_path = STATE_DIR / "quant_tools.json"
+    orch_path = STATE_DIR / "orchestrator.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
     eng7_tools = json.loads(tools_path.read_text(encoding="utf-8")) if tools_path.exists() else {}
+    eng8_orch = json.loads(orch_path.read_text(encoding="utf-8")) if orch_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
 
     def _svg_sparkline(vals, color="#a1a1aa"):
@@ -676,6 +678,62 @@ def build_command_center() -> Path:
     </div>
     """
 
+    # v1.9 Multi-Horizon Orchestrator + RMATS Circuit Breaker + Convergence Card
+    if eng8_orch.get("status") == "OK":
+        o_cb = eng8_orch.get("circuit_breaker", {})
+        o_cv = eng8_orch.get("convergence", {})
+        o_fa = eng8_orch.get("final_allocation", {})
+        o_ts = eng8_orch.get("computed_at", gen_ts)
+        h_cards = []
+        for h in eng8_orch.get("horizons", []):
+            h_cards.append(f"""
+            <div class="subcard" style="padding:12px 13px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                <span class="muted" style="font-weight:600;color:var(--text);">{h['name']}</span>
+                <span style="font-size:11.5px;font-weight:700;color:{h['color']};">{h['label']}</span>
+              </div>
+              <div style="font-size:19px;font-weight:800;margin:4px 0 2px 0;color:var(--text);">{h['score']}점</div>
+              <div class="wtrack" style="margin-bottom:5px;"><div class="wfill" style="width:{min(100, h['score']):.0f}%;background:{h['color']};"></div></div>
+              <div class="muted" style="font-size:11px;">{h['basis']}</div>
+            </div>
+            """)
+        cb_pills = "".join(
+            f"<span class='pill' style='border-color:{'rgba(239,68,68,0.55)' if c['triggered'] else 'var(--border)'};color:{'#fca5a5' if c['triggered'] else 'var(--text-2)'};'>"
+            f"{'🔴' if c['triggered'] else '🟢'} {c['name']} (<b>{c['val']}</b>)</span>"
+            for c in o_cb.get("checks", [])
+        )
+        orchestrator_html = f"""
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-hdr">
+            <h2>🎯 최상위 오케스트레이터 — 4중 시간축 · 서킷브레이커 · AI 합의도</h2>
+            <span class="pill" style="border-color:{o_cb.get('color','#22c55e')};color:{o_cb.get('color','#22c55e')};font-weight:700;">{o_cb.get('badge','정상')}</span>
+          </div>
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> 초단기·단기·중기·장기 4개 시간축을 한 번에 통합하고, <b>4대 위기 신호 중 2개 이상 켜지면 강제 서킷브레이커(신규 매수 차단)</b>를 작동시키며, <b>AI들끼리 의견이 갈리면 투입 비중을 자동 축소</b>하는 최상위 안전 컨트롤타워입니다.</div>
+          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:10px;">{eng8_orch.get('alignment_kr','')}</div>
+          <div class="calc-grid" style="margin-bottom:12px;">{''.join(h_cards)}</div>
+          <div class="grid2" style="margin-bottom:0;gap:12px;">
+            <div class="subcard">
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;">🛡️ RMATS 4대 위기 서킷브레이커</div>
+              <div class="muted" style="font-size:12.5px;margin-bottom:8px;">{o_cb.get('message_kr','')}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">{cb_pills}</div>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                <span style="font-size:13px;font-weight:700;color:var(--text);">🤝 AI 의견 합의도 (수렴 검증)</span>
+                <span class="pill">{o_cv.get('badge','보통')}</span>
+              </div>
+              <div class="muted" style="font-size:12.5px;margin-bottom:8px;">{o_cv.get('message_kr','')}</div>
+              <div style="font-size:13px;color:var(--text);background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+                🎛️ <b>최종 조정 투입 비중:</b> {o_fa.get('formula_kr','')}
+              </div>
+            </div>
+          </div>
+          <div class="sec-src">📡 출처: v1.9 M3FT·RMATS·TradingAgents 통합 오케스트레이터 &nbsp;|&nbsp; 🕒 계산시각: {o_ts}</div>
+        </div>
+        """
+    else:
+        orchestrator_html = ""
+
     html = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1024,7 +1082,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.8</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.9</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1050,6 +1108,7 @@ def build_command_center() -> Path:
       <span class="part-line"></span>
     </div>
     {one_line_html}
+    {orchestrator_html}
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
         <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>

@@ -1,0 +1,82 @@
+{
+  "patch_version": "v1.9",
+  "status": "OK",
+  "computed_at": "2026-12-24 11:05 KST",
+  "horizons": [
+    {
+      "key": "ultra_short",
+      "name": "초단기 (실시간)",
+      "score": 53.0,
+      "label": "🟡 중립·혼조",
+      "color": "#f59e0b",
+      "basis": "폴리마켓 45.0% · 베이시스 +67.8"
+    },
+    {
+      "key": "short",
+      "name": "단기 (1~5일)",
+      "score": 53.2,
+      "label": "🟡 중립·혼조",
+      "color": "#f59e0b",
+      "basis": "9인 에이스 53.2% · 함정경고 25.9%"
+    },
+    {
+      "key": "medium",
+      "name": "중기 (20~60일)",
+      "score": 53.2,
+      "label": "🟡 중립·혼조",
+      "color": "#f59e0b",
+      "basis": "56선물 53.2% · 공포탐욕 61.0점"
+    },
+    {
+      "key": "long",
+      "name": "장기 (6개월~1년)",
+      "score": 56.3,
+      "label": "🟡 중립·혼조",
+      "color": "#f59e0b",
+      "basis": "66년 AI 57.3% · 코폭 +30.7"
+    }
+  ],
+  "alignment_kr": "🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제",
+  "circuit_breaker": {
+    "level": "CAUTION",
+    "triggered_count": 1,
+    "badge": "🟡 1단계 리스크 주의 (1/4 경계)",
+    "color": "#f59e0b",
+    "message_kr": "위기 경보 1개 점등 — 신규 대기현금 투입 비중을 평소보다 35% 보수적으로 줄입니다.",
+    "checks": [
+      {
+        "name": "나스닥 연변동성 ≥ 28%",
+        "triggered": true,
+        "val": "37.9%"
+      },
+      {
+        "name": "하이일드 신용경색 ≥ 5.5%",
+        "triggered": false,
+        "val": "3.48%"
+      },
+      {
+        "name": "S&P 선물 백워데이션 (< 0)",
+        "triggered": false,
+        "val": "+67.8pt"
+      },
+      {
+        "name": "VIX 기간구조 역전 (≥ 1.0)",
+        "triggered": false,
+        "val": "0.818"
+      }
+    ],
+    "factor": 0.65
+  },
+  "convergence": {
+    "score_pct": 63.3,
+    "std_dev": 7.62,
+    "badge": "🟡 보통 합의 (63.3%)",
+    "message_kr": "전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.",
+    "factor": 0.7
+  },
+  "final_allocation": {
+    "raw_kelly_pct": 19,
+    "adjusted_deploy_pct": 9,
+    "formula_kr": "켈리 원안 19% × 서킷(65%) × 합의도(70%) = 최종 추천 9%"
+  }
+}

@@ -227,6 +227,12 @@ def run_master_pipeline():
         print(f"[WARN] Quant tools v1.6 skipped: {exc}", flush=True)
 
     try:
+        from orchestrator import run_orchestrator
+        run_orchestrator()
+    except Exception as exc:
+        print(f"[WARN] Orchestrator v1.9 skipped: {exc}", flush=True)
+
+    try:
         from build_quant_command_center import build_command_center
         build_command_center()
     except Exception as exc:
