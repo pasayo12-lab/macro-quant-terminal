@@ -1488,7 +1488,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.9</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.9.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1632,7 +1632,7 @@ def build_command_center() -> Path:
         <div id="rsiContainer"></div>
       </div>
       <div class="subchart-wrap" id="macdWrap">
-        <div class="subchart-lbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
+        <div class="subchart-lbl" id="macdLbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
         <div id="macdContainer"></div>
       </div>
       <div class="grid3" style="margin-top:14px;">{''.join(ohlcv_cards)}</div>
@@ -1937,8 +1937,10 @@ function calcMACDSeries(candles, fast = 12, slow = 26, sig = 9) {{
       const hVal = Math.round((mVal - sVal) * 1000) / 1000;
       let hClr = hVal >= 0 ? upStrong : dnStrong;
       if (prevH !== null) {{
-        if (hVal >= 0) hClr = hVal >= prevH ? upStrong : upWeak;
-        else hClr = hVal <= prevH ? dnStrong : dnWeak;
+        // Exact Pine Script v6: hist >= 0 ? (hist > hist[1] ? #26a69a : #b2dfdb) : (hist > hist[1] ? #ffcdd2 : #ff5252)
+        hClr = hVal >= 0
+          ? (hVal > prevH ? upStrong : upWeak)
+          : (hVal > prevH ? dnWeak : dnStrong);
       }}
       prevH = hVal;
       sigMap.set(t, sVal);
@@ -1947,71 +1949,105 @@ function calcMACDSeries(candles, fast = 12, slow = 26, sig = 9) {{
   }}
   // Pad leading whitespace timestamps so candle/RSI/MACD align pixel-for-pixel!
   const macd = [], signal = [], hist = [];
+  let lastH = null, prevLastH = null;
   for (const c of candles) {{
     const t = c.time;
     macd.push(macdMap.has(t) ? {{ time: t, value: macdMap.get(t) }} : {{ time: t }});
     signal.push(sigMap.has(t) ? {{ time: t, value: sigMap.get(t) }} : {{ time: t }});
-    hist.push(histMap.has(t) ? {{ time: t, ...histMap.get(t) }} : {{ time: t }});
+    if (histMap.has(t)) {{
+      const hObj = histMap.get(t);
+      prevLastH = lastH;
+      lastH = hObj.value;
+      hist.push({{ time: t, ...hObj }});
+    }} else {{
+      hist.push({{ time: t }});
+    }}
   }}
-  return {{ macd, signal, hist }};
+  let alertTxt = '';
+  if (lastH !== null && prevLastH !== null) {{
+    if (prevLastH <= 0 && lastH > 0) alertTxt = '<span class="tag-up" style="margin-left:6px;">🟢 0선 상향돌파 (매수전환)</span>';
+    else if (prevLastH >= 0 && lastH < 0) alertTxt = '<span class="tag-dn" style="margin-left:6px;">🔴 0선 하향돌파 (하락전환)</span>';
+    else if (lastH >= 0) alertTxt = lastH > prevLastH ? '<span style="color:#26a69a;margin-left:6px;font-weight:700;">▲ 상승 가속</span>' : '<span style="color:#b2dfdb;margin-left:6px;font-weight:700;">● 상승 둔화</span>';
+    else alertTxt = lastH > prevLastH ? '<span style="color:#ffcdd2;margin-left:6px;font-weight:700;">▲ 하락 소진</span>' : '<span style="color:#ff5252;margin-left:6px;font-weight:700;">▼ 하락 가속</span>';
+  }}
+  return {{ macd, signal, hist, alertTxt }};
 }}
 
-// RSI-Adaptive T3 [ChartPrime] (14, 5, 50, 0.7, 100)
-function calcRSIAdaptiveT3(candles, rsiLen = 14, minLen = 5, maxLen = 50, v = 0.7, bandLen = 100) {{
-  if (!candles || candles.length < 30) return {{ main: [], sig: [], upper: [], lower: [], lastLen: null }};
+// Exact Pine Script v6 Port: RSI-Adaptive T3 [ChartPrime] (14, 5, 50, 0.7, 100)
+function calcRSIAdaptiveT3(candles, rsiLen = 14, minLen = 5, maxLen = 50, v = 0.7, volat = 100) {{
+  if (!candles || candles.length < 30) return {{ main: [], sig: [], upper: [], lower: [], markers: [], lastLen: null }};
   const rsiArr = calcRSISeries(candles, rsiLen);
   const c1 = -(v ** 3);
   const c2 = 3 * (v ** 2) + 3 * (v ** 3);
   const c3 = -6 * (v ** 2) - 3 * v - 3 * (v ** 3);
   const c4 = 1 + 3 * v + (v ** 3) + 3 * (v ** 2);
 
-  let e1 = candles[0].close, e2 = e1, e3 = e1, e4 = e1, e5 = e1, e6 = e1;
-  let s1 = e1, s2 = e1, s3 = e1, s4 = e1, s5 = e1, s6 = e1;
-  let atr = candles[0].high - candles[0].low;
-  let prevT3 = e1;
-  let lastLen = Math.round((minLen + maxLen) / 2);
+  let e1 = null, e2 = null, e3 = null, e4 = null, e5 = null, e6 = null;
+  const pineEma = (prev, val, length) => {{
+    const alpha = 2 / (length + 1);
+    return prev === null ? val : alpha * val + (1 - alpha) * prev;
+  }};
 
-  const main = [], sig = [], upper = [], lower = [];
+  const t3Vals = [];
+  let lastLen = Math.round((minLen + maxLen) / 2);
+  const main = [], sig = [], upper = [], lower = [], markers = [];
+  const colUp = '#21b8f3', colDn = '#fd761b';
+
   for (let i = 0; i < candles.length; i++) {{
     const c = candles[i];
     const rsiVal = (rsiArr[i] && rsiArr[i].value != null) ? rsiArr[i].value : 50.0;
-    const adaptLen = Math.max(minLen, Math.min(maxLen, Math.round(minLen + (maxLen - minLen) * (1 - rsiVal / 100))));
-    lastLen = adaptLen;
+    const rsiScale = 1 - rsiVal / 100;
+    const len = Math.max(minLen, Math.min(maxLen, Math.round(minLen + (maxLen - minLen) * rsiScale)));
+    lastLen = len;
 
-    const a = 2 / (adaptLen + 1);
-    e1 = a * c.close + (1 - a) * e1;
-    e2 = a * e1 + (1 - a) * e2;
-    e3 = a * e2 + (1 - a) * e3;
-    e4 = a * e3 + (1 - a) * e4;
-    e5 = a * e4 + (1 - a) * e5;
-    e6 = a * e5 + (1 - a) * e6;
+    e1 = pineEma(e1, c.close, len);
+    e2 = pineEma(e2, e1, len);
+    e3 = pineEma(e3, e2, len);
+    e4 = pineEma(e4, e3, len);
+    e5 = pineEma(e5, e4, len);
+    e6 = pineEma(e6, e5, len);
     const t3 = c1 * e6 + c2 * e5 + c3 * e4 + c4 * e3;
+    t3Vals.push(t3);
 
-    const aSig = 2 / (adaptLen + 5);
-    s1 = aSig * c.close + (1 - aSig) * s1;
-    s2 = aSig * s1 + (1 - aSig) * s2;
-    s3 = aSig * s2 + (1 - aSig) * s3;
-    s4 = aSig * s3 + (1 - aSig) * s4;
-    s5 = aSig * s4 + (1 - aSig) * s5;
-    s6 = aSig * s5 + (1 - aSig) * s6;
-    const t3Sig = c1 * s6 + c2 * s5 + c3 * s4 + c4 * s3;
+    if (i >= rsiLen + 2) {{
+      const t3Prev2 = t3Vals[i - 2];
+      const t3Col = t3 > t3Prev2 ? colUp : colDn;
+      const t3Rnd = Math.round(t3 * 100) / 100;
+      const t3P2Rnd = Math.round(t3Prev2 * 100) / 100;
+      main.push({{ time: c.time, value: t3Rnd, color: t3Col }});
+      sig.push({{ time: c.time, value: t3P2Rnd, color: t3Col }});
 
-    const tr = i === 0 ? (c.high - c.low) : Math.max(c.high - c.low, Math.abs(c.high - candles[i - 1].close), Math.abs(c.low - candles[i - 1].close));
-    const atrAlpha = 2 / (Math.min(bandLen, i + 1) + 1);
-    atr = atrAlpha * tr + (1 - atrAlpha) * atr;
+      // Exact ta.stdev(t3, volat) population std over last `volat` bars
+      if (i >= volat - 1) {{
+        const winStart = i - volat + 1;
+        let sum = 0;
+        for (let k = winStart; k <= i; k++) sum += t3Vals[k];
+        const mean = sum / volat;
+        let sq = 0;
+        for (let k = winStart; k <= i; k++) sq += (t3Vals[k] - mean) ** 2;
+        const stdv = Math.sqrt(sq / volat);
+        upper.push({{ time: c.time, value: Math.round((t3 + stdv) * 100) / 100 }});
+        lower.push({{ time: c.time, value: Math.round((t3 - stdv) * 100) / 100 }});
+      }}
 
-    const rising = t3 >= prevT3;
-    const lineClr = rising ? '#29b6f6' : '#fb8c00';
-    prevT3 = t3;
-
-    if (i >= rsiLen) {{
-      main.push({{ time: c.time, value: Math.round(t3 * 100) / 100, color: lineClr }});
-      sig.push({{ time: c.time, value: Math.round(t3Sig * 100) / 100, color: rising ? 'rgba(41,182,246,0.55)' : 'rgba(251,140,0,0.55)' }});
-      upper.push({{ time: c.time, value: Math.round((t3 + atr * 2.0) * 100) / 100 }});
-      lower.push({{ time: c.time, value: Math.round((t3 - atr * 2.0) * 100) / 100 }});
+      // Crossover / Crossunder diamond flip marker (t3 vs t3[2])
+      if (i >= rsiLen + 3) {{
+        const prevDiff = t3Vals[i - 1] - t3Vals[i - 3];
+        const currDiff = t3 - t3Prev2;
+        if ((prevDiff <= 0 && currDiff > 0) || (prevDiff >= 0 && currDiff < 0)) {{
+          markers.push({{
+            time: c.time,
+            position: currDiff > 0 ? 'belowBar' : 'aboveBar',
+            color: t3Col,
+            shape: 'circle',
+            text: '◆',
+            size: 1,
+          }});
+        }}
+      }}
     }}
   }}
-  return {{ main, sig, upper, lower, lastLen }};
+  return {{ main, sig, upper, lower, markers, lastLen }};
 }}
 
 function aggregateCandles(dailyCandles, dailyVols, tf) {{
@@ -2164,11 +2200,11 @@ function initChart() {{
   ma60Series = chart.addLineSeries({{ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, visible: showMaLines }});
   ma200Series = chart.addLineSeries({{ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, visible: showMaLines }});
 
-  // RSI-Adaptive T3 [ChartPrime] overlay series
-  t3UpperSeries = chart.addLineSeries({{ color: 'rgba(38,166,154,0.42)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
-  t3LowerSeries = chart.addLineSeries({{ color: 'rgba(38,166,154,0.42)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
-  t3SigSeries = chart.addLineSeries({{ color: 'rgba(41,182,246,0.55)', lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
-  t3MainSeries = chart.addLineSeries({{ color: '#29b6f6', lineWidth: 2.0, priceLineVisible: false, visible: showT3Lines }});
+  // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / #21c9f380)
+  t3UpperSeries = chart.addLineSeries({{ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 3, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
+  t3LowerSeries = chart.addLineSeries({{ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 3, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
+  t3SigSeries = chart.addLineSeries({{ color: '#21b8f3', lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
+  t3MainSeries = chart.addLineSeries({{ color: '#21b8f3', lineWidth: 1.6, priceLineVisible: false, visible: showT3Lines }});
 
   // RSI(14) Synchronized Sub-Chart
   const rsiEl = document.getElementById('rsiContainer');
@@ -2198,6 +2234,7 @@ function initChart() {{
     macdHistSeries = macdChart.addHistogramSeries({{ priceLineVisible: false }});
     macdLineSeries = macdChart.addLineSeries({{ color: '#2962ff', lineWidth: 1.6, priceLineVisible: false }});
     macdSigSeries = macdChart.addLineSeries({{ color: '#ff6d00', lineWidth: 1.4, priceLineVisible: false }});
+    macdLineSeries.createPriceLine({{ price: 0, color: 'rgba(120,123,134,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'Zero' }});
   }}
 
   // Apply persisted toggle UI states
@@ -2326,17 +2363,23 @@ async function loadChart(ticker, btnEl, keepScroll = false) {{
     ma200Series.setData(ma200);
     if (t3MainSeries) {{
       t3MainSeries.setData(t3Data.main);
+      t3MainSeries.setMarkers(showT3Lines ? t3Data.markers : []);
       t3SigSeries.setData(t3Data.sig);
       t3UpperSeries.setData(t3Data.upper);
       t3LowerSeries.setData(t3Data.lower);
     }}
     const lb = document.getElementById('t3LenBadge');
-    if (lb) lb.innerHTML = `RSI Adaptive Len: <b>${{t3Data.lastLen != null ? t3Data.lastLen : '-'}}</b>`;
+    if (lb) {{
+      const lVal = t3Data.lastLen != null ? t3Data.lastLen : '-';
+      lb.innerHTML = `<span style="color:#21b8f3;">▼50</span> · RSI Adaptive Len: <b>${{lVal}}</b> · <span style="color:#fd761b;">▲5</span>`;
+    }}
     if (rsiSeries) rsiSeries.setData(rsiData);
     if (macdLineSeries && macdSigSeries && macdHistSeries) {{
       macdLineSeries.setData(macdData.macd);
       macdSigSeries.setData(macdData.signal);
       macdHistSeries.setData(macdData.hist);
+      const ml = document.getElementById('macdLbl');
+      if (ml) ml.innerHTML = `📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span> ${{macdData.alertTxt || ''}}`;
     }}
     chart.timeScale().fitContent();
     const vr = chart.timeScale().getVisibleLogicalRange();
