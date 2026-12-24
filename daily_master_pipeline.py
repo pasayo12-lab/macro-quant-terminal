@@ -120,9 +120,14 @@ def run_engine1_56asset_ml(df: pd.DataFrame, cov: dict = None) -> dict:
         ("FRED_HY_OAS", "하이일드 신용스프레드", "FRED (BAMLH0A0HYM2)" if "FRED_HY_OAS" not in fred_failed_set else "❌ FRED 실패 → Yahoo (IEF/HYG 대체)", "FRED_HY_OAS" in fred_failed_set),
         ("USD_DXY", "달러 인덱스", "Yahoo Finance (DX-Y.NYB)", False),
         ("FRED_DGS10", "미국 10년물 금리", "FRED (DGS10)" if "FRED_DGS10" not in fred_failed_set else "❌ FRED 실패 → Yahoo (^TNX 대체)", "FRED_DGS10" in fred_failed_set),
+        ("US_2Y_NOTE", "미국채 2년물 선물", "Yahoo Finance (ZT=F)", False),
+        ("SP500_FUT", "S&P500 선물", "Yahoo Finance (ES=F)", False),
         ("COPPER", "구리 선물", "Yahoo Finance (HG=F)", False),
         ("WTI_OIL", "WTI 원유", "Yahoo Finance (CL=F)", False),
         ("GOLD", "금 선물", "Yahoo Finance (GC=F)", False),
+        ("SILVER", "은 선물", "Yahoo Finance (SI=F)", False),
+        ("CORN", "옥수수 선물", "Yahoo Finance (ZC=F)", False),
+        ("SOYBEANS", "대두 선물", "Yahoo Finance (ZS=F)", False),
     ]
     pulse = {}
     for col, label, src_txt, is_fb in pulse_specs:

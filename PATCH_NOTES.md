@@ -22,6 +22,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v2.5** | 2026-12-24 | **Plain-Korean AI Advice Hero Card + Tap/Click Detail Popup (Mobile Bottom-Sheet):** Replaced jargon-heavy Orchestrator card (`RMATS`, `백워데이션`, `켈리`) with an ultra-clean 3-second plain-Korean AI advice hero card; tapping/clicking opens a frosted-glass detail popup (bottom sheet on mobile) with 4-horizon moods, 5 plain-Korean safety checks, and collapsible quant formula | `v2.5` |
 | **v2.6** | 2026-12-24 | **Linear Position Gauge for 56-Asset ML Card:** Replaced confusing `40.0점 (상승 55.0%)` text in Card ⑧ with an intuitive horizontal range bar (`바닥(쌈) ───●───── 꼭대기(비쌈)`) + plain-Korean zone label (`바닥권/약간 쌈/중간/약간 비쌈/꼭대기`) and unambiguous `상승확률 XX%` | `v2.6` |
 | **v2.7** | 2026-12-24 | **Full-Width Layout & No-Wrap Polish for Cards ⑧ & ⑨:** Un-squished wide tables (56-Asset ML gauges & 66-Yr Historical Twins) from cramped 2-column `.grid2` into full-width stacked cards and added `white-space: nowrap` to `.up`/`.dn`/dates/scores so arrows and numbers never wrap awkwardly | `v2.7` |
+| **v2.7.1** | 2026-12-24 | **12-Futures Symmetrical Grid + 60-Asset Transparency (`api/macro.js`):** Expanded Card ③ from 7 to 12 live futures (added US 2Y Note `ZT=F`, S&P500 `ES=F`, Silver `SI=F`, Corn `ZC=F`, Soybeans `ZS=F` for a clean 6x2 grid) + added full 60-asset internal AI universe disclosure list (3-digit patch versioning + rollback-tag-first rule active) | `v2.7.1` |
 
 ## Instant Rollback Command (to any version)
 ```powershell

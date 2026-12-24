@@ -59,7 +59,7 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const fetchedAt = kstNowString();
-  const tickers = ["^VIX", "DX-Y.NYB", "^TNX", "HG=F", "CL=F", "GC=F", "IEF", "HYG"];
+  const tickers = ["^VIX", "DX-Y.NYB", "^TNX", "ZT=F", "ES=F", "HG=F", "CL=F", "GC=F", "SI=F", "ZC=F", "ZS=F", "IEF", "HYG"];
   const results = {};
 
   await Promise.all(
@@ -77,9 +77,14 @@ export default async function handler(req, res) {
     ["VIX 공포지수", "^VIX", "Yahoo Finance 실시간 (^VIX)", false, "OK"],
     ["달러 인덱스", "DX-Y.NYB", "Yahoo Finance 실시간 (DX-Y.NYB)", false, "OK"],
     ["미국 10년물 금리", "^TNX", "Yahoo Finance 실시간 (^TNX)", true, "OK"],
+    ["미국채 2년물 선물", "ZT=F", "Yahoo Finance 실시간 (ZT=F)", false, "OK"],
+    ["S&P500 선물", "ES=F", "Yahoo Finance 실시간 (ES=F)", false, "OK"],
     ["구리 선물", "HG=F", "Yahoo Finance 실시간 (HG=F)", false, "OK"],
     ["WTI 원유", "CL=F", "Yahoo Finance 실시간 (CL=F)", false, "OK"],
     ["금 선물", "GC=F", "Yahoo Finance 실시간 (GC=F)", false, "OK"],
+    ["은 선물", "SI=F", "Yahoo Finance 실시간 (SI=F)", false, "OK"],
+    ["옥수수 선물", "ZC=F", "Yahoo Finance 실시간 (ZC=F)", false, "OK"],
+    ["대두 선물", "ZS=F", "Yahoo Finance 실시간 (ZS=F)", false, "OK"],
   ];
 
   // Build HY Credit Proxy from IEF/HYG
@@ -107,7 +112,7 @@ export default async function handler(req, res) {
     }
   }
 
-  // Insert HY Credit Spread right after VIX in desired display order
+  // Insert HY Credit Spread right after VIX in clean 12-card (6x2) display order
   const ordered = {
     "VIX 공포지수": pulse["VIX 공포지수"],
     "하이일드 신용스프레드": hyMetric
@@ -115,9 +120,14 @@ export default async function handler(req, res) {
       : { now: null, chg_5d_pct: null, chg_20d_pct: null, source: "❌ 수집 실패 (IEF/HYG)", fetched_at: fetchedAt, status: "FAILED" },
     "달러 인덱스": pulse["달러 인덱스"],
     "미국 10년물 금리": pulse["미국 10년물 금리"],
+    "미국채 2년물 선물": pulse["미국채 2년물 선물"],
+    "S&P500 선물": pulse["S&P500 선물"],
     "구리 선물": pulse["구리 선물"],
     "WTI 원유": pulse["WTI 원유"],
     "금 선물": pulse["금 선물"],
+    "은 선물": pulse["은 선물"],
+    "옥수수 선물": pulse["옥수수 선물"],
+    "대두 선물": pulse["대두 선물"],
   };
 
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
