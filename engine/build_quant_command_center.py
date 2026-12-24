@@ -218,10 +218,18 @@ def build_command_center() -> Path:
             arr = ex.get("delta_1d_arrow", "-")
             arr_clr = "#4ade80" if arr == "▲" else ("#f87171" if arr == "▼" else "#38bdf8")
             bar_w = min(100, round(ex["weight_pct"] * 3.8, 1))
+            prune_flag = (
+                ex.get("scored_days", 0) >= 50
+                and (
+                    (ex.get("hit_5d_1y_pct") is not None and ex["hit_5d_1y_pct"] < 47.0)
+                    or (ex.get("brier_skill_5d") is not None and ex["brier_skill_5d"] < -15.0)
+                )
+            )
+            prune_badge = " <span style='background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>✂️ 가지치기 후보</span>" if prune_flag else ""
             l_rows.append(
                 f"<tr>"
                 f"<td><b>#{ex['rank']}</b></td>"
-                f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>"
+                f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>{prune_badge}"
                 f"<div class='muted' style='font-size:11px;'>{ex['desc']}</div></td>"
                 f"<td><b>{hit1y}</b> <span class='muted'>({l_reg} {hitreg})</span></td>"
                 f"<td><b>{p5_txt}</b></td>"
@@ -520,6 +528,9 @@ def build_command_center() -> Path:
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div>
           <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.45;">{olc.get('headline','')}</div>
           <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.6;">{olc_bullets}</ul>
+          <div id="liveNewsStrip" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+            <span class="muted">⚡ 실시간 미장 속보 레이더 확인 중...</span>
+          </div>
           <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: {t_ts}</div>
         </div>
         """
@@ -1148,7 +1159,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.3</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -2137,17 +2148,50 @@ function toggleLinksModal(open) {{
   if (m) m.classList.toggle('open', !!open);
 }}
 
+async function loadLiveBreakingNews() {{
+  const el = document.getElementById('liveNewsStrip');
+  if (!el) return;
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  if (!base && !IS_VERCEL) {{ el.style.display = 'none'; return; }}
+  try {{
+    const r = await fetch(`${{base}}/api/news`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (!d || d.status !== 'OK' || !Array.isArray(d.items) || d.items.length === 0) {{
+      el.innerHTML = `<span class="muted">⚠️ 실시간 속보 피드 일시 지연 (${{d ? d.fetched_at : ''}})</span>`;
+      return;
+    }}
+    const hdr = d.shock_count > 0
+      ? `<div style="font-weight:700;color:#f59e0b;margin-bottom:6px;">⚡ 실시간 시장 충격 키워드 속보 ${{d.shock_count}}건 감지 <span class="muted" style="font-weight:400;">(${{d.fetched_at}})</span></div>`
+      : `<div style="font-weight:600;color:var(--text);margin-bottom:6px;">📰 실시간 미국 증시 최신 속보 <span class="muted" style="font-weight:400;">(${{d.fetched_at}})</span></div>`;
+    const rows = d.items.map(it => {{
+      const tagClr = it.is_shock ? '#f59e0b' : 'var(--text-2)';
+      const titleHtml = it.link
+        ? `<a href="${{it.link}}" target="_blank" style="color:var(--text-2);text-decoration:none;">${{it.title}} ↗</a>`
+        : it.title;
+      return `<div style="margin-bottom:4px;line-height:1.45;"><span style="color:${{tagClr}};font-weight:600;margin-right:6px;">[${{it.tag}}]</span>${{titleHtml}}</div>`;
+    }}).join('');
+    el.innerHTML = hdr + rows;
+  }} catch (e) {{
+    el.innerHTML = '<span class="muted">⚠️ 실시간 속보 피드 연결 지연</span>';
+  }}
+}}
+
 loadSaved();
 calcAction();
 loadHedgeSaved();
 loadVisitCounter();
+loadLiveBreakingNews();
 switchTab(sessionStorage.getItem('qcc_active_tab') || 'part1');
 loadChart('QQQ');
 refreshWatchlist();
 refreshLiveMacroAndPoly(false);
 // Auto-refresh every 5 minutes ONLY while user is actively viewing the tab!
 setInterval(() => {{
-  if (document.visibilityState === 'visible') refreshLiveMacroAndPoly(false);
+  if (document.visibilityState === 'visible') {{
+    refreshLiveMacroAndPoly(false);
+    loadLiveBreakingNews();
+  }}
 }}, 300000);
 </script>
   <nav class="mobile-dock" aria-label="모바일 빠른 이동">

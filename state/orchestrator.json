@@ -1,7 +1,7 @@
 {
-  "patch_version": "v2.2",
+  "patch_version": "v2.3",
   "status": "OK",
-  "computed_at": "2026-12-24 11:33 KST",
+  "computed_at": "2026-12-24 11:42 KST",
   "horizons": [
     {
       "key": "ultra_short",
@@ -84,7 +84,9 @@
     "reflection_factor": 0.9,
     "atr_factor": 0.85,
     "atr_ratio": 1.29,
-    "adjusted_deploy_pct": 7,
-    "formula_kr": "켈리 19% × 서킷(65%) × 합의(70%) × 반성(90%) × ATR(85%) = 최종 추천 7%"
+    "bottleneck_name": "서킷브레이커",
+    "bottleneck_factor": 0.65,
+    "adjusted_deploy_pct": 12,
+    "formula_kr": "켈리 19% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 12% (중복 감속 제거)"
   }
 }

@@ -187,10 +187,19 @@ def run_orchestrator() -> Dict:
     raw_kelly = int((league.get("ace_verdict") or {}).get("tactical_cash_deploy_pct") or 0)
     reflect = _load_json("reflection_memory.json")
     ref_factor = float(reflect.get("confidence_factor") or 1.0)
-    final_deploy = int(round(raw_kelly * cb_factor * conv_factor * ref_factor * atr_factor))
+
+    # v2.3 Anti-Over-Damping: apply the single strongest bottleneck brake (min) instead of multiplying 4x!
+    brakes = [
+        ("서킷브레이커", cb_factor),
+        ("AI합의도", conv_factor),
+        ("오답반성", ref_factor),
+        ("ATR변동성", atr_factor),
+    ]
+    active_brake_name, bottleneck_factor = min(brakes, key=lambda x: x[1])
+    final_deploy = int(round(raw_kelly * bottleneck_factor))
 
     result = {
-        "patch_version": "v2.2",
+        "patch_version": "v2.3",
         "status": "OK",
         "computed_at": ts,
         "horizons": horizons,
@@ -216,8 +225,10 @@ def run_orchestrator() -> Dict:
             "reflection_factor": ref_factor,
             "atr_factor": atr_factor,
             "atr_ratio": atr_ratio,
+            "bottleneck_name": active_brake_name,
+            "bottleneck_factor": bottleneck_factor,
             "adjusted_deploy_pct": final_deploy,
-            "formula_kr": f"켈리 {raw_kelly}% × 서킷({int(cb_factor*100)}%) × 합의({int(conv_factor*100)}%) × 반성({int(ref_factor*100)}%) × ATR({int(atr_factor*100)}%) = 최종 추천 {final_deploy}%",
+            "formula_kr": f"켈리 {raw_kelly}% × 최강 브레이크 [{active_brake_name} {int(bottleneck_factor*100)}%] = 최종 추천 {final_deploy}% (중복 감속 제거)",
         },
     }
     ORCH_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

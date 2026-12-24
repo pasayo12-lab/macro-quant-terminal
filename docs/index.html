@@ -346,7 +346,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.3</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -380,6 +380,9 @@
           <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div></details>
           <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.45;">[2026-12-23] 반도체(-4.68%) 급락 여파에 나스닥(+1.14%)·S&P500(+0.82%) 약세 마감</div>
           <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.6;"><li style='margin-bottom:4px;'><b>지수·반도체:</b> S&P500 <b>7,378.44 (+0.82%)</b>, 나스닥 <b>25,028.96 (+1.14%)</b>, 다우 <b>50,106.46 (+0.65%)</b> 마감. 반도체 ETF(SOXX)는 <b>-4.68%</b> 기록.</li><li style='margin-bottom:4px;'><b>금리·유가·달러:</b> 미국 10년물 국채금리 <b>5.03% (+1.7bp)</b>, WTI 원유 <b>$81.34 (-3.56%)</b>, 달러 인덱스 <b>106.32 (+0.20%)</b>.</li><li style='margin-bottom:4px;'><b>기술적 위치·공포:</b> 나스닥은 <b>50일선 상회 · 200일선 하회(장기 침체 주의)</b> 상태이며, 공포지수(VIX)는 <b>15.68 (-9.63%)</b>로 마감.</li></ul>
+          <div id="liveNewsStrip" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+            <span class="muted">⚡ 실시간 미장 속보 레이더 확인 중...</span>
+          </div>
           <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: 2026-12-24 10:28 KST</div>
         </div>
         
@@ -445,11 +448,11 @@
               </div>
               <div class="muted" style="font-size:12.5px;margin-bottom:8px;">전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.</div>
               <div style="font-size:13px;color:var(--text);background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
-                🎛️ <b>최종 조정 투입 비중:</b> 켈리 19% × 서킷(65%) × 합의(70%) × 반성(90%) × ATR(85%) = 최종 추천 7%
+                🎛️ <b>최종 조정 투입 비중:</b> 켈리 19% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 12% (중복 감속 제거)
               </div>
             </div>
           </div>
-          <div class="sec-src">📡 출처: v1.9 M3FT·RMATS·TradingAgents 통합 오케스트레이터 &nbsp;|&nbsp; 🕒 계산시각: 2026-12-24 11:33 KST</div>
+          <div class="sec-src">📡 출처: v1.9 M3FT·RMATS·TradingAgents 통합 오케스트레이터 &nbsp;|&nbsp; 🕒 계산시각: 2026-12-24 11:42 KST</div>
         </div>
         
     <div class="grid2">
@@ -946,7 +949,7 @@
         <div class="tbl-wrap">
           <table>
             <tr><th>순위</th><th>전문가 모델</th><th>1년 적중률 (현 장세)</th><th>오늘 5일 상승</th><th>어제</th><th>발언권</th></tr>
-            <tr><td><b>#1</b></td><td><b>VIX 공포·변동성 반등</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>VIX 꺾임과 20일 변동성 구간별 반등 확률</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>52.0%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:65.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>17.1%</div></td></tr><tr><td><b>#2</b></td><td><b>동적 거시요인 (PCA) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>10개 핵심 거시 축으로 압축해 방향 계산</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>50.9%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:56.2%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>14.8%</div></td></tr><tr><td><b>#3</b></td><td><b>공포 평균회귀 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>과매도·신용경색 바닥 반등 확률 계산</div></td><td><b>48.4%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>56.2%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:49.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.1%</div></td></tr><tr><td><b>#4</b></td><td><b>거래량·추세 모멘텀</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>이평선 이격·추세 기울기·RSI 모멘텀 확률</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>58.1%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:46.7%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>12.3%</div></td></tr><tr><td><b>#5</b></td><td><b>비선형 AI 트리 (LightGBM)</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>복잡한 지표 조합 패턴을 학습해 방향 계산</div></td><td><b>50.4%</b> <span class='muted'>(횡보장 46.8%)</span></td><td><b>55.1%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:46.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>12.1%</div></td></tr><tr><td><b>#6</b></td><td><b>금리·신용·구리 선행</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>10년물 금리·하이일드·구리/금 선행 신호 확률</div></td><td><b>50.4%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>48.2%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:41.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>11.0%</div></td></tr><tr><td><b>#7</b></td><td><b>폴리마켓 도박사 컨센서스</b> <span style='background:#0284c7;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입·실시간</span><div class='muted' style='font-size:11px;'>실제 현금이 걸린 연준·거시 베팅 오즈 확률</div></td><td><b>신규누적</b> <span class='muted'>(횡보장 -)</span></td><td><b>45.0%</b></td><td style='color:#38bdf8;font-weight:bold;'>실시간</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:38.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>10.0%</div></td></tr><tr><td><b>#8</b></td><td><b>경기 국면 (HMM) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>성장·물가·공포 4개 경기 국면별 확률 계산</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>59.4%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:33.4%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>8.8%</div></td></tr><tr><td><b>#9</b></td><td><b>선형 거시경제 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>56개 거시 선물의 선형 추세로 방향 계산</div></td><td><b>43.6%</b> <span class='muted'>(횡보장 44.3%)</span></td><td><b>72.9%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:3.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>0.8%</div></td></tr>
+            <tr><td><b>#1</b></td><td><b>VIX 공포·변동성 반등</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>VIX 꺾임과 20일 변동성 구간별 반등 확률</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>52.0%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:65.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>17.1%</div></td></tr><tr><td><b>#2</b></td><td><b>동적 거시요인 (PCA) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>10개 핵심 거시 축으로 압축해 방향 계산</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>50.9%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:56.2%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>14.8%</div></td></tr><tr><td><b>#3</b></td><td><b>공포 평균회귀 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>과매도·신용경색 바닥 반등 확률 계산</div></td><td><b>48.4%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>56.2%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:49.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.1%</div></td></tr><tr><td><b>#4</b></td><td><b>거래량·추세 모멘텀</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>이평선 이격·추세 기울기·RSI 모멘텀 확률</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>58.1%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:46.7%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>12.3%</div></td></tr><tr><td><b>#5</b></td><td><b>비선형 AI 트리 (LightGBM)</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>복잡한 지표 조합 패턴을 학습해 방향 계산</div></td><td><b>50.4%</b> <span class='muted'>(횡보장 46.8%)</span></td><td><b>55.1%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:46.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>12.1%</div></td></tr><tr><td><b>#6</b></td><td><b>금리·신용·구리 선행</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>10년물 금리·하이일드·구리/금 선행 신호 확률</div></td><td><b>50.4%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>48.2%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:41.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>11.0%</div></td></tr><tr><td><b>#7</b></td><td><b>폴리마켓 도박사 컨센서스</b> <span style='background:#0284c7;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입·실시간</span><div class='muted' style='font-size:11px;'>실제 현금이 걸린 연준·거시 베팅 오즈 확률</div></td><td><b>신규누적</b> <span class='muted'>(횡보장 -)</span></td><td><b>45.0%</b></td><td style='color:#38bdf8;font-weight:bold;'>실시간</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:38.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>10.0%</div></td></tr><tr><td><b>#8</b></td><td><b>경기 국면 (HMM) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>성장·물가·공포 4개 경기 국면별 확률 계산</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><b>59.4%</b></td><td style='color:#4ade80;font-weight:bold;'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:33.4%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>8.8%</div></td></tr><tr><td><b>#9</b></td><td><b>선형 거시경제 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span> <span style='background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>✂️ 가지치기 후보</span><div class='muted' style='font-size:11px;'>56개 거시 선물의 선형 추세로 방향 계산</div></td><td><b>43.6%</b> <span class='muted'>(횡보장 44.3%)</span></td><td><b>72.9%</b></td><td style='color:#f87171;font-weight:bold;'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:3.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>0.8%</div></td></tr>
           </table>
         </div>
         
@@ -1840,17 +1843,50 @@ function toggleLinksModal(open) {
   if (m) m.classList.toggle('open', !!open);
 }
 
+async function loadLiveBreakingNews() {
+  const el = document.getElementById('liveNewsStrip');
+  if (!el) return;
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  if (!base && !IS_VERCEL) { el.style.display = 'none'; return; }
+  try {
+    const r = await fetch(`${base}/api/news`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (!d || d.status !== 'OK' || !Array.isArray(d.items) || d.items.length === 0) {
+      el.innerHTML = `<span class="muted">⚠️ 실시간 속보 피드 일시 지연 (${d ? d.fetched_at : ''})</span>`;
+      return;
+    }
+    const hdr = d.shock_count > 0
+      ? `<div style="font-weight:700;color:#f59e0b;margin-bottom:6px;">⚡ 실시간 시장 충격 키워드 속보 ${d.shock_count}건 감지 <span class="muted" style="font-weight:400;">(${d.fetched_at})</span></div>`
+      : `<div style="font-weight:600;color:var(--text);margin-bottom:6px;">📰 실시간 미국 증시 최신 속보 <span class="muted" style="font-weight:400;">(${d.fetched_at})</span></div>`;
+    const rows = d.items.map(it => {
+      const tagClr = it.is_shock ? '#f59e0b' : 'var(--text-2)';
+      const titleHtml = it.link
+        ? `<a href="${it.link}" target="_blank" style="color:var(--text-2);text-decoration:none;">${it.title} ↗</a>`
+        : it.title;
+      return `<div style="margin-bottom:4px;line-height:1.45;"><span style="color:${tagClr};font-weight:600;margin-right:6px;">[${it.tag}]</span>${titleHtml}</div>`;
+    }).join('');
+    el.innerHTML = hdr + rows;
+  } catch (e) {
+    el.innerHTML = '<span class="muted">⚠️ 실시간 속보 피드 연결 지연</span>';
+  }
+}
+
 loadSaved();
 calcAction();
 loadHedgeSaved();
 loadVisitCounter();
+loadLiveBreakingNews();
 switchTab(sessionStorage.getItem('qcc_active_tab') || 'part1');
 loadChart('QQQ');
 refreshWatchlist();
 refreshLiveMacroAndPoly(false);
 // Auto-refresh every 5 minutes ONLY while user is actively viewing the tab!
 setInterval(() => {
-  if (document.visibilityState === 'visible') refreshLiveMacroAndPoly(false);
+  if (document.visibilityState === 'visible') {
+    refreshLiveMacroAndPoly(false);
+    loadLiveBreakingNews();
+  }
 }, 300000);
 </script>
   <nav class="mobile-dock" aria-label="모바일 빠른 이동">
