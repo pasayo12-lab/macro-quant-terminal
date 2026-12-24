@@ -346,7 +346,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.0</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1736,6 +1736,22 @@ async function runHedgeCoach() {
       `;
     }
 
+    // Option B (v2.1 M3FT Dynamic Inverse Beta Hedge): keep 100% spot shares, offset downside with 1x inverse ETF
+    const curVal = qty * nowP;
+    const invEtf = isKR ? 'KODEX 인버스 (114800 · 1배)' : 'PSQ (나스닥 1배 인버스) 또는 SH (S&P 1배 인버스)';
+    const dynHedgeRatio = risk >= 60 ? Math.min(0.45, Math.max(0.25, risk / 180)) : (risk >= 45 ? 0.20 : 0.0);
+    const dynHedgeAmt = curVal * dynHedgeRatio;
+    const optionBHtml = dynHedgeRatio > 0
+      ? `<div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+           <b>🛡️ [옵션 B · M3FT 동적 인버스 베타 헷징] 현물을 팔기 싫을 때:</b><br>
+           • 보유 중인 <b>${cd.ticker || normTk} ${qty}주</b>를 1주도 팔지 않고 그대로 유지하면서,<br>
+           • 현재 평가액(<b>${fmtP(curVal)}</b>)의 <b>약 ${Math.round(dynHedgeRatio*100)}% (약 ${fmtP(dynHedgeAmt)})</b> 규모로 <b>${invEtf}</b>를 별도 단기 방어용으로 매수해 시장 하락분(베타)을 부분 상쇄합니다.<br>
+           <span class="muted">• 20일선(${fmtP(ma20)}) 회복 시 인버스만 정리! (※ 레버리지 인버스 2~3배는 음의 복리 위험이 커 1배 인버스만 권장)</span>
+         </div>`
+      : `<div style="margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+           🛡️ <b>[옵션 B · 동적 인버스 헷징]:</b> 현재 하락 위험(${risk}%)이 낮거나 과매도 구간이므로 <b>인버스 헷지 필요 비중 0%</b> (불필요한 헷지 비용 절약)
+         </div>`;
+
     const pnlClr = pnlPct >= 0 ? '#22c55e' : '#ef4444';
     out.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -1749,9 +1765,10 @@ async function runHedgeCoach() {
         <span class="pill">과매도 반등 가능성: <b style="color:#22c55e;">${bounceProb}%</b></span>
         <span class="pill">RSI(14): <b>${rsi14}</b></span>
       </div>
-      <div style="margin-bottom:10px;">${actionHtml}</div>
+      <div style="margin-bottom:8px;">${actionHtml}</div>
+      ${optionBHtml}
       <div class="src-tag" style="color:var(--text-3);">
-        ⚠️ <b>중요 안전 안내:</b> 어떤 AI도 단기 저점을 100% 맞출 수 없습니다. 한 번에 전량 매도·재매수(올인)는 반등 시 손실만 확정할 위험이 크므로, 반드시 <b>20~30% 분할 대응 참고용</b>으로만 활용해 주세요.
+        ⚠️ <b>중요 안전 안내:</b> 어떤 AI도 단기 저점을 100% 맞출 수 없습니다. 한 번에 전량 매도·재매수(올인)는 반등 시 손실만 확정할 위험이 크므로, 반드시 <b>분할 대응(옵션 A) 또는 1배 인버스 부분 헷징(옵션 B) 참고용</b>으로만 활용해 주세요.
       </div>
     `;
   } catch (err) {
