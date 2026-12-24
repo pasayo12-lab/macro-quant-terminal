@@ -1,39 +1,39 @@
 {
   "patch_version": "v2.3",
   "status": "OK",
-  "computed_at": "2026-12-24 11:42 KST",
+  "computed_at": "2026-12-25 01:30 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 53.0,
+      "score": 53.1,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 45.0% · 베이시스 +67.8"
+      "basis": "폴리마켓 45.1% · 베이시스 +58.2"
     },
     {
       "key": "short",
       "name": "단기 (1~5일)",
-      "score": 53.2,
+      "score": 55.3,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "9인 에이스 53.2% · 함정경고 25.9%"
+      "basis": "9인 에이스 55.3% · 함정경고 25.9%"
     },
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 53.2,
+      "score": 54.2,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 53.2% · 공포탐욕 61.0점"
+      "basis": "56선물 54.2% · 공포탐욕 65.6점"
     },
     {
       "key": "long",
       "name": "장기 (6개월~1년)",
-      "score": 56.3,
+      "score": 52.5,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "66년 AI 57.3% · 코폭 +30.7"
+      "basis": "66년 AI 53.5% · 코폭 +31.0"
     }
   ],
   "alignment_kr": "🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제",
@@ -47,7 +47,7 @@
       {
         "name": "나스닥 연변동성 ≥ 28%",
         "triggered": true,
-        "val": "37.9%"
+        "val": "29.2%"
       },
       {
         "name": "하이일드 신용경색 ≥ 5.5%",
@@ -57,36 +57,36 @@
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+67.8pt"
+        "val": "+58.2pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",
         "triggered": false,
-        "val": "0.818"
+        "val": "0.800"
       },
       {
         "name": "주식·국채·금 하락 동반 붕괴",
         "triggered": false,
-        "val": "상관 -0.09"
+        "val": "상관 -0.19"
       }
     ],
     "factor": 0.65
   },
   "convergence": {
-    "score_pct": 63.3,
-    "std_dev": 7.62,
-    "badge": "🟡 보통 합의 (63.3%)",
+    "score_pct": 68.3,
+    "std_dev": 8.4,
+    "badge": "🟡 보통 합의 (68.3%)",
     "message_kr": "전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.",
     "factor": 0.7
   },
   "final_allocation": {
-    "raw_kelly_pct": 19,
-    "reflection_factor": 0.9,
-    "atr_factor": 0.85,
-    "atr_ratio": 1.29,
+    "raw_kelly_pct": 25,
+    "reflection_factor": 0.96,
+    "atr_factor": 1.0,
+    "atr_ratio": 1.23,
     "bottleneck_name": "서킷브레이커",
     "bottleneck_factor": 0.65,
-    "adjusted_deploy_pct": 12,
-    "formula_kr": "켈리 19% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 12% (중복 감속 제거)"
+    "adjusted_deploy_pct": 16,
+    "formula_kr": "켈리 25% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 16% (중복 감속 제거)"
   }
 }
