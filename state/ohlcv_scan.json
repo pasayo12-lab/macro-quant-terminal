@@ -1,89 +1,89 @@
 {
-  "updated_at": "2026-12-25 01:30:58",
+  "updated_at": "2026-12-25 07:01:07",
   "targets": {
     "SPY": {
       "last_date": "2026-12-24",
-      "close": 740.32,
+      "close": 740.23,
       "daily": {
-        "ret_pct": 0.8,
+        "ret_pct": 0.79,
         "is_green": true,
-        "vol_ratio_20d": 0.22,
-        "volume_m": 11.5,
-        "rsi14": 56.7,
+        "vol_ratio_20d": 0.53,
+        "volume_m": 27.7,
+        "rsi14": 56.6,
         "vs_ma20_pct": 2.7,
         "vs_ma60_pct": -0.3,
         "vs_ma200_pct": 1.0,
-        "pattern": "강한 장대양봉 · 거래량 급감(0.22배)"
+        "pattern": "강한 장대양봉 · 거래량 급감(0.53배)"
       },
       "weekly": {
         "week_end": "2026-12-25",
-        "ret_pct": 1.78,
+        "ret_pct": 1.77,
         "is_green": true,
-        "vol_ratio_10w": 0.53,
-        "volume_m": 138.2,
-        "rsi14": 46.2,
+        "vol_ratio_10w": 0.59,
+        "volume_m": 154.5,
+        "rsi14": 46.1,
         "vs_ma20w_pct": -1.0,
         "vs_ma40w_pct": 0.7,
-        "pattern": "아래꼬리 반전 양봉 (저가 매수세 강함) · 거래량 급감(0.53배)"
+        "pattern": "아래꼬리 반전 양봉 (저가 매수세 강함) · 거래량 급감(0.59배)"
       },
       "verdict_color": "#64748b",
       "verdict": "중립 / 방향성 탐색 구간"
     },
     "QQQ": {
       "last_date": "2026-12-24",
-      "close": 682.93,
+      "close": 680.84,
       "daily": {
-        "ret_pct": 0.84,
+        "ret_pct": 0.53,
         "is_green": true,
-        "vol_ratio_20d": 0.21,
-        "volume_m": 9.3,
-        "rsi14": 60.8,
-        "vs_ma20_pct": 4.1,
-        "vs_ma60_pct": -0.2,
-        "vs_ma200_pct": -0.5,
-        "pattern": "강한 장대양봉 · 거래량 급감(0.21배)"
+        "vol_ratio_20d": 0.41,
+        "volume_m": 18.1,
+        "rsi14": 60.2,
+        "vs_ma20_pct": 3.8,
+        "vs_ma60_pct": -0.5,
+        "vs_ma200_pct": -0.8,
+        "pattern": "일반 양봉 · 거래량 급감(0.41배)"
       },
       "weekly": {
         "week_end": "2026-12-25",
-        "ret_pct": 0.92,
+        "ret_pct": 0.61,
         "is_green": true,
-        "vol_ratio_10w": 0.5,
-        "volume_m": 121.3,
-        "rsi14": 44.4,
-        "vs_ma20w_pct": -1.7,
-        "vs_ma40w_pct": -0.9,
-        "pattern": "아래꼬리 반전 양봉 (저가 매수세 강함) · 거래량 급감(0.50배)"
+        "vol_ratio_10w": 0.53,
+        "volume_m": 130.5,
+        "rsi14": 44.0,
+        "vs_ma20w_pct": -2.0,
+        "vs_ma40w_pct": -1.2,
+        "pattern": "아래꼬리 반전 양봉 (저가 매수세 강함) · 거래량 급감(0.53배)"
       },
       "verdict_color": "#f97316",
       "verdict": "거래량 부족한 반등 (추격 매수 주의 · 관망)"
     },
     "SOXX": {
       "last_date": "2026-12-24",
-      "close": 143.27,
+      "close": 141.76,
       "daily": {
-        "ret_pct": 0.1,
-        "is_green": true,
-        "vol_ratio_20d": 0.16,
-        "volume_m": 5.7,
-        "rsi14": 55.0,
-        "vs_ma20_pct": 3.5,
-        "vs_ma60_pct": -6.6,
-        "vs_ma200_pct": -12.1,
-        "pattern": "일반 양봉 · 거래량 급감(0.16배)"
+        "ret_pct": -0.96,
+        "is_green": false,
+        "vol_ratio_20d": 0.3,
+        "volume_m": 11.2,
+        "rsi14": 53.6,
+        "vs_ma20_pct": 2.5,
+        "vs_ma60_pct": -7.5,
+        "vs_ma200_pct": -13.1,
+        "pattern": "윗꼬리 음봉 (고점 매도 압력) · 거래량 급감(0.30배)"
       },
       "weekly": {
         "week_end": "2026-12-25",
-        "ret_pct": -3.68,
+        "ret_pct": -4.69,
         "is_green": false,
-        "vol_ratio_10w": 0.59,
-        "volume_m": 115.6,
-        "rsi14": 39.0,
-        "vs_ma20w_pct": -10.7,
-        "vs_ma40w_pct": -12.9,
-        "pattern": "아래꼬리 음봉 (하락 방어 시도) · 거래량 급감(0.59배)"
+        "vol_ratio_10w": 0.63,
+        "volume_m": 122.1,
+        "rsi14": 38.6,
+        "vs_ma20w_pct": -11.6,
+        "vs_ma40w_pct": -13.8,
+        "pattern": "일반 음봉 · 거래량 급감(0.63배)"
       },
-      "verdict_color": "#f97316",
-      "verdict": "거래량 부족한 반등 (추격 매수 주의 · 관망)"
+      "verdict_color": "#64748b",
+      "verdict": "중립 / 방향성 탐색 구간"
     }
   }
 }
