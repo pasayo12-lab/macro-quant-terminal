@@ -1399,11 +1399,28 @@ def build_command_center() -> Path:
   .sec-src {{ font-size: 11.5px; color: var(--text-3); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }}
   .tbl-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
   .tbl-wrap table {{ min-width: 520px; }}
-  #chartContainer {{ width: 100%; height: 470px; border-radius: 10px; overflow: hidden; background: #131722; border: 1px solid var(--border); }}
-  .subchart-wrap {{ margin-top: 8px; border-radius: 10px; overflow: hidden; background: #131722; border: 1px solid var(--border); position: relative; }}
-  .subchart-lbl {{ position: absolute; top: 6px; left: 10px; z-index: 5; font-size: 11px; color: var(--text-2); pointer-events: none; background: rgba(19,23,34,0.78); padding: 2px 7px; border-radius: 5px; }}
-  #rsiContainer {{ width: 100%; height: 118px; }}
-  #macdContainer {{ width: 100%; height: 126px; }}
+  .chart-shell {{ border-radius: 10px; overflow: hidden; background: #0c0f15; border: 1px solid var(--border-strong); }}
+  .chart-main-wrap {{ position: relative; }}
+  .chart-hud {{
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    z-index: 6;
+    font-size: 11.5px;
+    color: var(--text-2);
+    pointer-events: none;
+    background: rgba(12, 15, 21, 0.76);
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    line-height: 1.45;
+    max-width: calc(100% - 92px);
+  }}
+  #chartContainer {{ width: 100%; height: 480px; background: #0c0f15; }}
+  .subchart-wrap {{ border-top: 1px solid rgba(148, 163, 184, 0.14); background: #0c0f15; position: relative; }}
+  .subchart-lbl {{ position: absolute; top: 5px; left: 10px; z-index: 5; font-size: 11px; color: var(--text-2); pointer-events: none; background: rgba(12,15,21,0.78); padding: 2px 7px; border-radius: 5px; }}
+  #rsiContainer {{ width: 100%; height: 115px; }}
+  #macdContainer {{ width: 100%; height: 142px; }}
   .chart-toolbar {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }}
   .tf-group {{ display: inline-flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }}
   .tf-btn {{ background: transparent; color: var(--text-2); border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }}
@@ -1488,7 +1505,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.9.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.9.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1626,14 +1643,19 @@ def build_command_center() -> Path:
         </div>
         <div id="chartStatus" class="muted">로딩 중...</div>
       </div>
-      <div id="chartContainer"></div>
-      <div class="subchart-wrap" id="rsiWrap">
-        <div class="subchart-lbl">💜 <b>RSI(14)</b> · <span class="dn">70↑ 과열</span> / <span class="up">30↓ 과매도</span></div>
-        <div id="rsiContainer"></div>
-      </div>
-      <div class="subchart-wrap" id="macdWrap">
-        <div class="subchart-lbl" id="macdLbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
-        <div id="macdContainer"></div>
+      <div class="chart-shell">
+        <div class="chart-main-wrap">
+          <div class="chart-hud" id="chartHud">QQQ · 마우스를 올리면 시·고·저·종·T3가 실시간 표시됩니다</div>
+          <div id="chartContainer"></div>
+        </div>
+        <div class="subchart-wrap" id="rsiWrap">
+          <div class="subchart-lbl">💜 <b>RSI(14)</b> · <span class="dn">70↑ 과열</span> / <span class="up">30↓ 과매도</span></div>
+          <div id="rsiContainer"></div>
+        </div>
+        <div class="subchart-wrap" id="macdWrap">
+          <div class="subchart-lbl" id="macdLbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
+          <div id="macdContainer"></div>
+        </div>
       </div>
       <div class="grid3" style="margin-top:14px;">{''.join(ohlcv_cards)}</div>
       <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉 OHLCV + 실시간 fast_info &nbsp;|&nbsp; 🕒 수집시각: {gen_ts}</div>
@@ -2154,9 +2176,10 @@ function analyzeYahooForWatchlist(res, ticker) {{
 
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
 let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60Series = null, ma200Series = null;
-let t3MainSeries = null, t3SigSeries = null, t3UpperSeries = null, t3LowerSeries = null;
+let t3MainSeries = null, t3SigSeries = null, t3UpperSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
+let lastLoadedCandles = [], lastLoadedT3Map = new Map();
 let currentChartTicker = 'QQQ';
 let currentTimeframe = '1d';
 let showMaLines = localStorage.getItem('qcc_ind_ma') !== '0';
@@ -2172,16 +2195,16 @@ function initChart() {{
     return;
   }}
   const baseOpts = {{
-    layout: {{ background: {{ color: '#131722' }}, textColor: '#94a3b8' }},
-    grid: {{ vertLines: {{ color: 'rgba(148,163,184,0.06)' }}, horzLines: {{ color: 'rgba(148,163,184,0.06)' }} }},
+    layout: {{ background: {{ color: '#0c0f15' }}, textColor: '#94a3b8' }},
+    grid: {{ vertLines: {{ color: 'rgba(148,163,184,0.045)' }}, horzLines: {{ color: 'rgba(148,163,184,0.045)' }} }},
     crosshair: {{ mode: LightweightCharts.CrosshairMode.Normal }},
-    rightPriceScale: {{ borderColor: 'rgba(148,163,184,0.14)', scaleMargins: {{ top: 0.06, bottom: 0.28 }} }},
-    timeScale: {{ borderColor: 'rgba(148,163,184,0.14)' }},
+    rightPriceScale: {{ borderColor: 'rgba(148,163,184,0.14)', minimumWidth: 72, scaleMargins: {{ top: 0.08, bottom: 0.26 }} }},
+    timeScale: {{ borderColor: 'rgba(148,163,184,0.14)', rightOffset: 10, barSpacing: 8 }},
   }};
   chart = LightweightCharts.createChart(container, {{
     ...baseOpts,
     width: container.clientWidth,
-    height: container.clientHeight || 470,
+    height: container.clientHeight || 480,
   }});
   const isKrInit = document.body.classList.contains('kr-colors');
   candleSeries = chart.addCandlestickSeries({{
@@ -2195,47 +2218,75 @@ function initChart() {{
     priceFormat: {{ type: 'volume' }},
     priceScaleId: '',
   }});
-  volSeries.priceScale().applyOptions({{ scaleMargins: {{ top: 0.78, bottom: 0.0 }} }});
+  volSeries.priceScale().applyOptions({{ scaleMargins: {{ top: 0.79, bottom: 0.0 }} }});
   ma20Series = chart.addLineSeries({{ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, visible: showMaLines }});
   ma60Series = chart.addLineSeries({{ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, visible: showMaLines }});
   ma200Series = chart.addLineSeries({{ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, visible: showMaLines }});
 
-  // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / #21c9f380)
-  t3UpperSeries = chart.addLineSeries({{ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 3, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
-  t3LowerSeries = chart.addLineSeries({{ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 3, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
+  // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
+  t3CloudSeries = chart.addAreaSeries({{
+    topColor: 'rgba(33, 201, 243, 0.08)',
+    bottomColor: 'rgba(33, 201, 243, 0.00)',
+    lineColor: 'rgba(33, 201, 243, 0.45)',
+    lineWidth: 1,
+    lineStyle: 1,
+    priceLineVisible: false,
+    lastValueVisible: false,
+    crosshairMarkerVisible: false,
+    visible: showT3Lines,
+  }});
+  t3UpperSeries = chart.addLineSeries({{ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: false }});
+  t3LowerSeries = chart.addLineSeries({{ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
   t3SigSeries = chart.addLineSeries({{ color: '#21b8f3', lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
-  t3MainSeries = chart.addLineSeries({{ color: '#21b8f3', lineWidth: 1.6, priceLineVisible: false, visible: showT3Lines }});
+  t3MainSeries = chart.addLineSeries({{ color: '#21b8f3', lineWidth: 1.7, priceLineVisible: false, visible: showT3Lines }});
 
-  // RSI(14) Synchronized Sub-Chart
+  // RSI(14) Synchronized Sub-Chart (exact right-axis alignment minimumWidth: 72)
   const rsiEl = document.getElementById('rsiContainer');
   if (rsiEl) {{
     rsiChart = LightweightCharts.createChart(rsiEl, {{
       ...baseOpts,
-      rightPriceScale: {{ borderColor: 'rgba(148,163,184,0.14)', scaleMargins: {{ top: 0.12, bottom: 0.12 }} }},
-      timeScale: {{ borderColor: 'rgba(148,163,184,0.14)', visible: false }},
+      rightPriceScale: {{ borderColor: 'rgba(148,163,184,0.14)', minimumWidth: 72, scaleMargins: {{ top: 0.14, bottom: 0.14 }} }},
+      timeScale: {{ borderColor: 'rgba(148,163,184,0.14)', visible: false, rightOffset: 10 }},
       width: rsiEl.clientWidth || container.clientWidth,
-      height: rsiEl.clientHeight || 118,
+      height: rsiEl.clientHeight || 115,
     }});
     rsiSeries = rsiChart.addLineSeries({{ color: '#9c7cf4', lineWidth: 1.7, priceLineVisible: false }});
     rsiSeries.createPriceLine({{ price: 70, color: 'rgba(239,83,80,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '70' }});
     rsiSeries.createPriceLine({{ price: 30, color: 'rgba(38,166,154,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '30' }});
   }}
 
-  // MACD(12,26,9) Synchronized Sub-Chart (4-Color Momentum Histogram)
+  // MACD(12,26,9) Synchronized Sub-Chart (4-Color Momentum Histogram + exact right-axis alignment)
   const macdEl = document.getElementById('macdContainer');
   if (macdEl) {{
     macdChart = LightweightCharts.createChart(macdEl, {{
       ...baseOpts,
-      rightPriceScale: {{ borderColor: 'rgba(148,163,184,0.14)', scaleMargins: {{ top: 0.12, bottom: 0.12 }} }},
-      timeScale: {{ borderColor: 'rgba(148,163,184,0.14)', visible: true }},
+      rightPriceScale: {{ borderColor: 'rgba(148,163,184,0.14)', minimumWidth: 72, scaleMargins: {{ top: 0.16, bottom: 0.14 }} }},
+      timeScale: {{ borderColor: 'rgba(148,163,184,0.14)', visible: true, rightOffset: 10 }},
       width: macdEl.clientWidth || container.clientWidth,
-      height: macdEl.clientHeight || 126,
+      height: macdEl.clientHeight || 142,
     }});
     macdHistSeries = macdChart.addHistogramSeries({{ priceLineVisible: false }});
     macdLineSeries = macdChart.addLineSeries({{ color: '#2962ff', lineWidth: 1.6, priceLineVisible: false }});
     macdSigSeries = macdChart.addLineSeries({{ color: '#ff6d00', lineWidth: 1.4, priceLineVisible: false }});
     macdLineSeries.createPriceLine({{ price: 0, color: 'rgba(120,123,134,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'Zero' }});
   }}
+
+  // TradingView-style Live OHLCV + Adaptive T3 HUD on hover
+  chart.subscribeCrosshairMove((param) => {{
+    const hud = document.getElementById('chartHud');
+    if (!hud || !lastLoadedCandles.length) return;
+    let bar = null;
+    if (param && param.time && param.seriesData) {{
+      bar = param.seriesData.get(candleSeries);
+    }}
+    if (!bar) bar = lastLoadedCandles[lastLoadedCandles.length - 1];
+    if (!bar) return;
+    const chg = bar.open ? ((bar.close - bar.open) / bar.open) * 100 : 0;
+    const cls = chg >= 0 ? 'up' : 'dn';
+    const t3v = lastLoadedT3Map.get(bar.time);
+    const t3Txt = t3v != null ? ` &nbsp;·&nbsp; <span style="color:#21b8f3;">T3 ${{t3v}}</span>` : '';
+    hud.innerHTML = `<b>${{currentChartTicker}}</b> <span class="muted">${{bar.time}}</span> &nbsp; 시 <b>${{bar.open}}</b> 고 <b>${{bar.high}}</b> 저 <b>${{bar.low}}</b> 종 <span class="${{cls}}">${{bar.close}} (${{chg >= 0 ? '+' : ''}}${{chg.toFixed(2)}}%)</span>${{t3Txt}}`;
+  }});
 
   // Apply persisted toggle UI states
   const syncBtnState = (id, on) => {{ const b = document.getElementById(id); if (b) b.classList.toggle('active', on); }};
@@ -2287,7 +2338,8 @@ function toggleIndicator(which) {{
   }} else if (which === 't3') {{
     showT3Lines = !showT3Lines;
     try {{ localStorage.setItem('qcc_ind_t3', showT3Lines ? '1' : '0'); }} catch (e) {{}}
-    [t3MainSeries, t3SigSeries, t3UpperSeries, t3LowerSeries].forEach(s => {{ if (s) s.applyOptions({{ visible: showT3Lines }}); }});
+    [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => {{ if (s) s.applyOptions({{ visible: showT3Lines }}); }});
+    if (t3MainSeries && !showT3Lines) t3MainSeries.setMarkers([]);
     const b = document.getElementById('btnT3'); if (b) b.classList.toggle('active', showT3Lines);
     const lb = document.getElementById('t3LenBadge'); if (lb) lb.style.display = showT3Lines ? 'inline-block' : 'none';
   }} else if (which === 'rsi') {{
@@ -2356,6 +2408,8 @@ async function loadChart(ticker, btnEl, keepScroll = false) {{
     const macdData = calcMACDSeries(candles, 12, 26, 9);
     const t3Data = calcRSIAdaptiveT3(candles, 14, 5, 50, 0.7, 100);
 
+    lastLoadedCandles = candles;
+    lastLoadedT3Map = new Map(t3Data.main.map(x => [x.time, x.value]));
     candleSeries.setData(candles);
     volSeries.setData(volumes);
     ma20Series.setData(ma20);
@@ -2365,8 +2419,17 @@ async function loadChart(ticker, btnEl, keepScroll = false) {{
       t3MainSeries.setData(t3Data.main);
       t3MainSeries.setMarkers(showT3Lines ? t3Data.markers : []);
       t3SigSeries.setData(t3Data.sig);
+      if (t3CloudSeries) t3CloudSeries.setData(t3Data.upper);
       t3UpperSeries.setData(t3Data.upper);
       t3LowerSeries.setData(t3Data.lower);
+    }}
+    const hud = document.getElementById('chartHud');
+    if (hud && candles.length) {{
+      const lb0 = candles[candles.length - 1];
+      const chg0 = lb0.open ? ((lb0.close - lb0.open) / lb0.open) * 100 : 0;
+      const cls0 = chg0 >= 0 ? 'up' : 'dn';
+      const t3v0 = lastLoadedT3Map.get(lb0.time);
+      hud.innerHTML = `<b>${{d.ticker}}</b> <span class="muted">${{lb0.time}}</span> &nbsp; 시 <b>${{lb0.open}}</b> 고 <b>${{lb0.high}}</b> 저 <b>${{lb0.low}}</b> 종 <span class="${{cls0}}">${{lb0.close}} (${{chg0 >= 0 ? '+' : ''}}${{chg0.toFixed(2)}}%)</span>${{t3v0 != null ? ` &nbsp;·&nbsp; <span style="color:#21b8f3;">T3 ${{t3v0}}</span>` : ''}}`;
     }}
     const lb = document.getElementById('t3LenBadge');
     if (lb) {{

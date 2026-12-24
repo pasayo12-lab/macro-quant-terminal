@@ -28,6 +28,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v2.8.1** | 2026-12-24 | **Clean Timestamp Footer Polish:** Removed redundant `(5분 자동)` / `(5분 공용캐시)` labels from macro cards, topbar, Polymarket, and news feed while preserving 5-min edge caching silently under the hood | `v2.8.1` |
 | **v2.9** | 2026-12-24 | **TradingView Dark Pro Palette + 4-Color Momentum MACD + RSI-Adaptive T3 [ChartPrime]:** Replaced neon colors with calibrated TradingView Dark Pro (`#0f131a`, `#26a69a`/`#ef5350`) & Toss KR palette, upgraded MACD to 4-color momentum histogram (accelerate/decelerate), added `RSI-Adaptive T3 (14,5,50,0.7,100)` with volatility bands & live adaptive length badge, added per-indicator ON/OFF toggles, and fixed pixel-perfect time-axis alignment across candles/RSI/MACD | `v2.9` |
 | **v2.9.1** | 2026-12-24 | **100% Exact Pine Script v6 Port (MACD + RSI-Adaptive T3 [ChartPrime]):** Matched exact `t3[2]` ribbon, `#21b8f3`/`#fd761b` flip colors, `ta.stdev(t3, 100)` volatility bands, crossover/crossunder `◆` flip markers, MACD `Zero` baseline (`#787b8680`), and live MACD 0-cross alert status badge | `v2.9.1` |
+| **v2.9.2** | 2026-12-24 | **TradingView Twin Chart Shell Polish:** Merged candles/RSI/MACD into one seamless `#0c0f15` TradingView frame with `1px` dividers, locked right price-axis alignment (`minimumWidth: 72`), added top-left live OHLC+T3 hover HUD, translucent cyan T3 cloud fill, and taller MACD pane (`142px`) | `v2.9.2` |
 
 ## Instant Rollback Command (to any version)
 ```powershell
