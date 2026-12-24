@@ -335,6 +335,40 @@
   .subchart-lbl { position: absolute; top: 5px; left: 10px; z-index: 5; font-size: 11px; color: var(--text-2); pointer-events: none; background: rgba(12,15,21,0.78); padding: 2px 7px; border-radius: 5px; }
   #rsiContainer { width: 100%; height: 115px; }
   #macdContainer { width: 100%; height: 142px; }
+  .chart-ai-bar {
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    background: #111622;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+  .chart-ai-bar summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .chart-ai-bar summary::-webkit-details-marker { display: none; }
+  .chart-ai-detail {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.18);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    font-size: 12.2px;
+  }
+  .chart-ai-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  @media (max-width: 960px) { .chart-ai-detail { grid-template-columns: 1fr; } }
   .chart-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
   .tf-group { display: inline-flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
   .tf-btn { background: transparent; color: var(--text-2); border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -419,7 +453,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.9.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.10</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -913,6 +947,13 @@
           <div class="subchart-lbl" id="macdLbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
           <div id="macdContainer"></div>
         </div>
+        <details class="chart-ai-bar" id="chartAiBar">
+          <summary>
+            <span id="chartAiSummary">🤖 <b>AI 차트 해설:</b> 차트를 불러오면 일봉·주봉·월봉에 맞춰 자동으로 해석해 드립니다.</span>
+            <span class="pill" style="font-size:11px;padding:2px 8px;">상세 해석 ▾</span>
+          </summary>
+          <div class="chart-ai-detail" id="chartAiDetail"></div>
+        </details>
       </div>
       <div class="grid3" style="margin-top:14px;">
                 <div class="subcard clickable" onclick="loadChart('SPY')" style="border-top:3px solid #64748b;">
@@ -1761,6 +1802,7 @@ function initChart() {
     priceLineVisible: false,
     lastValueVisible: false,
     crosshairMarkerVisible: false,
+    autoscaleInfoProvider: () => null,
     visible: showT3Lines,
   });
   t3UpperSeries = chart.addLineSeries({ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
@@ -1888,6 +1930,94 @@ function toggleIndicator(which) {
   setTimeout(resizeAllCharts, 40);
 }
 
+function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData, t3Data) {
+  const sumEl = document.getElementById('chartAiSummary');
+  const detEl = document.getElementById('chartAiDetail');
+  if (!sumEl || !detEl || !candles || candles.length < 15) return;
+
+  const tfInfo = {
+    '1d': { name: '일봉', horizon: '단기 · 며칠~2주', barWord: '오늘' },
+    '1wk': { name: '주봉', horizon: '중기 · 1~3개월', barWord: '이번 주' },
+    '1mo': { name: '월봉', horizon: '장기 · 6개월~수년', barWord: '이번 달' },
+  }[tf] || { name: '일봉', horizon: '단기', barWord: '최근' };
+
+  const last = candles[candles.length - 1];
+  const prev = candles[candles.length - 2] || last;
+  const retPct = prev.close ? ((last.close / prev.close) - 1) * 100 : 0;
+  const retCls = retPct >= 0 ? 'up' : 'dn';
+
+  // Volume ratio vs 20-bar average
+  const vArr = (volumes || []).map(x => x.value || 0);
+  const vWin = vArr.slice(-21, -1);
+  const vAvg = vWin.length ? vWin.reduce((a, b) => a + b, 0) / vWin.length : 0;
+  const vLast = vArr.length ? vArr[vArr.length - 1] : 0;
+  const vRatio = vAvg > 0 ? vLast / vAvg : 1.0;
+
+  // RSI
+  let rsiVal = 50;
+  for (let i = rsiData.length - 1; i >= 0; i--) {
+    if (rsiData[i] && rsiData[i].value != null) { rsiVal = rsiData[i].value; break; }
+  }
+
+  // Adaptive T3 trend
+  const t3Last = t3Data.main && t3Data.main.length ? t3Data.main[t3Data.main.length - 1] : null;
+  const t3Bull = t3Last ? (t3Last.color === '#21b8f3') : (retPct >= 0);
+  const aboveT3 = t3Last ? (last.close >= t3Last.value) : true;
+
+  // MACD 4-color state
+  const hVals = (macdData.hist || []).filter(x => x && x.value != null).map(x => x.value);
+  const hNow = hVals.length ? hVals[hVals.length - 1] : 0;
+  const hPrev = hVals.length >= 2 ? hVals[hVals.length - 2] : hNow;
+  let macdState = '중립', macdCls = 'neu', macdHint = '방향 탐색 중';
+  if (hPrev <= 0 && hNow > 0) { macdState = '0선 상향돌파'; macdCls = 'up'; macdHint = '상승 전환 신호 발생'; }
+  else if (hPrev >= 0 && hNow < 0) { macdState = '0선 하향돌파'; macdCls = 'dn'; macdHint = '하락 전환 경계'; }
+  else if (hNow >= 0 && hNow > hPrev) { macdState = '상승 가속(청록)'; macdCls = 'up'; macdHint = '매수 힘이 커지는 구간'; }
+  else if (hNow >= 0 && hNow <= hPrev) { macdState = '상승 둔화(민트)'; macdCls = 'neu'; macdHint = '단기 숨고르기·고점 주의'; }
+  else if (hNow < 0 && hNow > hPrev) { macdState = '하락 소진(분홍)'; macdCls = 'up'; macdHint = '매도 힘 빠지며 바닥 다지기'; }
+  else { macdState = '하락 가속(빨강)'; macdCls = 'dn'; macdHint = '하락 압력이 커지는 구간'; }
+
+  // Plain-Korean 1-line synthesis tailored to Daily/Weekly/Monthly!
+  let oneLine = '';
+  if (t3Bull && aboveT3 && hNow >= 0) {
+    oneLine = rsiVal >= 70
+      ? `<span class="up">강한 상승 추세</span>이나 RSI(${rsiVal.toFixed(0)})가 <span class="dn">과열권</span>이라 추격 매수보다 눌림목 대기가 유리해요.`
+      : `추세(T3)와 MACD 모두 <span class="up">건강한 상승 흐름</span>이에요. ${vRatio >= 1.1 ? '거래량도 탄탄히 받쳐주고 있습니다.' : '다만 거래량이 차분해 분할 접근이 좋습니다.'}`;
+  } else if (!t3Bull && hNow < 0 && hNow > hPrev) {
+    oneLine = `추세(T3)는 아직 <span class="dn">조정 구간</span>이지만, MACD가 <span class="up">하락 소진(분홍)</span>으로 돌아서며 바닥을 다지는 중이에요.`;
+  } else if (!t3Bull && !aboveT3) {
+    oneLine = rsiVal <= 33
+      ? `<span class="dn">약세 하락 구간</span>이나 RSI(${rsiVal.toFixed(0)})가 <span class="up">과매도 바닥권</span>이라 성급한 투매는 주의하세요.`
+      : `추세(T3)와 가격이 모두 <span class="dn">하락 우세 구간</span>입니다. 서둘러 잡기보다 반등 확인 후 천천히 접근하세요.`;
+  } else if (t3Bull && !aboveT3) {
+    oneLine = `큰 추세(T3)는 <span class="up">상승</span>이지만 현재 가격이 T3 아래로 눌린 <span class="neu">조정·되돌림 구간</span>이에요. 지지 여부를 지켜보세요.`;
+  } else {
+    oneLine = `<span class="neu">방향 탐색(혼조) 구간</span>이에요. ${macdHint} 흐름을 확인하며 분할 대응이 안전합니다.`;
+  }
+
+  const candleDesc = retPct >= 1.5 ? '강한 양봉 상승' : (retPct > 0 ? '완만한 양봉' : (retPct <= -1.5 ? '강한 음봉 압력' : '소폭 조정 음봉'));
+  const volDesc = vRatio >= 1.4 ? `<span class="up">${vRatio.toFixed(2)}배 (활발한 수급)</span>` : (vRatio <= 0.75 ? `<span class="neu">${vRatio.toFixed(2)}배 (거래 한산·힘 약함)</span>` : `<b>${vRatio.toFixed(2)}배 (평소 수준)</b>`);
+  const rsiDesc = rsiVal >= 70 ? `<span class="dn">${rsiVal.toFixed(1)} (과열 주의)</span>` : (rsiVal <= 32 ? `<span class="up">${rsiVal.toFixed(1)} (과매도 바닥권)</span>` : `<b>${rsiVal.toFixed(1)} (보통)</b>`);
+
+  sumEl.innerHTML = `<span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine}</span>`;
+  detEl.innerHTML = `
+    <div class="chart-ai-item">
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들 · Adaptive T3 추세</div>
+      <div>${tfInfo.barWord} <span class="${retCls}">${retPct >= 0 ? '▲ +' : '▼ '}${retPct.toFixed(2)}%</span> (${candleDesc})</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">T3 추세: <span class="${t3Bull ? 'up' : 'dn'}">${t3Bull ? '상승(시안)' : '하락(주황)'}</span> · 현재가 T3 ${aboveT3 ? '위' : '아래'}</div>
+    </div>
+    <div class="chart-ai-item">
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">② 거래량 (수급 힘)</div>
+      <div>20봉 평균 대비 ${volDesc}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">${vRatio >= 1.2 ? '의미 있는 자금이 실린 움직임' : '거래량이 적어 가짜 반등·흔들림 주의'}</div>
+    </div>
+    <div class="chart-ai-item">
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">③ RSI · MACD 타이밍</div>
+      <div>RSI ${rsiDesc} · MACD <span class="${macdCls}">${macdState}</span></div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">${macdHint} (Adaptive Len ${t3Data.lastLen || '-'})</div>
+    </div>
+  `;
+}
+
 async function loadChart(ticker, btnEl, keepScroll = false) {
   if (!chart) initChart();
   currentChartTicker = ticker;
@@ -1972,6 +2102,7 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
       const ml = document.getElementById('macdLbl');
       if (ml) ml.innerHTML = `📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span> ${macdData.alertTxt || ''}`;
     }
+    updateChartAICommentary(d.ticker || ticker, currentTimeframe, candles, volumes, rsiData, macdData, t3Data);
     chart.timeScale().fitContent();
     const vr = chart.timeScale().getVisibleLogicalRange();
     if (vr) {
