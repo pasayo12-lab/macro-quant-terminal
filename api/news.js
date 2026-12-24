@@ -92,7 +92,7 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     return res.status(200).json({
       status: "OK",
-      source: "Yahoo Finance 글로벌 속보 RSS (5분 공용캐시)",
+      source: "Yahoo Finance 글로벌 속보 RSS",
       fetched_at: fetchedAt,
       shock_count: shockCount,
       items: top4,

@@ -1488,7 +1488,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.8</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.8.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -2499,7 +2499,7 @@ async function refreshLiveMacroAndPoly(manual = false) {{
                 <div style="font-size:12px;">5일 <span class="${{c5Cls}}">${{arr5}}${{c5.toFixed(2)}}</span> <span class="muted">/</span> 20일 <span class="${{c20Cls}}">${{arr20}}${{c20.toFixed(2)}}</span></div>
                 <div class="muted" style="font-size:11.5px;margin-top:4px;">${{MACRO_HELP_JS[k] || ''}}</div>
                 <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">${{MACRO_GUIDE_JS[k] || ''}}</div></details>
-                <div class="${{srcCls}}">📡 ${{v.source}}<br>🕒 ${{v.fetched_at}} (5분 자동)</div>
+                <div class="${{srcCls}}">📡 ${{v.source}}<br>🕒 ${{v.fetched_at}}</div>
               </div>`);
           }}
         }}
@@ -2511,7 +2511,7 @@ async function refreshLiveMacroAndPoly(manual = false) {{
           tapeEl.innerHTML = tapeArr.join('');
         }}
         if (gridEl) gridEl.innerHTML = cardArr.join('');
-        if (metaEl) metaEl.innerHTML = `🟢 실시간 시세: <b>${{md.fetched_at}}</b> (5분 공용캐시) · AI 기준: {brief['us_market_close_date']}`;
+        if (metaEl) metaEl.innerHTML = `🟢 실시간 시세: <b>${{md.fetched_at}}</b> · AI 기준: {brief['us_market_close_date']}`;
       }}
     }}
 
@@ -2529,7 +2529,7 @@ async function refreshLiveMacroAndPoly(manual = false) {{
         }}
         if (riskEl) riskEl.textContent = pd.risk_on_score_0_100 + ' / 100';
         if (sumEl) sumEl.textContent = pd.summary_kr || '';
-        if (srcEl) srcEl.innerHTML = `📡 출처: ${{pd.source}} &nbsp;|&nbsp; 🕒 수집시각: ${{pd.fetched_at}} (5분 자동)`;
+        if (srcEl) srcEl.innerHTML = `📡 출처: ${{pd.source}} &nbsp;|&nbsp; 🕒 수집시각: ${{pd.fetched_at}}`;
         if (gridEl) {{
           gridEl.innerHTML = pd.top_markets.map(pm => {{
             const tCls = pm.sentiment_tilt > 0.05 ? 'up' : (pm.sentiment_tilt < -0.05 ? 'dn' : 'neu');
