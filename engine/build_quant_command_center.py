@@ -518,10 +518,10 @@ def build_command_center() -> Path:
         r1y = tw.get("after_1y_ret_pct")
         r1y_html = _fmt_signed(r1y, "%", 1) if r1y is not None else "<span class='muted'>-</span>"
         twin_rows.append(
-            f"<tr><td>#{i}</td><td><b>{tw['date']}</b></td><td>{tw['similarity_score']}점</td>"
-            f"<td>{_fmt_signed(tw['after_3m_ret_pct'], '%', 1)}</td>"
-            f"<td>{_fmt_signed(tw['after_6m_ret_pct'], '%', 1)} <span class='muted'>(최저 <span class='dn'>{tw['after_6m_worst_dd_pct']:.1f}%</span>)</span></td>"
-            f"<td>{r1y_html}</td></tr>"
+            f"<tr><td class='nw'>#{i}</td><td class='nw'><b>{tw['date']}</b></td><td class='nw'>{tw['similarity_score']}점</td>"
+            f"<td class='nw'>{_fmt_signed(tw['after_3m_ret_pct'], '%', 1)}</td>"
+            f"<td class='nw'>{_fmt_signed(tw['after_6m_ret_pct'], '%', 1)} <span class='muted'>(최저 <span class='dn'>{tw['after_6m_worst_dd_pct']:.1f}%</span>)</span></td>"
+            f"<td class='nw'>{r1y_html}</td></tr>"
         )
 
     # 40-Year Top 6 Strategies
@@ -1095,9 +1095,10 @@ def build_command_center() -> Path:
     --up-bd: rgba(244, 63, 94, 0.40);
     --down-bd: rgba(59, 130, 246, 0.40);
   }}
-  .up {{ color: var(--up) !important; font-weight: 700; }}
-  .dn {{ color: var(--down) !important; font-weight: 700; }}
-  .neu {{ color: var(--warn) !important; font-weight: 600; }}
+  .up {{ color: var(--up) !important; font-weight: 700; white-space: nowrap; }}
+  .dn {{ color: var(--down) !important; font-weight: 700; white-space: nowrap; }}
+  .neu {{ color: var(--warn) !important; font-weight: 600; white-space: nowrap; }}
+  .nw {{ white-space: nowrap; }}
   .tag-up {{ display: inline-block; color: var(--up); background: var(--up-bg); border: 1px solid var(--up-bd); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }}
   .tag-dn {{ display: inline-block; color: var(--down); background: var(--down-bg); border: 1px solid var(--down-bd); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }}
   .tag-neu {{ display: inline-block; color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 600; }}
@@ -1427,7 +1428,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.6</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.7</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1607,26 +1608,26 @@ def build_command_center() -> Path:
       <div class="sec-src">{league_src_html}</div>
     </div>
 
-    <div class="grid2">
-      <div class="card" style="margin-bottom:0;">
-        <h2>🤖 ⑧ 56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
-        <div class="tbl-wrap"><table>
-          <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
-          {''.join(ml_rows)}
-        </table></div>
-        <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
-      </div>
+    <div class="card">
+      <h2>🤖 ⑧ 56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
+      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+      <div class="tbl-wrap"><table>
+        <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
+        {''.join(ml_rows)}
+      </table></div>
+      <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+    </div>
 
-      <div class="card" style="margin-bottom:0;">
-        <h2>🕰️ ⑨ 66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
-        <div class="tbl-wrap"><table>
-          <tr><th>#</th><th>역사 날짜</th><th>유사도</th><th>3달 뒤</th><th>6달 뒤</th><th>1년 뒤</th></tr>
-          {''.join(twin_rows)}
-        </table></div>
-        <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
-      </div>
+    <div class="card">
+      <h2>🕰️ ⑨ 66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
+      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+      <div class="tbl-wrap"><table>
+        <tr><th class="nw">#</th><th class="nw">역사 날짜</th><th class="nw">유사도</th><th class="nw">3달 뒤</th><th class="nw">6달 뒤 (중간 최저)</th><th class="nw">1년 뒤</th></tr>
+        {''.join(twin_rows)}
+      </table></div>
+      <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
     </div>
 
     <div class="card">

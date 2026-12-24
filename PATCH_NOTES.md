@@ -21,6 +21,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v2.4** | 2026-12-24 | **Full-Terminal Up/Down Color Hierarchy + 1-Click US/KR Color Toggle:** Applied semantic up/down colors (`▲`/`▼` + green/red) across every card, table, commentary, debate, TOOLS, 66-yr twins, 40-yr strategies, watchlist, and calculator, plus a persistent topbar `🎨 초록↑/빨강↓ ↔ 빨강↑/파랑↓` toggle synced with TradingView candles | `v2.4` |
 | **v2.5** | 2026-12-24 | **Plain-Korean AI Advice Hero Card + Tap/Click Detail Popup (Mobile Bottom-Sheet):** Replaced jargon-heavy Orchestrator card (`RMATS`, `백워데이션`, `켈리`) with an ultra-clean 3-second plain-Korean AI advice hero card; tapping/clicking opens a frosted-glass detail popup (bottom sheet on mobile) with 4-horizon moods, 5 plain-Korean safety checks, and collapsible quant formula | `v2.5` |
 | **v2.6** | 2026-12-24 | **Linear Position Gauge for 56-Asset ML Card:** Replaced confusing `40.0점 (상승 55.0%)` text in Card ⑧ with an intuitive horizontal range bar (`바닥(쌈) ───●───── 꼭대기(비쌈)`) + plain-Korean zone label (`바닥권/약간 쌈/중간/약간 비쌈/꼭대기`) and unambiguous `상승확률 XX%` | `v2.6` |
+| **v2.7** | 2026-12-24 | **Full-Width Layout & No-Wrap Polish for Cards ⑧ & ⑨:** Un-squished wide tables (56-Asset ML gauges & 66-Yr Historical Twins) from cramped 2-column `.grid2` into full-width stacked cards and added `white-space: nowrap` to `.up`/`.dn`/dates/scores so arrows and numbers never wrap awkwardly | `v2.7` |
 
 ## Instant Rollback Command (to any version)
 ```powershell
