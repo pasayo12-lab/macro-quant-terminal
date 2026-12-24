@@ -313,7 +313,17 @@
   .sec-src { font-size: 11.5px; color: var(--text-3); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
   .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tbl-wrap table { min-width: 520px; }
-  #chartContainer { width: 100%; height: 370px; border-radius: 10px; overflow: hidden; background: #09090b; border: 1px solid var(--border); }
+  #chartContainer { width: 100%; height: 470px; border-radius: 10px; overflow: hidden; background: #09090b; border: 1px solid var(--border); }
+  .subchart-wrap { margin-top: 8px; border-radius: 10px; overflow: hidden; background: #09090b; border: 1px solid var(--border); position: relative; }
+  .subchart-lbl { position: absolute; top: 6px; left: 10px; z-index: 5; font-size: 11px; color: var(--text-2); pointer-events: none; background: rgba(9,9,11,0.72); padding: 2px 7px; border-radius: 5px; }
+  #rsiContainer { width: 100%; height: 118px; }
+  #macdContainer { width: 100%; height: 126px; }
+  .chart-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .tf-group { display: inline-flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+  .tf-btn { background: transparent; color: var(--text-2); border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .tf-btn.active { background: var(--text); color: #09090b; }
+  .ind-btn { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .ind-btn.active { color: var(--text); border-color: var(--border-strong); background: rgba(255,255,255,0.1); }
   @media (max-width: 960px) { .grid2, .grid3, .calc-grid { grid-template-columns: 1fr; } }
   @media (max-width: 768px) {
     body { font-size: 15px; line-height: 1.6; }
@@ -355,7 +365,9 @@
     td { padding: 11px 8px; }
     .btn, .btn.dark { min-height: 38px; font-size: 13.5px; padding: 7px 13px; }
     input, select { font-size: 16px !important; min-height: 44px; }
-    #chartContainer { height: 285px; }
+    #chartContainer { height: 340px; }
+    #rsiContainer { height: 100px; }
+    #macdContainer { height: 108px; }
     .mobile-dock {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -390,7 +402,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.7.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.8</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -853,11 +865,30 @@
         </div>
       </div>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 위 버튼이나 바로 아래 와치리스트 종목을 누르면 최근 1년 캔들차트가 열립니다. <span style="color:#facc15;">노란선(20일선)</span> · <span style="color:#38bdf8;">파란선(60일선)</span> · <span style="color:#f43f5e;">빨간선(200일선)</span> 위에 있고, 아래 <b>거래량이 1.2배 이상</b> 터지며 양봉이면 좋은 매수 타이밍입니다.</div></details>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div id="chartTitle" style="font-size:15px;font-weight:bold;color:#fff;">📊 QQQ 최근 1년 일봉 캔들차트 + 거래량</div>
+      <div class="chart-toolbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div id="chartTitle" style="font-size:15px;font-weight:bold;color:#fff;">📊 QQQ 일봉 캔들차트 + 거래량</div>
+          <div class="tf-group" id="tfBtns">
+            <button class="tf-btn active" data-tf="1d" onclick="setTimeframe('1d', this)">일봉</button>
+            <button class="tf-btn" data-tf="1wk" onclick="setTimeframe('1wk', this)">주봉</button>
+            <button class="tf-btn" data-tf="1mo" onclick="setTimeframe('1mo', this)">월봉</button>
+          </div>
+          <div style="display:inline-flex;gap:5px;">
+            <button class="ind-btn active" id="btnRsi" onclick="toggleIndicator('rsi')">RSI(14)</button>
+            <button class="ind-btn active" id="btnMacd" onclick="toggleIndicator('macd')">MACD(12,26,9)</button>
+          </div>
+        </div>
         <div id="chartStatus" class="muted">로딩 중...</div>
       </div>
       <div id="chartContainer"></div>
+      <div class="subchart-wrap" id="rsiWrap">
+        <div class="subchart-lbl">💜 <b>RSI(14)</b> · <span class="dn">70↑ 과열</span> / <span class="up">30↓ 과매도</span></div>
+        <div id="rsiContainer"></div>
+      </div>
+      <div class="subchart-wrap" id="macdWrap">
+        <div class="subchart-lbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#38bdf8;">MACD</span> / <span style="color:#f59e0b;">Signal</span> / 히스토그램</div>
+        <div id="macdContainer"></div>
+      </div>
       <div class="grid3" style="margin-top:14px;">
                 <div class="subcard clickable" onclick="loadChart('SPY')" style="border-top:3px solid #64748b;">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -1317,16 +1348,16 @@ function calcMA(candles, period) {
   return out;
 }
 
-async function fetchLiveYahooChart(ticker) {
+async function fetchLiveYahooChart(ticker, range = '1y', interval = '1d') {
   const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
   if (!IS_VERCEL && !LIVE_RELAY_BASE) return null;
   let tkTry = ticker;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await fetch(`${base}/api/chart?ticker=${encodeURIComponent(tkTry)}`);
+    const r = await fetch(`${base}/api/chart?ticker=${encodeURIComponent(tkTry)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`);
     if (r.ok) {
       const j = await r.json();
       const res = j && j.chart && j.chart.result && j.chart.result[0];
-      if (res && res.timestamp && res.timestamp.length > 20) return { res, resolvedTicker: tkTry };
+      if (res && res.timestamp && res.timestamp.length > 10) return { res, resolvedTicker: tkTry };
     }
     if (attempt === 0 && tkTry.endsWith('.KS')) {
       tkTry = tkTry.replace('.KS', '.KQ'); // Auto-retry KOSDAQ
@@ -1338,15 +1369,20 @@ async function fetchLiveYahooChart(ticker) {
 function parseYahooToChartData(res, ticker) {
   const ts = res.timestamp || [];
   const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
-  const candles = [], volumes = [];
+  const byDate = new Map();
+  const isKrVol = document.body.classList.contains('kr-colors');
   for (let i = 0; i < ts.length; i++) {
     const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], v = q.volume[i] || 0;
     if (o == null || h == null || l == null || c == null) continue;
     const dStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
-    candles.push({ time: dStr, open: +o.toFixed(2), high: +h.toFixed(2), low: +l.toFixed(2), close: +c.toFixed(2) });
-    const isKrVol = document.body.classList.contains('kr-colors');
-    volumes.push({ time: dStr, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.45)' : 'rgba(34,197,94,0.45)') : (isKrVol ? 'rgba(96,165,250,0.45)' : 'rgba(239,68,68,0.45)') });
+    byDate.set(dStr, {
+      candle: { time: dStr, open: +o.toFixed(2), high: +h.toFixed(2), low: +l.toFixed(2), close: +c.toFixed(2) },
+      vol: { time: dStr, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.40)' : 'rgba(34,197,94,0.40)') : (isKrVol ? 'rgba(96,165,250,0.40)' : 'rgba(239,68,68,0.40)') },
+    });
   }
+  const sortedKeys = Array.from(byDate.keys()).sort();
+  const candles = sortedKeys.map(k => byDate.get(k).candle);
+  const volumes = sortedKeys.map(k => byDate.get(k).vol);
   return {
     ticker,
     candles,
@@ -1355,6 +1391,109 @@ function parseYahooToChartData(res, ticker) {
     ma60: calcMA(candles, 60),
     ma200: calcMA(candles, 200),
   };
+}
+
+function calcRSISeries(candles, period = 14) {
+  if (!candles || candles.length <= period) return [];
+  const out = [];
+  let avgGain = 0, avgLoss = 0;
+  for (let i = 1; i <= period; i++) {
+    const diff = candles[i].close - candles[i - 1].close;
+    if (diff > 0) avgGain += diff; else avgLoss -= diff;
+  }
+  avgGain /= period;
+  avgLoss /= period;
+  const rs0 = avgGain / Math.max(avgLoss, 1e-9);
+  out.push({ time: candles[period].time, value: Math.round((100 - 100 / (1 + rs0)) * 100) / 100 });
+  for (let i = period + 1; i < candles.length; i++) {
+    const diff = candles[i].close - candles[i - 1].close;
+    const gain = diff > 0 ? diff : 0;
+    const loss = diff < 0 ? -diff : 0;
+    avgGain = (avgGain * (period - 1) + gain) / period;
+    avgLoss = (avgLoss * (period - 1) + loss) / period;
+    const rs = avgGain / Math.max(avgLoss, 1e-9);
+    out.push({ time: candles[i].time, value: Math.round((100 - 100 / (1 + rs)) * 100) / 100 });
+  }
+  return out;
+}
+
+function calcEMA(values, period) {
+  const k = 2 / (period + 1);
+  const out = new Array(values.length).fill(null);
+  if (values.length < period) return out;
+  let sum = 0;
+  for (let i = 0; i < period; i++) sum += values[i];
+  out[period - 1] = sum / period;
+  for (let i = period; i < values.length; i++) {
+    out[i] = values[i] * k + out[i - 1] * (1 - k);
+  }
+  return out;
+}
+
+function calcMACDSeries(candles, fast = 12, slow = 26, sig = 9) {
+  if (!candles || candles.length < slow + sig) return { macd: [], signal: [], hist: [] };
+  const closes = candles.map(c => c.close);
+  const emaFast = calcEMA(closes, fast);
+  const emaSlow = calcEMA(closes, slow);
+  const macdRaw = [];
+  const macdIdx = [];
+  for (let i = 0; i < closes.length; i++) {
+    if (emaFast[i] != null && emaSlow[i] != null) {
+      macdRaw.push(emaFast[i] - emaSlow[i]);
+      macdIdx.push(i);
+    }
+  }
+  const sigRaw = calcEMA(macdRaw, sig);
+  const macd = [], signal = [], hist = [];
+  const isKr = document.body.classList.contains('kr-colors');
+  const upC = isKr ? 'rgba(251,113,133,0.75)' : 'rgba(34,197,94,0.75)';
+  const dnC = isKr ? 'rgba(96,165,250,0.75)' : 'rgba(239,68,68,0.75)';
+  for (let j = 0; j < macdRaw.length; j++) {
+    const t = candles[macdIdx[j]].time;
+    const mVal = Math.round(macdRaw[j] * 1000) / 1000;
+    macd.push({ time: t, value: mVal });
+    if (sigRaw[j] != null) {
+      const sVal = Math.round(sigRaw[j] * 1000) / 1000;
+      const hVal = Math.round((mVal - sVal) * 1000) / 1000;
+      signal.push({ time: t, value: sVal });
+      hist.push({ time: t, value: hVal, color: hVal >= 0 ? upC : dnC });
+    }
+  }
+  return { macd, signal, hist };
+}
+
+function aggregateCandles(dailyCandles, dailyVols, tf) {
+  if (tf === '1d') return { candles: dailyCandles, volumes: dailyVols };
+  const map = new Map();
+  const volMap = new Map();
+  dailyVols.forEach(v => volMap.set(v.time, v.value || 0));
+  for (const c of dailyCandles) {
+    let key = c.time.slice(0, 7) + '-01';
+    if (tf === '1wk') {
+      const dt = new Date(c.time + 'T00:00:00Z');
+      const day = dt.getUTCDay() || 7;
+      dt.setUTCDate(dt.getUTCDate() - day + 1);
+      key = dt.toISOString().slice(0, 10);
+    }
+    const v = volMap.get(c.time) || 0;
+    if (!map.has(key)) {
+      map.set(key, { time: key, open: c.open, high: c.high, low: c.low, close: c.close, vol: v });
+    } else {
+      const b = map.get(key);
+      b.high = Math.max(b.high, c.high);
+      b.low = Math.min(b.low, c.low);
+      b.close = c.close;
+      b.vol += v;
+    }
+  }
+  const isKrVol = document.body.classList.contains('kr-colors');
+  const candles = [], volumes = [];
+  Array.from(map.keys()).sort().forEach(k => {
+    const b = map.get(k);
+    candles.push({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
+    volumes.push({ time: b.time, value: b.vol, color: b.close >= b.open ? (isKrVol ? 'rgba(251,113,133,0.40)' : 'rgba(34,197,94,0.40)') : (isKrVol ? 'rgba(96,165,250,0.40)' : 'rgba(239,68,68,0.40)') });
+  });
+  return { candles, volumes };
 }
 
 function analyzeYahooForWatchlist(res, ticker) {
@@ -1425,8 +1564,14 @@ function analyzeYahooForWatchlist(res, ticker) {
   };
 }
 
-// --- 1. INTERACTIVE TRADINGVIEW CANDLESTICK CHART ---
+// --- 1. INTERACTIVE TRADINGVIEW PRO CHART (NON-OVERLAPPING VOL + D/W/M + RSI + MACD) ---
 let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60Series = null, ma200Series = null;
+let rsiChart = null, rsiSeries = null;
+let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
+let currentChartTicker = 'QQQ';
+let currentTimeframe = '1d';
+let showRsiPane = true, showMacdPane = true;
+let isSyncingCharts = false;
 
 function initChart() {
   const container = document.getElementById('chartContainer');
@@ -1434,14 +1579,17 @@ function initChart() {
     document.getElementById('chartStatus').textContent = '차트 라이브러리 로딩 실패 (인터넷 연결 확인)';
     return;
   }
-  chart = LightweightCharts.createChart(container, {
-    width: container.clientWidth,
-    height: 360,
+  const baseOpts = {
     layout: { background: { color: '#09090b' }, textColor: '#a1a1aa' },
     grid: { vertLines: { color: 'rgba(255,255,255,0.04)' }, horzLines: { color: 'rgba(255,255,255,0.04)' } },
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)' },
+    rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)', scaleMargins: { top: 0.06, bottom: 0.28 } },
     timeScale: { borderColor: 'rgba(255,255,255,0.08)' },
+  };
+  chart = LightweightCharts.createChart(container, {
+    ...baseOpts,
+    width: container.clientWidth,
+    height: container.clientHeight || 470,
   });
   const isKrInit = document.body.classList.contains('kr-colors');
   candleSeries = chart.addCandlestickSeries({
@@ -1452,34 +1600,116 @@ function initChart() {
     wickDownColor: isKrInit ? '#60a5fa' : '#ef4444',
   });
   volSeries = chart.addHistogramSeries({
-    priceFormat: { type: 'volume' }, priceScaleId: '', scaleMargins: { top: 0.78, bottom: 0 }
+    priceFormat: { type: 'volume' },
+    priceScaleId: '',
   });
+  volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.78, bottom: 0.0 } });
   ma20Series = chart.addLineSeries({ color: '#facc15', lineWidth: 1.5, priceLineVisible: false });
   ma60Series = chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false });
   ma200Series = chart.addLineSeries({ color: '#f43f5e', lineWidth: 2, priceLineVisible: false });
 
-  window.addEventListener('resize', () => {
-    if (chart) chart.applyOptions({ width: container.clientWidth });
+  // RSI(14) Synchronized Sub-Chart
+  const rsiEl = document.getElementById('rsiContainer');
+  if (rsiEl) {
+    rsiChart = LightweightCharts.createChart(rsiEl, {
+      ...baseOpts,
+      rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      timeScale: { borderColor: 'rgba(255,255,255,0.08)', visible: false },
+      width: rsiEl.clientWidth || container.clientWidth,
+      height: rsiEl.clientHeight || 118,
+    });
+    rsiSeries = rsiChart.addLineSeries({ color: '#a855f7', lineWidth: 1.8, priceLineVisible: false });
+    rsiSeries.createPriceLine({ price: 70, color: 'rgba(239,68,68,0.55)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '70' });
+    rsiSeries.createPriceLine({ price: 30, color: 'rgba(34,197,94,0.55)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '30' });
+  }
+
+  // MACD(12,26,9) Synchronized Sub-Chart
+  const macdEl = document.getElementById('macdContainer');
+  if (macdEl) {
+    macdChart = LightweightCharts.createChart(macdEl, {
+      ...baseOpts,
+      rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      timeScale: { borderColor: 'rgba(255,255,255,0.08)', visible: true },
+      width: macdEl.clientWidth || container.clientWidth,
+      height: macdEl.clientHeight || 126,
+    });
+    macdHistSeries = macdChart.addHistogramSeries({ priceLineVisible: false });
+    macdLineSeries = macdChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.6, priceLineVisible: false });
+    macdSigSeries = macdChart.addLineSeries({ color: '#f59e0b', lineWidth: 1.4, priceLineVisible: false });
+  }
+
+  // Sync zoom & pan from main chart -> RSI & MACD
+  chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+    if (isSyncingCharts || !range) return;
+    isSyncingCharts = true;
+    try {
+      if (rsiChart) rsiChart.timeScale().setVisibleLogicalRange(range);
+      if (macdChart) macdChart.timeScale().setVisibleLogicalRange(range);
+    } catch (e) {}
+    isSyncingCharts = false;
   });
+
+  window.addEventListener('resize', resizeAllCharts);
 }
 
-async function loadChart(ticker, btnEl) {
+function resizeAllCharts() {
+  const c = document.getElementById('chartContainer');
+  if (!c || c.clientWidth <= 0) return;
+  const w = c.clientWidth;
+  if (chart) chart.applyOptions({ width: w, height: c.clientHeight || 470 });
+  const rEl = document.getElementById('rsiContainer');
+  if (rsiChart && rEl && showRsiPane) rsiChart.applyOptions({ width: w, height: rEl.clientHeight || 118 });
+  const mEl = document.getElementById('macdContainer');
+  if (macdChart && mEl && showMacdPane) macdChart.applyOptions({ width: w, height: mEl.clientHeight || 126 });
+}
+
+function setTimeframe(tf, btnEl) {
+  currentTimeframe = tf;
+  document.querySelectorAll('#tfBtns .tf-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  loadChart(currentChartTicker, null, true);
+}
+
+function toggleIndicator(which) {
+  if (which === 'rsi') {
+    showRsiPane = !showRsiPane;
+    const w = document.getElementById('rsiWrap');
+    const b = document.getElementById('btnRsi');
+    if (w) w.style.display = showRsiPane ? 'block' : 'none';
+    if (b) b.classList.toggle('active', showRsiPane);
+  } else if (which === 'macd') {
+    showMacdPane = !showMacdPane;
+    const w = document.getElementById('macdWrap');
+    const b = document.getElementById('btnMacd');
+    if (w) w.style.display = showMacdPane ? 'block' : 'none';
+    if (b) b.classList.toggle('active', showMacdPane);
+  }
+  setTimeout(resizeAllCharts, 40);
+}
+
+async function loadChart(ticker, btnEl, keepScroll = false) {
   if (!chart) initChart();
+  currentChartTicker = ticker;
   if (btnEl) {
     document.querySelectorAll('#chartBtns button').forEach(b => b.classList.remove('active'));
     btnEl.classList.add('active');
   }
-  document.getElementById('chartTitle').textContent = `📊 ${ticker} 최근 1년 일봉 캔들차트 + 거래량`;
+  const tfMeta = {
+    '1d': { label: '일봉 (2년)', range: '2y', interval: '1d' },
+    '1wk': { label: '주봉 (5년)', range: '5y', interval: '1wk' },
+    '1mo': { label: '월봉 (장기)', range: 'max', interval: '1mo' },
+  }[currentTimeframe] || { label: '일봉 (2년)', range: '2y', interval: '1d' };
+  document.getElementById('chartTitle').textContent = `📊 ${ticker} ${tfMeta.label} 캔들차트`;
   document.getElementById('chartStatus').textContent = '⏳ 차트 불러오는 중...';
   try {
     let d = null;
-    if (IS_LOCAL_SERVER) {
-      const r = await fetch(`${API_BASE}/api/ohlcv?ticker=${encodeURIComponent(ticker)}`);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      d = await r.json();
-    } else if (IS_VERCEL || LIVE_RELAY_BASE) {
-      const live = await fetchLiveYahooChart(ticker);
+    if (IS_VERCEL || LIVE_RELAY_BASE) {
+      const live = await fetchLiveYahooChart(ticker, tfMeta.range, tfMeta.interval);
       if (live) d = parseYahooToChartData(live.res, live.resolvedTicker);
+    }
+    if (!d && IS_LOCAL_SERVER) {
+      const r = await fetch(`${API_BASE}/api/ohlcv?ticker=${encodeURIComponent(ticker)}`);
+      if (r.ok) d = await r.json();
     }
     if (!d) {
       const r = await fetch(`static_api/ohlcv_${encodeURIComponent(ticker)}.json`);
@@ -1487,14 +1717,40 @@ async function loadChart(ticker, btnEl) {
       d = await r.json();
     }
     if (d.error) throw new Error(d.error);
-    candleSeries.setData(d.candles);
-    volSeries.setData(d.volumes);
-    ma20Series.setData(d.ma20);
-    ma60Series.setData(d.ma60);
-    ma200Series.setData(d.ma200);
+
+    // If fallback returned daily data while weekly/monthly selected, aggregate client-side
+    let candles = d.candles, volumes = d.volumes;
+    if (currentTimeframe !== '1d' && candles.length > 60) {
+      const d0 = new Date(candles[0].time), d1 = new Date(candles[1].time);
+      const dayGap = (d1 - d0) / 86400000;
+      if (dayGap <= 4) {
+        const agg = aggregateCandles(candles, volumes, currentTimeframe);
+        candles = agg.candles;
+        volumes = agg.volumes;
+      }
+    }
+    const ma20 = calcMA(candles, 20);
+    const ma60 = calcMA(candles, 60);
+    const ma200 = calcMA(candles, 200);
+    const rsiData = calcRSISeries(candles, 14);
+    const macdData = calcMACDSeries(candles, 12, 26, 9);
+
+    candleSeries.setData(candles);
+    volSeries.setData(volumes);
+    ma20Series.setData(ma20);
+    ma60Series.setData(ma60);
+    ma200Series.setData(ma200);
+    if (rsiSeries) rsiSeries.setData(rsiData);
+    if (macdLineSeries && macdSigSeries && macdHistSeries) {
+      macdLineSeries.setData(macdData.macd);
+      macdSigSeries.setData(macdData.signal);
+      macdHistSeries.setData(macdData.hist);
+    }
     chart.timeScale().fitContent();
-    document.getElementById('chartStatus').textContent = `✅ ${d.ticker} (${d.candles.length}거래일 실시간 표시 중)`;
-    if (!btnEl) document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (rsiChart) rsiChart.timeScale().fitContent();
+    if (macdChart) macdChart.timeScale().fitContent();
+    document.getElementById('chartStatus').textContent = `✅ ${d.ticker} ${tfMeta.label} (${candles.length}봉 표시 중)`;
+    if (!btnEl && !keepScroll) document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (err) {
     document.getElementById('chartStatus').innerHTML = IS_LOCAL_SERVER || IS_VERCEL || LIVE_RELAY_BASE
       ? '<span style="color:#f87171;">⚠️ 해당 티커의 차트 데이터를 찾지 못했습니다. 티커 철자를 확인해 주세요.</span>'
@@ -2024,11 +2280,10 @@ function switchTab(tabId) {
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (tabId === 'part3' || tabId === 'all') {
     setTimeout(() => {
-      const c = document.getElementById('chartContainer');
-      if (chart && c && c.clientWidth > 0) {
-        chart.applyOptions({ width: c.clientWidth });
-        chart.timeScale().fitContent();
-      }
+      resizeAllCharts();
+      if (chart) chart.timeScale().fitContent();
+      if (rsiChart) rsiChart.timeScale().fitContent();
+      if (macdChart) macdChart.timeScale().fitContent();
     }, 60);
   }
 }
