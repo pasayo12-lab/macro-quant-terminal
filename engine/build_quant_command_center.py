@@ -766,58 +766,223 @@ def build_command_center() -> Path:
     </div>
     """
 
-    # v1.9 Multi-Horizon Orchestrator + RMATS Circuit Breaker + Convergence Card
+    # v2.5 Ultra-Clean AI Advice Hero Card + Tap/Click Frosted-Glass Detail Popup
+    orch_modal_html = ""
     if eng8_orch.get("status") == "OK":
         o_cb = eng8_orch.get("circuit_breaker", {})
         o_cv = eng8_orch.get("convergence", {})
         o_fa = eng8_orch.get("final_allocation", {})
         o_ts = eng8_orch.get("computed_at", gen_ts)
+        o_horizons = eng8_orch.get("horizons", [])
+
+        cb_cnt = int(o_cb.get("triggered_count", 0))
+        cb_total = max(len(o_cb.get("checks", [])), 5)
+        adj_pct = int(o_fa.get("adjusted_deploy_pct", 0))
+        raw_pct = int(o_fa.get("raw_kelly_pct", 0))
+        conv_pct = float(o_cv.get("score_pct", 60.0))
+
+        # Plain-Korean horizon labels & mood mapping (consistent colors + zero jargon!)
+        _h_plain = {
+            "ultra_short": ("오늘~내일", "실시간 베팅·선물 분위기"),
+            "short": ("이번 주 (1~5일)", "AI 전문가 9명 단기 예측"),
+            "medium": ("이번 달 (1~2달)", "글로벌 원자재·금리·투자심리"),
+            "long": ("올해 (6개월~1년)", "66년 과거 통계·장기 추세"),
+        }
+
+        def _mood_info(sc: float):
+            if sc >= 58.0:
+                return ("상승 유리", "up", "var(--up)")
+            if sc >= 55.0:
+                return ("약간 좋음", "up", "var(--up)")
+            if sc <= 44.9:
+                return ("조심·약세", "dn", "var(--down)")
+            return ("눈치 보기", "neu", "var(--warn)")
+
         h_cards = []
-        for h in eng8_orch.get("horizons", []):
-            h_cls = "up" if h["score"] >= 55 else ("dn" if h["score"] <= 45 else "neu")
+        h_scores = {}
+        for h in o_horizons:
+            hk = h.get("key", "")
+            sc = float(h.get("score", 50.0))
+            h_scores[hk] = sc
+            p_title, p_sub = _h_plain.get(hk, (h.get("name", ""), ""))
+            mood_txt, h_cls, h_bar = _mood_info(sc)
             h_cards.append(f"""
             <div class="subcard" style="padding:12px 13px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                <span class="muted" style="font-weight:600;color:var(--text);">{h['name']}</span>
-                <span class="{h_cls}" style="font-size:11.5px;">{h['label']}</span>
+                <span style="font-weight:700;font-size:13px;color:var(--text);">{p_title}</span>
+                <span class="{h_cls}" style="font-size:11.5px;">{mood_txt}</span>
               </div>
-              <div class="{h_cls}" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">{h['score']}점</div>
-              <div class="wtrack" style="margin-bottom:5px;"><div class="wfill" style="width:{min(100, h['score']):.0f}%;background:var(--{'up' if h_cls=='up' else ('down' if h_cls=='dn' else 'warn')});"></div></div>
-              <div class="muted" style="font-size:11px;">{_colorize_kr(h['basis'])}</div>
+              <div class="{h_cls}" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">{sc:.1f}점</div>
+              <div class="wtrack" style="margin-bottom:6px;"><div class="wfill" style="width:{min(100, sc):.0f}%;background:{h_bar};"></div></div>
+              <div style="font-size:11.5px;color:var(--text-2);">{p_sub}</div>
+              <div class="muted" style="font-size:10.8px;margin-top:3px;opacity:0.8;">참고: {_colorize_kr(h.get('basis',''))}</div>
             </div>
             """)
-        cb_pills = "".join(
-            f"<span class='pill' style='border-color:{'rgba(239,68,68,0.55)' if c['triggered'] else 'var(--border)'};color:{'#fca5a5' if c['triggered'] else 'var(--text-2)'};'>"
-            f"{'🔴' if c['triggered'] else '🟢'} {c['name']} (<b>{c['val']}</b>)</span>"
-            for c in o_cb.get("checks", [])
+
+        # Plain-Korean 5 safety check translations
+        _cb_plain_map = [
+            ("연변동성", "주가 출렁임 심함", "나스닥이 평소보다 크게 흔들리는지"),
+            ("신용경색", "기업 부도 위험", "부실기업 대출 이자가 급등하는지"),
+            ("백워데이션", "기관 급매도 신호", "기관들이 선물 시장에서 급히 던지는지"),
+            ("기간구조", "단기 공포 폭발", "당장 내일 공포가 장기 공포를 넘었는지"),
+            ("동반 붕괴", "주식·채권·금 동반 폭락", "현금 확보를 위해 전 자산을 투매하는지"),
+        ]
+
+        def _translate_cb(raw_name: str):
+            for kw, easy_name, easy_desc in _cb_plain_map:
+                if kw in raw_name:
+                    return easy_name, easy_desc
+            return raw_name, "시장 이상 신호 점검"
+
+        triggered_easy_names = []
+        cb_rows_html = []
+        for c in o_cb.get("checks", []):
+            e_name, e_desc = _translate_cb(c.get("name", ""))
+            is_trig = bool(c.get("triggered"))
+            if is_trig:
+                triggered_easy_names.append(e_name)
+            st_tag = "<span class='tag-dn'>🔴 경고</span>" if is_trig else "<span class='tag-up'>🟢 안전</span>"
+            row_bd = "rgba(239,68,68,0.4)" if is_trig else "var(--border)"
+            cb_rows_html.append(f"""
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid {row_bd};">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--text);">{st_tag} &nbsp;{e_name}</div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px;">{e_desc}</div>
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <div style="font-size:12.5px;font-weight:700;color:{'var(--down)' if is_trig else 'var(--text-2)'};">{c.get('val','')}</div>
+                <div class="muted" style="font-size:10.5px;">{c.get('name','')}</div>
+              </div>
+            </div>
+            """)
+
+        # Plain-Korean hero headline & 3 compact summary chips
+        short_mood, short_cls, _ = _mood_info(h_scores.get("short", 50.0))
+        long_mood, long_cls, _ = _mood_info(h_scores.get("long", 50.0))
+
+        if cb_cnt >= 2:
+            hero_badge_cls = "tag-dn"
+            hero_badge_txt = f"🔴 매수 멈춤 ({cb_cnt}/{cb_total} 경고)"
+            hero_headline = "폭락 위험 신호가 여러 개 켜졌습니다. 오늘은 신규 매수를 멈추고 현금을 지키세요."
+            hero_border = "var(--down)"
+        elif all(v >= 58.0 for v in h_scores.values()) and cb_cnt == 0:
+            hero_badge_cls = "tag-up"
+            hero_badge_txt = "🟢 분할 매수 유리 (경고 0개)"
+            hero_headline = "단기부터 장기까지 모두 상승 분위기예요. 대기현금을 편하게 분할 매수하기 좋은 날입니다."
+            hero_border = "var(--up)"
+        elif all(v <= 44.9 for v in h_scores.values()):
+            hero_badge_cls = "tag-dn"
+            hero_badge_txt = f"🔴 약세 방어 ({cb_cnt}/{cb_total} 경고)"
+            hero_headline = "단기·장기 모두 약세 분위기예요. 성급히 사지 말고 현금을 넉넉히 지켜두세요."
+            hero_border = "var(--down)"
+        elif cb_cnt == 1:
+            hero_badge_cls = "tag-neu"
+            hero_badge_txt = f"🟡 조심해서 천천히 (경고 1/{cb_total})"
+            hero_headline = "지금은 방향이 애매하고 주가가 많이 출렁여요. 급하게 추격 매수하지 말고 아주 소액만 천천히 접근하세요."
+            hero_border = "var(--warn)"
+        else:
+            hero_badge_cls = "tag-neu"
+            hero_badge_txt = "🟡 눈치 보기 (경고 0개)"
+            hero_headline = "지금은 오를지 내릴지 눈치 보는 구간이에요. 서두르지 말고 분할로 차분히 대응하세요."
+            hero_border = "var(--warn)"
+
+        deploy_cls = "dn" if adj_pct == 0 else ("up" if adj_pct >= 25 else "neu")
+        deploy_ex = "오늘은 전액 현금 보관 추천" if adj_pct == 0 else f"예: 100만 원 있으면 {adj_pct}만 원만 매수"
+        cb_summary_val = f"5개 모두 안전" if cb_cnt == 0 else (f"{cb_cnt}개 경고 / {cb_total}개 중")
+        cb_summary_cls = "up" if cb_cnt == 0 else ("dn" if cb_cnt >= 2 else "neu")
+        cb_summary_sub = "특이 위험 신호 없음" if not triggered_easy_names else f"경고: {', '.join(triggered_easy_names)}"
+
+        bn_raw = o_fa.get("bottleneck_name", "안전장치")
+        bn_easy = {
+            "서킷브레이커": "안전 점검 경고",
+            "합의도": "AI 의견 엇갈림",
+            "오답반성": "최근 오답 반성 보정",
+            "ATR변동성": "최근 주가 출렁임 확대",
+        }.get(bn_raw, bn_raw)
+
+        conv_easy = "의견이 잘 모여 있어요" if conv_pct >= 75 else ("의견이 조금 엇갈리고 있어요" if conv_pct >= 55 else "의견이 크게 갈리고 있어요")
+        deploy_reason_kr = (
+            f"안전 점검 경고가 2개 이상 켜져 신규 매수를 0%로 잠갔습니다."
+            if adj_pct == 0 else
+            f"원래 추천({raw_pct}%)에서 가장 큰 주의 요인(<b>{bn_easy}</b>)을 반영해 <b>{adj_pct}%</b>로 안전하게 낮췄습니다."
         )
+
         orchestrator_html = f"""
-        <div class="card" style="margin-bottom:16px;">
-          <div class="card-hdr">
-            <h2>🎯 최상위 오케스트레이터 — 4중 시간축 · 서킷브레이커 · AI 합의도</h2>
-            <span class="pill" style="border-color:{o_cb.get('color','#22c55e')};color:{o_cb.get('color','#22c55e')};font-weight:700;">{o_cb.get('badge','정상')}</span>
+        <div class="card clickable" style="margin-bottom:16px;border-left:4px solid {hero_border};" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
+          <div class="card-hdr" style="margin-bottom:10px;">
+            <h2>🧭 오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
+            <span class="{hero_badge_cls}">{hero_badge_txt}</span>
           </div>
-          <div class="explain">👉 <b>이 카드 읽는 법:</b> 초단기·단기·중기·장기 4개 시간축을 한 번에 통합하고, <b>4대 위기 신호 중 2개 이상 켜지면 강제 서킷브레이커(신규 매수 차단)</b>를 작동시키며, <b>AI들끼리 의견이 갈리면 투입 비중을 자동 축소</b>하는 최상위 안전 컨트롤타워입니다.</div>
-          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:10px;">{_colorize_kr(eng8_orch.get('alignment_kr',''))}</div>
-          <div class="calc-grid" style="margin-bottom:12px;">{''.join(h_cards)}</div>
-          <div class="grid2" style="margin-bottom:0;gap:12px;">
-            <div class="subcard">
-              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;">🛡️ RMATS 4대 위기 서킷브레이커</div>
-              <div class="muted" style="font-size:12.5px;margin-bottom:8px;">{o_cb.get('message_kr','')}</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">{cb_pills}</div>
+          <div style="font-size:16.5px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:14px;">{hero_headline}</div>
+          <div class="grid3" style="gap:10px;margin-bottom:12px;">
+            <div class="subcard" style="padding:12px 14px;">
+              <div class="muted" style="font-size:12px;">💰 오늘 추천 투입</div>
+              <div class="{deploy_cls}" style="font-size:18px;font-weight:800;margin:3px 0 2px 0;">대기현금의 {adj_pct}%</div>
+              <div class="muted" style="font-size:11.5px;">{deploy_ex}</div>
             </div>
-            <div class="subcard">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
-                <span style="font-size:13px;font-weight:700;color:var(--text);">🤝 AI 의견 합의도 (수렴 검증)</span>
-                <span class="pill">{o_cv.get('badge','보통')}</span>
-              </div>
-              <div class="muted" style="font-size:12.5px;margin-bottom:8px;">{o_cv.get('message_kr','')}</div>
-              <div style="font-size:13px;color:var(--text);background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
-                🎛️ <b>최종 조정 투입 비중:</b> {o_fa.get('formula_kr','')}
-              </div>
+            <div class="subcard" style="padding:12px 14px;">
+              <div class="muted" style="font-size:12px;">🚨 폭락 위험 안전 점검</div>
+              <div class="{cb_summary_cls}" style="font-size:18px;font-weight:800;margin:3px 0 2px 0;">{cb_summary_val}</div>
+              <div class="muted" style="font-size:11.5px;">{cb_summary_sub}</div>
+            </div>
+            <div class="subcard" style="padding:12px 14px;">
+              <div class="muted" style="font-size:12px;">📊 기간별 분위기</div>
+              <div style="font-size:15.5px;font-weight:800;margin:5px 0 3px 0;">단기 <span class="{short_cls}">{short_mood}</span> · 장기 <span class="{long_cls}">{long_mood}</span></div>
+              <div class="muted" style="font-size:11.5px;">AI 의견 일치도 {conv_pct:.0f}%</div>
             </div>
           </div>
-          <div class="sec-src">📡 출처: v1.9 M3FT·RMATS·TradingAgents 통합 오케스트레이터 &nbsp;|&nbsp; 🕒 계산시각: {o_ts}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
+            <span class="muted" style="font-size:11.5px;">🕒 {o_ts} 기준 · 카드를 클릭(터치)하면 상세 근거가 열립니다</span>
+            <span class="btn dark" style="padding:5px 12px;font-size:12.5px;">🔍 AI 판단 근거 · 상세 보기 ↗</span>
+          </div>
+        </div>
+        """
+
+        orch_modal_html = f"""
+        <div id="orchModal" class="modal-backdrop" onclick="if(event.target===this) toggleOrchModal(false)">
+          <div class="modal-card">
+            <div class="card-hdr" style="margin-bottom:14px;">
+              <div>
+                <h2 style="margin:0;">🔍 AI 판단 근거 &amp; 상세 안전 점검</h2>
+                <div class="muted" style="font-size:12px;margin-top:3px;">초보자도 이해하기 쉽게 풀어쓴 오늘의 AI 종합 분석 ({o_ts})</div>
+              </div>
+              <button class="btn dark" onclick="toggleOrchModal(false)">✕ 닫기</button>
+            </div>
+
+            <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px;">1. 기간별 시장 분위기 (언제 기준으로 좋은가?)</div>
+            <div class="calc-grid" style="margin-bottom:16px;">{''.join(h_cards)}</div>
+
+            <div class="grid2" style="margin-bottom:0;gap:14px;">
+              <div class="subcard">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+                  <b style="font-size:13.5px;color:var(--text);">2. 🚨 폭락 위험 5가지 안전 점검</b>
+                  <span class="{hero_badge_cls}">{cb_cnt}/{cb_total} 경고</span>
+                </div>
+                <div class="muted" style="font-size:12px;margin-bottom:10px;">5가지 중 <b>2개 이상 경고</b>가 켜지면 신규 매수를 자동으로 멈춥니다.</div>
+                <div style="display:flex;flex-direction:column;gap:7px;">{''.join(cb_rows_html)}</div>
+              </div>
+
+              <div class="subcard">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+                  <b style="font-size:13.5px;color:var(--text);">3. 💰 왜 대기현금의 {adj_pct}%만 추천할까?</b>
+                  <span class="pill">의견 일치도 {conv_pct:.0f}%</span>
+                </div>
+                <div style="font-size:22px;font-weight:800;margin:4px 0 8px 0;" class="{deploy_cls}">대기현금의 {adj_pct}% 천천히 투입</div>
+                <ul style="margin:0 0 12px 0;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.65;">
+                  <li>AI 전문가들 {conv_easy} (합의도 <b>{conv_pct:.1f}%</b>)</li>
+                  <li>{deploy_reason_kr}</li>
+                  <li>{deploy_ex} (나머지는 안전하게 현금으로 보유)</li>
+                </ul>
+                <details class="mini-help">
+                  <summary>📐 전문가용 원래 계산식 보기 ▾</summary>
+                  <div class="mini-help-body">
+                    • <b>공식:</b> {o_fa.get('formula_kr','')}<br>
+                    • <b>출처:</b> M3FT 4중 시간축 · RMATS 5대 서킷브레이커 · TradingAgents 합의도
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
         </div>
         """
     else:
@@ -1163,6 +1328,8 @@ def build_command_center() -> Path:
     body {{ font-size: 15px; line-height: 1.6; }}
     .topbar {{ padding: 10px 16px; gap: 6px; }}
     .brand {{ font-size: 15px; flex: 1; gap: 5px; }}
+    .modal-backdrop {{ align-items: flex-end; padding: 0; }}
+    .modal-card {{ border-radius: 18px 18px 0 0; max-height: 86vh; padding: 18px 16px 26px 16px; }}
     .brand span#liveSyncMeta {{ display: block; width: 100%; font-size: 11.5px; }}
     .nav-pills .nav-pill {{ display: none; }}
     .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn {{ display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }}
@@ -1231,7 +1398,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.4</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.5</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1498,6 +1665,7 @@ def build_command_center() -> Path:
     </section>
   </div>
   {curated_links_modal_html}
+  {orch_modal_html}
 
 <script>
 const DEPLOY_PCT = {deploy_pct};
@@ -2228,6 +2396,18 @@ function toggleLinksModal(open) {{
   const m = document.getElementById('linksModal');
   if (m) m.classList.toggle('open', !!open);
 }}
+
+function toggleOrchModal(open) {{
+  const m = document.getElementById('orchModal');
+  if (m) m.classList.toggle('open', !!open);
+}}
+
+document.addEventListener('keydown', (e) => {{
+  if (e.key === 'Escape') {{
+    toggleLinksModal(false);
+    toggleOrchModal(false);
+  }}
+}});
 
 async function loadLiveBreakingNews() {{
   const el = document.getElementById('liveNewsStrip');

@@ -296,6 +296,8 @@
     body { font-size: 15px; line-height: 1.6; }
     .topbar { padding: 10px 16px; gap: 6px; }
     .brand { font-size: 15px; flex: 1; gap: 5px; }
+    .modal-backdrop { align-items: flex-end; padding: 0; }
+    .modal-card { border-radius: 18px 18px 0 0; max-height: 86vh; padding: 18px 16px 26px 16px; }
     .brand span#liveSyncMeta { display: block; width: 100%; font-size: 11.5px; }
     .nav-pills .nav-pill { display: none; }
     .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn { display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }
@@ -364,7 +366,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.4</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.5</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -406,72 +408,33 @@
         </div>
         
     
-        <div class="card" style="margin-bottom:16px;">
-          <div class="card-hdr">
-            <h2>🎯 최상위 오케스트레이터 — 4중 시간축 · 서킷브레이커 · AI 합의도</h2>
-            <span class="pill" style="border-color:#f59e0b;color:#f59e0b;font-weight:700;">🟡 1단계 리스크 주의 (1/5 경계)</span>
+        <div class="card clickable" style="margin-bottom:16px;border-left:4px solid var(--warn);" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
+          <div class="card-hdr" style="margin-bottom:10px;">
+            <h2>🧭 오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
+            <span class="tag-neu">🟡 조심해서 천천히 (경고 1/5)</span>
           </div>
-          <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 초단기·단기·중기·장기 4개 시간축을 한 번에 통합하고, <b>4대 위기 신호 중 2개 이상 켜지면 강제 서킷브레이커(신규 매수 차단)</b>를 작동시키며, <b>AI들끼리 의견이 갈리면 투입 비중을 자동 축소</b>하는 최상위 안전 컨트롤타워입니다.</div></details>
-          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:10px;">🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제</div>
-          <div class="calc-grid" style="margin-bottom:12px;">
-            <div class="subcard" style="padding:12px 13px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                <span class="muted" style="font-weight:600;color:var(--text);">초단기 (실시간)</span>
-                <span class="neu" style="font-size:11.5px;">🟡 중립·혼조</span>
-              </div>
-              <div class="neu" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">53.0점</div>
-              <div class="wtrack" style="margin-bottom:5px;"><div class="wfill" style="width:53%;background:var(--warn);"></div></div>
-              <div class="muted" style="font-size:11px;">폴리마켓 45.0% · 베이시스 <span class='up'>+67.8</span></div>
+          <div style="font-size:16.5px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:14px;">지금은 방향이 애매하고 주가가 많이 출렁여요. 급하게 추격 매수하지 말고 아주 소액만 천천히 접근하세요.</div>
+          <div class="grid3" style="gap:10px;margin-bottom:12px;">
+            <div class="subcard" style="padding:12px 14px;">
+              <div class="muted" style="font-size:12px;">💰 오늘 추천 투입</div>
+              <div class="neu" style="font-size:18px;font-weight:800;margin:3px 0 2px 0;">대기현금의 12%</div>
+              <div class="muted" style="font-size:11.5px;">예: 100만 원 있으면 12만 원만 매수</div>
             </div>
-            
-            <div class="subcard" style="padding:12px 13px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                <span class="muted" style="font-weight:600;color:var(--text);">단기 (1~5일)</span>
-                <span class="neu" style="font-size:11.5px;">🟡 중립·혼조</span>
-              </div>
-              <div class="neu" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">53.2점</div>
-              <div class="wtrack" style="margin-bottom:5px;"><div class="wfill" style="width:53%;background:var(--warn);"></div></div>
-              <div class="muted" style="font-size:11px;">9인 에이스 53.2% · 함정경고 25.9%</div>
+            <div class="subcard" style="padding:12px 14px;">
+              <div class="muted" style="font-size:12px;">🚨 폭락 위험 안전 점검</div>
+              <div class="neu" style="font-size:18px;font-weight:800;margin:3px 0 2px 0;">1개 경고 / 5개 중</div>
+              <div class="muted" style="font-size:11.5px;">경고: 주가 출렁임 심함</div>
             </div>
-            
-            <div class="subcard" style="padding:12px 13px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                <span class="muted" style="font-weight:600;color:var(--text);">중기 (20~60일)</span>
-                <span class="neu" style="font-size:11.5px;">🟡 중립·혼조</span>
-              </div>
-              <div class="neu" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">53.2점</div>
-              <div class="wtrack" style="margin-bottom:5px;"><div class="wfill" style="width:53%;background:var(--warn);"></div></div>
-              <div class="muted" style="font-size:11px;">56선물 53.2% · 공포탐욕 61.0점</div>
-            </div>
-            
-            <div class="subcard" style="padding:12px 13px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                <span class="muted" style="font-weight:600;color:var(--text);">장기 (6개월~1년)</span>
-                <span class="up" style="font-size:11.5px;">🟡 중립·혼조</span>
-              </div>
-              <div class="up" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">56.3점</div>
-              <div class="wtrack" style="margin-bottom:5px;"><div class="wfill" style="width:56%;background:var(--up);"></div></div>
-              <div class="muted" style="font-size:11px;">66년 AI 57.3% · 코폭 <span class='up'>+30.7</span></div>
-            </div>
-            </div>
-          <div class="grid2" style="margin-bottom:0;gap:12px;">
-            <div class="subcard">
-              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;">🛡️ RMATS 4대 위기 서킷브레이커</div>
-              <div class="muted" style="font-size:12.5px;margin-bottom:8px;">위기 경보 1개 점등 — 신규 대기현금 투입 비중을 평소보다 35% 보수적으로 줄입니다.</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;"><span class='pill' style='border-color:rgba(239,68,68,0.55);color:#fca5a5;'>🔴 나스닥 연변동성 ≥ 28% (<b>37.9%</b>)</span><span class='pill' style='border-color:var(--border);color:var(--text-2);'>🟢 하이일드 신용경색 ≥ 5.5% (<b>3.48%</b>)</span><span class='pill' style='border-color:var(--border);color:var(--text-2);'>🟢 S&P 선물 백워데이션 (< 0) (<b>+67.8pt</b>)</span><span class='pill' style='border-color:var(--border);color:var(--text-2);'>🟢 VIX 기간구조 역전 (≥ 1.0) (<b>0.818</b>)</span><span class='pill' style='border-color:var(--border);color:var(--text-2);'>🟢 주식·국채·금 하락 동반 붕괴 (<b>상관 -0.09</b>)</span></div>
-            </div>
-            <div class="subcard">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
-                <span style="font-size:13px;font-weight:700;color:var(--text);">🤝 AI 의견 합의도 (수렴 검증)</span>
-                <span class="pill">🟡 보통 합의 (63.3%)</span>
-              </div>
-              <div class="muted" style="font-size:12.5px;margin-bottom:8px;">전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.</div>
-              <div style="font-size:13px;color:var(--text);background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
-                🎛️ <b>최종 조정 투입 비중:</b> 켈리 19% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 12% (중복 감속 제거)
-              </div>
+            <div class="subcard" style="padding:12px 14px;">
+              <div class="muted" style="font-size:12px;">📊 기간별 분위기</div>
+              <div style="font-size:15.5px;font-weight:800;margin:5px 0 3px 0;">단기 <span class="neu">눈치 보기</span> · 장기 <span class="up">약간 좋음</span></div>
+              <div class="muted" style="font-size:11.5px;">AI 의견 일치도 63%</div>
             </div>
           </div>
-          <div class="sec-src">📡 출처: v1.9 M3FT·RMATS·TradingAgents 통합 오케스트레이터 &nbsp;|&nbsp; 🕒 계산시각: 2026-12-24 11:42 KST</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
+            <span class="muted" style="font-size:11.5px;">🕒 2026-12-24 11:42 KST 기준 · 카드를 클릭(터치)하면 상세 근거가 열립니다</span>
+            <span class="btn dark" style="padding:5px 12px;font-size:12.5px;">🔍 AI 판단 근거 · 상세 보기 ↗</span>
+          </div>
         </div>
         
     <div class="grid2">
@@ -1139,6 +1102,152 @@
       </div>
     </div>
     
+  
+        <div id="orchModal" class="modal-backdrop" onclick="if(event.target===this) toggleOrchModal(false)">
+          <div class="modal-card">
+            <div class="card-hdr" style="margin-bottom:14px;">
+              <div>
+                <h2 style="margin:0;">🔍 AI 판단 근거 &amp; 상세 안전 점검</h2>
+                <div class="muted" style="font-size:12px;margin-top:3px;">초보자도 이해하기 쉽게 풀어쓴 오늘의 AI 종합 분석 (2026-12-24 11:42 KST)</div>
+              </div>
+              <button class="btn dark" onclick="toggleOrchModal(false)">✕ 닫기</button>
+            </div>
+
+            <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px;">1. 기간별 시장 분위기 (언제 기준으로 좋은가?)</div>
+            <div class="calc-grid" style="margin-bottom:16px;">
+            <div class="subcard" style="padding:12px 13px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                <span style="font-weight:700;font-size:13px;color:var(--text);">오늘~내일</span>
+                <span class="neu" style="font-size:11.5px;">눈치 보기</span>
+              </div>
+              <div class="neu" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">53.0점</div>
+              <div class="wtrack" style="margin-bottom:6px;"><div class="wfill" style="width:53%;background:var(--warn);"></div></div>
+              <div style="font-size:11.5px;color:var(--text-2);">실시간 베팅·선물 분위기</div>
+              <div class="muted" style="font-size:10.8px;margin-top:3px;opacity:0.8;">참고: 폴리마켓 45.0% · 베이시스 <span class='up'>+67.8</span></div>
+            </div>
+            
+            <div class="subcard" style="padding:12px 13px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                <span style="font-weight:700;font-size:13px;color:var(--text);">이번 주 (1~5일)</span>
+                <span class="neu" style="font-size:11.5px;">눈치 보기</span>
+              </div>
+              <div class="neu" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">53.2점</div>
+              <div class="wtrack" style="margin-bottom:6px;"><div class="wfill" style="width:53%;background:var(--warn);"></div></div>
+              <div style="font-size:11.5px;color:var(--text-2);">AI 전문가 9명 단기 예측</div>
+              <div class="muted" style="font-size:10.8px;margin-top:3px;opacity:0.8;">참고: 9인 에이스 53.2% · 함정경고 25.9%</div>
+            </div>
+            
+            <div class="subcard" style="padding:12px 13px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                <span style="font-weight:700;font-size:13px;color:var(--text);">이번 달 (1~2달)</span>
+                <span class="neu" style="font-size:11.5px;">눈치 보기</span>
+              </div>
+              <div class="neu" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">53.2점</div>
+              <div class="wtrack" style="margin-bottom:6px;"><div class="wfill" style="width:53%;background:var(--warn);"></div></div>
+              <div style="font-size:11.5px;color:var(--text-2);">글로벌 원자재·금리·투자심리</div>
+              <div class="muted" style="font-size:10.8px;margin-top:3px;opacity:0.8;">참고: 56선물 53.2% · 공포탐욕 61.0점</div>
+            </div>
+            
+            <div class="subcard" style="padding:12px 13px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                <span style="font-weight:700;font-size:13px;color:var(--text);">올해 (6개월~1년)</span>
+                <span class="up" style="font-size:11.5px;">약간 좋음</span>
+              </div>
+              <div class="up" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">56.3점</div>
+              <div class="wtrack" style="margin-bottom:6px;"><div class="wfill" style="width:56%;background:var(--up);"></div></div>
+              <div style="font-size:11.5px;color:var(--text-2);">66년 과거 통계·장기 추세</div>
+              <div class="muted" style="font-size:10.8px;margin-top:3px;opacity:0.8;">참고: 66년 AI 57.3% · 코폭 <span class='up'>+30.7</span></div>
+            </div>
+            </div>
+
+            <div class="grid2" style="margin-bottom:0;gap:14px;">
+              <div class="subcard">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+                  <b style="font-size:13.5px;color:var(--text);">2. 🚨 폭락 위험 5가지 안전 점검</b>
+                  <span class="tag-neu">1/5 경고</span>
+                </div>
+                <div class="muted" style="font-size:12px;margin-bottom:10px;">5가지 중 <b>2개 이상 경고</b>가 켜지면 신규 매수를 자동으로 멈춥니다.</div>
+                <div style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(239,68,68,0.4);">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--text);"><span class='tag-dn'>🔴 경고</span> &nbsp;주가 출렁임 심함</div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px;">나스닥이 평소보다 크게 흔들리는지</div>
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--down);">37.9%</div>
+                <div class="muted" style="font-size:10.5px;">나스닥 연변동성 ≥ 28%</div>
+              </div>
+            </div>
+            
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--text);"><span class='tag-up'>🟢 안전</span> &nbsp;기업 부도 위험</div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px;">부실기업 대출 이자가 급등하는지</div>
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--text-2);">3.48%</div>
+                <div class="muted" style="font-size:10.5px;">하이일드 신용경색 ≥ 5.5%</div>
+              </div>
+            </div>
+            
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--text);"><span class='tag-up'>🟢 안전</span> &nbsp;기관 급매도 신호</div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px;">기관들이 선물 시장에서 급히 던지는지</div>
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--text-2);">+67.8pt</div>
+                <div class="muted" style="font-size:10.5px;">S&P 선물 백워데이션 (< 0)</div>
+              </div>
+            </div>
+            
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--text);"><span class='tag-up'>🟢 안전</span> &nbsp;단기 공포 폭발</div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px;">당장 내일 공포가 장기 공포를 넘었는지</div>
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--text-2);">0.818</div>
+                <div class="muted" style="font-size:10.5px;">VIX 기간구조 역전 (≥ 1.0)</div>
+              </div>
+            </div>
+            
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--text);"><span class='tag-up'>🟢 안전</span> &nbsp;주식·채권·금 동반 폭락</div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px;">현금 확보를 위해 전 자산을 투매하는지</div>
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--text-2);">상관 -0.09</div>
+                <div class="muted" style="font-size:10.5px;">주식·국채·금 하락 동반 붕괴</div>
+              </div>
+            </div>
+            </div>
+              </div>
+
+              <div class="subcard">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+                  <b style="font-size:13.5px;color:var(--text);">3. 💰 왜 대기현금의 12%만 추천할까?</b>
+                  <span class="pill">의견 일치도 63%</span>
+                </div>
+                <div style="font-size:22px;font-weight:800;margin:4px 0 8px 0;" class="neu">대기현금의 12% 천천히 투입</div>
+                <ul style="margin:0 0 12px 0;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.65;">
+                  <li>AI 전문가들 의견이 조금 엇갈리고 있어요 (합의도 <b>63.3%</b>)</li>
+                  <li>원래 추천(19%)에서 가장 큰 주의 요인(<b>안전 점검 경고</b>)을 반영해 <b>12%</b>로 안전하게 낮췄습니다.</li>
+                  <li>예: 100만 원 있으면 12만 원만 매수 (나머지는 안전하게 현금으로 보유)</li>
+                </ul>
+                <details class="mini-help">
+                  <summary>📐 전문가용 원래 계산식 보기 ▾</summary>
+                  <div class="mini-help-body">
+                    • <b>공식:</b> 켈리 19% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 12% (중복 감속 제거)<br>
+                    • <b>출처:</b> M3FT 4중 시간축 · RMATS 5대 서킷브레이커 · TradingAgents 합의도
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+        
 
 <script>
 const DEPLOY_PCT = 0;
@@ -1869,6 +1978,18 @@ function toggleLinksModal(open) {
   const m = document.getElementById('linksModal');
   if (m) m.classList.toggle('open', !!open);
 }
+
+function toggleOrchModal(open) {
+  const m = document.getElementById('orchModal');
+  if (m) m.classList.toggle('open', !!open);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    toggleLinksModal(false);
+    toggleOrchModal(false);
+  }
+});
 
 async function loadLiveBreakingNews() {
   const el = document.getElementById('liveNewsStrip');
