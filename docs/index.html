@@ -8,31 +8,31 @@
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
   :root {
-    --bg: #09090b;
-    --surface: #121215;
-    --surface-2: #18181c;
-    --surface-hover: #1f1f25;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.14);
-    --text: #f4f4f5;
-    --text-2: #a1a1aa;
-    --text-3: #71717a;
-    --accent: #f4f4f5;
-    --up: #4ade80;
-    --down: #f87171;
-    --up-bg: rgba(34, 197, 94, 0.14);
-    --down-bg: rgba(239, 68, 68, 0.14);
-    --up-bd: rgba(34, 197, 94, 0.36);
-    --down-bd: rgba(239, 68, 68, 0.36);
-    --warn: #f59e0b;
+    --bg: #0f131a;
+    --surface: #151a24;
+    --surface-2: #1b2230;
+    --surface-hover: #222b3c;
+    --border: rgba(148, 163, 184, 0.13);
+    --border-strong: rgba(148, 163, 184, 0.24);
+    --text: #e6e9f0;
+    --text-2: #94a3b8;
+    --text-3: #64748b;
+    --accent: #e6e9f0;
+    --up: #26a69a;
+    --down: #ef5350;
+    --up-bg: rgba(38, 166, 154, 0.14);
+    --down-bg: rgba(239, 83, 80, 0.14);
+    --up-bd: rgba(38, 166, 154, 0.36);
+    --down-bd: rgba(239, 83, 80, 0.36);
+    --warn: #e5a93c;
   }
   body.kr-colors {
-    --up: #fb7185;
-    --down: #60a5fa;
-    --up-bg: rgba(244, 63, 94, 0.15);
-    --down-bg: rgba(59, 130, 246, 0.16);
-    --up-bd: rgba(244, 63, 94, 0.40);
-    --down-bd: rgba(59, 130, 246, 0.40);
+    --up: #f04452;
+    --down: #3182f6;
+    --up-bg: rgba(240, 68, 82, 0.15);
+    --down-bg: rgba(49, 130, 246, 0.16);
+    --up-bd: rgba(240, 68, 82, 0.38);
+    --down-bd: rgba(49, 130, 246, 0.38);
   }
   .up { color: var(--up) !important; font-weight: 700; white-space: nowrap; }
   .dn { color: var(--down) !important; font-weight: 700; white-space: nowrap; }
@@ -313,9 +313,9 @@
   .sec-src { font-size: 11.5px; color: var(--text-3); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
   .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tbl-wrap table { min-width: 520px; }
-  #chartContainer { width: 100%; height: 470px; border-radius: 10px; overflow: hidden; background: #09090b; border: 1px solid var(--border); }
-  .subchart-wrap { margin-top: 8px; border-radius: 10px; overflow: hidden; background: #09090b; border: 1px solid var(--border); position: relative; }
-  .subchart-lbl { position: absolute; top: 6px; left: 10px; z-index: 5; font-size: 11px; color: var(--text-2); pointer-events: none; background: rgba(9,9,11,0.72); padding: 2px 7px; border-radius: 5px; }
+  #chartContainer { width: 100%; height: 470px; border-radius: 10px; overflow: hidden; background: #131722; border: 1px solid var(--border); }
+  .subchart-wrap { margin-top: 8px; border-radius: 10px; overflow: hidden; background: #131722; border: 1px solid var(--border); position: relative; }
+  .subchart-lbl { position: absolute; top: 6px; left: 10px; z-index: 5; font-size: 11px; color: var(--text-2); pointer-events: none; background: rgba(19,23,34,0.78); padding: 2px 7px; border-radius: 5px; }
   #rsiContainer { width: 100%; height: 118px; }
   #macdContainer { width: 100%; height: 126px; }
   .chart-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
@@ -402,7 +402,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.8.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.9</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-23 · AI 기준: 2026-12-24 10:28:15</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -866,17 +866,20 @@
       </div>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 위 버튼이나 바로 아래 와치리스트 종목을 누르면 최근 1년 캔들차트가 열립니다. <span style="color:#facc15;">노란선(20일선)</span> · <span style="color:#38bdf8;">파란선(60일선)</span> · <span style="color:#f43f5e;">빨간선(200일선)</span> 위에 있고, 아래 <b>거래량이 1.2배 이상</b> 터지며 양봉이면 좋은 매수 타이밍입니다.</div></details>
       <div class="chart-toolbar">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div id="chartTitle" style="font-size:15px;font-weight:bold;color:#fff;">📊 QQQ 일봉 캔들차트 + 거래량</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div id="chartTitle" style="font-size:15px;font-weight:bold;color:var(--text);">📊 QQQ 일봉 캔들차트</div>
           <div class="tf-group" id="tfBtns">
             <button class="tf-btn active" data-tf="1d" onclick="setTimeframe('1d', this)">일봉</button>
             <button class="tf-btn" data-tf="1wk" onclick="setTimeframe('1wk', this)">주봉</button>
             <button class="tf-btn" data-tf="1mo" onclick="setTimeframe('1mo', this)">월봉</button>
           </div>
-          <div style="display:inline-flex;gap:5px;">
+          <div style="display:inline-flex;gap:5px;flex-wrap:wrap;">
+            <button class="ind-btn active" id="btnMa" onclick="toggleIndicator('ma')">이평선(MA)</button>
+            <button class="ind-btn active" id="btnT3" onclick="toggleIndicator('t3')">Adaptive T3</button>
             <button class="ind-btn active" id="btnRsi" onclick="toggleIndicator('rsi')">RSI(14)</button>
-            <button class="ind-btn active" id="btnMacd" onclick="toggleIndicator('macd')">MACD(12,26,9)</button>
+            <button class="ind-btn active" id="btnMacd" onclick="toggleIndicator('macd')">MACD(4색)</button>
           </div>
+          <span id="t3LenBadge" class="pill" style="font-size:11px;padding:3px 8px;">RSI Adaptive Len: -</span>
         </div>
         <div id="chartStatus" class="muted">로딩 중...</div>
       </div>
@@ -886,7 +889,7 @@
         <div id="rsiContainer"></div>
       </div>
       <div class="subchart-wrap" id="macdWrap">
-        <div class="subchart-lbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#38bdf8;">MACD</span> / <span style="color:#f59e0b;">Signal</span> / 히스토그램</div>
+        <div class="subchart-lbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
         <div id="macdContainer"></div>
       </div>
       <div class="grid3" style="margin-top:14px;">
@@ -1396,6 +1399,7 @@ function parseYahooToChartData(res, ticker) {
 function calcRSISeries(candles, period = 14) {
   if (!candles || candles.length <= period) return [];
   const out = [];
+  for (let i = 0; i < period; i++) out.push({ time: candles[i].time });
   let avgGain = 0, avgLoss = 0;
   for (let i = 1; i <= period; i++) {
     const diff = candles[i].close - candles[i - 1].close;
@@ -1444,22 +1448,98 @@ function calcMACDSeries(candles, fast = 12, slow = 26, sig = 9) {
     }
   }
   const sigRaw = calcEMA(macdRaw, sig);
-  const macd = [], signal = [], hist = [];
+  const macdMap = new Map(), sigMap = new Map(), histMap = new Map();
   const isKr = document.body.classList.contains('kr-colors');
-  const upC = isKr ? 'rgba(251,113,133,0.75)' : 'rgba(34,197,94,0.75)';
-  const dnC = isKr ? 'rgba(96,165,250,0.75)' : 'rgba(239,68,68,0.75)';
+  // TradingView 4-Color Momentum Histogram (accelerate vs decelerate!)
+  const upStrong = isKr ? '#f04452' : '#26a69a';
+  const upWeak   = isKr ? '#fda4af' : '#b2dfdb';
+  const dnStrong = isKr ? '#3182f6' : '#ff5252';
+  const dnWeak   = isKr ? '#93c5fd' : '#ffcdd2';
+  let prevH = null;
   for (let j = 0; j < macdRaw.length; j++) {
     const t = candles[macdIdx[j]].time;
     const mVal = Math.round(macdRaw[j] * 1000) / 1000;
-    macd.push({ time: t, value: mVal });
+    macdMap.set(t, mVal);
     if (sigRaw[j] != null) {
       const sVal = Math.round(sigRaw[j] * 1000) / 1000;
       const hVal = Math.round((mVal - sVal) * 1000) / 1000;
-      signal.push({ time: t, value: sVal });
-      hist.push({ time: t, value: hVal, color: hVal >= 0 ? upC : dnC });
+      let hClr = hVal >= 0 ? upStrong : dnStrong;
+      if (prevH !== null) {
+        if (hVal >= 0) hClr = hVal >= prevH ? upStrong : upWeak;
+        else hClr = hVal <= prevH ? dnStrong : dnWeak;
+      }
+      prevH = hVal;
+      sigMap.set(t, sVal);
+      histMap.set(t, { value: hVal, color: hClr });
     }
   }
+  // Pad leading whitespace timestamps so candle/RSI/MACD align pixel-for-pixel!
+  const macd = [], signal = [], hist = [];
+  for (const c of candles) {
+    const t = c.time;
+    macd.push(macdMap.has(t) ? { time: t, value: macdMap.get(t) } : { time: t });
+    signal.push(sigMap.has(t) ? { time: t, value: sigMap.get(t) } : { time: t });
+    hist.push(histMap.has(t) ? { time: t, ...histMap.get(t) } : { time: t });
+  }
   return { macd, signal, hist };
+}
+
+// RSI-Adaptive T3 [ChartPrime] (14, 5, 50, 0.7, 100)
+function calcRSIAdaptiveT3(candles, rsiLen = 14, minLen = 5, maxLen = 50, v = 0.7, bandLen = 100) {
+  if (!candles || candles.length < 30) return { main: [], sig: [], upper: [], lower: [], lastLen: null };
+  const rsiArr = calcRSISeries(candles, rsiLen);
+  const c1 = -(v ** 3);
+  const c2 = 3 * (v ** 2) + 3 * (v ** 3);
+  const c3 = -6 * (v ** 2) - 3 * v - 3 * (v ** 3);
+  const c4 = 1 + 3 * v + (v ** 3) + 3 * (v ** 2);
+
+  let e1 = candles[0].close, e2 = e1, e3 = e1, e4 = e1, e5 = e1, e6 = e1;
+  let s1 = e1, s2 = e1, s3 = e1, s4 = e1, s5 = e1, s6 = e1;
+  let atr = candles[0].high - candles[0].low;
+  let prevT3 = e1;
+  let lastLen = Math.round((minLen + maxLen) / 2);
+
+  const main = [], sig = [], upper = [], lower = [];
+  for (let i = 0; i < candles.length; i++) {
+    const c = candles[i];
+    const rsiVal = (rsiArr[i] && rsiArr[i].value != null) ? rsiArr[i].value : 50.0;
+    const adaptLen = Math.max(minLen, Math.min(maxLen, Math.round(minLen + (maxLen - minLen) * (1 - rsiVal / 100))));
+    lastLen = adaptLen;
+
+    const a = 2 / (adaptLen + 1);
+    e1 = a * c.close + (1 - a) * e1;
+    e2 = a * e1 + (1 - a) * e2;
+    e3 = a * e2 + (1 - a) * e3;
+    e4 = a * e3 + (1 - a) * e4;
+    e5 = a * e4 + (1 - a) * e5;
+    e6 = a * e5 + (1 - a) * e6;
+    const t3 = c1 * e6 + c2 * e5 + c3 * e4 + c4 * e3;
+
+    const aSig = 2 / (adaptLen + 5);
+    s1 = aSig * c.close + (1 - aSig) * s1;
+    s2 = aSig * s1 + (1 - aSig) * s2;
+    s3 = aSig * s2 + (1 - aSig) * s3;
+    s4 = aSig * s3 + (1 - aSig) * s4;
+    s5 = aSig * s4 + (1 - aSig) * s5;
+    s6 = aSig * s5 + (1 - aSig) * s6;
+    const t3Sig = c1 * s6 + c2 * s5 + c3 * s4 + c4 * s3;
+
+    const tr = i === 0 ? (c.high - c.low) : Math.max(c.high - c.low, Math.abs(c.high - candles[i - 1].close), Math.abs(c.low - candles[i - 1].close));
+    const atrAlpha = 2 / (Math.min(bandLen, i + 1) + 1);
+    atr = atrAlpha * tr + (1 - atrAlpha) * atr;
+
+    const rising = t3 >= prevT3;
+    const lineClr = rising ? '#29b6f6' : '#fb8c00';
+    prevT3 = t3;
+
+    if (i >= rsiLen) {
+      main.push({ time: c.time, value: Math.round(t3 * 100) / 100, color: lineClr });
+      sig.push({ time: c.time, value: Math.round(t3Sig * 100) / 100, color: rising ? 'rgba(41,182,246,0.55)' : 'rgba(251,140,0,0.55)' });
+      upper.push({ time: c.time, value: Math.round((t3 + atr * 2.0) * 100) / 100 });
+      lower.push({ time: c.time, value: Math.round((t3 - atr * 2.0) * 100) / 100 });
+    }
+  }
+  return { main, sig, upper, lower, lastLen };
 }
 
 function aggregateCandles(dailyCandles, dailyVols, tf) {
@@ -1564,13 +1644,17 @@ function analyzeYahooForWatchlist(res, ticker) {
   };
 }
 
-// --- 1. INTERACTIVE TRADINGVIEW PRO CHART (NON-OVERLAPPING VOL + D/W/M + RSI + MACD) ---
+// --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
 let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60Series = null, ma200Series = null;
+let t3MainSeries = null, t3SigSeries = null, t3UpperSeries = null, t3LowerSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
 let currentChartTicker = 'QQQ';
 let currentTimeframe = '1d';
-let showRsiPane = true, showMacdPane = true;
+let showMaLines = localStorage.getItem('qcc_ind_ma') !== '0';
+let showT3Lines = localStorage.getItem('qcc_ind_t3') !== '0';
+let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
+let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
 let isSyncingCharts = false;
 
 function initChart() {
@@ -1580,11 +1664,11 @@ function initChart() {
     return;
   }
   const baseOpts = {
-    layout: { background: { color: '#09090b' }, textColor: '#a1a1aa' },
-    grid: { vertLines: { color: 'rgba(255,255,255,0.04)' }, horzLines: { color: 'rgba(255,255,255,0.04)' } },
+    layout: { background: { color: '#131722' }, textColor: '#94a3b8' },
+    grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.06)' } },
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)', scaleMargins: { top: 0.06, bottom: 0.28 } },
-    timeScale: { borderColor: 'rgba(255,255,255,0.08)' },
+    rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.06, bottom: 0.28 } },
+    timeScale: { borderColor: 'rgba(148,163,184,0.14)' },
   };
   chart = LightweightCharts.createChart(container, {
     ...baseOpts,
@@ -1593,50 +1677,65 @@ function initChart() {
   });
   const isKrInit = document.body.classList.contains('kr-colors');
   candleSeries = chart.addCandlestickSeries({
-    upColor: isKrInit ? '#fb7185' : '#22c55e',
-    downColor: isKrInit ? '#60a5fa' : '#ef4444',
+    upColor: isKrInit ? '#f04452' : '#26a69a',
+    downColor: isKrInit ? '#3182f6' : '#ef5350',
     borderVisible: false,
-    wickUpColor: isKrInit ? '#fb7185' : '#22c55e',
-    wickDownColor: isKrInit ? '#60a5fa' : '#ef4444',
+    wickUpColor: isKrInit ? '#f04452' : '#26a69a',
+    wickDownColor: isKrInit ? '#3182f6' : '#ef5350',
   });
   volSeries = chart.addHistogramSeries({
     priceFormat: { type: 'volume' },
     priceScaleId: '',
   });
   volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.78, bottom: 0.0 } });
-  ma20Series = chart.addLineSeries({ color: '#facc15', lineWidth: 1.5, priceLineVisible: false });
-  ma60Series = chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false });
-  ma200Series = chart.addLineSeries({ color: '#f43f5e', lineWidth: 2, priceLineVisible: false });
+  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, visible: showMaLines });
+  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, visible: showMaLines });
+  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, visible: showMaLines });
+
+  // RSI-Adaptive T3 [ChartPrime] overlay series
+  t3UpperSeries = chart.addLineSeries({ color: 'rgba(38,166,154,0.42)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines });
+  t3LowerSeries = chart.addLineSeries({ color: 'rgba(38,166,154,0.42)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines });
+  t3SigSeries = chart.addLineSeries({ color: 'rgba(41,182,246,0.55)', lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines });
+  t3MainSeries = chart.addLineSeries({ color: '#29b6f6', lineWidth: 2.0, priceLineVisible: false, visible: showT3Lines });
 
   // RSI(14) Synchronized Sub-Chart
   const rsiEl = document.getElementById('rsiContainer');
   if (rsiEl) {
     rsiChart = LightweightCharts.createChart(rsiEl, {
       ...baseOpts,
-      rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)', scaleMargins: { top: 0.12, bottom: 0.12 } },
-      timeScale: { borderColor: 'rgba(255,255,255,0.08)', visible: false },
+      rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      timeScale: { borderColor: 'rgba(148,163,184,0.14)', visible: false },
       width: rsiEl.clientWidth || container.clientWidth,
       height: rsiEl.clientHeight || 118,
     });
-    rsiSeries = rsiChart.addLineSeries({ color: '#a855f7', lineWidth: 1.8, priceLineVisible: false });
-    rsiSeries.createPriceLine({ price: 70, color: 'rgba(239,68,68,0.55)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '70' });
-    rsiSeries.createPriceLine({ price: 30, color: 'rgba(34,197,94,0.55)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '30' });
+    rsiSeries = rsiChart.addLineSeries({ color: '#9c7cf4', lineWidth: 1.7, priceLineVisible: false });
+    rsiSeries.createPriceLine({ price: 70, color: 'rgba(239,83,80,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '70' });
+    rsiSeries.createPriceLine({ price: 30, color: 'rgba(38,166,154,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '30' });
   }
 
-  // MACD(12,26,9) Synchronized Sub-Chart
+  // MACD(12,26,9) Synchronized Sub-Chart (4-Color Momentum Histogram)
   const macdEl = document.getElementById('macdContainer');
   if (macdEl) {
     macdChart = LightweightCharts.createChart(macdEl, {
       ...baseOpts,
-      rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)', scaleMargins: { top: 0.12, bottom: 0.12 } },
-      timeScale: { borderColor: 'rgba(255,255,255,0.08)', visible: true },
+      rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      timeScale: { borderColor: 'rgba(148,163,184,0.14)', visible: true },
       width: macdEl.clientWidth || container.clientWidth,
       height: macdEl.clientHeight || 126,
     });
     macdHistSeries = macdChart.addHistogramSeries({ priceLineVisible: false });
-    macdLineSeries = macdChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.6, priceLineVisible: false });
-    macdSigSeries = macdChart.addLineSeries({ color: '#f59e0b', lineWidth: 1.4, priceLineVisible: false });
+    macdLineSeries = macdChart.addLineSeries({ color: '#2962ff', lineWidth: 1.6, priceLineVisible: false });
+    macdSigSeries = macdChart.addLineSeries({ color: '#ff6d00', lineWidth: 1.4, priceLineVisible: false });
   }
+
+  // Apply persisted toggle UI states
+  const syncBtnState = (id, on) => { const b = document.getElementById(id); if (b) b.classList.toggle('active', on); };
+  syncBtnState('btnMa', showMaLines);
+  syncBtnState('btnT3', showT3Lines);
+  syncBtnState('btnRsi', showRsiPane);
+  syncBtnState('btnMacd', showMacdPane);
+  const rw = document.getElementById('rsiWrap'); if (rw) rw.style.display = showRsiPane ? 'block' : 'none';
+  const mw = document.getElementById('macdWrap'); if (mw) mw.style.display = showMacdPane ? 'block' : 'none';
 
   // Sync zoom & pan from main chart -> RSI & MACD
   chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
@@ -1671,14 +1770,27 @@ function setTimeframe(tf, btnEl) {
 }
 
 function toggleIndicator(which) {
-  if (which === 'rsi') {
+  if (which === 'ma') {
+    showMaLines = !showMaLines;
+    try { localStorage.setItem('qcc_ind_ma', showMaLines ? '1' : '0'); } catch (e) {}
+    [ma20Series, ma60Series, ma200Series].forEach(s => { if (s) s.applyOptions({ visible: showMaLines }); });
+    const b = document.getElementById('btnMa'); if (b) b.classList.toggle('active', showMaLines);
+  } else if (which === 't3') {
+    showT3Lines = !showT3Lines;
+    try { localStorage.setItem('qcc_ind_t3', showT3Lines ? '1' : '0'); } catch (e) {}
+    [t3MainSeries, t3SigSeries, t3UpperSeries, t3LowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showT3Lines }); });
+    const b = document.getElementById('btnT3'); if (b) b.classList.toggle('active', showT3Lines);
+    const lb = document.getElementById('t3LenBadge'); if (lb) lb.style.display = showT3Lines ? 'inline-block' : 'none';
+  } else if (which === 'rsi') {
     showRsiPane = !showRsiPane;
+    try { localStorage.setItem('qcc_ind_rsi', showRsiPane ? '1' : '0'); } catch (e) {}
     const w = document.getElementById('rsiWrap');
     const b = document.getElementById('btnRsi');
     if (w) w.style.display = showRsiPane ? 'block' : 'none';
     if (b) b.classList.toggle('active', showRsiPane);
   } else if (which === 'macd') {
     showMacdPane = !showMacdPane;
+    try { localStorage.setItem('qcc_ind_macd', showMacdPane ? '1' : '0'); } catch (e) {}
     const w = document.getElementById('macdWrap');
     const b = document.getElementById('btnMacd');
     if (w) w.style.display = showMacdPane ? 'block' : 'none';
@@ -1718,7 +1830,6 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     }
     if (d.error) throw new Error(d.error);
 
-    // If fallback returned daily data while weekly/monthly selected, aggregate client-side
     let candles = d.candles, volumes = d.volumes;
     if (currentTimeframe !== '1d' && candles.length > 60) {
       const d0 = new Date(candles[0].time), d1 = new Date(candles[1].time);
@@ -1734,12 +1845,21 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     const ma200 = calcMA(candles, 200);
     const rsiData = calcRSISeries(candles, 14);
     const macdData = calcMACDSeries(candles, 12, 26, 9);
+    const t3Data = calcRSIAdaptiveT3(candles, 14, 5, 50, 0.7, 100);
 
     candleSeries.setData(candles);
     volSeries.setData(volumes);
     ma20Series.setData(ma20);
     ma60Series.setData(ma60);
     ma200Series.setData(ma200);
+    if (t3MainSeries) {
+      t3MainSeries.setData(t3Data.main);
+      t3SigSeries.setData(t3Data.sig);
+      t3UpperSeries.setData(t3Data.upper);
+      t3LowerSeries.setData(t3Data.lower);
+    }
+    const lb = document.getElementById('t3LenBadge');
+    if (lb) lb.innerHTML = `RSI Adaptive Len: <b>${t3Data.lastLen != null ? t3Data.lastLen : '-'}</b>`;
     if (rsiSeries) rsiSeries.setData(rsiData);
     if (macdLineSeries && macdSigSeries && macdHistSeries) {
       macdLineSeries.setData(macdData.macd);
@@ -1747,14 +1867,17 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
       macdHistSeries.setData(macdData.hist);
     }
     chart.timeScale().fitContent();
-    if (rsiChart) rsiChart.timeScale().fitContent();
-    if (macdChart) macdChart.timeScale().fitContent();
+    const vr = chart.timeScale().getVisibleLogicalRange();
+    if (vr) {
+      if (rsiChart) rsiChart.timeScale().setVisibleLogicalRange(vr);
+      if (macdChart) macdChart.timeScale().setVisibleLogicalRange(vr);
+    }
     document.getElementById('chartStatus').textContent = `✅ ${d.ticker} ${tfMeta.label} (${candles.length}봉 표시 중)`;
     if (!btnEl && !keepScroll) document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (err) {
     document.getElementById('chartStatus').innerHTML = IS_LOCAL_SERVER || IS_VERCEL || LIVE_RELAY_BASE
-      ? '<span style="color:#f87171;">⚠️ 해당 티커의 차트 데이터를 찾지 못했습니다. 티커 철자를 확인해 주세요.</span>'
-      : '<span style="color:#facc15;">ℹ️ 정적 공유 모드에서는 기본 26종목 차트가 지원됩니다.</span>';
+      ? '<span style="color:#ef5350;">⚠️ 해당 티커의 차트 데이터를 찾지 못했습니다. 티커 철자를 확인해 주세요.</span>'
+      : '<span style="color:#e5a93c;">ℹ️ 정적 공유 모드에서는 기본 26종목 차트가 지원됩니다.</span>';
   }
 }
 
@@ -2344,8 +2467,8 @@ function applyColorScheme(mode) {
       : '🎨 <span class="up">초록↑</span>/<span class="dn">빨강↓</span>';
   }
   if (candleSeries) {
-    const u = isKr ? '#fb7185' : '#22c55e';
-    const d = isKr ? '#60a5fa' : '#ef4444';
+    const u = isKr ? '#f04452' : '#26a69a';
+    const d = isKr ? '#3182f6' : '#ef5350';
     candleSeries.applyOptions({ upColor: u, downColor: d, wickUpColor: u, wickDownColor: d });
   }
 }
