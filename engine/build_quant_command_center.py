@@ -78,6 +78,53 @@ def build_command_center() -> Path:
     eng10_deb = json.loads(deb_path.read_text(encoding="utf-8")) if deb_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
 
+    # v2.4 Semantic Up/Down Color Helpers (supports both US Green/Red & KR Red/Blue toggle!)
+    def _cls_sign(val) -> str:
+        try:
+            v = float(val)
+            return "up" if v > 0 else ("dn" if v < 0 else "neu")
+        except Exception:
+            return "neu"
+
+    def _cls_prob(pct) -> str:
+        try:
+            v = float(pct)
+            return "up" if v >= 53.0 else ("dn" if v <= 47.0 else "neu")
+        except Exception:
+            return "neu"
+
+    def _fmt_signed(val, suffix="%", decimals=2, arrow=True) -> str:
+        try:
+            v = float(val)
+            cls = "up" if v > 0 else ("dn" if v < 0 else "neu")
+            arr = ("▲ " if v > 0 else ("▼ " if v < 0 else "")) if arrow else ""
+            return f"<span class='{cls}'>{arr}{v:+.{decimals}f}{suffix}</span>"
+        except Exception:
+            return str(val)
+
+    _RE_SIGNED = re.compile(r'(?<![A-Za-z0-9/])([+-]\d+(?:,\d+)*(?:\.\d+)?(?:\s*(?:%|pt|p|σ|배|주|만\s*원))?)')
+    _RE_UP_KW = re.compile(r'(상승\s*우세|매수\s*타이밍|매수\s*유리|강세|상승|반등|급등|호재|회복|돌파|우호적|확장)')
+    _RE_DN_KW = re.compile(r'(하락\s*우세|약세|하락|급락|투매|악재|조정|붕괴|이탈|경계|둔화|압박|위축|침체|손실)')
+
+    def _colorize_kr(text: str) -> str:
+        if not text:
+            return ""
+        # Split on HTML tags so we never corrupt attributes or tag names
+        parts = re.split(r'(<[^>]+>)', str(text))
+        out = []
+        for p in parts:
+            if not p or p.startswith("<"):
+                out.append(p)
+                continue
+            p = _RE_SIGNED.sub(
+                lambda m: f"<span class='{'up' if m.group(1).startswith('+') else 'dn'}'>{m.group(1)}</span>",
+                p,
+            )
+            p = _RE_UP_KW.sub(r"<span class='up'>\1</span>", p)
+            p = _RE_DN_KW.sub(r"<span class='dn'>\1</span>", p)
+            out.append(p)
+        return "".join(out)
+
     def _svg_sparkline(vals, color="#a1a1aa"):
         if not vals or len(vals) < 3:
             return ""
@@ -103,10 +150,9 @@ def build_command_center() -> Path:
         now_v = v.get("now")
         c5 = v.get("chg_5d_pct")
         if now_v is None or c5 is None:
-            tape_items.append(f"<span class='tape-item'><b>{k}</b> <span style='color:#f87171;'>❌ 수집실패</span></span>")
+            tape_items.append(f"<span class='tape-item'><b>{k}</b> <span class='dn'>❌ 수집실패</span></span>")
         else:
-            clr = "#4ade80" if c5 >= 0 else "#f87171"
-            tape_items.append(f"<span class='tape-item'><b>{k}</b> {now_v} <span style='color:{clr};'>({c5:+.2f})</span></span>")
+            tape_items.append(f"<span class='tape-item'><b>{k}</b> {now_v} ({_fmt_signed(c5, suffix='', decimals=2)})</span>")
     tape_html = "".join(tape_items)
 
     # Data Health Banner (100% honest, never hides failures — compact 1-line collapsible by default!)
@@ -169,8 +215,6 @@ def build_command_center() -> Path:
                 if not tinfo:
                     continue
                 d, w = tinfo["daily"], tinfo["weekly"]
-                d_clr = "#4ade80" if d["ret_pct"] >= 0 else "#f87171"
-                w_clr = "#4ade80" if w["ret_pct"] >= 0 else "#f87171"
                 ohlcv_cards.append(f"""
                 <div class="subcard clickable" onclick="loadChart('{tk}')" style="border-top:3px solid {tinfo['verdict_color']};">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -178,10 +222,10 @@ def build_command_center() -> Path:
                     <b style="font-size:15px;">${tinfo['close']}</b>
                   </div>
                   <div class="badge-sm" style="background:{tinfo['verdict_color']};">{tinfo['verdict']}</div>
-                  <div class="kv"><b>일봉:</b> <span style="color:{d_clr};font-weight:bold;">{d['ret_pct']:+.2f}%</span> · 거래량 <b>{d['vol_ratio_20d']}배</b> · RSI <b>{d['rsi14']}</b></div>
-                  <div class="muted" style="margin-bottom:6px;">{d['pattern']}</div>
-                  <div class="kv"><b>주봉:</b> <span style="color:{w_clr};font-weight:bold;">{w['ret_pct']:+.2f}%</span> · 거래량 <b>{w['vol_ratio_10w']}배</b> · RSI <b>{w['rsi14']}</b></div>
-                  <div class="muted">20일선 {d['vs_ma20_pct']:+.1f}% · 200일선 {d['vs_ma200_pct']:+.1f}% (클릭 시 위 차트 열기)</div>
+                  <div class="kv"><b>일봉:</b> {_fmt_signed(d['ret_pct'], '%', 2)} · 거래량 <b>{d['vol_ratio_20d']}배</b> · RSI <b>{d['rsi14']}</b></div>
+                  <div class="muted" style="margin-bottom:6px;">{_colorize_kr(d['pattern'])}</div>
+                  <div class="kv"><b>주봉:</b> {_fmt_signed(w['ret_pct'], '%', 2)} · 거래량 <b>{w['vol_ratio_10w']}배</b> · RSI <b>{w['rsi14']}</b></div>
+                  <div class="muted">20일선 {_fmt_signed(d['vs_ma20_pct'], '%', 1, False)} · 200일선 {_fmt_signed(d['vs_ma200_pct'], '%', 1, False)} (클릭 시 위 차트 열기)</div>
                 </div>
                 """)
         except Exception:
@@ -192,11 +236,12 @@ def build_command_center() -> Path:
     for tgt, tag in [("SPY", "시장 기준"), ("QQQ", "QLD 기준"), ("SOXX", "SOXL 기준")]:
         if tgt in eng1["predictions"]:
             p5, p20, p200 = eng1["predictions"][tgt]["5D"], eng1["predictions"][tgt]["20D"], eng1["predictions"][tgt]["200D"]
+            u5, u20, u200 = _dir_prob(p5["pred_pos_0_100"]), _dir_prob(p20["pred_pos_0_100"]), _dir_prob(p200["pred_pos_0_100"])
             ml_rows.append(
                 f"<tr><td><b>{tgt}</b> <span class='muted'>({tag})</span></td>"
-                f"<td><b>{p5['pred_pos_0_100']}점</b> <span class='muted'>(상승 {_dir_prob(p5['pred_pos_0_100'])}%)</span></td>"
-                f"<td><b>{p20['pred_pos_0_100']}점</b> <span class='muted'>(상승 {_dir_prob(p20['pred_pos_0_100'])}%)</span></td>"
-                f"<td><b>{p200['pred_pos_0_100']}점</b> <span class='muted'>(상승 {_dir_prob(p200['pred_pos_0_100'])}%)</span></td></tr>"
+                f"<td><b>{p5['pred_pos_0_100']}점</b> <span class='{_cls_prob(u5)}'>(상승 {u5}%)</span></td>"
+                f"<td><b>{p20['pred_pos_0_100']}점</b> <span class='{_cls_prob(u20)}'>(상승 {u20}%)</span></td>"
+                f"<td><b>{p200['pred_pos_0_100']}점</b> <span class='{_cls_prob(u200)}'>(상승 {u200}%)</span></td></tr>"
             )
 
     # AI Self-Scoring 9-Expert League Leaderboard + Fallback
@@ -214,9 +259,10 @@ def build_command_center() -> Path:
             tag_bg = "#0284c7" if "실시간" in ex["tag"] else ("#7c3aed" if ex["tag"] == "신입" else "#334155")
             hit1y = f"{ex['hit_5d_1y_pct']}%" if ex.get("hit_5d_1y_pct") is not None else "신규누적"
             hitreg = f"{ex['hit_regime_pct']}%" if ex.get("hit_regime_pct") is not None else "-"
-            p5_txt = f"{ex['today_p5_up_pct']}%" if ex.get("today_p5_up_pct") is not None else "❌"
+            p5_val = ex.get("today_p5_up_pct")
+            p5_html = f"<span class='{_cls_prob(p5_val)}'>{'▲ ' if p5_val >= 53 else ('▼ ' if p5_val <= 47 else '')}{p5_val}%</span>" if p5_val is not None else "<span class='dn'>❌</span>"
             arr = ex.get("delta_1d_arrow", "-")
-            arr_clr = "#4ade80" if arr == "▲" else ("#f87171" if arr == "▼" else "#38bdf8")
+            arr_cls = "up" if arr == "▲" else ("dn" if arr == "▼" else "neu")
             bar_w = min(100, round(ex["weight_pct"] * 3.8, 1))
             prune_flag = (
                 ex.get("scored_days", 0) >= 50
@@ -225,24 +271,24 @@ def build_command_center() -> Path:
                     or (ex.get("brier_skill_5d") is not None and ex["brier_skill_5d"] < -15.0)
                 )
             )
-            prune_badge = " <span style='background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>✂️ 가지치기 후보</span>" if prune_flag else ""
+            prune_badge = " <span class='tag-dn' style='font-size:10px;margin-left:3px;'>✂️ 가지치기 후보</span>" if prune_flag else ""
             l_rows.append(
                 f"<tr>"
                 f"<td><b>#{ex['rank']}</b></td>"
                 f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>{prune_badge}"
                 f"<div class='muted' style='font-size:11px;'>{ex['desc']}</div></td>"
                 f"<td><b>{hit1y}</b> <span class='muted'>({l_reg} {hitreg})</span></td>"
-                f"<td><b>{p5_txt}</b></td>"
-                f"<td style='color:{arr_clr};font-weight:bold;'>{arr}</td>"
+                f"<td>{p5_html}</td>"
+                f"<td class='{arr_cls}'>{arr}</td>"
                 f"<td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:{bar_w}%;'></div></div>"
                 f"<div style='font-size:11px;font-weight:bold;margin-top:2px;'>{ex['weight_pct']}%</div></td>"
                 f"</tr>"
             )
         league_table_html = f"""
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;">
-          <span class="pill">🏆 현재 1등 에이스: <b style="color:#4ade80;">{l_ace['name_kr']}</b> (1년 적중 {l_ace['hit_5d_1y_pct']}%)</span>
+          <span class="pill">🏆 현재 1등 에이스: <span class="up">{l_ace['name_kr']}</span> (1년 적중 {l_ace['hit_5d_1y_pct']}%)</span>
           <span class="pill">🌦️ 오늘 장세: <b>{l_reg}</b></span>
-          <span class="pill">📝 어제({l_yest['date']}) 즉시 채점: <b>{l_yest['hits']}/{l_yest['total']}명 적중</b> (QQQ {l_yest['qqq_ret_pct']:+.2f}%)</span>
+          <span class="pill">📝 어제({l_yest['date']}) 즉시 채점: <b>{l_yest['hits']}/{l_yest['total']}명 적중</b> (QQQ {_fmt_signed(l_yest['qqq_ret_pct'], '%', 2)})</span>
           <span class="pill">📚 1년 워밍업: <b>{eng5_league.get('warmup_days_scored', 250)}거래일</b> + 만기로그 {total_logged}건</span>
         </div>
         <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
@@ -256,11 +302,11 @@ def build_command_center() -> Path:
         ace_box_html = f"""
         <div class="subcard" style="margin-bottom:10px;border-left:4px solid {l_verd['color']};">
           <div style="font-size:12px;color:#94a3b8;">🏆 실력 1등 에이스 필두 한줄 판정 (상위 에이스 가중 · 현재 장세: <b>{l_reg}</b>)</div>
-          <div style="font-size:15px;font-weight:bold;color:#fff;margin:4px 0;">{l_verd['one_line']}</div>
+          <div style="font-size:15px;font-weight:bold;color:#fff;margin:4px 0;">{_colorize_kr(l_verd['one_line'])}</div>
           <div style="font-size:12.5px;color:#cbd5e1;">
-            내일(1일) 상승 <b>{l_verd['ace_1d_up_prob_pct']}%</b> · 5일 상승 <b style="color:#4ade80;">{l_verd['ace_5d_up_prob_pct']}%</b> ·
+            내일(1일) 상승 <span class="{_cls_prob(l_verd['ace_1d_up_prob_pct'])}">{l_verd['ace_1d_up_prob_pct']}%</span> · 5일 상승 <span class="{_cls_prob(l_verd['ace_5d_up_prob_pct'])}">{l_verd['ace_5d_up_prob_pct']}%</span> ·
             🎲 <b>도박사 켈리 공식 추천 대기현금 투입: {l_verd['tactical_cash_deploy_pct']}%</b>
-            <span class="muted">(우위 엣지 {l_verd['kelly_full_edge_pct']}%)</span>
+            <span class="muted">(우위 엣지 {_fmt_signed(l_verd['kelly_full_edge_pct'], '%', 1, False)})</span>
           </div>
         </div>
         """
@@ -295,22 +341,22 @@ def build_command_center() -> Path:
     if poly_status == "OK" and eng4_poly.get("top_markets"):
         poly_prob = eng4_poly.get("gambler_up_prob_pct", 50.0)
         poly_rscore = eng4_poly.get("risk_on_score_0_100", 50.0)
-        poly_clr = "#4ade80" if poly_prob >= 54.0 else ("#f87171" if poly_prob <= 46.0 else "#facc15")
+        poly_cls = "up" if poly_prob >= 54.0 else ("dn" if poly_prob <= 46.0 else "neu")
         poly_cards = []
         for pm in eng4_poly["top_markets"]:
-            t_clr = "#4ade80" if pm["sentiment_tilt"] > 0.05 else ("#f87171" if pm["sentiment_tilt"] < -0.05 else "#cbd5e1")
-            impact_badge = "🟢 주식 호재 쪽" if pm["sentiment_tilt"] > 0.05 else ("🔴 주식 경계 쪽" if pm["sentiment_tilt"] < -0.05 else "🟡 중립 참고")
+            t_cls = "up" if pm["sentiment_tilt"] > 0.05 else ("dn" if pm["sentiment_tilt"] < -0.05 else "neu")
+            impact_badge = "<span class='tag-up'>▲ 주식 호재</span>" if pm["sentiment_tilt"] > 0.05 else ("<span class='tag-dn'>▼ 주식 경계</span>" if pm["sentiment_tilt"] < -0.05 else "<span class='tag-neu'>● 중립 참고</span>")
             vol_k = f"${pm['volume_24h_usd']/1000:,.0f}K"
             guide_txt = poly_cat_guide.get(pm["category"], "글로벌 참가자들이 실제 현금을 걸고 예측한 실시간 확률입니다. 24h 거래대금이 클수록 신뢰도가 높습니다.")
             poly_cards.append(f"""
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
-                <span class="pill" style="font-size:11px;">{pm['category']} · {impact_badge}</span>
+                <span class="pill" style="font-size:11px;">{pm['category']} {impact_badge}</span>
                 <span class="muted">24h 베팅액 {vol_k}</span>
               </div>
               <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">{pm['title']}</div>
-              <div style="font-size:14.5px;font-weight:bold;color:{t_clr};margin-bottom:4px;">▶ 유력: {pm['lead_outcome']} ({pm['lead_prob_pct']}%)</div>
-              <div class="muted" style="font-size:12px;margin-bottom:6px;">{pm['interp_kr']}</div>
+              <div class="{t_cls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: {pm['lead_outcome']} ({pm['lead_prob_pct']}%)</div>
+              <div class="muted" style="font-size:12px;margin-bottom:6px;">{_colorize_kr(pm['interp_kr'])}</div>
               <details class="mini-help">
                 <summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary>
                 <div class="mini-help-body">{guide_txt}</div>
@@ -322,11 +368,11 @@ def build_command_center() -> Path:
           <div class="card-hdr">
             <h2>🎲 ④ 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span class="pill">도박사 상승 우세 확률: <b id="polyProbVal" style="color:{poly_clr};">{poly_prob}%</b></span>
-              <span class="pill">위험선호 지수: <b id="polyRiskVal">{poly_rscore} / 100</b></span>
+              <span class="pill">도박사 상승 우세 확률: <b id="polyProbVal" class="{poly_cls}">{poly_prob}%</b></span>
+              <span class="pill">위험선호 지수: <b id="polyRiskVal" class="{_cls_prob(poly_rscore)}">{poly_rscore} / 100</b></span>
             </div>
           </div>
-          <div class="explain">👉 <b>이 카드 읽는 법:</b> 말로만 예측하는 애널리스트가 아니라, <b>실제 현금을 걸고 베팅하는 글로벌 예측 시장(Polymarket)</b>의 연준 금리·지정학·신용·크립토 실시간 확률입니다. <b id="polySummaryTxt">{eng4_poly.get('summary_kr','')}</b></div>
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> 말로만 예측하는 애널리스트가 아니라, <b>실제 현금을 걸고 베팅하는 글로벌 예측 시장(Polymarket)</b>의 연준 금리·지정학·신용·크립토 실시간 확률입니다. <b id="polySummaryTxt">{_colorize_kr(eng4_poly.get('summary_kr',''))}</b></div>
           <div class="grid3" id="polyCardsGrid">{''.join(poly_cards)}</div>
           <div class="sec-src" id="polySrcLine">📡 출처: {poly_src} &nbsp;|&nbsp; 🕒 수집시각: {poly_ts}</div>
         </div>
@@ -413,12 +459,12 @@ def build_command_center() -> Path:
             </div>
             """)
         else:
+            c5 = v["chg_5d_pct"]
             c20 = v["chg_20d_pct"]
-            clr = "#4ade80" if c20 >= 0 else "#f87171"
             src_cls = "src-tag warn" if st_code == "FALLBACK" else "src-tag"
             st_badge = _macro_status_badge(k, float(v["now"]), float(c20))
             guide_html = pulse_guide.get(k, "")
-            spark_svg = _svg_sparkline(spark_map.get(k), "#22c55e" if c20 >= 0 else "#ef4444")
+            spark_svg = _svg_sparkline(spark_map.get(k), "var(--up)" if c20 >= 0 else "var(--down)")
             pulse_cards.append(f"""
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
@@ -426,7 +472,7 @@ def build_command_center() -> Path:
                 <span style="font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.2);">{st_badge}</span>
               </div>
               <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">{v['now']}</div>
-              <div style="font-size:12px;color:{clr};">5일 {v['chg_5d_pct']:+.2f} / 20일 {c20:+.2f}</div>
+              <div style="font-size:12px;">5일 {_fmt_signed(c5, '', 2)} <span class="muted">/</span> 20일 {_fmt_signed(c20, '', 2)}</div>
               {spark_svg}
               <div class="muted" style="font-size:11.5px;margin-top:2px;">{pulse_help.get(k, '')}</div>
               <details class="mini-help">
@@ -441,18 +487,25 @@ def build_command_center() -> Path:
     twin_rows = []
     for i, tw in enumerate(eng2.get("top_historical_twins", [])[:5], 1):
         r1y = tw.get("after_1y_ret_pct")
-        r1y_s = f"{r1y:+.1f}%" if r1y is not None else "-"
-        r1y_clr = "#4ade80" if (r1y is not None and r1y >= 0) else "#f87171"
+        r1y_html = _fmt_signed(r1y, "%", 1) if r1y is not None else "<span class='muted'>-</span>"
         twin_rows.append(
             f"<tr><td>#{i}</td><td><b>{tw['date']}</b></td><td>{tw['similarity_score']}점</td>"
-            f"<td>{tw['after_3m_ret_pct']:+.1f}%</td>"
-            f"<td>{tw['after_6m_ret_pct']:+.1f}% <span class='muted'>(최저 {tw['after_6m_worst_dd_pct']:.1f}%)</span></td>"
-            f"<td style='color:{r1y_clr};font-weight:bold;'>{r1y_s}</td></tr>"
+            f"<td>{_fmt_signed(tw['after_3m_ret_pct'], '%', 1)}</td>"
+            f"<td>{_fmt_signed(tw['after_6m_ret_pct'], '%', 1)} <span class='muted'>(최저 <span class='dn'>{tw['after_6m_worst_dd_pct']:.1f}%</span>)</span></td>"
+            f"<td>{r1y_html}</td></tr>"
         )
 
     # 40-Year Top 6 Strategies
+    def _strat_pill(sig: str) -> str:
+        s = str(sig)
+        if any(w in s for w in ("매수", "레버리지", "풀가동", "진입", "상승", "공격", "TQQQ", "QLD", "SOXL", "100%")):
+            return f"<span class='tag-up'>▲ {s}</span>"
+        if any(w in s for w in ("현금", "방어", "중단", "청산", "하락", "대기", "0%")):
+            return f"<span class='tag-dn'>▼ {s}</span>"
+        return f"<span class='tag-neu'>● {s}</span>"
+
     strat_rows = "".join(
-        f"<tr><td>#{s['rank']}</td><td><b>{s['name']}</b></td><td>{s['eff_score']}</td><td><span class='pill'>{s['today_signal']}</span></td></tr>"
+        f"<tr><td>#{s['rank']}</td><td><b>{s['name']}</b></td><td>{s['eff_score']}</td><td>{_strat_pill(s['today_signal'])}</td></tr>"
         for s in eng3
     )
 
@@ -466,10 +519,10 @@ def build_command_center() -> Path:
         # v2.0 DGM 4-Archive Tree + FinCon Reflection Memory
         dgm_list = eng6_evo.get("dgm_archive", [])
         dgm_pills = "".join(
-            f"<span class='pill'>🧬 <b>{a['group']}</b>: {a['hit_5d_1y_pct']}% (GRPO {a['grpo_adv']:+.2f}σ)</span>"
+            f"<span class='pill'>🧬 <b>{a['group']}</b>: {a['hit_5d_1y_pct']}% (GRPO {_fmt_signed(a['grpo_adv'], 'σ', 2, False)})</span>"
             for a in dgm_list
         )
-        ref_lessons = "".join(f"<li style='margin-bottom:4px;'>{ls}</li>" for ls in eng9_ref.get("lessons", []))
+        ref_lessons = "".join(f"<li style='margin-bottom:4px;'>{_colorize_kr(ls)}</li>" for ls in eng9_ref.get("lessons", []))
         ref_box_html = f"""
         <div class="subcard" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
@@ -501,10 +554,10 @@ def build_command_center() -> Path:
               <b style="font-size:13.5px;color:#fff;">⚔️ 공격수 AI vs 감별사 AI (적대적 검증)</b>
               <span class="pill" style="font-size:11px;">GAN 스타일 공방</span>
             </div>
-            <div style="font-size:13.5px;font-weight:bold;color:#fff;margin-bottom:6px;">{adv.get('verdict_kr', '')}</div>
+            <div style="font-size:13.5px;font-weight:bold;color:#fff;margin-bottom:6px;">{_colorize_kr(adv.get('verdict_kr', ''))}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:4px;">
-              <span class="pill">🗡️ 공격수(상승 기회): <b style="color:#4ade80;">{adv.get('bull_hunter_prob_pct', 50)}%</b></span>
-              <span class="pill">🛡️ 감별사(가짜반등 함정): <b style="color:#f87171;">{adv.get('trap_detector_prob_pct', 25)}%</b></span>
+              <span class="pill">🗡️ 공격수(상승 기회): <span class="up">{adv.get('bull_hunter_prob_pct', 50)}%</span></span>
+              <span class="pill">🛡️ 감별사(가짜반등 함정): <span class="dn">{adv.get('trap_detector_prob_pct', 25)}%</span></span>
             </div>
             <div class="src-tag">📡 출처: 적대적 함정 탐지기 (5일 -2% 이상 급락 패턴 학습) · 🕒 {evo_ts}</div>
           </div>
@@ -518,7 +571,7 @@ def build_command_center() -> Path:
     if eng7_tools.get("status") == "OK":
         olc = eng7_tools.get("one_line_commentary", {})
         t_ts = eng7_tools.get("fetched_at", gen_ts)
-        olc_bullets = "".join(f"<li style='margin-bottom:4px;'>{b}</li>" for b in olc.get("bullets", []))
+        olc_bullets = "".join(f"<li style='margin-bottom:5px;'>{_colorize_kr(b)}</li>" for b in olc.get("bullets", []))
         one_line_html = f"""
         <div class="card" style="margin-bottom:16px;">
           <div class="card-hdr">
@@ -526,8 +579,8 @@ def build_command_center() -> Path:
             <span class="pill">기준일 {eng7_tools.get('as_of_date', brief['us_market_close_date'])}</span>
           </div>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div>
-          <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.45;">{olc.get('headline','')}</div>
-          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.6;">{olc_bullets}</ul>
+          <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.45;">{_colorize_kr(olc.get('headline',''))}</div>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.65;">{olc_bullets}</ul>
           <div id="liveNewsStrip" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
             <span class="muted">⚡ 실시간 미장 속보 레이더 확인 중...</span>
           </div>
@@ -630,9 +683,9 @@ def build_command_center() -> Path:
                 <span class="muted" style="font-weight:600;color:var(--text);">코폭 곡선 (Coppock · S&amp;P500 월봉)</span>
                 <span class="pill">{cop.get('badge','-')}</span>
               </div>
-              <div style="font-size:21px;font-weight:800;margin:4px 0 0 0;color:var(--text);">{cop.get('value','-')} <span class="muted" style="font-size:12.5px;">(전월 대비 {cop.get('delta',0):+.2f})</span></div>
+              <div style="font-size:21px;font-weight:800;margin:4px 0 0 0;"><span class="{_cls_sign(cop.get('value', 0))}">{cop.get('value','-')}</span> <span class="muted" style="font-size:12.5px;">(전월 대비 {_fmt_signed(cop.get('delta',0), '', 2)})</span></div>
               {cop_svg}
-              <div class="muted" style="font-size:12.5px;">{cop.get('signal_kr','')}</div>
+              <div class="muted" style="font-size:12.5px;">{_colorize_kr(cop.get('signal_kr',''))}</div>
               <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0 아래에서 상승 반전:</b> 🚨 역사적 장기 대바닥 매수 신호<br>• <b>0 위 상승:</b> 🟢 중장기 상승장 건강<br>• <b>0 위 하락:</b> 🟡 상승 탄력 둔화·숨 고르기</div></details>
             </div>
             <div class="subcard">
@@ -642,7 +695,7 @@ def build_command_center() -> Path:
               </div>
               {fgi_svg}
               <div style="text-align:center;font-size:20px;font-weight:800;color:{fgi_clr};margin-bottom:4px;">{fgi.get('score','-')}점 <span class="muted" style="font-size:12px;">/ 100</span></div>
-              <div class="muted" style="font-size:12.5px;">{fgi.get('signal_kr','')}</div>
+              <div class="muted" style="font-size:12.5px;">{_colorize_kr(fgi.get('signal_kr',''))}</div>
               <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0~25점:</b> 🚨 극단적 공포 (대중 투매 → 분할 매수 찬스)<br>• <b>45~55점:</b> 🟡 중립 눈치보기<br>• <b>75~100점:</b> 🔴 극단적 탐욕 (단기 과열 주의)</div></details>
             </div>
             <div class="subcard">
@@ -650,9 +703,9 @@ def build_command_center() -> Path:
                 <span class="muted" style="font-weight:600;color:var(--text);">S&amp;P500 선물 베이시스 (ES=F − 현물)</span>
                 <span class="pill">{esb.get('badge','-')}</span>
               </div>
-              <div style="font-size:21px;font-weight:800;margin:6px 0 2px 0;color:var(--text);">{esb.get('basis_pt',0):+.2f}pt <span class="muted" style="font-size:12.5px;">({esb.get('basis_pct',0):+.2f}%)</span></div>
+              <div style="font-size:21px;font-weight:800;margin:6px 0 2px 0;">{_fmt_signed(esb.get('basis_pt',0), 'pt', 2)} <span class="muted" style="font-size:12.5px;">({_fmt_signed(esb.get('basis_pct',0), '%', 2, False)})</span></div>
               {basis_bar_html}
-              <div class="muted" style="font-size:12.5px;">{esb.get('signal_kr','')}</div>
+              <div class="muted" style="font-size:12.5px;">{_colorize_kr(esb.get('signal_kr',''))}</div>
               <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>양수(+) 콘탱고:</b> 🟢 정상적인 상승·안정 시장<br>• <b>음수(-) 백워데이션:</b> 🔴 기관들이 급하게 선물 매도(헤지) 중이라는 경계 신호</div></details>
             </div>
             <div class="subcard">
@@ -660,9 +713,9 @@ def build_command_center() -> Path:
                 <span class="muted" style="font-weight:600;color:var(--text);">변동성 기간구조 (VIX ÷ VIX3M)</span>
                 <span class="pill">{vxt.get('badge','-')}</span>
               </div>
-              <div style="font-size:21px;font-weight:800;margin:4px 0 2px 0;color:var(--text);">{vxt.get('ratio','-')} <span class="muted" style="font-size:12px;">(1.0 돌파 시 공포 역전)</span></div>
+              <div style="font-size:21px;font-weight:800;margin:4px 0 2px 0;"><span class="{'dn' if float(vxt.get('ratio') or 0) >= 1.0 else ('up' if float(vxt.get('ratio') or 0) < 0.90 else 'neu')}">{vxt.get('ratio','-')}</span> <span class="muted" style="font-size:12px;">(1.0 돌파 시 공포 역전)</span></div>
               {vix_bars_html}
-              <div class="muted" style="font-size:12.5px;">{vxt.get('signal_kr','')}</div>
+              <div class="muted" style="font-size:12.5px;">{_colorize_kr(vxt.get('signal_kr',''))}</div>
               <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">• <b>0.90 미만:</b> 🟢 평온한 정상 구조<br>• <b>0.90~1.00:</b> 🟡 단기 긴장 고조<br>• <b>1.00 이상 역전:</b> 🚨 단기 공포가 장기 공포를 역전한 투매 끝물(바닥 임박) 신호!</div></details>
             </div>
           </div>
@@ -721,15 +774,16 @@ def build_command_center() -> Path:
         o_ts = eng8_orch.get("computed_at", gen_ts)
         h_cards = []
         for h in eng8_orch.get("horizons", []):
+            h_cls = "up" if h["score"] >= 55 else ("dn" if h["score"] <= 45 else "neu")
             h_cards.append(f"""
             <div class="subcard" style="padding:12px 13px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
                 <span class="muted" style="font-weight:600;color:var(--text);">{h['name']}</span>
-                <span style="font-size:11.5px;font-weight:700;color:{h['color']};">{h['label']}</span>
+                <span class="{h_cls}" style="font-size:11.5px;">{h['label']}</span>
               </div>
-              <div style="font-size:19px;font-weight:800;margin:4px 0 2px 0;color:var(--text);">{h['score']}점</div>
-              <div class="wtrack" style="margin-bottom:5px;"><div class="wfill" style="width:{min(100, h['score']):.0f}%;background:{h['color']};"></div></div>
-              <div class="muted" style="font-size:11px;">{h['basis']}</div>
+              <div class="{h_cls}" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">{h['score']}점</div>
+              <div class="wtrack" style="margin-bottom:5px;"><div class="wfill" style="width:{min(100, h['score']):.0f}%;background:var(--{'up' if h_cls=='up' else ('down' if h_cls=='dn' else 'warn')});"></div></div>
+              <div class="muted" style="font-size:11px;">{_colorize_kr(h['basis'])}</div>
             </div>
             """)
         cb_pills = "".join(
@@ -744,7 +798,7 @@ def build_command_center() -> Path:
             <span class="pill" style="border-color:{o_cb.get('color','#22c55e')};color:{o_cb.get('color','#22c55e')};font-weight:700;">{o_cb.get('badge','정상')}</span>
           </div>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 초단기·단기·중기·장기 4개 시간축을 한 번에 통합하고, <b>4대 위기 신호 중 2개 이상 켜지면 강제 서킷브레이커(신규 매수 차단)</b>를 작동시키며, <b>AI들끼리 의견이 갈리면 투입 비중을 자동 축소</b>하는 최상위 안전 컨트롤타워입니다.</div>
-          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:10px;">{eng8_orch.get('alignment_kr','')}</div>
+          <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:10px;">{_colorize_kr(eng8_orch.get('alignment_kr',''))}</div>
           <div class="calc-grid" style="margin-bottom:12px;">{''.join(h_cards)}</div>
           <div class="grid2" style="margin-bottom:0;gap:12px;">
             <div class="subcard">
@@ -781,28 +835,28 @@ def build_command_center() -> Path:
             <span class="pill" style="border-color:{d_reg.get('color','#f59e0b')};color:{d_reg.get('color','#f59e0b')};font-weight:700;">{d_reg.get('name','-')}</span>
           </div>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국채(2Y·10Y)·금·구리·원유·곡물(옥수수/대두)의 인과 논리를 바탕으로 <b>매파(인플레 경고) · 비둘기파(성장 회복) · 리스크 반증(상관관계 붕괴·ATR)</b> 3명이 억지 합의 없이 독립 토론합니다. (9인 차트 리그와 완전 분리해 '인과 과잉' 차단)</div>
-          <div style="font-size:13.5px;color:var(--text);font-weight:600;margin-bottom:10px;">{d_reg.get('desc','')} &nbsp;|&nbsp; {d_deb.get('verdict_kr','')}</div>
+          <div style="font-size:13.5px;color:var(--text);font-weight:600;margin-bottom:10px;">{_colorize_kr(d_reg.get('desc',''))} &nbsp;|&nbsp; {_colorize_kr(d_deb.get('verdict_kr',''))}</div>
           <div class="grid3">
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <b style="font-size:13.5px;color:#f87171;">🦅 매파 (인플레·긴축 편향교정)</b>
-                <span class="pill">{d_deb.get('hawkish_score',50)}점</span>
+                <b class="dn" style="font-size:13.5px;">🦅 매파 (인플레·긴축 편향교정)</b>
+                <span class="tag-dn">{d_deb.get('hawkish_score',50)}점</span>
               </div>
-              <div class="muted" style="font-size:12.5px;line-height:1.55;">{d_deb.get('hawkish_arg','')}</div>
+              <div class="muted" style="font-size:12.5px;line-height:1.55;">{_colorize_kr(d_deb.get('hawkish_arg',''))}</div>
             </div>
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <b style="font-size:13.5px;color:#4ade80;">🕊️ 비둘기파 (성장·리플레이션)</b>
-                <span class="pill">{d_deb.get('dovish_score',50)}점</span>
+                <b class="up" style="font-size:13.5px;">🕊️ 비둘기파 (성장·리플레이션)</b>
+                <span class="tag-up">{d_deb.get('dovish_score',50)}점</span>
               </div>
-              <div class="muted" style="font-size:12.5px;line-height:1.55;">{d_deb.get('dovish_arg','')}</div>
+              <div class="muted" style="font-size:12.5px;line-height:1.55;">{_colorize_kr(d_deb.get('dovish_arg',''))}</div>
             </div>
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                 <b style="font-size:13.5px;color:#f59e0b;">🛡️ 리스크·반증 (붕괴·ATR 감시)</b>
-                <span class="pill">꼬리위험</span>
+                <span class="tag-neu">꼬리위험</span>
               </div>
-              <div class="muted" style="font-size:12.5px;line-height:1.55;">{d_deb.get('risk_arg','')}</div>
+              <div class="muted" style="font-size:12.5px;line-height:1.55;">{_colorize_kr(d_deb.get('risk_arg',''))}</div>
             </div>
           </div>
           <div class="sec-src">📡 출처: arXiv:2606.08283 · arXiv:2609.29701 · Quantpedia (미국채·구리·금·원유·곡물) &nbsp;|&nbsp; 🕒 {d_ts}</div>
@@ -831,10 +885,28 @@ def build_command_center() -> Path:
     --text-2: #a1a1aa;
     --text-3: #71717a;
     --accent: #f4f4f5;
-    --up: #22c55e;
-    --down: #ef4444;
+    --up: #4ade80;
+    --down: #f87171;
+    --up-bg: rgba(34, 197, 94, 0.14);
+    --down-bg: rgba(239, 68, 68, 0.14);
+    --up-bd: rgba(34, 197, 94, 0.36);
+    --down-bd: rgba(239, 68, 68, 0.36);
     --warn: #f59e0b;
   }}
+  body.kr-colors {{
+    --up: #fb7185;
+    --down: #60a5fa;
+    --up-bg: rgba(244, 63, 94, 0.15);
+    --down-bg: rgba(59, 130, 246, 0.16);
+    --up-bd: rgba(244, 63, 94, 0.40);
+    --down-bd: rgba(59, 130, 246, 0.40);
+  }}
+  .up {{ color: var(--up) !important; font-weight: 700; }}
+  .dn {{ color: var(--down) !important; font-weight: 700; }}
+  .neu {{ color: var(--warn) !important; font-weight: 600; }}
+  .tag-up {{ display: inline-block; color: var(--up); background: var(--up-bg); border: 1px solid var(--up-bd); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }}
+  .tag-dn {{ display: inline-block; color: var(--down); background: var(--down-bg); border: 1px solid var(--down-bd); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }}
+  .tag-neu {{ display: inline-block; color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 600; }}
   * {{ box-sizing: border-box; }}
   html {{ scroll-behavior: smooth; }}
   body {{
@@ -1093,7 +1165,7 @@ def build_command_center() -> Path:
     .brand {{ font-size: 15px; flex: 1; gap: 5px; }}
     .brand span#liveSyncMeta {{ display: block; width: 100%; font-size: 11.5px; }}
     .nav-pills .nav-pill {{ display: none; }}
-    .nav-pills #liveRefreshBtn {{ display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }}
+    .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn {{ display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }}
     .topbar .btn {{ white-space: nowrap; font-size: 12px; padding: 6px 10px; min-height: 32px; }}
     .tape {{ padding: 8px 16px; font-size: 13px; gap: 16px; }}
     .wrap {{ margin: 14px auto 0 auto; padding: 0 14px 96px 14px; }}
@@ -1159,7 +1231,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.3</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.4</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1167,6 +1239,7 @@ def build_command_center() -> Path:
       <button class="nav-pill tab-btn" data-tab="part4" style="cursor:pointer;" onclick="switchTab('part4')">AI리그·역사</button>
       <button class="nav-pill tab-btn" data-tab="part5" style="cursor:pointer;" onclick="switchTab('part5')">내 계좌 코치</button>
       <button class="nav-pill tab-btn" data-tab="all" style="cursor:pointer;" onclick="switchTab('all')">전체 보기</button>
+      <button class="nav-pill" id="colorModeBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환">🎨 <span class="up">▲</span><span class="dn">▼</span></button>
       <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">🔄 갱신</button>
       <button class="nav-pill" style="cursor:pointer;color:var(--text);border-color:var(--border);" onclick="toggleLinksModal(true)">🔗 링크</button>
       <a class="btn" href="40yr_strategy_battle.html" target="_blank">40년 배틀</a>
@@ -1195,7 +1268,7 @@ def build_command_center() -> Path:
         <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
           <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
           <span class="pill">VIX 공포지수 <b>{vix_now}</b> (특급찬스 40+)</span>
-          <span class="pill">고점 대비 <b>{ndx_dd_pct}%</b></span>
+          <span class="pill">고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)}</span>
         </div>
         <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts} &nbsp;|&nbsp; 기준일: {brief['us_market_close_date']}</div>
       </div>
@@ -1207,13 +1280,13 @@ def build_command_center() -> Path:
         <div class="grid2" style="margin-bottom:0; gap:10px;">
           <div class="subcard">
             <div class="muted">중단기 파동 (5일 ~ 20일 · QQQ)</div>
-            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{qqq_20_up}%</span> vs 조정 <span style="color:#f87171;">{round(100-qqq_20_up,1)}%</span></div>
-            <div class="muted">5일 {qqq_5_up}% · 반도체(SOXX) {soxx_20_up}%</div>
+            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="up">{qqq_20_up}%</span> vs 조정 <span class="dn">{round(100-qqq_20_up,1)}%</span></div>
+            <div class="muted">5일 <span class="{_cls_prob(qqq_5_up)}">{qqq_5_up}%</span> · 반도체(SOXX) <span class="{_cls_prob(soxx_20_up)}">{soxx_20_up}%</span></div>
           </div>
           <div class="subcard">
             <div class="muted">중장기 (6개월 ~ 1년 · 66년 AI)</div>
-            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span style="color:#4ade80;">{ai_6m_up}%</span> <span class="muted">(쌍둥이 {twins_1y_prob}%)</span></div>
-            <div class="muted">QQQ 200일 {qqq_200_up}% · 예상 +{eng2['ai_expected_6m_ret_pct']}%</div>
+            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="{_cls_prob(ai_6m_up)}">{ai_6m_up}%</span> <span class="muted">(쌍둥이 <span class="{_cls_prob(twins_1y_prob)}">{twins_1y_prob}%</span>)</span></div>
+            <div class="muted">QQQ 200일 <span class="{_cls_prob(qqq_200_up)}">{qqq_200_up}%</span> · 예상 {_fmt_signed(eng2['ai_expected_6m_ret_pct'], '%', 1, False)}</div>
           </div>
         </div>
         <div class="sec-src">📡 출처: 9인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
@@ -1482,7 +1555,8 @@ function parseYahooToChartData(res, ticker) {{
     if (o == null || h == null || l == null || c == null) continue;
     const dStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
     candles.push({{ time: dStr, open: +o.toFixed(2), high: +h.toFixed(2), low: +l.toFixed(2), close: +c.toFixed(2) }});
-    volumes.push({{ time: dStr, value: v, color: c >= o ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)' }});
+    const isKrVol = document.body.classList.contains('kr-colors');
+    volumes.push({{ time: dStr, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.45)' : 'rgba(34,197,94,0.45)') : (isKrVol ? 'rgba(96,165,250,0.45)' : 'rgba(239,68,68,0.45)') }});
   }}
   return {{
     ticker,
@@ -1580,8 +1654,13 @@ function initChart() {{
     rightPriceScale: {{ borderColor: 'rgba(255,255,255,0.08)' }},
     timeScale: {{ borderColor: 'rgba(255,255,255,0.08)' }},
   }});
+  const isKrInit = document.body.classList.contains('kr-colors');
   candleSeries = chart.addCandlestickSeries({{
-    upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444'
+    upColor: isKrInit ? '#fb7185' : '#22c55e',
+    downColor: isKrInit ? '#60a5fa' : '#ef4444',
+    borderVisible: false,
+    wickUpColor: isKrInit ? '#fb7185' : '#22c55e',
+    wickDownColor: isKrInit ? '#60a5fa' : '#ef4444',
   }});
   volSeries = chart.addHistogramSeries({{
     priceFormat: {{ type: 'volume' }}, priceScaleId: '', scaleMargins: {{ top: 0.78, bottom: 0 }}
@@ -1656,13 +1735,13 @@ function calcAction() {{
   const tgtC = tot * wc;
   const deployAmt = Math.round(tgtC * (DEPLOY_PCT / 100));
   const keepCash = Math.round(tgtC - deployAmt);
-  const fmt = n => (n >= 0 ? '+' + n.toLocaleString() : n.toLocaleString()) + '만 원';
+  const fmt = n => `<span class="${{n >= 0 ? 'up' : 'dn'}}">${{n >= 0 ? '▲ +' : '▼ '}}${{n.toLocaleString()}}만 원</span>`;
 
   document.getElementById('calcOut').innerHTML = `
     <b>총 자산: ${{tot.toLocaleString()}}만 원</b><br>
-    • <b>기본 바벨 리밸런싱:</b> SCHD <b>${{fmt(diffS)}}</b> &nbsp;|&nbsp; QLD <b>${{fmt(diffQ)}}</b><br>
+    • <b>기본 바벨 리밸런싱:</b> SCHD ${{fmt(diffS)}} &nbsp;|&nbsp; QLD ${{fmt(diffQ)}}<br>
     • <b>대기현금 주머니 (목표 ${{Math.round(tgtC).toLocaleString()}}만 원):</b>
-      오늘 신호 기준 <b>레버리지 투입 ${{deployAmt.toLocaleString()}}만 원 (${{DEPLOY_PCT}}%)</b> / <b>현금 유지 ${{keepCash.toLocaleString()}}만 원</b>
+      오늘 신호 기준 <span class="up">레버리지 투입 ${{deployAmt.toLocaleString()}}만 원 (${{DEPLOY_PCT}}%)</span> / <b>현금 유지 ${{keepCash.toLocaleString()}}만 원</b>
   `;
 }}
 
@@ -1788,19 +1867,21 @@ async function refreshWatchlist() {{
         return `<tr><td><b>${{dispName}}</b></td><td colspan="6" style="color:#facc15;font-size:12.5px;">${{r.error}}</td><td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${{tk}}')">✕</button></td></tr>`;
       }}
       const d = r.daily, w = r.weekly;
-      const dClr = d.ret_pct >= 0 ? '#4ade80' : '#f87171';
-      const wClr = w.ret_pct >= 0 ? '#4ade80' : '#f87171';
-      const scClr = r.timing_score >= 65 ? '#4ade80' : (r.timing_score <= 45 ? '#f87171' : '#facc15');
+      const dCls = d.ret_pct >= 0 ? 'up' : 'dn';
+      const wCls = w.ret_pct >= 0 ? 'up' : 'dn';
+      const m20Cls = d.vs_ma20_pct >= 0 ? 'up' : 'dn';
+      const m200Cls = d.vs_ma200_pct >= 0 ? 'up' : 'dn';
+      const scCls = r.timing_score >= 65 ? 'up' : (r.timing_score <= 45 ? 'dn' : 'neu');
       const priceTxt = tk.endsWith('.KS') ? Number(r.close).toLocaleString() + '원' : '$' + r.close;
       return `
         <tr class="w-row">
           <td style="cursor:pointer;" onclick="loadChart('${{tk}}')"><b style="font-size:14.5px;color:#38bdf8;text-decoration:underline;">${{dispName}}</b><br><span class="muted">${{r.last_date}}</span></td>
           <td><b>${{priceTxt}}</b></td>
-          <td style="font-size:15.5px;font-weight:bold;color:${{scClr}};">${{r.timing_score}}점</td>
+          <td class="${{scCls}}" style="font-size:15.5px;">${{r.timing_score}}점</td>
           <td><span class="badge-sm" style="background:${{r.verdict_color}};margin:0;">${{r.verdict}}</span></td>
-          <td><span style="color:${{dClr}};font-weight:bold;">${{d.ret_pct >= 0 ? '+' : ''}}${{d.ret_pct}}%</span> · Vol <b>${{d.vol_ratio}}x</b> · RSI ${{d.rsi14}}<br><span class="muted">${{d.pattern}}</span></td>
-          <td><span style="color:${{wClr}};font-weight:bold;">${{w.ret_pct >= 0 ? '+' : ''}}${{w.ret_pct}}%</span> · Vol <b>${{w.vol_ratio}}x</b> · RSI ${{w.rsi14}}<br><span class="muted">20일 ${{d.vs_ma20_pct >= 0 ? '+' : ''}}${{d.vs_ma20_pct}}% / 200일 ${{d.vs_ma200_pct >= 0 ? '+' : ''}}${{d.vs_ma200_pct}}%</span></td>
-          <td>낙폭 <b>${{r.dd52_pct}}%</b><br><span class="muted">변동성 ${{r.vol20_pct}}%</span></td>
+          <td><span class="${{dCls}}">${{d.ret_pct >= 0 ? '▲ +' : '▼ '}}${{d.ret_pct}}%</span> · Vol <b>${{d.vol_ratio}}x</b> · RSI ${{d.rsi14}}<br><span class="muted">${{d.pattern}}</span></td>
+          <td><span class="${{wCls}}">${{w.ret_pct >= 0 ? '▲ +' : '▼ '}}${{w.ret_pct}}%</span> · Vol <b>${{w.vol_ratio}}x</b> · RSI ${{w.rsi14}}<br><span class="muted">20일 <span class="${{m20Cls}}">${{d.vs_ma20_pct >= 0 ? '+' : ''}}${{d.vs_ma20_pct}}%</span> / 200일 <span class="${{m200Cls}}">${{d.vs_ma200_pct >= 0 ? '+' : ''}}${{d.vs_ma200_pct}}%</span></span></td>
+          <td>낙폭 <span class="dn">${{r.dd52_pct}}%</span><br><span class="muted">변동성 ${{r.vol20_pct}}%</span></td>
           <td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${{tk}}')">✕</button></td>
         </tr>
       `;
@@ -1871,10 +1952,10 @@ async function refreshLiveMacroAndPoly(manual = false) {{
             cardArr.push(`<div class="subcard" style="border-color:#b91c1c;background:#251419;"><div class="muted">${{k}}</div><div style="font-size:16px;font-weight:bold;color:#f87171;margin:6px 0;">❌ 수집 실패</div><div class="src-tag warn">${{v ? v.source : '응답 없음'}}<br>🕒 ${{md.fetched_at}}</div></div>`);
           }} else {{
             const c5 = Number(v.chg_5d_pct), c20 = Number(v.chg_20d_pct);
-            const c5Clr = c5 >= 0 ? '#4ade80' : '#f87171';
-            const c20Clr = c20 >= 0 ? '#4ade80' : '#f87171';
-            const sign5 = c5 >= 0 ? '+' : '', sign20 = c20 >= 0 ? '+' : '';
-            tapeArr.push(`<span class='tape-item'><b>${{k}}</b> ${{v.now}} <span style='color:${{c5Clr}};'>(${{sign5}}${{c5.toFixed(2)}})</span></span>`);
+            const c5Cls = c5 >= 0 ? 'up' : 'dn';
+            const c20Cls = c20 >= 0 ? 'up' : 'dn';
+            const arr5 = c5 >= 0 ? '▲ +' : '▼ ', arr20 = c20 >= 0 ? '▲ +' : '▼ ';
+            tapeArr.push(`<span class='tape-item'><b>${{k}}</b> ${{v.now}} (<span class='${{c5Cls}}'>${{arr5}}${{c5.toFixed(2)}}</span>)</span>`);
             const badge = macroBadgeJS(k, Number(v.now), c20);
             const srcCls = v.status === 'FALLBACK' ? 'src-tag warn' : 'src-tag';
             cardArr.push(`
@@ -1884,7 +1965,7 @@ async function refreshLiveMacroAndPoly(manual = false) {{
                   <span style="font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.2);">${{badge}}</span>
                 </div>
                 <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">${{v.now}}</div>
-                <div style="font-size:12px;color:${{c20Clr}};">5일 ${{sign5}}${{c5.toFixed(2)}} / 20일 ${{sign20}}${{c20.toFixed(2)}}</div>
+                <div style="font-size:12px;">5일 <span class="${{c5Cls}}">${{arr5}}${{c5.toFixed(2)}}</span> <span class="muted">/</span> 20일 <span class="${{c20Cls}}">${{arr20}}${{c20.toFixed(2)}}</span></div>
                 <div class="muted" style="font-size:11.5px;margin-top:4px;">${{MACRO_HELP_JS[k] || ''}}</div>
                 <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">${{MACRO_GUIDE_JS[k] || ''}}</div></details>
                 <div class="${{srcCls}}">📡 ${{v.source}}<br>🕒 ${{v.fetched_at}} (5분 자동)</div>
@@ -1907,25 +1988,25 @@ async function refreshLiveMacroAndPoly(manual = false) {{
         const srcEl = document.getElementById('polySrcLine');
         if (probEl) {{
           probEl.textContent = pd.gambler_up_prob_pct + '%';
-          probEl.style.color = pd.gambler_up_prob_pct >= 54 ? '#4ade80' : (pd.gambler_up_prob_pct <= 46 ? '#f87171' : '#facc15');
+          probEl.className = pd.gambler_up_prob_pct >= 54 ? 'up' : (pd.gambler_up_prob_pct <= 46 ? 'dn' : 'neu');
         }}
         if (riskEl) riskEl.textContent = pd.risk_on_score_0_100 + ' / 100';
         if (sumEl) sumEl.textContent = pd.summary_kr || '';
         if (srcEl) srcEl.innerHTML = `📡 출처: ${{pd.source}} &nbsp;|&nbsp; 🕒 수집시각: ${{pd.fetched_at}} (5분 자동)`;
         if (gridEl) {{
           gridEl.innerHTML = pd.top_markets.map(pm => {{
-            const tClr = pm.sentiment_tilt > 0.05 ? '#4ade80' : (pm.sentiment_tilt < -0.05 ? '#f87171' : '#cbd5e1');
-            const badge = pm.sentiment_tilt > 0.05 ? '🟢 주식 호재 쪽' : (pm.sentiment_tilt < -0.05 ? '🔴 주식 경계 쪽' : '🟡 중립 참고');
+            const tCls = pm.sentiment_tilt > 0.05 ? 'up' : (pm.sentiment_tilt < -0.05 ? 'dn' : 'neu');
+            const badge = pm.sentiment_tilt > 0.05 ? "<span class='tag-up'>▲ 주식 호재</span>" : (pm.sentiment_tilt < -0.05 ? "<span class='tag-dn'>▼ 주식 경계</span>" : "<span class='tag-neu'>● 중립 참고</span>");
             const volK = '$' + Math.round(pm.volume_24h_usd / 1000).toLocaleString() + 'K';
             const gTxt = POLY_GUIDE_JS[pm.category] || '실제 현금이 걸린 글로벌 예측 시장 실시간 확률입니다.';
             return `
               <div class="subcard">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
-                  <span class="pill" style="font-size:11px;">${{pm.category}} · ${{badge}}</span>
+                  <span class="pill" style="font-size:11px;">${{pm.category}} ${{badge}}</span>
                   <span class="muted">24h 베팅액 ${{volK}}</span>
                 </div>
                 <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">${{pm.title}}</div>
-                <div style="font-size:14.5px;font-weight:bold;color:${{tClr}};margin-bottom:4px;">▶ 유력: ${{pm.lead_outcome}} (${{pm.lead_prob_pct}}%)</div>
+                <div class="${{tCls}}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ${{pm.lead_outcome}} (${{pm.lead_prob_pct}}%)</div>
                 <div class="muted" style="font-size:12px;margin-bottom:6px;">${{pm.interp_kr}}</div>
                 <details class="mini-help"><summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary><div class="mini-help-body">${{gTxt}}</div></details>
               </div>`;
@@ -2095,17 +2176,17 @@ async function runHedgeCoach() {{
            🛡️ <b>[옵션 B · 동적 인버스 헷징]:</b> 현재 하락 위험(${{risk}}%)이 낮거나 과매도 구간이므로 <b>인버스 헷지 필요 비중 0%</b> (불필요한 헷지 비용 절약)
          </div>`;
 
-    const pnlClr = pnlPct >= 0 ? '#22c55e' : '#ef4444';
+    const pnlCls = pnlPct >= 0 ? 'up' : 'dn';
     out.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <b style="font-size:15.5px;color:${{verdictColor}};">${{verdictTitle}}</b>
         <span class="pill">${{cd.ticker || normTk}} 현재가 <b>${{fmtP(nowP)}}</b></span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <span class="pill">현재 손익률: <b style="color:${{pnlClr}};">${{pnlPct >= 0 ? '+' : ''}}${{pnlPct.toFixed(1)}}%</b></span>
-        <span class="pill">본전 필요 상승률: <b>+${{needUpPct.toFixed(1)}}%</b></span>
-        <span class="pill">추가 하락 위험도: <b style="color:#ef4444;">${{risk}}%</b></span>
-        <span class="pill">과매도 반등 가능성: <b style="color:#22c55e;">${{bounceProb}}%</b></span>
+        <span class="pill">현재 손익률: <span class="${{pnlCls}}">${{pnlPct >= 0 ? '▲ +' : '▼ '}}${{pnlPct.toFixed(1)}}%</span></span>
+        <span class="pill">본전 필요 상승률: <span class="up">+${{needUpPct.toFixed(1)}}%</span></span>
+        <span class="pill">추가 하락 위험도: <span class="dn">${{risk}}%</span></span>
+        <span class="pill">과매도 반등 가능성: <span class="up">${{bounceProb}}%</span></span>
         <span class="pill">RSI(14): <b>${{rsi14}}</b></span>
       </div>
       <div style="margin-bottom:8px;">${{actionHtml}}</div>
@@ -2177,6 +2258,29 @@ async function loadLiveBreakingNews() {{
   }}
 }}
 
+function applyColorScheme(mode) {{
+  const isKr = (mode === 'kr');
+  document.body.classList.toggle('kr-colors', isKr);
+  const btn = document.getElementById('colorModeBtn');
+  if (btn) {{
+    btn.innerHTML = isKr
+      ? '🎨 <span class="up">빨강↑</span>/<span class="dn">파랑↓</span>'
+      : '🎨 <span class="up">초록↑</span>/<span class="dn">빨강↓</span>';
+  }}
+  if (candleSeries) {{
+    const u = isKr ? '#fb7185' : '#22c55e';
+    const d = isKr ? '#60a5fa' : '#ef4444';
+    candleSeries.applyOptions({{ upColor: u, downColor: d, wickUpColor: u, wickDownColor: d }});
+  }}
+}}
+
+function toggleColorScheme() {{
+  const next = document.body.classList.contains('kr-colors') ? 'us' : 'kr';
+  try {{ localStorage.setItem('qcc_color_mode', next); }} catch (e) {{}}
+  applyColorScheme(next);
+}}
+
+applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 loadSaved();
 calcAction();
 loadHedgeSaved();
