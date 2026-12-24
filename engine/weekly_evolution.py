@@ -32,6 +32,7 @@ from features_and_labels import build_macro_features, build_target_features_and_
 warnings.filterwarnings("ignore")
 
 GENOME_PATH = STATE_DIR / "evolution_genome.json"
+ARCHIVE_PATH = STATE_DIR / "evolution_archive.json"
 
 FEATURE_GROUPS = {
     "vix_vol": ("vix_", "tgt_vol", "tgt_dd_", "tgt_rsi"),
@@ -107,15 +108,26 @@ def _mutate_genome(base: dict, rng: random.Random) -> dict:
     return child
 
 
+def _crossover_genomes(g1: dict, g2: dict, rng: random.Random) -> dict:
+    """DGM Archive Crossover: combine genes from two elite archive parents."""
+    return {
+        "feature_group": rng.choice([g1["feature_group"], g2["feature_group"]]),
+        "model_family": rng.choice([g1["model_family"], g2["model_family"]]),
+        "lookback_days": rng.choice([g1["lookback_days"], g2["lookback_days"]]),
+        "reg": rng.choice([g1["reg"], g2["reg"]]),
+    }
+
+
 def _evaluate_genome_walkforward(
     g: dict,
     X: pd.DataFrame,
     y_5d: pd.Series,
+    weak_mask: np.ndarray,
     eval_start: int,
     eval_end: int,
     retrain_step: int = 25,
-) -> Tuple[np.ndarray, float, float, float]:
-    """Strict causal walk-forward evaluation returning (probs_on_eval, hit_rate, brier_skill, today_prob)."""
+) -> Tuple[np.ndarray, float, float, float, float]:
+    """Strict causal walk-forward evaluation returning (probs, hit_rate, bss, sec_weighted_bss, today_prob)."""
     cols = _pick_group_cols(X, g["feature_group"])
     lb = int(g["lookback_days"])
     n_total = len(X)
@@ -138,14 +150,21 @@ def _evaluate_genome_walkforward(
 
     p_eval = probs[eval_start:eval_end]
     y_eval = y_5d.values[eval_start:eval_end]
+    w_eval = weak_mask[eval_start:eval_end]
     valid = ~np.isnan(p_eval) & ~np.isnan(y_eval)
     if valid.sum() < 30:
-        return p_eval, 50.0, -50.0, 50.0
+        return p_eval, 50.0, -50.0, -50.0, 50.0
 
-    pv, yv = p_eval[valid], y_eval[valid]
+    pv, yv, wv = p_eval[valid], y_eval[valid], w_eval[valid]
     hit_rate = round(float(np.mean((pv >= 0.5) == (yv == 1.0)) * 100.0), 1)
-    brier = float(np.mean((pv - yv) ** 2))
+    sq_err = (pv - yv) ** 2
+    brier = float(np.mean(sq_err))
     bss = round(((0.25 - brier) / 0.25) * 100.0, 2)
+
+    # SEC (Self-Evolving Curriculum): 1.8x weight on weakness regime days (bear/panic)
+    sec_weights = np.where(wv, 1.8, 1.0)
+    sec_brier = float(np.average(sq_err, weights=sec_weights))
+    sec_bss = round(((0.25 - sec_brier) / 0.25) * 100.0, 2)
 
     # Today's live prediction
     tr_end_now = n_total - 5
@@ -161,7 +180,7 @@ def _evaluate_genome_walkforward(
         except Exception:
             pass
 
-    return p_eval, hit_rate, bss, today_p
+    return p_eval, hit_rate, bss, sec_bss, today_p
 
 
 def _run_adversarial_bull_vs_trap(X: pd.DataFrame, qqq_close: pd.Series) -> Dict:
@@ -239,8 +258,14 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     eval_start = max(320, n_total - 255)
     eval_end = n_total - 5
 
-    # Load previous generation state if exists
+    # SEC Weakness Regime Mask (bear/panic days: QQQ < MA60 or VIX >= 22)
+    ma60 = qqq_close.rolling(60, min_periods=20).mean()
+    vix_s = df["VIX"].ffill() if "VIX" in df.columns else pd.Series(18.0, index=df.index)
+    weak_mask = ((qqq_close < ma60) | (vix_s >= 22.0)).to_numpy(copy=True)
+
+    # Load previous generation + DGM archive tree
     prev = json.loads(GENOME_PATH.read_text(encoding="utf-8")) if GENOME_PATH.exists() else {}
+    prev_archive = json.loads(ARCHIVE_PATH.read_text(encoding="utf-8")) if ARCHIVE_PATH.exists() else []
     cur_gen = int(prev.get("generation", 0))
     history = list(prev.get("history", []))
     prev_champ = prev.get("champion_genome") or {
@@ -250,16 +275,18 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
         "reg": 0.35,
     }
 
-    # Build 12 diverse challengers (champion + mutations + random explorers)
+    # Build challengers (Champion + DGM Archive Crossover + Mutations + 4 Archetypes)
     seed_val = int(datetime.now().strftime("%Y%W")) + cur_gen
     rng = random.Random(seed_val)
     candidates = [prev_champ]
-    # Add 4 systematic baseline archetypes (Hall of Fame anchors)
     for fg in FEATURE_GROUPS.keys():
         candidates.append({"feature_group": fg, "model_family": "logreg", "lookback_days": 1200, "reg": 0.35})
         candidates.append({"feature_group": fg, "model_family": "lgbm", "lookback_days": 1200, "reg": 0.35})
-    # Add 5 mutated challengers from champion
-    for _ in range(5):
+    if len(prev_archive) >= 2:
+        for _ in range(3):
+            p1, p2 = rng.sample(prev_archive, 2)
+            candidates.append(_crossover_genomes(p1["genome"], p2["genome"], rng))
+    for _ in range(4):
         candidates.append(_mutate_genome(prev_champ, rng))
 
     # Deduplicate candidate genomes
@@ -271,53 +298,65 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
             seen.add(k)
             unique_cands.append(c)
 
-    # Evaluate all candidates on strict causal 1-year walk-forward
+    # Evaluate all candidates on strict causal 1-year walk-forward with SEC 1.8x weakness weight
     eval_records = []
     prob_matrix = []
     for c in unique_cands:
-        p_arr, hit, bss, today_p = _evaluate_genome_walkforward(c, X_qqq, y_5d, eval_start, eval_end)
+        p_arr, hit, bss, sec_bss, today_p = _evaluate_genome_walkforward(c, X_qqq, y_5d, weak_mask, eval_start, eval_end)
         eval_records.append(
             {
                 "genome": c,
                 "label": _genome_label(c),
                 "hit_5d_1y_pct": hit,
                 "brier_skill_5d": bss,
+                "sec_weakness_bss": sec_bss,
                 "today_p5_up_pct": today_p,
                 "p_arr": p_arr,
             }
         )
         prob_matrix.append(p_arr)
 
-    # v1.5: GRPO Group-Relative Advantage + KL-Divergence Anchor Regularization + Diversity Bonus
+    # v2.0: GRPO over SEC-weighted Brier Skill + KL-Divergence Anchor + Diversity Bonus
     valid_mat = np.clip(np.nan_to_num(np.vstack(prob_matrix), nan=0.5), 0.05, 0.95)
     mean_vec = np.mean(valid_mat, axis=0)
-    anchor_vec = valid_mat[0]  # Hall-of-Fame champion reference distribution (KL anchor)
+    anchor_vec = valid_mat[0]
 
-    bss_arr = np.array([r["brier_skill_5d"] for r in eval_records], dtype=float)
-    grp_mean = float(np.mean(bss_arr))
-    grp_std = max(float(np.std(bss_arr)), 0.5)
+    sec_arr = np.array([r["sec_weakness_bss"] for r in eval_records], dtype=float)
+    grp_mean = float(np.mean(sec_arr))
+    grp_std = max(float(np.std(sec_arr)), 0.5)
 
     for idx, rec in enumerate(eval_records):
         vec = valid_mat[idx]
-        # 1) GRPO Group-Relative Advantage: (score - group_mean) / group_std
-        grpo_adv = round((rec["brier_skill_5d"] - grp_mean) / grp_std, 2)
-
-        # 2) KL-Divergence Penalty vs Champion Anchor (prevents Model Collapse)
+        grpo_adv = round((rec["sec_weakness_bss"] - grp_mean) / grp_std, 2)
         kl_daily = vec * np.log(vec / anchor_vec) + (1.0 - vec) * np.log((1.0 - vec) / (1.0 - anchor_vec))
-        kl_div = float(np.mean(kl_daily))
-        kl_pen = round(4.0 * kl_div, 2)
-
-        # 3) Diversity Bonus (rewards genuine uncorrelated edge)
+        kl_pen = round(4.0 * float(np.mean(kl_daily)), 2)
         if np.std(vec) > 1e-6 and np.std(mean_vec) > 1e-6:
             corr = float(np.corrcoef(vec, mean_vec)[0, 1])
         else:
             corr = 1.0
         div_bonus = round(max(0.0, (1.0 - corr)) * 1.5, 2)
-
         rec["grpo_adv"] = grpo_adv
         rec["kl_penalty"] = kl_pen
         rec["diversity_bonus"] = div_bonus
         rec["fitness_score"] = round(grpo_adv * 2.0 + div_bonus - kl_pen, 2)
+
+    # Update DGM Multi-Champion Archive Tree (top elite per unique feature_group archetype, max 4)
+    best_by_group = {}
+    for r in sorted(eval_records, key=lambda x: x["fitness_score"], reverse=True):
+        fg = r["genome"]["feature_group"]
+        if fg not in best_by_group:
+            best_by_group[fg] = {
+                "group": GROUP_KR.get(fg, fg),
+                "label": r["label"],
+                "genome": r["genome"],
+                "hit_5d_1y_pct": r["hit_5d_1y_pct"],
+                "sec_weakness_bss": r["sec_weakness_bss"],
+                "grpo_adv": r["grpo_adv"],
+                "fitness_score": r["fitness_score"],
+                "today_p5_up_pct": r["today_p5_up_pct"],
+            }
+    dgm_archive = sorted(best_by_group.values(), key=lambda x: x["fitness_score"], reverse=True)[:4]
+    ARCHIVE_PATH.write_text(json.dumps(dgm_archive, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Hall-of-Fame Guard: compare best challenger vs previous champion
     champ_rec = eval_records[0]
@@ -367,24 +406,27 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     ]
 
     result = {
-        "patch_version": "v1.5",
+        "patch_version": "v2.0",
         "status": "OK",
         "updated_at": fetched_ts,
         "generation": new_gen,
         "promoted_this_round": promoted,
         "outcome_kr": outcome_kr,
         "candidates_tested": len(unique_cands),
+        "sec_weakness_days": int(weak_mask[eval_start:eval_end].sum()),
         "champion_genome": winner["genome"],
         "champion_summary": {
             "label": winner["label"],
             "hit_5d_1y_pct": winner["hit_5d_1y_pct"],
             "brier_skill_5d": winner["brier_skill_5d"],
+            "sec_weakness_bss": winner["sec_weakness_bss"],
             "grpo_adv": winner["grpo_adv"],
             "kl_penalty": winner["kl_penalty"],
             "diversity_bonus": winner["diversity_bonus"],
             "fitness_score": winner["fitness_score"],
             "today_p5_up_pct": winner["today_p5_up_pct"],
         },
+        "dgm_archive": dgm_archive,
         "eliminated_summary": {
             "label": worst_rec["label"],
             "fitness_score": worst_rec["fitness_score"],
@@ -395,7 +437,7 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     }
 
     GENOME_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[EVOLUTION v1.5 GRPO+KL] {outcome_kr}", flush=True)
+    print(f"[EVOLUTION v2.0 SEC+DGM+GRPO+KL] {outcome_kr} | Archive={len(dgm_archive)}", flush=True)
     print(f"[ADVERSARIAL] {adversarial['verdict_kr']}", flush=True)
     return result
 

@@ -1,0 +1,62 @@
+[
+  {
+    "group": "VIX·변동성 특화",
+    "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+    "genome": {
+      "feature_group": "vix_vol",
+      "model_family": "logreg",
+      "lookback_days": 1200,
+      "reg": 0.8
+    },
+    "hit_5d_1y_pct": 54.8,
+    "sec_weakness_bss": -0.05,
+    "grpo_adv": 1.08,
+    "fitness_score": 2.59,
+    "today_p5_up_pct": 57.5
+  },
+  {
+    "group": "추세·RSI 모멘텀",
+    "label": "추세·RSI 모멘텀·AI트리 (4.8년기억)",
+    "genome": {
+      "feature_group": "momentum_rsi",
+      "model_family": "lgbm",
+      "lookback_days": 1200,
+      "reg": 0.35
+    },
+    "hit_5d_1y_pct": 49.2,
+    "sec_weakness_bss": -7.81,
+    "grpo_adv": 0.3,
+    "fitness_score": 1.43,
+    "today_p5_up_pct": 53.3
+  },
+  {
+    "group": "금리·신용·구리 거시",
+    "label": "금리·신용·구리 거시·AI트리 (4.8년기억)",
+    "genome": {
+      "feature_group": "credit_macro",
+      "model_family": "lgbm",
+      "lookback_days": 1200,
+      "reg": 0.35
+    },
+    "hit_5d_1y_pct": 40.8,
+    "sec_weakness_bss": -12.84,
+    "grpo_adv": -0.21,
+    "fitness_score": 0.44,
+    "today_p5_up_pct": 62.0
+  },
+  {
+    "group": "거시+변동성 융합",
+    "label": "거시+변동성 융합·AI트리 (4.8년기억)",
+    "genome": {
+      "feature_group": "hybrid_core",
+      "model_family": "lgbm",
+      "lookback_days": 1200,
+      "reg": 0.35
+    },
+    "hit_5d_1y_pct": 49.2,
+    "sec_weakness_bss": -10.47,
+    "grpo_adv": 0.03,
+    "fitness_score": 0.38,
+    "today_p5_up_pct": 43.2
+  }
+]

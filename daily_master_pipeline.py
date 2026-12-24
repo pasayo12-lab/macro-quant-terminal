@@ -227,6 +227,12 @@ def run_master_pipeline():
         print(f"[WARN] Quant tools v1.6 skipped: {exc}", flush=True)
 
     try:
+        from reflection_memory import run_reflection_memory
+        run_reflection_memory()
+    except Exception as exc:
+        print(f"[WARN] Reflection memory v2.0 skipped: {exc}", flush=True)
+
+    try:
         from orchestrator import run_orchestrator
         run_orchestrator()
     except Exception as exc:

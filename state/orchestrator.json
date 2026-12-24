@@ -1,7 +1,7 @@
 {
-  "patch_version": "v1.9",
+  "patch_version": "v2.0",
   "status": "OK",
-  "computed_at": "2026-12-24 11:05 KST",
+  "computed_at": "2026-12-24 11:12 KST",
   "horizons": [
     {
       "key": "ultra_short",
@@ -76,7 +76,8 @@
   },
   "final_allocation": {
     "raw_kelly_pct": 19,
-    "adjusted_deploy_pct": 9,
-    "formula_kr": "켈리 원안 19% × 서킷(65%) × 합의도(70%) = 최종 추천 9%"
+    "reflection_factor": 0.9,
+    "adjusted_deploy_pct": 8,
+    "formula_kr": "켈리 19% × 서킷(65%) × 합의(70%) × 반성메모리(90%) = 최종 추천 8%"
   }
 }

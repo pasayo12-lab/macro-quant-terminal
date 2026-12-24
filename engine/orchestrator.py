@@ -177,10 +177,12 @@ def run_orchestrator() -> Dict:
         conv_msg = "강세·약세 의견이 크게 갈리는 불확실 구간! 투입 비중을 40%로 강제 축소합니다."
 
     raw_kelly = int((league.get("ace_verdict") or {}).get("tactical_cash_deploy_pct") or 0)
-    final_deploy = int(round(raw_kelly * cb_factor * conv_factor))
+    reflect = _load_json("reflection_memory.json")
+    ref_factor = float(reflect.get("confidence_factor") or 1.0)
+    final_deploy = int(round(raw_kelly * cb_factor * conv_factor * ref_factor))
 
     result = {
-        "patch_version": "v1.9",
+        "patch_version": "v2.0",
         "status": "OK",
         "computed_at": ts,
         "horizons": horizons,
@@ -203,8 +205,9 @@ def run_orchestrator() -> Dict:
         },
         "final_allocation": {
             "raw_kelly_pct": raw_kelly,
+            "reflection_factor": ref_factor,
             "adjusted_deploy_pct": final_deploy,
-            "formula_kr": f"켈리 원안 {raw_kelly}% × 서킷({int(cb_factor*100)}%) × 합의도({int(conv_factor*100)}%) = 최종 추천 {final_deploy}%",
+            "formula_kr": f"켈리 {raw_kelly}% × 서킷({int(cb_factor*100)}%) × 합의({int(conv_factor*100)}%) × 반성메모리({int(ref_factor*100)}%) = 최종 추천 {final_deploy}%",
         },
     }
     ORCH_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

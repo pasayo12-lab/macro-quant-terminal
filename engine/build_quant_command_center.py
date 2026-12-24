@@ -67,11 +67,13 @@ def build_command_center() -> Path:
     evo_path = STATE_DIR / "evolution_genome.json"
     tools_path = STATE_DIR / "quant_tools.json"
     orch_path = STATE_DIR / "orchestrator.json"
+    ref_path = STATE_DIR / "reflection_memory.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
     eng7_tools = json.loads(tools_path.read_text(encoding="utf-8")) if tools_path.exists() else {}
     eng8_orch = json.loads(orch_path.read_text(encoding="utf-8")) if orch_path.exists() else {}
+    eng9_ref = json.loads(ref_path.read_text(encoding="utf-8")) if ref_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
 
     def _svg_sparkline(vals, color="#a1a1aa"):
@@ -451,19 +453,38 @@ def build_command_center() -> Path:
         evo_elim = eng6_evo.get("eliminated_summary", {})
         adv = eng6_evo.get("adversarial_pair", {})
         evo_ts = eng6_evo.get("updated_at", gen_ts)
+        # v2.0 DGM 4-Archive Tree + FinCon Reflection Memory
+        dgm_list = eng6_evo.get("dgm_archive", [])
+        dgm_pills = "".join(
+            f"<span class='pill'>🧬 <b>{a['group']}</b>: {a['hit_5d_1y_pct']}% (GRPO {a['grpo_adv']:+.2f}σ)</span>"
+            for a in dgm_list
+        )
+        ref_lessons = "".join(f"<li style='margin-bottom:4px;'>{ls}</li>" for ls in eng9_ref.get("lessons", []))
+        ref_box_html = f"""
+        <div class="subcard" style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <b style="font-size:13.5px;color:var(--text);">📝 AI 오답 교훈 메모리 (FinCon Verbal RL) &amp; DGM 4인 명예의 전당</b>
+            <span class="pill">오답 반성 확신 보정: <b>{int(round(float(eng9_ref.get('confidence_factor', 1.0))*100))}%</b></span>
+          </div>
+          <ul style="margin:0 0 10px 0;padding-left:18px;font-size:12.5px;color:var(--text-2);line-height:1.55;">{ref_lessons}</ul>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">{dgm_pills}</div>
+          <div class="src-tag">📡 출처: v2.0 SEC(약점 1.8배) · DGM(4인 아카이브 교배) · FinCon 오답 복기 &nbsp;|&nbsp; 🕒 {eng9_ref.get('updated_at', evo_ts)}</div>
+        </div>
+        """ if (ref_lessons or dgm_pills) else ""
+
         evolution_panel_html = f"""
         <div class="grid2" style="margin-top:14px;margin-bottom:0;gap:12px;">
           <div class="subcard" style="border-left:4px solid #a855f7;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
               <b style="font-size:13.5px;color:#e9d5ff;">🧬 주간 자동 진화 리그 (현재 Gen {evo_gen})</b>
-              <span class="pill" style="font-size:11px;">후보 {eng6_evo.get('candidates_tested', 12)}명 경쟁</span>
+              <span class="pill" style="font-size:11px;">후보 {eng6_evo.get('candidates_tested', 12)}명 · SEC 약점 {eng6_evo.get('sec_weakness_days', '-')}일</span>
             </div>
             <div style="font-size:13px;color:#fff;font-weight:bold;margin-bottom:5px;">{eng6_evo.get('outcome_kr', '')}</div>
             <div class="muted" style="font-size:12px;">
               🏆 진화 챔피언: <b>{evo_champ.get('label','-')}</b> (오늘 5일 상승 <b>{evo_champ.get('today_p5_up_pct','-')}%</b> · 다양성 보너스 +{evo_champ.get('diversity_bonus',0)})<br>
               🔻 이번 주 최하위 탈락: {evo_elim.get('label','-')} (점수 {evo_elim.get('fitness_score','-')}) · 매주 일요일 21:00 KST 자동 진화
             </div>
-            <div class="src-tag">📡 출처: 주간 진화 토너먼트 v1.5 (RLVR + GRPO 상대평가 + KL 고무줄 안전핀) · 🕒 {evo_ts}</div>
+            <div class="src-tag">📡 출처: 주간 진화 토너먼트 v2.0 (SEC 1.8x + DGM 아카이브 + GRPO + KL) · 🕒 {evo_ts}</div>
           </div>
           <div class="subcard" style="border-left:4px solid {adv.get('verdict_color', '#eab308')};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
@@ -478,6 +499,7 @@ def build_command_center() -> Path:
             <div class="src-tag">📡 출처: 적대적 함정 탐지기 (5일 -2% 이상 급락 패턴 학습) · 🕒 {evo_ts}</div>
           </div>
         </div>
+        {ref_box_html}
         """
     else:
         evolution_panel_html = ""
@@ -1082,7 +1104,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v1.9</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.0</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
