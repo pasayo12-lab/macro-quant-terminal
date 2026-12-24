@@ -1,7 +1,7 @@
 {
-  "patch_version": "v2.0",
+  "patch_version": "v2.2",
   "status": "OK",
-  "computed_at": "2026-12-24 11:12 KST",
+  "computed_at": "2026-12-24 11:33 KST",
   "horizons": [
     {
       "key": "ultra_short",
@@ -40,7 +40,7 @@
   "circuit_breaker": {
     "level": "CAUTION",
     "triggered_count": 1,
-    "badge": "🟡 1단계 리스크 주의 (1/4 경계)",
+    "badge": "🟡 1단계 리스크 주의 (1/5 경계)",
     "color": "#f59e0b",
     "message_kr": "위기 경보 1개 점등 — 신규 대기현금 투입 비중을 평소보다 35% 보수적으로 줄입니다.",
     "checks": [
@@ -63,6 +63,11 @@
         "name": "VIX 기간구조 역전 (≥ 1.0)",
         "triggered": false,
         "val": "0.818"
+      },
+      {
+        "name": "주식·국채·금 하락 동반 붕괴",
+        "triggered": false,
+        "val": "상관 -0.09"
       }
     ],
     "factor": 0.65
@@ -77,7 +82,9 @@
   "final_allocation": {
     "raw_kelly_pct": 19,
     "reflection_factor": 0.9,
-    "adjusted_deploy_pct": 8,
-    "formula_kr": "켈리 19% × 서킷(65%) × 합의(70%) × 반성메모리(90%) = 최종 추천 8%"
+    "atr_factor": 0.85,
+    "atr_ratio": 1.29,
+    "adjusted_deploy_pct": 7,
+    "formula_kr": "켈리 19% × 서킷(65%) × 합의(70%) × 반성(90%) × ATR(85%) = 최종 추천 7%"
   }
 }

@@ -118,36 +118,44 @@ def run_orchestrator() -> Dict:
     else:
         align_kr = "🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제"
 
-    # --- 2. RMATS 4-TRIGGER RISK CIRCUIT BREAKER ---
+    # --- 2. RMATS 5-TRIGGER RISK CIRCUIT BREAKER (incl. v2.2 Downside Correlation Breakdown) ---
     hy_now = (macro_pulse.get("하이일드 신용스프레드") or {}).get("now")
     hy_val = float(hy_now) if hy_now is not None else 3.5
+    debate_j = _load_json("macro_debate.json")
+    dc = debate_j.get("downside_correlation", {})
+    dc_trig = bool(dc.get("triggered", False))
+    dc_corr = float(dc.get("avg_corr_10d") or 0.0)
+    atr_info = debate_j.get("atr_vol_targeting", {})
+    atr_ratio = float(atr_info.get("atr_ratio_14_vs_126") or 1.0)
+    atr_factor = float(atr_info.get("sizing_factor") or 1.0)
 
     cb_checks = [
         {"name": "나스닥 연변동성 ≥ 28%", "triggered": vol20_pct >= 28.0, "val": f"{vol20_pct}%"},
         {"name": "하이일드 신용경색 ≥ 5.5%", "triggered": hy_val >= 5.5, "val": f"{hy_val:.2f}%"},
         {"name": "S&P 선물 백워데이션 (< 0)", "triggered": es_pt < 0.0, "val": f"{es_pt:+.1f}pt"},
         {"name": "VIX 기간구조 역전 (≥ 1.0)", "triggered": vix_ratio >= 1.0, "val": f"{vix_ratio:.3f}"},
+        {"name": "주식·국채·금 하락 동반 붕괴", "triggered": dc_trig, "val": f"상관 {dc_corr:+.2f}"},
     ]
     trig_cnt = sum(1 for c in cb_checks if c["triggered"])
 
-    if trig_cnt >= 2:
+    if trig_cnt >= 2 or dc_trig:
         cb_level = "TRIPPED"
         cb_factor = 0.0
-        cb_badge = f"🚨 서킷브레이커 강제 발동 ({trig_cnt}/4 위기)"
+        cb_badge = f"🚨 서킷브레이커 강제 발동 ({trig_cnt}/5 위기)"
         cb_color = "#ef4444"
-        cb_msg = "복합 위기 신호 2개 이상 동시 점등! 다른 AI가 매수를 외쳐도 신규 레버리지 진입을 강제 차단합니다."
+        cb_msg = "복합 위기(또는 주식·국채·금 동반 붕괴) 점등! 다른 AI가 매수를 외쳐도 신규 레버리지 진입을 강제 차단합니다."
     elif trig_cnt == 1:
         cb_level = "CAUTION"
         cb_factor = 0.65
-        cb_badge = "🟡 1단계 리스크 주의 (1/4 경계)"
+        cb_badge = "🟡 1단계 리스크 주의 (1/5 경계)"
         cb_color = "#f59e0b"
         cb_msg = "위기 경보 1개 점등 — 신규 대기현금 투입 비중을 평소보다 35% 보수적으로 줄입니다."
     else:
         cb_level = "NORMAL"
         cb_factor = 1.0
-        cb_badge = "🟢 서킷브레이커 정상 (0/4 위기)"
+        cb_badge = "🟢 서킷브레이커 정상 (0/5 위기)"
         cb_color = "#22c55e"
-        cb_msg = "4대 시스템 위기 경보 모두 정상 — 전략 신호대로 자유롭게 운용 가능한 환경입니다."
+        cb_msg = "5대 시스템 위기 경보 모두 정상 — 전략 신호대로 자유롭게 운용 가능한 환경입니다."
 
     # --- 3. CONVERGENCE CHECK (TradingAgents / RMATS Agreement Score) ---
     lb = league.get("leaderboard", [])
@@ -179,10 +187,10 @@ def run_orchestrator() -> Dict:
     raw_kelly = int((league.get("ace_verdict") or {}).get("tactical_cash_deploy_pct") or 0)
     reflect = _load_json("reflection_memory.json")
     ref_factor = float(reflect.get("confidence_factor") or 1.0)
-    final_deploy = int(round(raw_kelly * cb_factor * conv_factor * ref_factor))
+    final_deploy = int(round(raw_kelly * cb_factor * conv_factor * ref_factor * atr_factor))
 
     result = {
-        "patch_version": "v2.0",
+        "patch_version": "v2.2",
         "status": "OK",
         "computed_at": ts,
         "horizons": horizons,
@@ -206,8 +214,10 @@ def run_orchestrator() -> Dict:
         "final_allocation": {
             "raw_kelly_pct": raw_kelly,
             "reflection_factor": ref_factor,
+            "atr_factor": atr_factor,
+            "atr_ratio": atr_ratio,
             "adjusted_deploy_pct": final_deploy,
-            "formula_kr": f"켈리 {raw_kelly}% × 서킷({int(cb_factor*100)}%) × 합의({int(conv_factor*100)}%) × 반성메모리({int(ref_factor*100)}%) = 최종 추천 {final_deploy}%",
+            "formula_kr": f"켈리 {raw_kelly}% × 서킷({int(cb_factor*100)}%) × 합의({int(conv_factor*100)}%) × 반성({int(ref_factor*100)}%) × ATR({int(atr_factor*100)}%) = 최종 추천 {final_deploy}%",
         },
     }
     ORCH_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

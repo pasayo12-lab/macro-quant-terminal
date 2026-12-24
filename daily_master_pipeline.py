@@ -227,6 +227,12 @@ def run_master_pipeline():
         print(f"[WARN] Quant tools v1.6 skipped: {exc}", flush=True)
 
     try:
+        from macro_economist_debate import run_macro_economist_debate
+        run_macro_economist_debate()
+    except Exception as exc:
+        print(f"[WARN] Macro economist debate v2.2 skipped: {exc}", flush=True)
+
+    try:
         from reflection_memory import run_reflection_memory
         run_reflection_memory()
     except Exception as exc:

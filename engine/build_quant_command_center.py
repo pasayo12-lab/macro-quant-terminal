@@ -68,12 +68,14 @@ def build_command_center() -> Path:
     tools_path = STATE_DIR / "quant_tools.json"
     orch_path = STATE_DIR / "orchestrator.json"
     ref_path = STATE_DIR / "reflection_memory.json"
+    deb_path = STATE_DIR / "macro_debate.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
     eng7_tools = json.loads(tools_path.read_text(encoding="utf-8")) if tools_path.exists() else {}
     eng8_orch = json.loads(orch_path.read_text(encoding="utf-8")) if orch_path.exists() else {}
     eng9_ref = json.loads(ref_path.read_text(encoding="utf-8")) if ref_path.exists() else {}
+    eng10_deb = json.loads(deb_path.read_text(encoding="utf-8")) if deb_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
 
     def _svg_sparkline(vals, color="#a1a1aa"):
@@ -756,6 +758,48 @@ def build_command_center() -> Path:
     else:
         orchestrator_html = ""
 
+    # v2.2 Macro Economist 3-Agent Debate (Hawkish vs Dovish vs Risk/Devil's Advocate)
+    if eng10_deb.get("status") == "OK":
+        d_reg = eng10_deb.get("regime", {})
+        d_deb = eng10_deb.get("debate", {})
+        d_ts = eng10_deb.get("computed_at", gen_ts)
+        macro_debate_html = f"""
+        <div class="card">
+          <div class="card-hdr">
+            <h2>🦅 거시경제학자 3인 논리 토론 &amp; 4대 교차자산 체제 (v2.2)</h2>
+            <span class="pill" style="border-color:{d_reg.get('color','#f59e0b')};color:{d_reg.get('color','#f59e0b')};font-weight:700;">{d_reg.get('name','-')}</span>
+          </div>
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국채(2Y·10Y)·금·구리·원유·곡물(옥수수/대두)의 인과 논리를 바탕으로 <b>매파(인플레 경고) · 비둘기파(성장 회복) · 리스크 반증(상관관계 붕괴·ATR)</b> 3명이 억지 합의 없이 독립 토론합니다. (9인 차트 리그와 완전 분리해 '인과 과잉' 차단)</div>
+          <div style="font-size:13.5px;color:var(--text);font-weight:600;margin-bottom:10px;">{d_reg.get('desc','')} &nbsp;|&nbsp; {d_deb.get('verdict_kr','')}</div>
+          <div class="grid3">
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <b style="font-size:13.5px;color:#f87171;">🦅 매파 (인플레·긴축 편향교정)</b>
+                <span class="pill">{d_deb.get('hawkish_score',50)}점</span>
+              </div>
+              <div class="muted" style="font-size:12.5px;line-height:1.55;">{d_deb.get('hawkish_arg','')}</div>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <b style="font-size:13.5px;color:#4ade80;">🕊️ 비둘기파 (성장·리플레이션)</b>
+                <span class="pill">{d_deb.get('dovish_score',50)}점</span>
+              </div>
+              <div class="muted" style="font-size:12.5px;line-height:1.55;">{d_deb.get('dovish_arg','')}</div>
+            </div>
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <b style="font-size:13.5px;color:#f59e0b;">🛡️ 리스크·반증 (붕괴·ATR 감시)</b>
+                <span class="pill">꼬리위험</span>
+              </div>
+              <div class="muted" style="font-size:12.5px;line-height:1.55;">{d_deb.get('risk_arg','')}</div>
+            </div>
+          </div>
+          <div class="sec-src">📡 출처: arXiv:2606.08283 · arXiv:2609.29701 · Quantpedia (미국채·구리·금·원유·곡물) &nbsp;|&nbsp; 🕒 {d_ts}</div>
+        </div>
+        """
+    else:
+        macro_debate_html = ""
+
     html = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1104,7 +1148,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1181,6 +1225,8 @@ def build_command_center() -> Path:
     </div>
 
     {polymarket_section_html}
+
+    {macro_debate_html}
 
     {quant_tools_html}
 
