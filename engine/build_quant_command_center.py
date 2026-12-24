@@ -231,17 +231,46 @@ def build_command_center() -> Path:
         except Exception:
             pass
 
-    # 56-Asset ML Rows
+    # 56-Asset ML Rows (v2.6 Visual Linear Position Gauge: 바닥 ←──●──→ 꼭대기)
+    def _pos_gauge_cell(pos_val: float) -> str:
+        pos = max(0.0, min(100.0, float(pos_val)))
+        uprob = _dir_prob(pos)
+        ucls = _cls_prob(uprob)
+        if pos <= 25.0:
+            z_lbl, z_cls = "바닥권(쌈)", "up"
+        elif pos <= 45.0:
+            z_lbl, z_cls = "약간 쌈", "up"
+        elif pos <= 55.0:
+            z_lbl, z_cls = "중간", "neu"
+        elif pos <= 75.0:
+            z_lbl, z_cls = "약간 비쌈", "dn"
+        else:
+            z_lbl, z_cls = "꼭대기(과열)", "dn"
+        return (
+            f"<div style='min-width:138px;'>"
+            f"<div style='display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:5px;'>"
+            f"<span class='{z_cls}' style='font-size:12px;'>{z_lbl}</span>"
+            f"<span class='{ucls}' style='font-size:12px;'>상승확률 {uprob:.0f}%</span>"
+            f"</div>"
+            f"<div style='position:relative;height:7px;border-radius:999px;background:linear-gradient(90deg, var(--up) 0%, var(--warn) 50%, var(--down) 100%);opacity:0.88;'>"
+            f"<div style='position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:rgba(255,255,255,0.45);'></div>"
+            f"<div style='position:absolute;left:{pos:.1f}%;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#ffffff;border:2.5px solid #09090b;box-shadow:0 0 0 1.5px rgba(255,255,255,0.75);'></div>"
+            f"</div>"
+            f"<div style='display:flex;justify-content:space-between;font-size:10px;color:var(--text-3);margin-top:3px;'>"
+            f"<span>바닥(쌈)</span><span>꼭대기(비쌈)</span>"
+            f"</div>"
+            f"</div>"
+        )
+
     ml_rows = []
-    for tgt, tag in [("SPY", "시장 기준"), ("QQQ", "QLD 기준"), ("SOXX", "SOXL 기준")]:
+    for tgt, tag in [("SPY", "S&P500"), ("QQQ", "나스닥"), ("SOXX", "반도체")]:
         if tgt in eng1["predictions"]:
             p5, p20, p200 = eng1["predictions"][tgt]["5D"], eng1["predictions"][tgt]["20D"], eng1["predictions"][tgt]["200D"]
-            u5, u20, u200 = _dir_prob(p5["pred_pos_0_100"]), _dir_prob(p20["pred_pos_0_100"]), _dir_prob(p200["pred_pos_0_100"])
             ml_rows.append(
-                f"<tr><td><b>{tgt}</b> <span class='muted'>({tag})</span></td>"
-                f"<td><b>{p5['pred_pos_0_100']}점</b> <span class='{_cls_prob(u5)}'>(상승 {u5}%)</span></td>"
-                f"<td><b>{p20['pred_pos_0_100']}점</b> <span class='{_cls_prob(u20)}'>(상승 {u20}%)</span></td>"
-                f"<td><b>{p200['pred_pos_0_100']}점</b> <span class='{_cls_prob(u200)}'>(상승 {u200}%)</span></td></tr>"
+                f"<tr><td><b>{tgt}</b><br><span class='muted' style='font-size:11.5px;'>{tag}</span></td>"
+                f"<td>{_pos_gauge_cell(p5['pred_pos_0_100'])}</td>"
+                f"<td>{_pos_gauge_cell(p20['pred_pos_0_100'])}</td>"
+                f"<td>{_pos_gauge_cell(p200['pred_pos_0_100'])}</td></tr>"
             )
 
     # AI Self-Scoring 9-Expert League Leaderboard + Fallback
@@ -1398,7 +1427,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.5</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.6</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1580,8 +1609,8 @@ def build_command_center() -> Path:
 
     <div class="grid2">
       <div class="card" style="margin-bottom:0;">
-        <h2>🤖 ⑧ 56개 글로벌 선물 AI — 파동 위치 (0~100점)</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 지금 가격이 앞으로 펼쳐질 파동에서 몇 점 자리인지 알려줍니다. <b>0~25점은 바닥권(싸다)</b>, 50점은 중간, <b>75~100점은 꼭대기(비싸다)</b>입니다.</div>
+        <h2>🤖 ⑧ 56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
         <div class="tbl-wrap"><table>
           <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
           {''.join(ml_rows)}
