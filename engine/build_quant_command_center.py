@@ -1092,6 +1092,7 @@ def build_command_center() -> Path:
 <title>나만의 거시경제 퀀트 터미널 ({brief['us_market_close_date']})</title>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {{
     --bg: #0f131a;
@@ -1470,7 +1471,7 @@ def build_command_center() -> Path:
     .modal-card {{ border-radius: 18px 18px 0 0; max-height: 86vh; padding: 18px 16px 26px 16px; }}
     .brand span#liveSyncMeta {{ display: block; width: 100%; font-size: 11.5px; }}
     .nav-pills .nav-pill {{ display: none; }}
-    .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn {{ display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }}
+    .nav-pills #authBtn, .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn {{ display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }}
     .topbar .btn {{ white-space: nowrap; font-size: 12px; padding: 6px 10px; min-height: 32px; }}
     .tape {{ padding: 8px 0; font-size: 13px; }}
     .tape-track {{ gap: 20px; padding: 0 16px; }}
@@ -1539,7 +1540,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.10.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.0</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1547,6 +1548,7 @@ def build_command_center() -> Path:
       <button class="nav-pill tab-btn" data-tab="part4" style="cursor:pointer;" onclick="switchTab('part4')">AI리그·역사</button>
       <button class="nav-pill tab-btn" data-tab="part5" style="cursor:pointer;" onclick="switchTab('part5')">내 계좌 코치</button>
       <button class="nav-pill tab-btn" data-tab="all" style="cursor:pointer;" onclick="switchTab('all')">전체 보기</button>
+      <button class="nav-pill" id="authBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="handleAuthClick()">🔐 구글 로그인</button>
       <button class="nav-pill" id="colorModeBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환">🎨 <span class="up">▲</span><span class="dn">▼</span></button>
       <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">🔄 갱신</button>
       <button class="nav-pill" style="cursor:pointer;color:var(--text);border-color:var(--border);" onclick="toggleLinksModal(true)">🔗 링크</button>
@@ -1802,13 +1804,82 @@ def build_command_center() -> Path:
 
     </section>
 
-    <!-- PART 5: FINAL ACTION — LOSS-RECOVERY HEDGE COACH + ACCOUNT CALCULATOR -->
+    <!-- PART 5: FINAL ACTION — PORTFOLIO SANDBOX + LOSS-RECOVERY HEDGE COACH + ACCOUNT CALCULATOR -->
     <section class="tab-panel" data-tab="part5">
     <div class="part-hdr" id="part5" style="margin-top:4px;">
       <span class="part-badge">PART 5</span>
-      <span class="part-title">내 계좌 실전 실행 — 손실 종목 AI 코치 & 리밸런싱</span>
+      <span class="part-title">내 계좌 샌드박스 &amp; AI 맞춤 코치</span>
       <span class="part-line"></span>
     </div>
+
+    <div class="card" style="border-left:4px solid var(--up);">
+      <div class="card-hdr">
+        <h2>🧪 내 계좌 샌드박스 — AI 맞춤 포트폴리오 조언 (v3.0)</h2>
+        <span class="pill" id="pfSyncBadge">💾 로컬 저장 (구글 로그인 시 클라우드 동기화)</span>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 이름·전화번호 같은 개인정보 없이, 오직 <b>보유 종목(티커·수량·평단가)·목표금액·선호 헷징 방식</b>만 적어두는 나만의 투자 샌드박스입니다. <b>구글 로그인</b>을 하면 본인 계정만 볼 수 있게 암호화되어 PC·폰 어디서나 그대로 불러오며, AI가 오늘 시장 상황과 내 종목 차트를 합쳐 맞춤 전략을 제안합니다.</div>
+
+      <div class="grid2" style="margin-bottom:12px;gap:10px;">
+        <div class="subcard" style="padding:12px 14px;">
+          <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">🎯 내 계좌 목표 금액 (만 원)</label>
+          <input id="pfTarget" type="number" step="100" value="5000" placeholder="예: 5000" oninput="savePortfolioMeta()" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:14px;">
+        </div>
+        <div class="subcard" style="padding:12px 14px;">
+          <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">🛡️ 선호하는 하락 헷징 방식</label>
+          <select id="pfHedgeStyle" onchange="savePortfolioMeta()" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:13.5px;">
+            <option value="split">옵션 A · 20~30% 부분 현금화 후 저점 재매수 (평단 낮추기)</option>
+            <option value="inverse">옵션 B · 현물 100% 유지 + 1배 인버스 ETF 부분 방어</option>
+            <option value="cash">옵션 C · 매도 없이 신규 현금 비중 조절만</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="calc-grid" style="grid-template-columns: 1.3fr 0.9fr 1.1fr auto; align-items: end; margin-bottom:12px;">
+        <div>
+          <label>종목 (티커 또는 한글명)</label>
+          <input id="pfAddTicker" type="text" placeholder="예: QQQ, NVDA, SOXL, 삼성전자" onkeydown="if(event.key==='Enter') addPortfolioHolding()">
+        </div>
+        <div>
+          <label>보유 수량 (주)</label>
+          <input id="pfAddQty" type="number" step="any" placeholder="예: 10" onkeydown="if(event.key==='Enter') addPortfolioHolding()">
+        </div>
+        <div>
+          <label>내 평단가 ($ 또는 원)</label>
+          <input id="pfAddAvg" type="number" step="any" placeholder="예: 500 또는 75000" onkeydown="if(event.key==='Enter') addPortfolioHolding()">
+        </div>
+        <div>
+          <button class="btn" style="width:100%;height:42px;" onclick="addPortfolioHolding()">+ 계좌 추가</button>
+        </div>
+      </div>
+
+      <div id="pfGoalBar" style="margin-bottom:12px;"></div>
+      <div class="tbl-wrap" style="margin-bottom:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>종목</th>
+              <th>수량 / 평단</th>
+              <th>현재가</th>
+              <th>손익률 / 평가액</th>
+              <th>AI 실시간 차트 진단</th>
+              <th>삭제</th>
+            </tr>
+          </thead>
+          <tbody id="pfBody">
+            <tr><td colspan="6" class="muted" style="text-align:center;">보유 종목을 추가하면 AI가 오늘 시장 상황과 합쳐 맞춤 조언을 생성합니다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subcard" id="pfAiAdvice" style="font-size:13.5px;line-height:1.65;">
+        <span class="muted">🤖 종목을 1개 이상 추가하시면 오늘 시장 안전 점검 결과 + 내 보유 종목 차트 + 선택한 헷징 방식에 맞춘 종합 조언이 자동으로 표시됩니다.</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
+        <span class="muted" id="pfFxNote" style="font-size:11.5px;">💱 원/달러 환율 자동 반영 · 개인정보 수집 없음</span>
+        <button class="btn dark" style="padding:5px 11px;font-size:12px;" onclick="refreshPortfolioSandbox()">🔄 계좌 시세·AI 조언 새로고침</button>
+      </div>
+    </div>
+
     <div class="card">
       <h2>🩹 손실 종목 AI 진단 &amp; 분할 헷징 코치</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 물려 있거나 하락 중인 종목의 <b>티커(또는 한글명)·내 평단가·보유 수량</b>을 입력하면, AI가 실시간 차트를 분석해 <b>① 지금 팔면 바닥 투매인지 vs 추가 하락 위험이 큰지</b> 판정하고, <b>② 전량 손절 대신 25~30%만 부분 현금화해 아래 지지선에서 재매수하는 평단가 개선 시나리오</b>를 계산해 드립니다.</div>
@@ -1859,6 +1930,10 @@ def build_command_center() -> Path:
 
 <script>
 const DEPLOY_PCT = {deploy_pct};
+const ORCH_CB_CNT = {int(eng8_orch.get('circuit_breaker', {}).get('triggered_count', 0)) if eng8_orch.get('status') == 'OK' else 0};
+const ORCH_ADJ_PCT = {int(eng8_orch.get('final_allocation', {}).get('adjusted_deploy_pct', deploy_pct)) if eng8_orch.get('status') == 'OK' else deploy_pct};
+const SUPABASE_URL = 'https://yugmefcgtawwtgfxvmpj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_UYxl1e7JZVgKl60EBEqrDQ_iXL-ZZhU';
 const IS_LOCAL_SERVER = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
 const IS_VERCEL = window.location.hostname.endsWith('.vercel.app');
 const API_BASE = IS_LOCAL_SERVER ? '' : 'http://127.0.0.1:8765';
@@ -3266,8 +3341,317 @@ function initTickerMarquee() {{
   requestAnimationFrame(step);
 }}
 
+// --- 8. PATCH v3.0 SUPABASE GOOGLE AUTH + PRIVATE PORTFOLIO SANDBOX & AI COACH ---
+let sbClient = null;
+let sbUser = null;
+const PF_LOCAL_KEY = 'qcc_portfolio_sandbox_v3';
+let pfState = {{ target_amount: 5000, hedge_style: 'split', holdings: [] }};
+
+function loadLocalPortfolio() {{
+  try {{
+    const raw = JSON.parse(localStorage.getItem(PF_LOCAL_KEY) || 'null');
+    if (raw && typeof raw === 'object') {{
+      pfState = {{
+        target_amount: Number(raw.target_amount) || 5000,
+        hedge_style: raw.hedge_style || 'split',
+        holdings: Array.isArray(raw.holdings) ? raw.holdings : [],
+      }};
+    }}
+  }} catch (e) {{}}
+  applyPortfolioInputs();
+}}
+
+function applyPortfolioInputs() {{
+  const tEl = document.getElementById('pfTarget');
+  const hEl = document.getElementById('pfHedgeStyle');
+  if (tEl) tEl.value = pfState.target_amount || 5000;
+  if (hEl) hEl.value = pfState.hedge_style || 'split';
+}}
+
+async function persistPortfolio() {{
+  try {{ localStorage.setItem(PF_LOCAL_KEY, JSON.stringify(pfState)); }} catch (e) {{}}
+  const badge = document.getElementById('pfSyncBadge');
+  if (sbClient && sbUser) {{
+    try {{
+      const {{ error }} = await sbClient.from('user_portfolios').upsert({{
+        user_id: sbUser.id,
+        target_amount: Number(pfState.target_amount) || 0,
+        currency: 'KRW',
+        hedge_style: pfState.hedge_style || 'split',
+        holdings: pfState.holdings || [],
+        updated_at: new Date().toISOString(),
+      }}, {{ onConflict: 'user_id' }});
+      if (!error && badge) {{
+        badge.innerHTML = '☁️ <span class="up">구글 클라우드 저장 완료</span>';
+      }} else if (error && badge) {{
+        badge.innerHTML = '⚠️ 클라우드 저장 지연 (로컬 보관됨)';
+      }}
+    }} catch (e) {{}}
+  }}
+}}
+
+async function syncFromSupabase() {{
+  if (!sbClient || !sbUser) return;
+  const badge = document.getElementById('pfSyncBadge');
+  try {{
+    const {{ data, error }} = await sbClient
+      .from('user_portfolios')
+      .select('target_amount, hedge_style, holdings')
+      .eq('user_id', sbUser.id)
+      .maybeSingle();
+    if (!error && data) {{
+      pfState = {{
+        target_amount: Number(data.target_amount) || 5000,
+        hedge_style: data.hedge_style || 'split',
+        holdings: Array.isArray(data.holdings) ? data.holdings : [],
+      }};
+      try {{ localStorage.setItem(PF_LOCAL_KEY, JSON.stringify(pfState)); }} catch (e) {{}}
+      applyPortfolioInputs();
+      if (badge) badge.innerHTML = '☁️ <span class="up">구글 계정 동기화 중</span>';
+      refreshPortfolioSandbox();
+    }} else if (!error && !data && pfState.holdings.length > 0) {{
+      // Migrate existing local sandbox into cloud on first login
+      await persistPortfolio();
+    }} else if (!error && badge) {{
+      badge.innerHTML = '☁️ <span class="up">구글 계정 연결됨</span>';
+    }}
+  }} catch (e) {{}}
+}}
+
+function updateAuthUI(user) {{
+  sbUser = user || null;
+  const btn = document.getElementById('authBtn');
+  const badge = document.getElementById('pfSyncBadge');
+  if (sbUser) {{
+    const shortId = (sbUser.email || '내 계정').split('@')[0].slice(0, 12);
+    if (btn) btn.innerHTML = `🟢 ${{shortId}} · 로그아웃`;
+    if (badge) badge.innerHTML = '☁️ <span class="up">구글 계정 동기화 중</span>';
+  }} else {{
+    if (btn) btn.innerHTML = '🔐 구글 로그인';
+    if (badge) badge.innerHTML = '💾 로컬 저장 (구글 로그인 시 클라우드 동기화)';
+  }}
+}}
+
+async function initSupabaseAuth() {{
+  if (typeof window.supabase === 'undefined') return;
+  try {{
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const {{ data }} = await sbClient.auth.getSession();
+    updateAuthUI(data && data.session ? data.session.user : null);
+    if (sbUser) await syncFromSupabase();
+    sbClient.auth.onAuthStateChange(async (_event, session) => {{
+      updateAuthUI(session ? session.user : null);
+      if (session && session.user) await syncFromSupabase();
+    }});
+  }} catch (e) {{}}
+}}
+
+async function handleAuthClick() {{
+  if (!sbClient) {{
+    alert('인증 모듈을 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+    return;
+  }}
+  if (sbUser) {{
+    if (confirm('로그아웃 하시겠습니까? (클라우드에 저장된 계좌는 안전하게 유지됩니다)')) {{
+      await sbClient.auth.signOut();
+      updateAuthUI(null);
+    }}
+    return;
+  }}
+  try {{
+    const {{ error }} = await sbClient.auth.signInWithOAuth({{
+      provider: 'google',
+      options: {{ redirectTo: window.location.origin + window.location.pathname }},
+    }});
+    if (error) {{
+      alert('구글 로그인 연결 전입니다: ' + error.message);
+    }}
+  }} catch (e) {{
+    alert('구글 로그인 중 오류가 발생했습니다.');
+  }}
+}}
+
+function savePortfolioMeta() {{
+  const tEl = document.getElementById('pfTarget');
+  const hEl = document.getElementById('pfHedgeStyle');
+  pfState.target_amount = Math.max(0, Number(tEl ? tEl.value : 5000) || 0);
+  pfState.hedge_style = hEl ? hEl.value : 'split';
+  persistPortfolio();
+  refreshPortfolioSandbox();
+}}
+
+function addPortfolioHolding() {{
+  const tkInp = document.getElementById('pfAddTicker');
+  const qtyInp = document.getElementById('pfAddQty');
+  const avgInp = document.getElementById('pfAddAvg');
+  const normTk = normalizeTicker((tkInp ? tkInp.value : '') || '');
+  const qty = Number(qtyInp ? qtyInp.value : 0);
+  const avg = Number(avgInp ? avgInp.value : 0);
+  if (!normTk || !(qty > 0) || !(avg > 0)) {{
+    alert('종목명(예: QQQ, NVDA, 삼성전자), 수량, 평단가를 모두 입력해 주세요.');
+    return;
+  }}
+  const idx = pfState.holdings.findIndex(h => h.ticker === normTk);
+  if (idx >= 0) {{
+    pfState.holdings[idx] = {{ ticker: normTk, qty, avg_price: avg }};
+  }} else if (pfState.holdings.length < 25) {{
+    pfState.holdings.push({{ ticker: normTk, qty, avg_price: avg }});
+  }}
+  if (tkInp) tkInp.value = '';
+  if (qtyInp) qtyInp.value = '';
+  if (avgInp) avgInp.value = '';
+  persistPortfolio();
+  refreshPortfolioSandbox();
+}}
+
+function removePortfolioHolding(tk) {{
+  pfState.holdings = pfState.holdings.filter(h => h.ticker !== tk);
+  persistPortfolio();
+  refreshPortfolioSandbox();
+}}
+
+async function refreshPortfolioSandbox() {{
+  const tbody = document.getElementById('pfBody');
+  const goalEl = document.getElementById('pfGoalBar');
+  const advEl = document.getElementById('pfAiAdvice');
+  const fxEl = document.getElementById('pfFxNote');
+  if (!tbody || !advEl) return;
+
+  if (!pfState.holdings || pfState.holdings.length === 0) {{
+    tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">아직 등록된 종목이 없습니다. 위 입력창에서 내 보유 종목을 추가해 보세요!</td></tr>';
+    if (goalEl) goalEl.innerHTML = '';
+    advEl.innerHTML = '<span class="muted">🤖 종목을 1개 이상 추가하시면 오늘 시장 상황과 내 보유 종목 차트를 결합해 맞춤 AI 조언을 만들어 드립니다.</span>';
+    return;
+  }}
+
+  tbody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;">⏳ ${{pfState.holdings.length}}개 보유 종목 실시간 시세 &amp; AI 차트 진단 중...</td></tr>`;
+
+  // Fetch live USD/KRW FX rate + all holding charts in parallel
+  let usdKrw = 1430;
+  try {{
+    const fxLive = await fetchLiveYahooChart('KRW=X', '5d', '1d');
+    if (fxLive && fxLive.res && fxLive.res.meta && fxLive.res.meta.regularMarketPrice) {{
+      usdKrw = Math.round(fxLive.res.meta.regularMarketPrice);
+    }}
+  }} catch (e) {{}}
+  if (fxEl) fxEl.innerHTML = `💱 적용 환율: <b>1달러 = ${{usdKrw.toLocaleString()}}원</b> (실시간) · 개인정보 수집 없음`;
+
+  const analyzed = await Promise.all(pfState.holdings.map(async (h) => {{
+    try {{
+      const live = await fetchLiveYahooChart(h.ticker, '1y', '1d');
+      if (!live) return {{ ...h, error: '시세 조회 실패' }};
+      const cd = parseYahooToChartData(live.res, live.resolvedTicker);
+      if (!cd.candles || cd.candles.length < 20) return {{ ...h, error: '데이터 부족' }};
+      const closes = cd.candles.map(x => x.close);
+      const nowP = closes[closes.length - 1];
+      const rsi14 = calcRSI(closes, 14);
+      const ma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+      const ma200Arr = closes.slice(-Math.min(200, closes.length));
+      const ma200 = ma200Arr.reduce((a, b) => a + b, 0) / ma200Arr.length;
+      const isKR = (cd.ticker || h.ticker).endsWith('.KS') || (cd.ticker || h.ticker).endsWith('.KQ');
+      const pnlPct = ((nowP / h.avg_price) - 1) * 100;
+      const valKrw = (nowP * h.qty) * (isKR ? 1 : usdKrw);
+      const costKrw = (h.avg_price * h.qty) * (isKR ? 1 : usdKrw);
+      let risk = 50;
+      if (nowP < ma200) risk += 15; else risk -= 12;
+      if (nowP < ma20) risk += 10; else risk -= 8;
+      if (rsi14 <= 32) risk -= 22; else if (rsi14 >= 70) risk += 12;
+      risk = Math.max(15, Math.min(85, Math.round(risk)));
+      return {{ ...h, resolved: cd.ticker || h.ticker, isKR, nowP, rsi14, ma20, ma200, pnlPct, valKrw, costKrw, risk }};
+    }} catch (e) {{
+      return {{ ...h, error: '조회 오류' }};
+    }}
+  }}));
+
+  let totalValKrw = 0, totalCostKrw = 0;
+  const adviceLines = [];
+  const style = pfState.hedge_style || 'split';
+
+  tbody.innerHTML = analyzed.map(it => {{
+    const disp = TICKER_LABELS[it.ticker] || it.ticker;
+    if (it.error) {{
+      return `<tr><td><b>${{disp}}</b></td><td colspan="4" class="dn">${{it.error}}</td><td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${{it.ticker}}')">✕</button></td></tr>`;
+    }}
+    totalValKrw += it.valKrw;
+    totalCostKrw += it.costKrw;
+    const fmtP = p => it.isKR ? Math.round(p).toLocaleString() + '원' : '$' + Number(p).toFixed(2);
+    const pnlCls = it.pnlPct >= 0 ? 'up' : 'dn';
+    const valMan = Math.round(it.valKrw / 10000);
+    let stTag = '<span class="tag-neu">● 중립 보유</span>';
+    if (it.rsi14 <= 33) {{
+      stTag = '<span class="tag-up">🛡️ 과매도(투매금지)</span>';
+      adviceLines.push(`• <b>${{disp}}</b> (손익 <span class="${{pnlCls}}">${{it.pnlPct >= 0 ? '+' : ''}}${{it.pnlPct.toFixed(1)}}%</span>): RSI <b>${{it.rsi14}}</b> 과매도 바닥권 → 지금 팔면 최저점 투매 위험! 보유 후 20일선(${{fmtP(it.ma20)}}) 반등 대기.`);
+    }} else if (it.risk >= 60) {{
+      stTag = `<span class="tag-dn">⚡ 하락경계 (${{it.risk}}%)</span>`;
+      const trimQty = Math.max(1, Math.round(it.qty * 0.25));
+      const invName = it.isKR ? 'KODEX 인버스(1배)' : 'PSQ/SH(1배 인버스)';
+      if (style === 'split') {{
+        adviceLines.push(`• <b>${{disp}}</b> (손익 <span class="${{pnlCls}}">${{it.pnlPct >= 0 ? '+' : ''}}${{it.pnlPct.toFixed(1)}}%</span>): 하락 추세 경계 → 선택한 <b>옵션 A(분할 현금화)</b> 기준 <b>${{trimQty}}주(약 25%)</b>만 현금화 후 아래 지지선 재매수 고려.`);
+      }} else if (style === 'inverse') {{
+        adviceLines.push(`• <b>${{disp}}</b> (손익 <span class="${{pnlCls}}">${{it.pnlPct >= 0 ? '+' : ''}}${{it.pnlPct.toFixed(1)}}%</span>): 하락 추세 경계 → 선택한 <b>옵션 B(1배 인버스)</b> 기준 현물 유지 + 평가액의 <b>25%(약 ${{Math.round(valMan*0.25).toLocaleString()}}만 원)</b> <b>${{invName}}</b> 단기 방어.`);
+      }} else {{
+        adviceLines.push(`• <b>${{disp}}</b> (손익 <span class="${{pnlCls}}">${{it.pnlPct >= 0 ? '+' : ''}}${{it.pnlPct.toFixed(1)}}%</span>): 하락 추세 경계 → 선택한 <b>옵션 C(현금 비중)</b> 기준 추가 물타기 중단, 20일선(${{fmtP(it.ma20)}}) 회복 전까지 현금 보유.`);
+      }}
+    }} else if (it.rsi14 >= 70) {{
+      stTag = '<span class="tag-neu">🔥 단기 과열</span>';
+      adviceLines.push(`• <b>${{disp}}</b> (손익 <span class="${{pnlCls}}">${{it.pnlPct >= 0 ? '+' : ''}}${{it.pnlPct.toFixed(1)}}%</span>): RSI <b>${{it.rsi14}}</b> 단기 과열권 → 수익 구간이라면 15~20% 일부 익절로 현금 확보 유리.`);
+    }} else if (it.nowP >= it.ma20 && it.nowP >= it.ma200) {{
+      stTag = '<span class="tag-up">▲ 추세 건강</span>';
+    }}
+    return `
+      <tr class="w-row">
+        <td style="cursor:pointer;" onclick="switchTab('part3'); loadChart('${{it.resolved}}')"><b style="color:#38bdf8;text-decoration:underline;">${{disp}}</b></td>
+        <td class="nw">${{it.qty}}주<br><span class="muted">평단 ${{fmtP(it.avg_price)}}</span></td>
+        <td class="nw"><b>${{fmtP(it.nowP)}}</b></td>
+        <td class="nw"><span class="${{pnlCls}}">${{it.pnlPct >= 0 ? '▲ +' : '▼ '}}${{it.pnlPct.toFixed(1)}}%</span><br><span class="muted">약 ${{valMan.toLocaleString()}}만 원</span></td>
+        <td>${{stTag}}<br><span class="muted">RSI ${{it.rsi14}} · 20일선 ${{it.nowP >= it.ma20 ? '위' : '아래'}}</span></td>
+        <td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${{it.ticker}}')">✕</button></td>
+      </tr>
+    `;
+  }}).join('');
+
+  const totalValMan = Math.round(totalValKrw / 10000);
+  const totalCostMan = Math.round(totalCostKrw / 10000);
+  const totalPnlPct = totalCostKrw > 0 ? ((totalValKrw / totalCostKrw) - 1) * 100 : 0;
+  const totalPnlCls = totalPnlPct >= 0 ? 'up' : 'dn';
+  const targetMan = Math.max(1, Number(pfState.target_amount) || 5000);
+  const goalPct = Math.min(100, Math.round((totalValMan / targetMan) * 1000) / 10);
+  const remainMan = Math.max(0, targetMan - totalValMan);
+
+  if (goalEl) {{
+    goalEl.innerHTML = `
+      <div class="subcard" style="padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <span style="font-size:13.5px;font-weight:700;color:var(--text);">💼 총 평가액 <b>${{totalValMan.toLocaleString()}}만 원</b> <span class="${{totalPnlCls}}">(${{totalPnlPct >= 0 ? '▲ +' : '▼ '}}${{totalPnlPct.toFixed(1)}}%)</span></span>
+          <span class="pill">🎯 목표 ${{targetMan.toLocaleString()}}만 원 중 <b class="up">${{goalPct}}%</b> 달성 ${{remainMan > 0 ? `(남은 금액 ${{remainMan.toLocaleString()}}만 원)` : '🎉 목표 달성!'}}</span>
+        </div>
+        <div class="wtrack" style="height:9px;"><div class="wfill" style="width:${{goalPct}}%;background:var(--up);"></div></div>
+      </div>
+    `;
+  }}
+
+  const mktSummary = ORCH_CB_CNT >= 2
+    ? `<span class="dn">🚨 오늘 시장 안전 점검 경고 ${{ORCH_CB_CNT}}개</span> — 신규 매수를 멈추고 방어에 집중하세요.`
+    : (ORCH_CB_CNT === 1
+      ? `<span class="neu">🟡 오늘 시장 안전 점검 경고 1개 (출렁임 주의)</span> — 신규 매수는 대기현금의 <b>${{ORCH_ADJ_PCT}}%</b> 이내로 천천히 분할 접근하세요.`
+      : `<span class="up">🟢 오늘 시장 안전 점검 통과</span> — 대기현금의 <b>${{ORCH_ADJ_PCT}}%</b> 수준으로 차분히 분할 매수 가능한 환경입니다.`);
+
+  const detailHtml = adviceLines.length > 0
+    ? adviceLines.join('<br>')
+    : '<span class="up">✅ 현재 보유 중인 모든 종목이 뚜렷한 붕괴나 과열 없이 안정적인 흐름입니다. 기존 계획대로 천천히 보유하세요.</span>';
+
+  advEl.innerHTML = `
+    <div style="font-weight:700;color:var(--text);margin-bottom:6px;">🤖 AI 오늘의 내 계좌 종합 처방</div>
+    <div style="margin-bottom:8px;">• <b>시장 환경:</b> ${{mktSummary}}</div>
+    <div style="padding-top:8px;border-top:1px dashed var(--border);">${{detailHtml}}</div>
+  `;
+}}
+
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 initTickerMarquee();
+loadLocalPortfolio();
+initSupabaseAuth();
+refreshPortfolioSandbox();
 loadSaved();
 calcAction();
 loadHedgeSaved();
