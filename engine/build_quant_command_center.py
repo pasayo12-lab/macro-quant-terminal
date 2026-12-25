@@ -1540,7 +1540,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -3527,13 +3527,13 @@ function removePortfolioHolding(tk) {{
 // --- 8B. PATCH v3.1 ACCOUNT SCREENSHOT AI AUTO-IMPORTER (GEMINI VISION + LOCAL OCR FALLBACK) ---
 let scannedCandidates = [];
 
-function compressImageToBase64(file, maxW = 1024, quality = 0.78) {{
+function compressImageToBase64(file, maxW = 1280, maxH = 2200, quality = 0.88) {{
   return new Promise((resolve, reject) => {{
     const reader = new FileReader();
     reader.onload = () => {{
       const img = new Image();
       img.onload = () => {{
-        const scale = Math.min(1, maxW / Math.max(img.width, img.height, 1));
+        const scale = Math.min(1, maxW / Math.max(img.width, 1), maxH / Math.max(img.height, 1));
         const w = Math.round(img.width * scale);
         const h = Math.round(img.height * scale);
         const canvas = document.createElement('canvas');
@@ -3650,7 +3650,7 @@ async function handleScreenshotFile(file) {{
   const st = document.getElementById('pfScanStatus');
   if (st) st.innerHTML = '⏳ <b>AI가 계좌 스크린샷을 분석 중입니다...</b> (1~3초 소요, 분석 후 이미지 즉시 폐기)';
   try {{
-    const base64 = await compressImageToBase64(file, 1024, 0.78);
+    const base64 = await compressImageToBase64(file, 1280, 2200, 0.88);
     const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
     let usedEngine = '';
     let parsed = null;

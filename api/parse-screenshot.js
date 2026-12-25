@@ -70,7 +70,7 @@ export default async function handler(req, res) {
       return res.status(413).json({ status: "ERROR", error: "이미지 용량이 너무 큽니다." });
     }
 
-    const models = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
+    const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
     let lastStatus = 500;
     let lastErr = "";
 
