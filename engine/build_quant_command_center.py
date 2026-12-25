@@ -1540,7 +1540,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.0</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1833,6 +1833,20 @@ def build_command_center() -> Path:
           </select>
         </div>
       </div>
+
+      <div id="pfDropZone" onclick="document.getElementById('pfFileInput').click()"
+           ondragover="event.preventDefault(); this.style.borderColor='var(--up)';"
+           ondragleave="this.style.borderColor='var(--border-strong)';"
+           ondrop="handleScreenshotDrop(event)"
+           style="border:1.5px dashed var(--border-strong);border-radius:10px;padding:13px 16px;margin-bottom:12px;background:rgba(38,166,154,0.05);cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;transition:border-color 0.15s;">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;color:var(--text);">📸 계좌 스크린샷 올리면 AI가 자동 입력! <span class="tag-up" style="margin-left:4px;">드래그 · Ctrl+V · 폰 사진</span></div>
+          <div class="muted" id="pfScanStatus" style="font-size:11.8px;margin-top:2px;">토스·키움·한투·삼성증권 등 계좌 화면 캡처를 올리면 종목·수량·평단가를 자동 인식합니다. (이미지는 분석 직후 즉시 폐기)</div>
+        </div>
+        <span class="btn dark" style="padding:6px 12px;font-size:12.5px;white-space:nowrap;">🖼️ 캡처 사진 선택</span>
+        <input id="pfFileInput" type="file" accept="image/*" style="display:none;" onchange="if(this.files&&this.files[0]) handleScreenshotFile(this.files[0]); this.value='';">
+      </div>
+      <div id="pfScanPreview" style="display:none;margin-bottom:12px;"></div>
 
       <div class="calc-grid" style="grid-template-columns: 1.3fr 0.9fr 1.1fr auto; align-items: end; margin-bottom:12px;">
         <div>
@@ -3509,6 +3523,177 @@ function removePortfolioHolding(tk) {{
   persistPortfolio();
   refreshPortfolioSandbox();
 }}
+
+// --- 8B. PATCH v3.1 ACCOUNT SCREENSHOT AI AUTO-IMPORTER (GEMINI VISION + LOCAL OCR FALLBACK) ---
+let scannedCandidates = [];
+
+function compressImageToBase64(file, maxW = 1024, quality = 0.78) {{
+  return new Promise((resolve, reject) => {{
+    const reader = new FileReader();
+    reader.onload = () => {{
+      const img = new Image();
+      img.onload = () => {{
+        const scale = Math.min(1, maxW / Math.max(img.width, img.height, 1));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(dataUrl.split(',')[1]);
+      }};
+      img.onerror = reject;
+      img.src = reader.result;
+    }};
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  }});
+}}
+
+async function fallbackLocalOCR(file) {{
+  if (typeof window.Tesseract === 'undefined') {{
+    await new Promise((resolve, reject) => {{
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    }});
+  }}
+  const {{ data }} = await window.Tesseract.recognize(file, 'kor+eng');
+  const lines = String(data && data.text ? data.text : '').split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);
+  const found = [];
+  for (const line of lines) {{
+    const tkM = line.match(/\\b([A-Z]{{2,5}})\\b/);
+    const nums = (line.match(/\\d[\\d,]*(?:\\.\\d+)?/g) || []).map(x => Number(x.replace(/,/g, ''))).filter(n => n > 0);
+    if (tkM && nums.length >= 2) {{
+      found.push({{ ticker: tkM[1], name_kr: tkM[1], qty: nums[0], avg_price: nums[1] }});
+    }}
+  }}
+  return found.slice(0, 15);
+}}
+
+function renderScanPreview(list, engineLabel) {{
+  scannedCandidates = list || [];
+  const box = document.getElementById('pfScanPreview');
+  if (!box) return;
+  if (!scannedCandidates.length) {{
+    box.style.display = 'block';
+    box.innerHTML = `<div class="subcard" style="border-color:rgba(239,83,80,0.4);"><span class="dn">⚠️ 스크린샷에서 종목·수량·평단가를 찾지 못했습니다.</span> <span class="muted">글자가 잘 보이도록 보유 종목 화면만 캡처해서 다시 올려보세요.</span></div>`;
+    return;
+  }}
+  const rowsHtml = scannedCandidates.map((it, idx) => `
+    <tr>
+      <td><input type="checkbox" id="scChk_${{idx}}" checked></td>
+      <td><input id="scTk_${{idx}}" value="${{normalizeTicker(it.ticker || it.name_kr || '')}}" style="width:110px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
+      <td><input id="scQty_${{idx}}" type="number" step="any" value="${{it.qty}}" style="width:80px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
+      <td><input id="scAvg_${{idx}}" type="number" step="any" value="${{it.avg_price}}" style="width:105px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
+      <td class="muted" style="font-size:11.5px;">${{it.name_kr || ''}}</td>
+    </tr>
+  `).join('');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="subcard" style="border-color:var(--up-bd);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <b style="font-size:13.5px;color:var(--text);">✨ ${{scannedCandidates.length}}개 종목 인식 완료 <span class="pill" style="font-size:11px;margin-left:4px;">${{engineLabel}}</span></b>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" style="padding:5px 12px;font-size:12.5px;" onclick="applyScannedHoldings()">✅ 선택 종목 한 번에 계좌 등록</button>
+          <button class="btn dark" style="padding:5px 10px;font-size:12px;" onclick="document.getElementById('pfScanPreview').style.display='none'">닫기</button>
+        </div>
+      </div>
+      <div class="muted" style="font-size:11.5px;margin-bottom:8px;">혹시 잘못 읽힌 숫자만 바로 고친 뒤 <b>[한 번에 계좌 등록]</b>을 눌러주세요.</div>
+      <div class="tbl-wrap"><table>
+        <tr><th>선택</th><th>티커</th><th>수량(주)</th><th>평단가</th><th>인식 원문</th></tr>
+        ${{rowsHtml}}
+      </table></div>
+    </div>
+  `;
+}}
+
+function applyScannedHoldings() {{
+  let added = 0;
+  for (let i = 0; i < scannedCandidates.length; i++) {{
+    const chk = document.getElementById('scChk_' + i);
+    if (!chk || !chk.checked) continue;
+    const tk = normalizeTicker((document.getElementById('scTk_' + i)?.value || '').trim());
+    const qty = Number(document.getElementById('scQty_' + i)?.value || 0);
+    const avg = Number(document.getElementById('scAvg_' + i)?.value || 0);
+    if (!tk || !(qty > 0) || !(avg > 0)) continue;
+    const idx = pfState.holdings.findIndex(h => h.ticker === tk);
+    if (idx >= 0) pfState.holdings[idx] = {{ ticker: tk, qty, avg_price: avg }};
+    else if (pfState.holdings.length < 25) pfState.holdings.push({{ ticker: tk, qty, avg_price: avg }});
+    added++;
+  }}
+  const box = document.getElementById('pfScanPreview');
+  if (box) box.style.display = 'none';
+  if (added > 0) {{
+    persistPortfolio();
+    refreshPortfolioSandbox();
+  }}
+}}
+
+function handleScreenshotDrop(e) {{
+  e.preventDefault();
+  const dz = document.getElementById('pfDropZone');
+  if (dz) dz.style.borderColor = 'var(--border-strong)';
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) handleScreenshotFile(f);
+}}
+
+async function handleScreenshotFile(file) {{
+  if (!file || !file.type.startsWith('image/')) {{
+    alert('이미지 파일(PNG, JPG, WebP)만 올려주세요!');
+    return;
+  }}
+  const st = document.getElementById('pfScanStatus');
+  if (st) st.innerHTML = '⏳ <b>AI가 계좌 스크린샷을 분석 중입니다...</b> (1~3초 소요, 분석 후 이미지 즉시 폐기)';
+  try {{
+    const base64 = await compressImageToBase64(file, 1024, 0.78);
+    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    let usedEngine = '';
+    let parsed = null;
+    if (IS_VERCEL || LIVE_RELAY_BASE) {{
+      try {{
+        const r = await fetch(`${{base}}/api/parse-screenshot`, {{
+          method: 'POST',
+          headers: {{ 'Content-Type': 'application/json' }},
+          body: JSON.stringify({{ imageBase64: base64, mimeType: 'image/jpeg' }}),
+        }});
+        if (r.ok) {{
+          const j = await r.json();
+          if (j && j.status === 'OK') {{
+            parsed = j.holdings || [];
+            usedEngine = `Gemini Vision (${{j.model || 'flash-lite'}})`;
+          }}
+        }}
+      }} catch (e) {{}}
+    }}
+    if (parsed === null) {{
+      if (st) st.innerHTML = '⏳ <b>로컬 무료 OCR 엔진으로 분석 전환 중...</b> (최초 1회 5초 소요)';
+      parsed = await fallbackLocalOCR(file);
+      usedEngine = '브라우저 로컬 무료 OCR';
+    }}
+    renderScanPreview(parsed, usedEngine);
+    if (st) st.innerHTML = `✅ <b>${{usedEngine}}</b> 분석 완료! 아래 표에서 확인 후 한 번에 등록하세요.`;
+  }} catch (err) {{
+    if (st) st.innerHTML = '<span class="dn">⚠️ 이미지 분석 중 오류가 발생했습니다. 다시 시도해 주세요.</span>';
+  }}
+}}
+
+// Allow Ctrl+V paste of a brokerage screenshot while on Part 5!
+document.addEventListener('paste', (e) => {{
+  const p5 = document.querySelector('.tab-panel[data-tab="part5"]');
+  if (!p5 || !p5.classList.contains('active')) return;
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  for (const it of items) {{
+    if (it.type && it.type.startsWith('image/')) {{
+      const f = it.getAsFile();
+      if (f) {{ handleScreenshotFile(f); break; }}
+    }}
+  }}
+}});
 
 async function refreshPortfolioSandbox() {{
   const tbody = document.getElementById('pfBody');
