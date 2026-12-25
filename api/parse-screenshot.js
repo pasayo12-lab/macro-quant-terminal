@@ -8,13 +8,18 @@
 
 const SYSTEM_PROMPT = `You extract stock holdings from a brokerage account screenshot (Korean or US apps like Toss, Kiwoom, KIS, Samsung, Mirae, NH, Webull, Robinhood).
 Return ONLY valid JSON with this exact schema:
-{"holdings":[{"ticker":"QQQ","name_kr":"나스닥100","qty":10,"avg_price":512.5,"currency":"USD"}]}
+{"holdings":[{"ticker":"QLD","name_kr":"QLD","qty":33.83,"avg_price":121549,"avg_currency":"KRW"}]}
 
-Rules:
-- ticker: Standard Yahoo Finance ticker. For US stocks/ETFs use uppercase symbol (e.g. NVDA, TSLA, QQQ, SPY, SOXL, QLD, SCHD, AAPL). For Korean stocks use 6-digit code + ".KS" (KOSPI) or ".KQ" (KOSDAQ) if known (e.g. 삼성전자 -> 005930.KS, SK하이닉스 -> 000660.KS, 네이버 -> 035420.KS, 현대차 -> 005380.KS, 카카오 -> 035720.KS); otherwise put the exact Korean stock name.
-- qty: positive number of shares held.
-- avg_price: positive average purchase price per share (in USD for US stocks, KRW for Korean stocks; strip commas and currency symbols).
-- currency: "USD" or "KRW".
+CRITICAL Rules:
+- ticker: Standard Yahoo Finance ticker.
+  * For US stocks/ETFs use exact uppercase symbol (e.g. NVDA, TSLA, QQQ, SPY, SOXL, QLD, SCHD, GSIT, OPEN, DVLT, RAM, BTQ).
+  * NEVER substitute a different company's ticker! If a name starts with an uppercase ticker like "BTQ 테크놀로지스", use "BTQ" (NOT BTBT). If "GSI 테크놀로지", use "GSIT". If "오픈도어 테크놀로지스", use "OPEN".
+  * For Korean stocks use 6-digit code + ".KS" (KOSPI) or ".KQ" (KOSDAQ) if known (e.g. 삼성전자 -> 005930.KS, SK하이닉스 -> 000660.KS, HL만도 -> 204320.KS, 삼성SDI -> 006400.KS, 네이버 -> 035420.KS, 현대차 -> 005380.KS); otherwise put the exact Korean stock name.
+- name_kr: Exact stock display name shown on the screenshot (e.g. "HL만도", "삼성SDI", "BTQ 테크놀로지스", "오픈도어 테크놀로지스", "QLD").
+- qty: positive number of shares held (decimals like 33.83 or 0.0001 allowed).
+- avg_price: positive average purchase price per share (strip commas and currency symbols).
+- avg_currency: VERY IMPORTANT! Look at the unit next to avg_price (or the $ / 원 toggle at top). If the screenshot shows "원" next to the average price (e.g. "내 평균 121,549원" even for US stocks like QLD or TSLA!), you MUST set avg_currency to "KRW". Only set "USD" when the average price is clearly in US dollars (e.g. "$77.81" or "$512.50").
+- Skip items that have NO average purchase price shown (e.g. warrants with only share count and no price).
 - Ignore totals, cash balances, headers, profit/loss columns, and personal account numbers.
 - If no valid holdings are found, return {"holdings":[]}.`;
 
@@ -106,7 +111,7 @@ export default async function handler(req, res) {
           name_kr: String(h.name_kr || h.ticker || "").trim(),
           qty: Number(String(h.qty || 0).replace(/,/g, "")),
           avg_price: Number(String(h.avg_price || 0).replace(/[,$원₩\s]/g, "")),
-          currency: String(h.currency || "USD").toUpperCase() === "KRW" ? "KRW" : "USD",
+          avg_currency: String(h.avg_currency || h.currency || "KRW").toUpperCase() === "USD" ? "USD" : "KRW",
         }))
         .filter((h) => h.ticker && h.qty > 0 && h.avg_price > 0)
         .slice(0, 25);

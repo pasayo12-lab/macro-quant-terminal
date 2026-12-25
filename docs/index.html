@@ -454,7 +454,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-24 · AI 기준: 2026-12-25 19:27:01</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.3</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-24 · AI 기준: 2026-12-25 19:27:01</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -3192,15 +3192,18 @@ function renderScanPreview(list, engineLabel) {
     box.innerHTML = `<div class="subcard" style="border-color:rgba(239,83,80,0.4);"><span class="dn">⚠️ 스크린샷에서 종목·수량·평단가를 찾지 못했습니다.</span> <span class="muted">글자가 잘 보이도록 보유 종목 화면만 캡처해서 다시 올려보세요.</span></div>`;
     return;
   }
-  const rowsHtml = scannedCandidates.map((it, idx) => `
+  const rowsHtml = scannedCandidates.map((it, idx) => {
+    const cur = (it.avg_currency || it.currency || 'KRW').toUpperCase() === 'USD' ? 'USD' : 'KRW';
+    return `
     <tr>
       <td><input type="checkbox" id="scChk_${idx}" checked></td>
-      <td><input id="scTk_${idx}" value="${normalizeTicker(it.ticker || it.name_kr || '')}" style="width:110px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
-      <td><input id="scQty_${idx}" type="number" step="any" value="${it.qty}" style="width:80px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
-      <td><input id="scAvg_${idx}" type="number" step="any" value="${it.avg_price}" style="width:105px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
+      <td><input id="scTk_${idx}" value="${normalizeTicker(it.ticker || it.name_kr || '')}" style="width:102px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
+      <td><input id="scQty_${idx}" type="number" step="any" value="${it.qty}" style="width:76px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
+      <td><input id="scAvg_${idx}" type="number" step="any" value="${it.avg_price}" style="width:98px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
+      <td><select id="scCur_${idx}" style="padding:5px 6px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12px;"><option value="KRW" ${cur==='KRW'?'selected':''}>원(KRW)</option><option value="USD" ${cur==='USD'?'selected':''}>달러($)</option></select></td>
       <td class="muted" style="font-size:11.5px;">${it.name_kr || ''}</td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
   box.style.display = 'block';
   box.innerHTML = `
     <div class="subcard" style="border-color:var(--up-bd);">
@@ -3211,9 +3214,9 @@ function renderScanPreview(list, engineLabel) {
           <button class="btn dark" style="padding:5px 10px;font-size:12px;" onclick="document.getElementById('pfScanPreview').style.display='none'">닫기</button>
         </div>
       </div>
-      <div class="muted" style="font-size:11.5px;margin-bottom:8px;">혹시 잘못 읽힌 숫자만 바로 고친 뒤 <b>[한 번에 계좌 등록]</b>을 눌러주세요.</div>
+      <div class="muted" style="font-size:11.5px;margin-bottom:8px;">티커·수량·평단가·통화(원/$)를 1초 확인한 뒤 <b>[한 번에 계좌 등록]</b>을 눌러주세요.</div>
       <div class="tbl-wrap"><table>
-        <tr><th>선택</th><th>티커</th><th>수량(주)</th><th>평단가</th><th>인식 원문</th></tr>
+        <tr><th>선택</th><th>티커</th><th>수량(주)</th><th>평단가</th><th>평단 통화</th><th>인식 종목명</th></tr>
         ${rowsHtml}
       </table></div>
     </div>
@@ -3228,10 +3231,13 @@ function applyScannedHoldings() {
     const tk = normalizeTicker((document.getElementById('scTk_' + i)?.value || '').trim());
     const qty = Number(document.getElementById('scQty_' + i)?.value || 0);
     const avg = Number(document.getElementById('scAvg_' + i)?.value || 0);
+    const avgCur = (document.getElementById('scCur_' + i)?.value || 'KRW').toUpperCase();
+    const nameKr = (scannedCandidates[i] && scannedCandidates[i].name_kr) ? String(scannedCandidates[i].name_kr) : '';
     if (!tk || !(qty > 0) || !(avg > 0)) continue;
+    const item = { ticker: tk, name_kr: nameKr, qty, avg_price: avg, avg_currency: avgCur };
     const idx = pfState.holdings.findIndex(h => h.ticker === tk);
-    if (idx >= 0) pfState.holdings[idx] = { ticker: tk, qty, avg_price: avg };
-    else if (pfState.holdings.length < 25) pfState.holdings.push({ ticker: tk, qty, avg_price: avg });
+    if (idx >= 0) pfState.holdings[idx] = item;
+    else if (pfState.holdings.length < 25) pfState.holdings.push(item);
     added++;
   }
   const box = document.getElementById('pfScanPreview');
@@ -3346,15 +3352,22 @@ async function refreshPortfolioSandbox() {
       const ma200Arr = closes.slice(-Math.min(200, closes.length));
       const ma200 = ma200Arr.reduce((a, b) => a + b, 0) / ma200Arr.length;
       const isKR = (cd.ticker || h.ticker).endsWith('.KS') || (cd.ticker || h.ticker).endsWith('.KQ');
-      const pnlPct = ((nowP / h.avg_price) - 1) * 100;
-      const valKrw = (nowP * h.qty) * (isKR ? 1 : usdKrw);
-      const costKrw = (h.avg_price * h.qty) * (isKR ? 1 : usdKrw);
+      // Auto-detect KRW avg_price for US stocks (e.g. Toss Securities KRW display mode!)
+      let avgIsKrw = isKR || (String(h.avg_currency || '').toUpperCase() === 'KRW');
+      if (!avgIsKrw && !isKR && h.avg_price > nowP * 20) {
+        avgIsKrw = true; // Auto-heal legacy saved Toss KRW avg_price on US stocks
+      }
+      const nowP_krw = isKR ? nowP : (nowP * usdKrw);
+      const avgP_krw = avgIsKrw ? h.avg_price : (h.avg_price * usdKrw);
+      const pnlPct = avgP_krw > 0 ? ((nowP_krw / avgP_krw) - 1) * 100 : 0;
+      const valKrw = nowP_krw * h.qty;
+      const costKrw = avgP_krw * h.qty;
       let risk = 50;
       if (nowP < ma200) risk += 15; else risk -= 12;
       if (nowP < ma20) risk += 10; else risk -= 8;
       if (rsi14 <= 32) risk -= 22; else if (rsi14 >= 70) risk += 12;
       risk = Math.max(15, Math.min(85, Math.round(risk)));
-      return { ...h, resolved: cd.ticker || h.ticker, isKR, nowP, rsi14, ma20, ma200, pnlPct, valKrw, costKrw, risk };
+      return { ...h, resolved: cd.ticker || h.ticker, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, pnlPct, valKrw, costKrw, risk };
     } catch (e) {
       return { ...h, error: '조회 오류' };
     }
@@ -3365,13 +3378,16 @@ async function refreshPortfolioSandbox() {
   const style = pfState.hedge_style || 'split';
 
   tbody.innerHTML = analyzed.map(it => {
-    const disp = TICKER_LABELS[it.ticker] || it.ticker;
+    const disp = it.name_kr && it.name_kr !== it.ticker
+      ? `${it.name_kr} <span class="muted" style="font-size:11px;">(${it.ticker.replace(/\.(KS|KQ)$/, '')})</span>`
+      : (TICKER_LABELS[it.ticker] || it.ticker);
     if (it.error) {
       return `<tr><td><b>${disp}</b></td><td colspan="4" class="dn">${it.error}</td><td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${it.ticker}')">✕</button></td></tr>`;
     }
     totalValKrw += it.valKrw;
     totalCostKrw += it.costKrw;
     const fmtP = p => it.isKR ? Math.round(p).toLocaleString() + '원' : '$' + Number(p).toFixed(2);
+    const fmtAvg = p => it.avgIsKrw ? Math.round(p).toLocaleString() + '원' : '$' + Number(p).toFixed(2);
     const pnlCls = it.pnlPct >= 0 ? 'up' : 'dn';
     const valMan = Math.round(it.valKrw / 10000);
     let stTag = '<span class="tag-neu">● 중립 보유</span>';
@@ -3398,8 +3414,8 @@ async function refreshPortfolioSandbox() {
     return `
       <tr class="w-row">
         <td style="cursor:pointer;" onclick="switchTab('part3'); loadChart('${it.resolved}')"><b style="color:#38bdf8;text-decoration:underline;">${disp}</b></td>
-        <td class="nw">${it.qty}주<br><span class="muted">평단 ${fmtP(it.avg_price)}</span></td>
-        <td class="nw"><b>${fmtP(it.nowP)}</b></td>
+        <td class="nw">${it.qty}주<br><span class="muted">평단 ${fmtAvg(it.avg_price)}</span></td>
+        <td class="nw"><b>${fmtP(it.nowP)}</b>${!it.isKR && it.avgIsKrw ? `<br><span class="muted" style="font-size:11px;">약 ${Math.round(it.nowP_krw).toLocaleString()}원</span>` : ''}</td>
         <td class="nw"><span class="${pnlCls}">${it.pnlPct >= 0 ? '▲ +' : '▼ '}${it.pnlPct.toFixed(1)}%</span><br><span class="muted">약 ${valMan.toLocaleString()}만 원</span></td>
         <td>${stTag}<br><span class="muted">RSI ${it.rsi14} · 20일선 ${it.nowP >= it.ma20 ? '위' : '아래'}</span></td>
         <td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${it.ticker}')">✕</button></td>
