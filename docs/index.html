@@ -454,7 +454,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.4</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-24 · AI 기준: 2026-12-25 19:27:01</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.5</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-24 · AI 기준: 2026-12-25 19:27:01</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1239,8 +1239,14 @@
 
     <div class="card" style="border-left:4px solid var(--up);">
       <div class="card-hdr">
-        <h2>🧪 내 계좌 샌드박스 — AI 맞춤 포트폴리오 조언 (v3.0)</h2>
-        <span class="pill" id="pfSyncBadge">💾 로컬 저장 (구글 로그인 시 클라우드 동기화)</span>
+        <h2>🧪 내 계좌 샌드박스 — AI 맞춤 포트폴리오 조언</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="tf-group" id="pfCurToggle" title="표시 통화 전환">
+            <button class="tf-btn active" data-cur="KRW" onclick="setPfDisplayCurrency('KRW', this)">원 (₩)</button>
+            <button class="tf-btn" data-cur="USD" onclick="setPfDisplayCurrency('USD', this)">달러 ($)</button>
+          </div>
+          <span class="pill" id="pfSyncBadge">💾 로컬 저장</span>
+        </div>
       </div>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 이름·전화번호 같은 개인정보 없이, 오직 <b>보유 종목(티커·수량·평단가)·목표금액·선호 헷징 방식</b>만 적어두는 나만의 투자 샌드박스입니다. <b>구글 로그인</b>을 하면 본인 계정만 볼 수 있게 암호화되어 PC·폰 어디서나 그대로 불러오며, AI가 오늘 시장 상황과 내 종목 차트를 합쳐 맞춤 전략을 제안합니다.</div></details>
 
@@ -1263,12 +1269,12 @@
            ondragover="event.preventDefault(); this.style.borderColor='var(--up)';"
            ondragleave="this.style.borderColor='var(--border-strong)';"
            ondrop="handleScreenshotDrop(event)"
-           style="border:1.5px dashed var(--border-strong);border-radius:10px;padding:13px 16px;margin-bottom:12px;background:rgba(38,166,154,0.05);cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;transition:border-color 0.15s;">
-        <div>
-          <div style="font-size:13.5px;font-weight:700;color:var(--text);">📸 계좌 스크린샷 올리면 AI가 자동 입력! <span class="tag-up" style="margin-left:4px;">최대 5장 동시 · 드래그 · Ctrl+V</span></div>
-          <div class="muted" id="pfScanStatus" style="font-size:11.8px;margin-top:2px;">토스·키움·한투·삼성증권 등 스크롤 캡처 최대 5장을 한 번에 올리면 중복 종목을 자동 병합해 인식합니다. (분석 후 즉시 폐기)</div>
+           style="border:1px dashed var(--border-strong);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:rgba(38,166,154,0.04);cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;transition:border-color 0.15s;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <b style="font-size:13.5px;color:var(--text);">📸 계좌 캡처 자동 등록</b>
+          <span class="muted" id="pfScanStatus" style="font-size:12px;">최대 5장 · Ctrl+V · 분석 후 즉시 폐기</span>
         </div>
-        <span class="btn dark" style="padding:6px 12px;font-size:12.5px;white-space:nowrap;">🖼️ 캡처 선택 (최대 5장)</span>
+        <span class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;">+ 캡처 업로드</span>
         <input id="pfFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="if(this.files&&this.files.length) handleScreenshotFiles(this.files); this.value='';">
       </div>
       <div id="pfScanPreview" style="display:none;margin-bottom:12px;"></div>
@@ -3141,20 +3147,14 @@ function addPortfolioHolding() {
   refreshPortfolioSandbox();
 }
 
-function toggleHoldingAvgCurrency(tk) {
-  const idx = pfState.holdings.findIndex(h => h.ticker === tk);
-  if (idx < 0) return;
-  const h = pfState.holdings[idx];
-  const cur = (String(h.avg_currency || '').toUpperCase() === 'USD') ? 'USD' : 'KRW';
-  const fx = window._lastUsdKrw || 1350;
-  if (cur === 'KRW') {
-    h.avg_currency = 'USD';
-    h.avg_price = Math.round((h.avg_price / fx) * 100) / 100;
-  } else {
-    h.avg_currency = 'KRW';
-    h.avg_price = Math.round(h.avg_price * fx);
-  }
-  persistPortfolio();
+let pfDisplayCurrency = localStorage.getItem('qcc_pf_disp_cur') || 'KRW';
+
+function setPfDisplayCurrency(cur, btnEl) {
+  pfDisplayCurrency = (cur === 'USD') ? 'USD' : 'KRW';
+  try { localStorage.setItem('qcc_pf_disp_cur', pfDisplayCurrency); } catch (e) {}
+  document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency);
+  });
   refreshPortfolioSandbox();
 }
 
@@ -3443,15 +3443,21 @@ async function refreshPortfolioSandbox() {
     }
     totalValKrw += it.valKrw;
     totalCostKrw += it.costKrw;
-    const fmtP = p => it.isKR ? Math.round(p).toLocaleString('ko-KR') + '원' : '$' + Number(p).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-    const fmtAvg = p => it.avgIsKrw ? Math.round(p).toLocaleString('ko-KR') + '원' : '$' + Number(p).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const showUsd = (pfDisplayCurrency === 'USD') && !it.isKR;
+    const avgP_krw = it.avgIsKrw ? it.avg_price : (it.avg_price * usdKrw);
+    const avgP_usd = it.avgIsKrw ? (it.avg_price / usdKrw) : it.avg_price;
+    const fmtKrw = n => Math.round(n).toLocaleString('ko-KR') + '원';
+    const fmtUsd = (n, maxD = 2) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: maxD });
+    const avgDisp = showUsd ? fmtUsd(avgP_usd, 2) : fmtKrw(avgP_krw);
+    const nowMainDisp = it.isKR ? fmtKrw(it.nowP) : (showUsd ? fmtUsd(it.nowP, 4) : fmtKrw(it.nowP_krw));
+    const nowSubDisp = !it.isKR ? (showUsd ? fmtKrw(it.nowP_krw) : fmtUsd(it.nowP, 4)) : '';
     const pnlCls = it.pnlPct >= 0 ? 'up' : 'dn';
-    const exactValStr = Math.round(it.valKrw).toLocaleString('ko-KR') + '원';
-    const exactPnlStr = (it.pnlKrw >= 0 ? '+' : '') + Math.round(it.pnlKrw).toLocaleString('ko-KR') + '원';
+    const exactValStr = showUsd ? fmtUsd(it.valKrw / usdKrw, 2) : fmtKrw(it.valKrw);
+    const exactPnlStr = showUsd
+      ? (it.pnlKrw >= 0 ? '+' : '-') + fmtUsd(Math.abs(it.pnlKrw) / usdKrw, 2)
+      : (it.pnlKrw >= 0 ? '+' : '') + fmtKrw(it.pnlKrw);
     const valMan = Math.round(it.valKrw / 10000);
-    const curBtn = !it.isKR
-      ? ` <button class="btn dark" style="padding:1px 5px;font-size:10px;min-height:auto;margin-left:3px;" title="평단가 원화↔달러 변환" onclick="event.stopPropagation(); toggleHoldingAvgCurrency('${it.ticker}')">${it.avgIsKrw ? '원→$' : '$→원'}</button>`
-      : '';
+    const fmtP = p => it.isKR ? fmtKrw(p) : fmtUsd(p, 2);
     let stTag = '<span class="tag-neu">● 중립 보유</span>';
     if (it.rsi14 <= 33) {
       stTag = '<span class="tag-up">🛡️ 과매도(투매금지)</span>';
@@ -3476,8 +3482,8 @@ async function refreshPortfolioSandbox() {
     return `
       <tr class="w-row">
         <td style="cursor:pointer;" onclick="switchTab('part3'); loadChart('${it.resolved}')"><b style="color:#38bdf8;text-decoration:underline;">${disp}</b></td>
-        <td class="nw">${it.qty}주<br><span class="muted">평단 ${fmtAvg(it.avg_price)}${curBtn}</span></td>
-        <td class="nw"><b>${fmtP(it.nowP)}</b>${!it.isKR ? `<br><span class="muted" style="font-size:11px;">${Math.round(it.nowP_krw).toLocaleString('ko-KR')}원</span>` : ''}</td>
+        <td class="nw">${it.qty}주<br><span class="muted">평단 ${avgDisp}</span></td>
+        <td class="nw"><b>${nowMainDisp}</b>${nowSubDisp ? `<br><span class="muted" style="font-size:11px;">${nowSubDisp}</span>` : ''}</td>
         <td class="nw"><span class="${pnlCls}">${it.pnlPct >= 0 ? '▲ +' : '▼ '}${it.pnlPct.toFixed(2)}%</span> <span class="muted" style="font-size:11px;">(${exactPnlStr})</span><br><b>${exactValStr}</b></td>
         <td>${stTag}<br><span class="muted">RSI ${it.rsi14} · 20일선 ${it.nowP >= it.ma20 ? '위' : '아래'}</span></td>
         <td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${it.ticker}')">✕</button></td>
@@ -3525,6 +3531,7 @@ async function refreshPortfolioSandbox() {
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 initTickerMarquee();
 loadLocalPortfolio();
+document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));
 initSupabaseAuth();
 refreshPortfolioSandbox();
 loadSaved();
