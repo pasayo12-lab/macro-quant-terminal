@@ -34,6 +34,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v3.0** | 2026-12-25 | **Google Login (Supabase Auth + RLS) & Private Portfolio Sandbox AI Coach:** Added zero-PII Google OAuth login synced to Supabase Postgres (`public.user_portfolios` with owner-only RLS), interactive stock sandbox (`ticker / qty / avg_price / goal / preferred hedge style`), live USD/KRW valuation & goal progress bar, and personalized AI market+holding hedge advice | `v3.0` |
 | **v3.1** | 2026-12-25 | **AI Brokerage Screenshot Auto-Importer (`/api/parse-screenshot`):** Added drag-drop / `Ctrl+V` / mobile photo screenshot import for Portfolio Sandbox with client-side 1024px JPEG compression, token-minimal `gemini-2.5-flash-lite` Vision parser (0-byte image retention), automatic `Tesseract.js` browser OCR fallback, and editable 1-click batch review table | `v3.1` |
 | **v3.1.1** | 2026-12-25 | **Crisp Mobile Screenshot Resolution & Vision Accuracy Tuning:** Tuned screenshot compression to mobile-safe `1280×2200` JPEG 88% (preventing narrow text crush on tall phone brokerage screenshots) and prioritized `gemini-2.5-flash` → `flash-lite` → local OCR | `v3.1.1` |
+| **v3.1.2** | 2026-12-25 | **Gemini 3.5 Flash-Lite + `x-goog-api-key` Auth Fix:** Updated `/api/parse-screenshot` to use `gemini-3.5-flash-lite` with `x-goog-api-key` header (verified `HTTP 200` with `AQ.` keys) and removed inaccurate local OCR auto-garbage fallback in favor of transparent error reporting | `v3.1.2` |
 
 ## Instant Rollback Command (to any version)
 ```powershell

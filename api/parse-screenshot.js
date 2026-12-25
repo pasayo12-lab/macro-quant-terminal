@@ -19,7 +19,7 @@ Rules:
 - If no valid holdings are found, return {"holdings":[]}.`;
 
 async function callGemini(apiKey, model, imageBase64, mimeType) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const body = {
     contents: [
       {
@@ -31,13 +31,16 @@ async function callGemini(apiKey, model, imageBase64, mimeType) {
     ],
     generationConfig: {
       temperature: 0,
-      maxOutputTokens: 600,
+      maxOutputTokens: 700,
       responseMimeType: "application/json",
     },
   };
   const resp = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
     body: JSON.stringify(body),
   });
   return resp;
@@ -70,7 +73,7 @@ export default async function handler(req, res) {
       return res.status(413).json({ status: "ERROR", error: "이미지 용량이 너무 큽니다." });
     }
 
-    const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
     let lastStatus = 500;
     let lastErr = "";
 

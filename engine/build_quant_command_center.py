@@ -1540,7 +1540,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.2</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -3654,6 +3654,7 @@ async function handleScreenshotFile(file) {{
     const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
     let usedEngine = '';
     let parsed = null;
+    let errMsg = '';
     if (IS_VERCEL || LIVE_RELAY_BASE) {{
       try {{
         const r = await fetch(`${{base}}/api/parse-screenshot`, {{
@@ -3665,15 +3666,18 @@ async function handleScreenshotFile(file) {{
           const j = await r.json();
           if (j && j.status === 'OK') {{
             parsed = j.holdings || [];
-            usedEngine = `Gemini Vision (${{j.model || 'flash-lite'}})`;
+            usedEngine = `Gemini Vision (${{j.model || '3.5-flash-lite'}})`;
+          }} else {{
+            errMsg = (j && j.error) ? j.error : 'AI 인식 실패';
           }}
+        }} else {{
+          errMsg = 'HTTP ' + r.status;
         }}
-      }} catch (e) {{}}
+      }} catch (e) {{ errMsg = String(e); }}
     }}
     if (parsed === null) {{
-      if (st) st.innerHTML = '⏳ <b>로컬 무료 OCR 엔진으로 분석 전환 중...</b> (최초 1회 5초 소요)';
-      parsed = await fallbackLocalOCR(file);
-      usedEngine = '브라우저 로컬 무료 OCR';
+      if (st) st.innerHTML = `<span class="dn">⚠️ Gemini Vision 인식 실패 (${{errMsg || '서버 응답 없음'}}) — 키 설정 또는 잠시 후 다시 시도해 주세요.</span>`;
+      return;
     }}
     renderScanPreview(parsed, usedEngine);
     if (st) st.innerHTML = `✅ <b>${{usedEngine}}</b> 분석 완료! 아래 표에서 확인 후 한 번에 등록하세요.`;
