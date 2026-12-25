@@ -1,15 +1,15 @@
 {
   "patch_version": "v2.3",
   "status": "OK",
-  "computed_at": "2026-12-26 02:46 KST",
+  "computed_at": "2026-12-26 07:53 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 55.2,
+      "score": 54.9,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 47.2% · 베이시스 +63.3"
+      "basis": "폴리마켓 46.9% · 베이시스 +63.3"
     },
     {
       "key": "short",
@@ -73,9 +73,9 @@
     "factor": 0.65
   },
   "convergence": {
-    "score_pct": 72.2,
-    "std_dev": 7.07,
-    "badge": "🟡 보통 합의 (72.2%)",
+    "score_pct": 72.0,
+    "std_dev": 7.12,
+    "badge": "🟡 보통 합의 (72.0%)",
     "message_kr": "전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.",
     "factor": 0.7
   },
