@@ -38,6 +38,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v3.1.3** | 2026-12-25 | **Critical KRW Avg-Price Fix for US Stocks + Ticker Accuracy + Korean Name Display:** Fixed Toss/Korean brokerage KRW-displayed US stock avg prices (`내 평균 121,549원` vs `$77.81` bug) with explicit `avg_currency` detection & FX-matched PnL + auto-heal for existing saved holdings; tightened prompt against ticker hallucination (`BTQ` vs `BTBT`) and preserved `name_kr` display names (`HL만도`, `삼성SDI`) | `v3.1.3` |
 | **v3.1.4** | 2026-12-25 | **Exact 1-Won Precision + Live FX Bug Fix + `원↔$` Toggle + 5-Image Batch Scan:** Fixed `KRW=X` 5d length bug (eliminating fake 1430 fallback so PnL & valuation match Toss MTS down to 1 KRW & 2 decimals), removed `약 XX만 원` rounding, added per-holding `원↔$` avg-price toggle & full `Name (Ticker)` display, and upgraded screenshot upload to up to 5 images at once with auto-deduplication | `v3.1.4` |
 | **v3.1.5** | 2026-12-25 | **Toss-Minimal Unified `[원 | $]` Toggle & Clean 1-Line Capture Bar:** Removed cluttered per-row `원→$` buttons in favor of a single header `[원 (₩) | 달러 ($)]` segmented switcher and trimmed the screenshot dropzone to a sleek 1-line minimal bar | `v3.1.5` |
+| **v3.1.6** | 2026-12-25 | **Instant Multi-Column Portfolio Sorting:** Added zero-latency ascending/descending column sorting (`종목 가나다/ABC`, `수량/평단`, `현재가`, `손익률`, `평가액`, `AI 진단 위험도`) with persistent sort state and Toss-style default (highest valuation first) | `v3.1.6` |
 
 ## Instant Rollback Command (to any version)
 ```powershell

@@ -454,7 +454,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.5</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-24 · AI 기준: 2026-12-25 19:27:01</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.6</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-24 · AI 기준: 2026-12-25 19:27:01</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1309,11 +1309,15 @@
         <table>
           <thead>
             <tr>
-              <th>종목</th>
-              <th>수량 / 평단</th>
-              <th>현재가</th>
-              <th>손익률 / 평가액</th>
-              <th>AI 실시간 차트 진단</th>
+              <th style="cursor:pointer;user-select:none;" onclick="sortPortfolioBy('name')">종목 <span id="pfSort_name" class="muted"></span></th>
+              <th style="cursor:pointer;user-select:none;" onclick="sortPortfolioBy('qty')">수량 / 평단 <span id="pfSort_qty" class="muted"></span></th>
+              <th style="cursor:pointer;user-select:none;" onclick="sortPortfolioBy('price')">현재가 <span id="pfSort_price" class="muted"></span></th>
+              <th style="cursor:pointer;user-select:none;">
+                <span onclick="sortPortfolioBy('pnl')">손익률 <span id="pfSort_pnl" class="muted"></span></span>
+                <span class="muted">/</span>
+                <span onclick="sortPortfolioBy('val')">평가액 <span id="pfSort_val" class="muted">▼</span></span>
+              </th>
+              <th style="cursor:pointer;user-select:none;" onclick="sortPortfolioBy('risk')">AI 실시간 차트 진단 <span id="pfSort_risk" class="muted"></span></th>
               <th>삭제</th>
             </tr>
           </thead>
@@ -3148,6 +3152,32 @@ function addPortfolioHolding() {
 }
 
 let pfDisplayCurrency = localStorage.getItem('qcc_pf_disp_cur') || 'KRW';
+let pfSortKey = localStorage.getItem('qcc_pf_sort_key') || 'val';
+let pfSortDir = localStorage.getItem('qcc_pf_sort_dir') || 'desc';
+let pfLastAnalyzed = [];
+
+function sortPortfolioBy(key) {
+  if (pfSortKey === key) {
+    pfSortDir = (pfSortDir === 'desc') ? 'asc' : 'desc';
+  } else {
+    pfSortKey = key;
+    pfSortDir = (key === 'name') ? 'asc' : 'desc';
+  }
+  try {
+    localStorage.setItem('qcc_pf_sort_key', pfSortKey);
+    localStorage.setItem('qcc_pf_sort_dir', pfSortDir);
+  } catch (e) {}
+  renderPortfolioTableAndAdvice();
+}
+
+function updatePfSortIcons() {
+  ['name', 'qty', 'price', 'pnl', 'val', 'risk'].forEach(k => {
+    const el = document.getElementById('pfSort_' + k);
+    if (!el) return;
+    if (k === pfSortKey) el.innerHTML = pfSortDir === 'asc' ? '<span class="up">▲</span>' : '<span class="dn">▼</span>';
+    else el.textContent = '⇅';
+  });
+}
 
 function setPfDisplayCurrency(cur, btnEl) {
   pfDisplayCurrency = (cur === 'USD') ? 'USD' : 'KRW';
@@ -3155,7 +3185,8 @@ function setPfDisplayCurrency(cur, btnEl) {
   document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency);
   });
-  refreshPortfolioSandbox();
+  if (pfLastAnalyzed.length) renderPortfolioTableAndAdvice();
+  else refreshPortfolioSandbox();
 }
 
 function removePortfolioHolding(tk) {
@@ -3422,11 +3453,42 @@ async function refreshPortfolioSandbox() {
     }
   }));
 
+  pfLastAnalyzed = analyzed;
+  renderPortfolioTableAndAdvice();
+}
+
+function renderPortfolioTableAndAdvice() {
+  const tbody = document.getElementById('pfBody');
+  const goalEl = document.getElementById('pfGoalBar');
+  const advEl = document.getElementById('pfAiAdvice');
+  if (!tbody || !advEl) return;
+  updatePfSortIcons();
+
+  const usdKrw = window._lastUsdKrw || 1340;
+  const dir = pfSortDir === 'asc' ? 1 : -1;
+  const getDispPlain = (it) => {
+    const cleanTk = (it.ticker || '').replace(/\.(KS|KQ)$/, '');
+    if (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk) return it.name_kr;
+    if (TICKER_LABELS[it.ticker]) return TICKER_LABELS[it.ticker];
+    return it.yhName || it.ticker || '';
+  };
+  const sorted = [...pfLastAnalyzed].sort((a, b) => {
+    if (a.error && !b.error) return 1;
+    if (!a.error && b.error) return -1;
+    if (a.error && b.error) return 0;
+    if (pfSortKey === 'name') return getDispPlain(a).localeCompare(getDispPlain(b), 'ko') * dir;
+    if (pfSortKey === 'qty') return ((a.qty || 0) - (b.qty || 0)) * dir;
+    if (pfSortKey === 'price') return ((a.nowP_krw || 0) - (b.nowP_krw || 0)) * dir;
+    if (pfSortKey === 'pnl') return ((a.pnlPct || 0) - (b.pnlPct || 0)) * dir;
+    if (pfSortKey === 'risk') return ((a.risk || 0) - (b.risk || 0)) * dir;
+    return ((a.valKrw || 0) - (b.valKrw || 0)) * dir;
+  });
+
   let totalValKrw = 0, totalCostKrw = 0;
   const adviceLines = [];
   const style = pfState.hedge_style || 'split';
 
-  tbody.innerHTML = analyzed.map(it => {
+  tbody.innerHTML = sorted.map(it => {
     const cleanTk = it.ticker.replace(/\.(KS|KQ)$/, '');
     let disp = '';
     if (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk) {
