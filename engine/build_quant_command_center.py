@@ -395,7 +395,7 @@ def build_command_center() -> Path:
         polymarket_section_html = f"""
         <div class="card">
           <div class="card-hdr">
-            <h2>🎲 ④ 폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
+            <h2><span class="sec-num">04</span>폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <span class="pill">도박사 상승 우세 확률: <b id="polyProbVal" class="{poly_cls}">{poly_prob}%</b></span>
               <span class="pill">위험선호 지수: <b id="polyRiskVal" class="{_cls_prob(poly_rscore)}">{poly_rscore} / 100</b></span>
@@ -525,7 +525,7 @@ def build_command_center() -> Path:
                 <span class="muted" style="font-weight:600;color:#cbd5e1;">{k}</span>
                 <span style="font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.2);">{st_badge}</span>
               </div>
-              <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">{v['now']}</div>
+              <div class="kpi-num" style="margin:6px 0 4px 0;color:#fff;">{v['now']}</div>
               <div style="font-size:12px;">5일 {_fmt_signed(c5, '', 2)} <span class="muted">/</span> 20일 {_fmt_signed(c20, '', 2)}</div>
               {spark_svg}
               <div class="muted" style="font-size:11.5px;margin-top:2px;">{pulse_help.get(k, '')}</div>
@@ -629,7 +629,7 @@ def build_command_center() -> Path:
         one_line_html = f"""
         <div class="card" style="margin-bottom:16px;">
           <div class="card-hdr">
-            <h2>📰 오늘의 미장 자동 한줄시황</h2>
+            <h2><span class="sec-num">02</span>오늘의 미장 자동 한줄시황</h2>
             <span class="pill">기준일 {eng7_tools.get('as_of_date', brief['us_market_close_date'])}</span>
           </div>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div>
@@ -729,7 +729,7 @@ def build_command_center() -> Path:
 
         quant_tools_html = f"""
         <div class="card">
-          <h2>🧰 퀀트 TOOLS 보드 (장기 바닥 · 공포탐욕 · 선물 베이시스 · 변동성 기간구조)</h2>
+          <h2><span class="sec-num">06</span>퀀트 TOOLS 보드 (장기 바닥 · 공포탐욕 · 선물 베이시스 · 변동성)</h2>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 전문 선물·옵션 트레이더들이 보는 4가지 핵심 시각화 지표입니다. <b>코폭 0선 아래 반전 + 공포탐욕 25 이하 + VIX/VIX3M 1.0 돌파</b>가 겹치면 역사적 대바닥 세일 구간입니다.</div>
           <div class="grid2" style="margin-bottom:0;gap:12px;">
             <div class="subcard">
@@ -964,19 +964,19 @@ def build_command_center() -> Path:
         orchestrator_html = f"""
         <div class="card clickable" style="margin-bottom:16px;border-left:4px solid {hero_border};" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
           <div class="card-hdr" style="margin-bottom:10px;">
-            <h2>🧭 오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
+            <h2><span class="sec-num">01</span>오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
             <span class="{hero_badge_cls}">{hero_badge_txt}</span>
           </div>
           <div style="font-size:16.5px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:14px;">{hero_headline}</div>
           <div class="grid3" style="gap:10px;margin-bottom:12px;">
             <div class="subcard" style="padding:12px 14px;">
               <div class="muted" style="font-size:12px;">💰 오늘 추천 투입</div>
-              <div class="{deploy_cls}" style="font-size:18px;font-weight:800;margin:3px 0 2px 0;">대기현금의 {adj_pct}%</div>
+              <div class="{deploy_cls} kpi-num" style="margin:4px 0 3px 0;">대기현금의 {adj_pct}%</div>
               <div class="muted" style="font-size:11.5px;">{deploy_ex}</div>
             </div>
             <div class="subcard" style="padding:12px 14px;">
               <div class="muted" style="font-size:12px;">🚨 폭락 위험 안전 점검</div>
-              <div class="{cb_summary_cls}" style="font-size:18px;font-weight:800;margin:3px 0 2px 0;">{cb_summary_val}</div>
+              <div class="{cb_summary_cls} kpi-num" style="margin:4px 0 3px 0;">{cb_summary_val}</div>
               <div class="muted" style="font-size:11.5px;">{cb_summary_sub}</div>
             </div>
             <div class="subcard" style="padding:12px 14px;">
@@ -1050,7 +1050,7 @@ def build_command_center() -> Path:
         macro_debate_html = f"""
         <div class="card">
           <div class="card-hdr">
-            <h2>🦅 거시경제학자 3인 논리 토론 &amp; 4대 교차자산 체제 (v2.2)</h2>
+            <h2><span class="sec-num">05</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제</h2>
             <span class="pill" style="border-color:{d_reg.get('color','#f59e0b')};color:{d_reg.get('color','#f59e0b')};font-weight:700;">{d_reg.get('name','-')}</span>
           </div>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국채(2Y·10Y)·금·구리·원유·곡물(옥수수/대두)의 인과 논리를 바탕으로 <b>매파(인플레 경고) · 비둘기파(성장 회복) · 리스크 반증(상관관계 붕괴·ATR)</b> 3명이 억지 합의 없이 독립 토론합니다. (9인 차트 리그와 완전 분리해 '인과 과잉' 차단)</div>
@@ -1091,6 +1091,9 @@ def build_command_center() -> Path:
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>나만의 거시경제 퀀트 터미널 ({brief['us_market_close_date']})</title>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1169,36 +1172,80 @@ def build_command_center() -> Path:
     top: 0;
     z-index: 30;
   }}
-  .brand {{ font-size: 15.5px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }}
-  .brand span {{ color: var(--text-2); font-weight: 400; font-size: 12.5px; }}
+  .brand {{ font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.025em; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }}
+  .brand-mark {{
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, rgba(38,166,154,0.28), rgba(59,130,246,0.22));
+    border: 1px solid rgba(38,166,154,0.45);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }}
+  .brand span {{ color: var(--text-2); font-weight: 400; font-size: 12px; }}
   .ver-tag {{
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border-strong);
+    background: rgba(148, 163, 184, 0.08);
+    color: var(--text-2);
+    border: 1px solid var(--border);
     padding: 2px 8px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
   }}
-  .nav-pills {{ display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }}
+  .nav-pills {{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }}
+  .nav-segment {{
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    padding: 3px;
+    border-radius: 11px;
+  }}
   .nav-pill {{
     color: var(--text-2);
     text-decoration: none;
-    font-size: 13px;
+    font-size: 12.8px;
     font-weight: 500;
-    padding: 6px 11px;
+    padding: 6px 12px;
     border-radius: 8px;
     background: transparent;
     border: 1px solid transparent;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
   }}
-  .nav-pill:hover {{ background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }}
+  .nav-pill:hover {{ background: rgba(148, 163, 184, 0.1); color: var(--text); }}
   .nav-pill.tab-active {{
-    background: linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(226, 232, 240, 0.92));
-    color: #020617;
+    background: #1e293b;
+    color: #f8fafc;
     font-weight: 700;
-    border-color: rgba(255, 255, 255, 0.7);
-    box-shadow: 0 2px 12px rgba(248, 250, 252, 0.16);
+    border-color: rgba(148, 163, 184, 0.32);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.09);
+  }}
+  .sec-num {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: rgba(38, 166, 154, 0.14);
+    border: 1px solid rgba(38, 166, 154, 0.32);
+    color: var(--up);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 8px;
+    vertical-align: 1px;
+  }}
+  .kpi-num {{
+    font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
   }}
   .tab-panel {{ display: none; }}
   .tab-panel.active {{ display: block; }}
@@ -1487,6 +1534,7 @@ def build_command_center() -> Path:
     .modal-backdrop {{ align-items: flex-end; padding: 0; }}
     .modal-card {{ border-radius: 18px 18px 0 0; max-height: 86vh; padding: 18px 16px 26px 16px; }}
     .brand span#liveSyncMeta {{ display: block; width: 100%; font-size: 11.5px; }}
+    .nav-pills .nav-segment {{ display: none; }}
     .nav-pills .nav-pill {{ display: none; }}
     .nav-pills #authBtn, .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn {{ display: inline-flex; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border-strong); color: var(--text); }}
     .topbar .btn {{ white-space: nowrap; font-size: 12px; padding: 6px 10px; min-height: 32px; }}
@@ -1557,18 +1605,23 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v3.1.7</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#26a69a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+      MACRO QUANT <span class="ver-tag">v3.1.8</span><span id="visitBadge" class="ver-tag">방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span>
+    </div>
     <div class="nav-pills">
-      <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
-      <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
-      <button class="nav-pill tab-btn" data-tab="part3" style="cursor:pointer;" onclick="switchTab('part3')">차트·관심종목</button>
-      <button class="nav-pill tab-btn" data-tab="part4" style="cursor:pointer;" onclick="switchTab('part4')">AI리그·역사</button>
-      <button class="nav-pill tab-btn" data-tab="part5" style="cursor:pointer;" onclick="switchTab('part5')">내 계좌 코치</button>
-      <button class="nav-pill tab-btn" data-tab="all" style="cursor:pointer;" onclick="switchTab('all')">전체 보기</button>
-      <button class="nav-pill" id="authBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="handleAuthClick()">🔐 구글 로그인</button>
-      <button class="nav-pill" id="colorModeBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환">🎨 <span class="up">▲</span><span class="dn">▼</span></button>
-      <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">🔄 갱신</button>
-      <button class="nav-pill" style="cursor:pointer;color:var(--text);border-color:var(--border);" onclick="toggleLinksModal(true)">🔗 링크</button>
+      <div class="nav-segment">
+        <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
+        <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
+        <button class="nav-pill tab-btn" data-tab="part3" style="cursor:pointer;" onclick="switchTab('part3')">차트·관심종목</button>
+        <button class="nav-pill tab-btn" data-tab="part4" style="cursor:pointer;" onclick="switchTab('part4')">AI리그·역사</button>
+        <button class="nav-pill tab-btn" data-tab="part5" style="cursor:pointer;" onclick="switchTab('part5')">내 계좌 코치</button>
+        <button class="nav-pill tab-btn" data-tab="all" style="cursor:pointer;" onclick="switchTab('all')">전체</button>
+      </div>
+      <button class="nav-pill" id="authBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="handleAuthClick()">구글 로그인</button>
+      <button class="nav-pill" id="colorModeBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
+      <button class="nav-pill" id="liveRefreshBtn" style="cursor:pointer;color:var(--text);border-color:var(--border-strong);" onclick="refreshLiveMacroAndPoly(true)">새로고침</button>
+      <button class="nav-pill" style="cursor:pointer;color:var(--text-2);border-color:var(--border);" onclick="toggleLinksModal(true)">링크</button>
       <a class="btn" href="40yr_strategy_battle.html" target="_blank">40년 배틀</a>
     </div>
   </div>
@@ -1588,7 +1641,7 @@ def build_command_center() -> Path:
     {one_line_html}
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
-        <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
+        <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
         <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">{dual_title}</div>
         <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">{dual_action}</div>
@@ -1601,7 +1654,7 @@ def build_command_center() -> Path:
       </div>
 
       <div class="card" style="margin-bottom:0;">
-        <h2>🧭 ② 실력 1등 에이스 한줄 판정 & 방향성 확률</h2>
+        <h2><span class="sec-num">04</span>AI 전문가 대표 판정 &amp; 방향성 확률</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div>
         {ace_box_html}
         <div class="grid2" style="margin-bottom:0; gap:10px;">
@@ -1631,7 +1684,7 @@ def build_command_center() -> Path:
     </div>
     <div class="card">
       <div class="card-hdr">
-        <h2>🌍 ③ 글로벌 거시경제 &amp; 선물시장 힘겨루기 (금리 · 채권 · 원자재 · 곡물)</h2>
+        <h2><span class="sec-num">03</span>글로벌 거시경제 &amp; 선물시장 힘겨루기</h2>
         <span class="pill">대표 12종 실시간 표시 · <b>AI 내부 총 60개 글로벌 선물 반영</b></span>
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시·선물 대표 12종(금리·미국채·S&amp;P선물·구리·원유·금·은·옥수수·대두)입니다. 화면에는 가독성을 위해 대표 12종만 실시간 표시하며, <b>실제 AI 엔진 내부에서는 아래 60개 글로벌 선물 전체를 종합 연산</b>합니다.</div>
@@ -1667,7 +1720,7 @@ def build_command_center() -> Path:
     </div>
     <div class="card">
       <div class="card-hdr">
-        <h2>📈 ⑤ 실시간 캔들차트 & 일봉·주봉·거래량 타이밍 스캐너</h2>
+        <h2><span class="sec-num">07</span>실시간 캔들차트 &amp; 일·주·월봉 타이밍 스캐너</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;" id="chartBtns">
           <button class="btn dark active" onclick="loadChart('QQQ', this)">QQQ (나스닥)</button>
           <button class="btn dark" onclick="loadChart('SPY', this)">SPY (S&P 500)</button>
@@ -1723,7 +1776,7 @@ def build_command_center() -> Path:
 
     <div class="card">
       <div class="card-hdr">
-        <h2>⭐ ⑥ 내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
+        <h2><span class="sec-num">08</span>내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn dark" onclick="resetWatchlist()">↺ 기본 6종목 초기화</button>
           <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 새로고침</button>
@@ -1780,7 +1833,7 @@ def build_command_center() -> Path:
       <span class="part-line"></span>
     </div>
     <div class="card">
-      <h2>📈 ⑦ 9인 AI 전문가 리그 — 매일 자가 채점 & 주간 진화 (v1.5 GRPO·KL)</h2>
+      <h2><span class="sec-num">09</span>9인 AI 전문가 리그 — 매일 자가 채점 &amp; 주간 진화</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div>
       {league_table_html}
       {evolution_panel_html}
@@ -1788,7 +1841,7 @@ def build_command_center() -> Path:
     </div>
 
     <div class="card">
-      <h2>🤖 ⑧ 56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
+      <h2><span class="sec-num">10</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
       <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
@@ -1799,7 +1852,7 @@ def build_command_center() -> Path:
     </div>
 
     <div class="card">
-      <h2>🕰️ ⑨ 66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
+      <h2><span class="sec-num">11</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
       <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
@@ -1810,7 +1863,7 @@ def build_command_center() -> Path:
     </div>
 
     <div class="card">
-      <h2>🏆 ⑩ 40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
+      <h2><span class="sec-num">12</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
       <div class="tbl-wrap"><table>
         <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
@@ -1831,7 +1884,7 @@ def build_command_center() -> Path:
 
     <div class="card" style="border-left:4px solid var(--up);">
       <div class="card-hdr">
-        <h2>🧪 내 계좌 샌드박스 — AI 맞춤 포트폴리오 조언</h2>
+        <h2><span class="sec-num">MY</span>내 계좌 샌드박스 — AI 맞춤 포트폴리오 코치</h2>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="tf-group" id="pfCurToggle" title="표시 통화 전환">
             <button class="tf-btn active" data-cur="KRW" onclick="setPfDisplayCurrency('KRW', this)">원 (₩)</button>
@@ -1929,7 +1982,7 @@ def build_command_center() -> Path:
     </div>
 
     <div class="card">
-      <h2>🩹 손실 종목 AI 진단 &amp; 분할 헷징 코치</h2>
+      <h2><span class="sec-num">AI</span>손실 종목 정밀 진단 &amp; 분할 헷징 시뮬레이터</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 물려 있거나 하락 중인 종목의 <b>티커(또는 한글명)·내 평단가·보유 수량</b>을 입력하면, AI가 실시간 차트를 분석해 <b>① 지금 팔면 바닥 투매인지 vs 추가 하락 위험이 큰지</b> 판정하고, <b>② 전량 손절 대신 25~30%만 부분 현금화해 아래 지지선에서 재매수하는 평단가 개선 시나리오</b>를 계산해 드립니다.</div>
       <div class="calc-grid" style="grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end;">
         <div>
@@ -1954,7 +2007,7 @@ def build_command_center() -> Path:
     </div>
 
     <div class="card">
-      <h2>💰 ⑪ 내 계좌 맞춤 리밸런싱 & 대기현금 행동 계산기</h2>
+      <h2><span class="sec-num">RB</span>내 계좌 맞춤 리밸런싱 &amp; 대기현금 계산기</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
       <div class="calc-grid">
         <div>
@@ -2982,7 +3035,7 @@ async function refreshLiveMacroAndPoly(manual = false) {{
                   <span class="muted" style="font-weight:600;color:#cbd5e1;">${{k}}</span>
                   <span style="font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.2);">${{badge}}</span>
                 </div>
-                <div style="font-size:20px;font-weight:800;margin:4px 0 2px 0;color:#fff;">${{v.now}}</div>
+                <div class="kpi-num" style="margin:6px 0 4px 0;color:#fff;">${{v.now}}</div>
                 <div style="font-size:12px;">5일 <span class="${{c5Cls}}">${{arr5}}${{c5.toFixed(2)}}</span> <span class="muted">/</span> 20일 <span class="${{c20Cls}}">${{arr20}}${{c20.toFixed(2)}}</span></div>
                 <div class="muted" style="font-size:11.5px;margin-top:4px;">${{MACRO_HELP_JS[k] || ''}}</div>
                 <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">${{MACRO_GUIDE_JS[k] || ''}}</div></details>
