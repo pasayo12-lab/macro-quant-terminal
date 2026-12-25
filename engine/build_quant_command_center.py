@@ -54,7 +54,7 @@ def build_command_center() -> Path:
     else:
         dual_color = "#f97316"
         dual_title = f"🟠 방어 모드 (출렁임 심함 · 연변동성 {vol20_pct}%) — 대기현금은 현금 유지"
-        dual_action = f"지금은 변동성이 {vol20_pct}%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기본 바벨(SCHD+QLD)만 유지하세요."
+        dual_action = f"지금은 변동성이 {vol20_pct}%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요."
         deploy_pct = 0
 
     eng1 = brief["engine1_56asset_ml"]
@@ -330,12 +330,12 @@ def build_command_center() -> Path:
         """
         ace_box_html = f"""
         <div class="subcard" style="margin-bottom:10px;border-left:4px solid {l_verd['color']};">
-          <div style="font-size:12px;color:#94a3b8;">🏆 실력 1등 에이스 필두 한줄 판정 (상위 에이스 가중 · 현재 장세: <b>{l_reg}</b>)</div>
+          <div style="font-size:12px;color:#94a3b8;">🏆 AI 전문가 대표 한줄 판정 (최근 성적 1등 모델 중심 · 현재 장세: <b>{l_reg}</b>)</div>
           <div style="font-size:15px;font-weight:bold;color:#fff;margin:4px 0;">{_colorize_kr(l_verd['one_line'])}</div>
           <div style="font-size:12.5px;color:#cbd5e1;">
             내일(1일) 상승 <span class="{_cls_prob(l_verd['ace_1d_up_prob_pct'])}">{l_verd['ace_1d_up_prob_pct']}%</span> · 5일 상승 <span class="{_cls_prob(l_verd['ace_5d_up_prob_pct'])}">{l_verd['ace_5d_up_prob_pct']}%</span> ·
-            🎲 <b>도박사 켈리 공식 추천 대기현금 투입: {l_verd['tactical_cash_deploy_pct']}%</b>
-            <span class="muted">(우위 엣지 {_fmt_signed(l_verd['kelly_full_edge_pct'], '%', 1, False)})</span>
+            💰 <b>기본 추천 투입 비중: {l_verd['tactical_cash_deploy_pct']}%</b>
+            <span class="muted">(상승 우위 {_fmt_signed(l_verd['kelly_full_edge_pct'], '%', 1, False)})</span>
           </div>
         </div>
         """
@@ -1539,7 +1539,7 @@ def build_command_center() -> Path:
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.10</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.10.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']} · AI 기준: {brief['generated_at_kst']}</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -1562,11 +1562,11 @@ def build_command_center() -> Path:
     <section class="tab-panel active" data-tab="part1">
     <div class="part-hdr" id="part1" style="margin-top:4px;">
       <span class="part-badge">PART 1</span>
-      <span class="part-title">오늘의 결론 — 10초 핵심 파악</span>
+      <span class="part-title">오늘의 결론 — 3초 핵심 파악</span>
       <span class="part-line"></span>
     </div>
-    {one_line_html}
     {orchestrator_html}
+    {one_line_html}
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
         <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
@@ -1593,7 +1593,7 @@ def build_command_center() -> Path:
           </div>
           <div class="subcard">
             <div class="muted">중장기 (6개월 ~ 1년 · 66년 AI)</div>
-            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="{_cls_prob(ai_6m_up)}">{ai_6m_up}%</span> <span class="muted">(쌍둥이 <span class="{_cls_prob(twins_1y_prob)}">{twins_1y_prob}%</span>)</span></div>
+            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="{_cls_prob(ai_6m_up)}">{ai_6m_up}%</span> <span class="muted">(과거 유사장 {twins_1y_prob}%)</span></div>
             <div class="muted">QQQ 200일 <span class="{_cls_prob(qqq_200_up)}">{qqq_200_up}%</span> · 예상 {_fmt_signed(eng2['ai_expected_6m_ret_pct'], '%', 1, False)}</div>
           </div>
         </div>
@@ -3150,17 +3150,17 @@ async function loadLiveBreakingNews() {{
       el.innerHTML = `<span class="muted">⚠️ 실시간 속보 피드 일시 지연 (${{d ? d.fetched_at : ''}})</span>`;
       return;
     }}
-    const hdr = d.shock_count > 0
-      ? `<div style="font-weight:700;color:#f59e0b;margin-bottom:6px;">⚡ 실시간 시장 충격 키워드 속보 ${{d.shock_count}}건 감지 <span class="muted" style="font-weight:400;">(${{d.fetched_at}})</span></div>`
-      : `<div style="font-weight:600;color:var(--text);margin-bottom:6px;">📰 실시간 미국 증시 최신 속보 <span class="muted" style="font-weight:400;">(${{d.fetched_at}})</span></div>`;
+    const summaryTxt = d.shock_count > 0
+      ? `⚡ 실시간 미국 속보 ${{d.items.length}}건 (충격 키워드 ${{d.shock_count}}건 · ${{d.fetched_at}}) 보기 ▾`
+      : `📰 실시간 미국 증시 속보 ${{d.items.length}}건 (${{d.fetched_at}}) 보기 ▾`;
     const rows = d.items.map(it => {{
-      const tagClr = it.is_shock ? '#f59e0b' : 'var(--text-2)';
+      const tagClr = it.is_shock ? '#e5a93c' : 'var(--text-2)';
       const titleHtml = it.link
         ? `<a href="${{it.link}}" target="_blank" style="color:var(--text-2);text-decoration:none;">${{it.title}} ↗</a>`
         : it.title;
-      return `<div style="margin-bottom:4px;line-height:1.45;"><span style="color:${{tagClr}};font-weight:600;margin-right:6px;">[${{it.tag}}]</span>${{titleHtml}}</div>`;
+      return `<div style="margin-bottom:5px;line-height:1.45;"><span style="color:${{tagClr}};font-weight:600;margin-right:6px;">[${{it.tag}}]</span>${{titleHtml}}</div>`;
     }}).join('');
-    el.innerHTML = hdr + rows;
+    el.innerHTML = `<details class="mini-help" style="margin-top:0;"><summary style="color:${{d.shock_count > 0 ? '#e5a93c' : 'var(--text-2)'}};">${{summaryTxt}}</summary><div class="mini-help-body">${{rows}}</div></details>`;
   }} catch (e) {{
     el.innerHTML = '<span class="muted">⚠️ 실시간 속보 피드 연결 지연</span>';
   }}

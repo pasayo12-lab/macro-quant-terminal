@@ -453,7 +453,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.10</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-24 · AI 기준: 2026-12-25 11:35:13</span></div>
+    <div class="brand">MACRO QUANT TERMINAL <span class="ver-tag">v2.10.1</span><span id="visitBadge" class="ver-tag" style="color:var(--text-2);">👁️ 방문 확인 중</span><span id="liveSyncMeta">미국 마감: 2026-12-24 · AI 기준: 2026-12-25 11:35:13</span></div>
     <div class="nav-pills">
       <button class="nav-pill tab-btn" data-tab="part1" style="cursor:pointer;" onclick="switchTab('part1')">브리핑</button>
       <button class="nav-pill tab-btn" data-tab="part2" style="cursor:pointer;" onclick="switchTab('part2')">거시·TOOLS</button>
@@ -476,24 +476,9 @@
     <section class="tab-panel active" data-tab="part1">
     <div class="part-hdr" id="part1" style="margin-top:4px;">
       <span class="part-badge">PART 1</span>
-      <span class="part-title">오늘의 결론 — 10초 핵심 파악</span>
+      <span class="part-title">오늘의 결론 — 3초 핵심 파악</span>
       <span class="part-line"></span>
     </div>
-    
-        <div class="card" style="margin-bottom:16px;">
-          <div class="card-hdr">
-            <h2>📰 오늘의 미장 자동 한줄시황</h2>
-            <span class="pill">기준일 2026-12-24</span>
-          </div>
-          <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div></details>
-          <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.45;">[2026-12-24] 뚜렷한 방향성 탐색 속 혼조·숨 고르기 마감 (S&P500 <span class='up'>+0.71%</span> · 나스닥 <span class='up'>+0.63%</span>)</div>
-          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.65;"><li style='margin-bottom:5px;'><b>지수·반도체:</b> S&P500 <b>7,430.93 (<span class='up'>+0.71%</span>)</b>, 나스닥 <b>25,187.15 (<span class='up'>+0.63%</span>)</b>, 다우 <b>50,539.15 (<span class='up'>+0.86%</span>)</b> 마감. 반도체 ETF(SOXX)는 <b><span class='dn'>-0.96%</span></b> 기록.</li><li style='margin-bottom:5px;'><b>금리·유가·달러:</b> 미국 10년물 국채금리 <b>5.03% (보합)</b>, WTI 원유 <b>$80.93 (<span class='dn'>-0.44%</span>)</b>, 달러 인덱스 <b>106.06 (<span class='dn'>-0.29%</span>)</b>.</li><li style='margin-bottom:5px;'><b>기술적 위치·공포:</b> 나스닥은 <b>50일선 상회 · 200일선 하회(장기 <span class='dn'>침체</span> 주의)</b> 상태이며, 공포지수(VIX)는 <b>14.82 (<span class='dn'>-5.48%</span>)</b>로 마감.</li></ul>
-          <div id="liveNewsStrip" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
-            <span class="muted">⚡ 실시간 미장 속보 레이더 확인 중...</span>
-          </div>
-          <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: 2026-12-25 11:35 KST</div>
-        </div>
-        
     
         <div class="card clickable" style="margin-bottom:16px;border-left:4px solid var(--warn);" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
           <div class="card-hdr" style="margin-bottom:10px;">
@@ -524,16 +509,31 @@
           </div>
         </div>
         
+    
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-hdr">
+            <h2>📰 오늘의 미장 자동 한줄시황</h2>
+            <span class="pill">기준일 2026-12-24</span>
+          </div>
+          <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div></details>
+          <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.45;">[2026-12-24] 뚜렷한 방향성 탐색 속 혼조·숨 고르기 마감 (S&P500 <span class='up'>+0.71%</span> · 나스닥 <span class='up'>+0.63%</span>)</div>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.65;"><li style='margin-bottom:5px;'><b>지수·반도체:</b> S&P500 <b>7,430.93 (<span class='up'>+0.71%</span>)</b>, 나스닥 <b>25,187.15 (<span class='up'>+0.63%</span>)</b>, 다우 <b>50,539.15 (<span class='up'>+0.86%</span>)</b> 마감. 반도체 ETF(SOXX)는 <b><span class='dn'>-0.96%</span></b> 기록.</li><li style='margin-bottom:5px;'><b>금리·유가·달러:</b> 미국 10년물 국채금리 <b>5.03% (보합)</b>, WTI 원유 <b>$80.93 (<span class='dn'>-0.44%</span>)</b>, 달러 인덱스 <b>106.06 (<span class='dn'>-0.29%</span>)</b>.</li><li style='margin-bottom:5px;'><b>기술적 위치·공포:</b> 나스닥은 <b>50일선 상회 · 200일선 하회(장기 <span class='dn'>침체</span> 주의)</b> 상태이며, 공포지수(VIX)는 <b>14.82 (<span class='dn'>-5.48%</span>)</b>로 마감.</li></ul>
+          <div id="liveNewsStrip" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+            <span class="muted">⚡ 실시간 미장 속보 레이더 확인 중...</span>
+          </div>
+          <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: 2026-12-25 11:35 KST</div>
+        </div>
+        
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid #f97316;">
         <h2>🚦 ① 오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
         <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div></details>
-        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 29.2%) — 대기현금은 현금 유지</div>
-        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 29.2%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기본 바벨(SCHD+QLD)만 유지하세요.</div>
+        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 37.9%) — 대기현금은 현금 유지</div>
+        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 37.9%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
-          <span class="pill">나스닥 연변동성 <b>29.2%</b> (기준 18%/28%)</span>
-          <span class="pill">VIX 공포지수 <b>14.8</b> (특급찬스 40+)</span>
-          <span class="pill">고점 대비 <span class='dn'>▼ -10.3%</span></span>
+          <span class="pill">나스닥 연변동성 <b>37.9%</b> (기준 18%/28%)</span>
+          <span class="pill">VIX 공포지수 <b>17.0</b> (특급찬스 40+)</span>
+          <span class="pill">고점 대비 <span class='dn'>▼ -10.7%</span></span>
         </div>
         <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: 2026-12-25 11:35 KST &nbsp;|&nbsp; 기준일: 2026-12-24</div>
       </div>
@@ -543,12 +543,12 @@
         <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div></details>
         
         <div class="subcard" style="margin-bottom:10px;border-left:4px solid #eab308;">
-          <div style="font-size:12px;color:#94a3b8;">🏆 실력 1등 에이스 필두 한줄 판정 (상위 에이스 가중 · 현재 장세: <b>횡보장</b>)</div>
+          <div style="font-size:12px;color:#94a3b8;">🏆 AI 전문가 대표 한줄 판정 (최근 성적 1등 모델 중심 · 현재 장세: <b>횡보장</b>)</div>
           <div style="font-size:15px;font-weight:bold;color:#fff;margin:4px 0;">🟡 중립 탐색 (향후 5일 <span class='up'>상승</span> 확률 54.7%) — 확실한 우위 없음, 현금 지키며 대기</div>
           <div style="font-size:12.5px;color:#cbd5e1;">
             내일(1일) 상승 <span class="neu">50.1%</span> · 5일 상승 <span class="up">54.7%</span> ·
-            🎲 <b>도박사 켈리 공식 추천 대기현금 투입: 23%</b>
-            <span class="muted">(우위 엣지 <span class='up'>+15.3%</span>)</span>
+            💰 <b>기본 추천 투입 비중: 23%</b>
+            <span class="muted">(상승 우위 <span class='up'>+15.3%</span>)</span>
           </div>
         </div>
         
@@ -560,7 +560,7 @@
           </div>
           <div class="subcard">
             <div class="muted">중장기 (6개월 ~ 1년 · 66년 AI)</div>
-            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="up">53.5%</span> <span class="muted">(쌍둥이 <span class="up">60%</span>)</span></div>
+            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="up">53.5%</span> <span class="muted">(과거 유사장 60%)</span></div>
             <div class="muted">QQQ 200일 <span class="up">54.5%</span> · 예상 <span class='up'>+5.1%</span></div>
           </div>
         </div>
@@ -2758,17 +2758,17 @@ async function loadLiveBreakingNews() {
       el.innerHTML = `<span class="muted">⚠️ 실시간 속보 피드 일시 지연 (${d ? d.fetched_at : ''})</span>`;
       return;
     }
-    const hdr = d.shock_count > 0
-      ? `<div style="font-weight:700;color:#f59e0b;margin-bottom:6px;">⚡ 실시간 시장 충격 키워드 속보 ${d.shock_count}건 감지 <span class="muted" style="font-weight:400;">(${d.fetched_at})</span></div>`
-      : `<div style="font-weight:600;color:var(--text);margin-bottom:6px;">📰 실시간 미국 증시 최신 속보 <span class="muted" style="font-weight:400;">(${d.fetched_at})</span></div>`;
+    const summaryTxt = d.shock_count > 0
+      ? `⚡ 실시간 미국 속보 ${d.items.length}건 (충격 키워드 ${d.shock_count}건 · ${d.fetched_at}) 보기 ▾`
+      : `📰 실시간 미국 증시 속보 ${d.items.length}건 (${d.fetched_at}) 보기 ▾`;
     const rows = d.items.map(it => {
-      const tagClr = it.is_shock ? '#f59e0b' : 'var(--text-2)';
+      const tagClr = it.is_shock ? '#e5a93c' : 'var(--text-2)';
       const titleHtml = it.link
         ? `<a href="${it.link}" target="_blank" style="color:var(--text-2);text-decoration:none;">${it.title} ↗</a>`
         : it.title;
-      return `<div style="margin-bottom:4px;line-height:1.45;"><span style="color:${tagClr};font-weight:600;margin-right:6px;">[${it.tag}]</span>${titleHtml}</div>`;
+      return `<div style="margin-bottom:5px;line-height:1.45;"><span style="color:${tagClr};font-weight:600;margin-right:6px;">[${it.tag}]</span>${titleHtml}</div>`;
     }).join('');
-    el.innerHTML = hdr + rows;
+    el.innerHTML = `<details class="mini-help" style="margin-top:0;"><summary style="color:${d.shock_count > 0 ? '#e5a93c' : 'var(--text-2)'};">${summaryTxt}</summary><div class="mini-help-body">${rows}</div></details>`;
   } catch (e) {
     el.innerHTML = '<span class="muted">⚠️ 실시간 속보 피드 연결 지연</span>';
   }
