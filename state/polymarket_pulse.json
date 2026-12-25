@@ -1,19 +1,19 @@
 {
   "status": "OK",
   "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-  "fetched_at": "2026-12-25 07:00 KST",
+  "fetched_at": "2026-12-25 11:34 KST",
   "errors": [],
   "total_scanned_events": 26,
-  "gambler_up_prob_pct": 44.1,
-  "risk_on_score_0_100": 38.4,
-  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 44.1%)로 쏠려 있습니다.",
+  "gambler_up_prob_pct": 41.4,
+  "risk_on_score_0_100": 33.0,
+  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 41.4%)로 쏠려 있습니다.",
   "top_markets": [
     {
       "category": "거시/지정학",
       "title": "Fed Decision in January?",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 87.5,
-      "volume_24h_usd": 547132.0,
+      "volume_24h_usd": 494715.0,
       "sentiment_tilt": -0.612,
       "interp_kr": "금리 인상 경계 (주식 부담)",
       "slug": "fed-decision-in-january-20260729233815502"
@@ -23,7 +23,7 @@
       "title": "Strait of Hormuz traffic returns to normal by December 31?",
       "lead_outcome": "No (미달성)",
       "lead_prob_pct": 99.7,
-      "volume_24h_usd": 178536.0,
+      "volume_24h_usd": 165827.0,
       "sentiment_tilt": -0.349,
       "interp_kr": "지정학 긴장 지속 (유가 경계)",
       "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
@@ -33,7 +33,7 @@
       "title": "Which AI companies default before 2028?",
       "lead_outcome": "Nscale",
       "lead_prob_pct": 27.5,
-      "volume_24h_usd": 101259.0,
+      "volume_24h_usd": 59573.0,
       "sentiment_tilt": 0.2,
       "interp_kr": "신용 리스크 제한적",
       "slug": "which-ai-companies-default-before-2028"
@@ -43,30 +43,30 @@
       "title": "Largest Company end of December 2026?",
       "lead_outcome": "Apple",
       "lead_prob_pct": 99.4,
-      "volume_24h_usd": 43853.0,
+      "volume_24h_usd": 44486.0,
       "sentiment_tilt": 0.0,
       "interp_kr": "거시 이벤트 실시간 모니터링",
       "slug": "largest-company-end-of-december-2026"
     },
     {
       "category": "연준/금리",
-      "title": "Fed Decision in June?",
-      "lead_outcome": "No change",
-      "lead_prob_pct": 63.5,
-      "volume_24h_usd": 16493.0,
-      "sentiment_tilt": 0.095,
-      "interp_kr": "금리 동결 유력 (중립~안정)",
-      "slug": "fed-decision-in-june-2027"
+      "title": "Fed decisions December 2026 to March 2027?",
+      "lead_outcome": "Hike-Hike-Hike",
+      "lead_prob_pct": 57.5,
+      "volume_24h_usd": 6406.0,
+      "sentiment_tilt": -0.402,
+      "interp_kr": "금리 인상 경계 (주식 부담)",
+      "slug": "fed-decisions-dec-mar"
     },
     {
       "category": "연준/금리",
-      "title": "Fed decisions December 2026 to March 2027?",
-      "lead_outcome": "Hike-Hike-Hike",
-      "lead_prob_pct": 58.0,
-      "volume_24h_usd": 6311.0,
-      "sentiment_tilt": -0.406,
+      "title": "Fed Decision in March?",
+      "lead_outcome": "25 bps increase",
+      "lead_prob_pct": 62.5,
+      "volume_24h_usd": 6242.0,
+      "sentiment_tilt": -0.438,
       "interp_kr": "금리 인상 경계 (주식 부담)",
-      "slug": "fed-decisions-dec-mar"
+      "slug": "fed-decision-in-march-2027"
     }
   ]
 }

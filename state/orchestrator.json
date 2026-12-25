@@ -1,15 +1,15 @@
 {
   "patch_version": "v2.3",
   "status": "OK",
-  "computed_at": "2026-12-25 07:01 KST",
+  "computed_at": "2026-12-25 11:35 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 52.1,
+      "score": 49.4,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 44.1% · 베이시스 +63.3"
+      "basis": "폴리마켓 41.4% · 베이시스 +63.3"
     },
     {
       "key": "short",
@@ -22,10 +22,10 @@
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 54.8,
+      "score": 54.5,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 54.8% · 공포탐욕 65.6점"
+      "basis": "56선물 54.5% · 공포탐욕 65.6점"
     },
     {
       "key": "long",
@@ -73,9 +73,9 @@
     "factor": 0.65
   },
   "convergence": {
-    "score_pct": 68.0,
-    "std_dev": 8.49,
-    "badge": "🟡 보통 합의 (68.0%)",
+    "score_pct": 67.2,
+    "std_dev": 8.76,
+    "badge": "🟡 보통 합의 (67.2%)",
     "message_kr": "전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.",
     "factor": 0.7
   },
