@@ -39,6 +39,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 | **v3.1.4** | 2026-12-25 | **Exact 1-Won Precision + Live FX Bug Fix + `원↔$` Toggle + 5-Image Batch Scan:** Fixed `KRW=X` 5d length bug (eliminating fake 1430 fallback so PnL & valuation match Toss MTS down to 1 KRW & 2 decimals), removed `약 XX만 원` rounding, added per-holding `원↔$` avg-price toggle & full `Name (Ticker)` display, and upgraded screenshot upload to up to 5 images at once with auto-deduplication | `v3.1.4` |
 | **v3.1.5** | 2026-12-25 | **Toss-Minimal Unified `[원 | $]` Toggle & Clean 1-Line Capture Bar:** Removed cluttered per-row `원→$` buttons in favor of a single header `[원 (₩) | 달러 ($)]` segmented switcher and trimmed the screenshot dropzone to a sleek 1-line minimal bar | `v3.1.5` |
 | **v3.1.6** | 2026-12-25 | **Instant Multi-Column Portfolio Sorting:** Added zero-latency ascending/descending column sorting (`종목 가나다/ABC`, `수량/평단`, `현재가`, `손익률`, `평가액`, `AI 진단 위험도`) with persistent sort state and Toss-style default (highest valuation first) | `v3.1.6` |
+| **v3.1.7** | 2026-12-25 | **UI/UX Pro Max OLED Dark Fintech Redesign:** Installed `nextlevelbuilder/ui-ux-pro-max-skill` locally (security-audited) and applied its OLED Dark Fintech design system (`#020617` deep midnight canvas with subtle radial top glow, `#0c1120` specular-edge elevated cards, frosted OLED glass topbar, smooth `180ms` transitions, keyboard focus rings, and `prefers-reduced-motion` support) | `v3.1.7` |
 
 ## Instant Rollback Command (to any version)
 ```powershell
