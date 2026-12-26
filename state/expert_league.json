@@ -1,7 +1,7 @@
 {
   "status": "OK",
   "source": "9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)",
-  "fetched_at": "2026-12-26 18:53 KST",
+  "fetched_at": "2026-12-27 01:21 KST",
   "as_of_date": "2026-12-24",
   "today_regime": "횡보장",
   "warmup_days_scored": 250,
@@ -16,7 +16,7 @@
   "ace_verdict": {
     "one_line": "🟡 중립 탐색 (향후 5일 상승 확률 54.9%) — 확실한 우위 없음, 현금 지키며 대기",
     "color": "#eab308",
-    "ace_1d_up_prob_pct": 50.4,
+    "ace_1d_up_prob_pct": 50.5,
     "ace_5d_up_prob_pct": 54.9,
     "top3_5d_up_prob_pct": 53.9,
     "kelly_full_edge_pct": 15.7,
@@ -171,8 +171,8 @@
       "regime_samples": 1,
       "brier_skill_5d": null,
       "comp_score": null,
-      "today_p1_up_pct": 44.6,
-      "today_p5_up_pct": 44.6,
+      "today_p1_up_pct": 45.3,
+      "today_p5_up_pct": 45.3,
       "yesterday_p1_up_pct": null,
       "yesterday_correct": false,
       "delta_1d_arrow": "실시간",
