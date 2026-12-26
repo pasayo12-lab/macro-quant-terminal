@@ -1,10 +1,10 @@
 {
-  "generated_at_kst": "2026-12-26 07:53:07",
+  "generated_at_kst": "2026-12-26 12:00:52",
   "us_market_close_date": "2026-12-24",
   "data_health": {
     "status": "PARTIAL_FALLBACK",
     "latest_trading_date": "2026-12-24",
-    "yahoo_ok_count": 60,
+    "yahoo_ok_count": 59,
     "fred_ok_count": 0,
     "fred_failed": [
       "FRED_DGS2",
@@ -23,6 +23,7 @@
       "병렬 실시간 검증 완료 (11/11 핵심 지표 fast_info 최신가 반영)"
     ],
     "missing_or_failed_series": [
+      "USD_DXY",
       "FRED_DGS2",
       "FRED_DGS10",
       "FRED_DGS3MO",
@@ -37,53 +38,53 @@
     "predictions": {
       "SPY": {
         "5D": {
-          "pred_pos_0_100": 44.0,
-          "low_zone_prob_pct": 41.1,
-          "high_zone_warn_pct": 27.1
+          "pred_pos_0_100": 43.9,
+          "low_zone_prob_pct": 42.0,
+          "high_zone_warn_pct": 26.9
         },
         "20D": {
-          "pred_pos_0_100": 40.9,
-          "low_zone_prob_pct": 46.5,
-          "high_zone_warn_pct": 27.3
+          "pred_pos_0_100": 40.5,
+          "low_zone_prob_pct": 47.1,
+          "high_zone_warn_pct": 27.2
         },
         "200D": {
-          "pred_pos_0_100": 42.7,
-          "low_zone_prob_pct": 37.8,
-          "high_zone_warn_pct": 35.8
+          "pred_pos_0_100": 43.0,
+          "low_zone_prob_pct": 37.1,
+          "high_zone_warn_pct": 36.5
         }
       },
       "QQQ": {
         "5D": {
-          "pred_pos_0_100": 44.7,
-          "low_zone_prob_pct": 40.1,
-          "high_zone_warn_pct": 29.0
+          "pred_pos_0_100": 44.3,
+          "low_zone_prob_pct": 40.6,
+          "high_zone_warn_pct": 28.8
         },
         "20D": {
-          "pred_pos_0_100": 42.3,
-          "low_zone_prob_pct": 46.7,
-          "high_zone_warn_pct": 27.4
+          "pred_pos_0_100": 41.0,
+          "low_zone_prob_pct": 47.8,
+          "high_zone_warn_pct": 26.7
         },
         "200D": {
-          "pred_pos_0_100": 41.7,
-          "low_zone_prob_pct": 41.3,
-          "high_zone_warn_pct": 21.3
+          "pred_pos_0_100": 41.5,
+          "low_zone_prob_pct": 40.9,
+          "high_zone_warn_pct": 21.6
         }
       },
       "SOXX": {
         "5D": {
-          "pred_pos_0_100": 41.0,
-          "low_zone_prob_pct": 45.6,
-          "high_zone_warn_pct": 27.8
+          "pred_pos_0_100": 40.3,
+          "low_zone_prob_pct": 47.0,
+          "high_zone_warn_pct": 26.9
         },
         "20D": {
-          "pred_pos_0_100": 46.6,
-          "low_zone_prob_pct": 37.7,
-          "high_zone_warn_pct": 34.8
+          "pred_pos_0_100": 45.9,
+          "low_zone_prob_pct": 38.7,
+          "high_zone_warn_pct": 33.8
         },
         "200D": {
-          "pred_pos_0_100": 45.0,
-          "low_zone_prob_pct": 44.1,
-          "high_zone_warn_pct": 30.9
+          "pred_pos_0_100": 45.2,
+          "low_zone_prob_pct": 43.6,
+          "high_zone_warn_pct": 30.7
         }
       }
     },
@@ -93,7 +94,7 @@
         "chg_5d_pct": -27.28,
         "chg_20d_pct": -44.7,
         "source": "Yahoo Finance (^VIX)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "하이일드 신용스프레드": {
@@ -101,15 +102,15 @@
         "chg_5d_pct": -0.02,
         "chg_20d_pct": 0.85,
         "source": "❌ FRED 실패 → Yahoo (IEF/HYG 대체)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "FALLBACK"
       },
       "달러 인덱스": {
         "now": 106.06,
-        "chg_5d_pct": 0.01,
-        "chg_20d_pct": 2.31,
+        "chg_5d_pct": 1.35,
+        "chg_20d_pct": 2.08,
         "source": "Yahoo Finance (DX-Y.NYB)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "미국 10년물 금리": {
@@ -117,7 +118,7 @@
         "chg_5d_pct": 0.06,
         "chg_20d_pct": 0.18,
         "source": "❌ FRED 실패 → Yahoo (^TNX 대체)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "FALLBACK"
       },
       "미국채 2년물 선물": {
@@ -125,7 +126,7 @@
         "chg_5d_pct": -0.09,
         "chg_20d_pct": -0.32,
         "source": "Yahoo Finance (ZT=F)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "S&P500 선물": {
@@ -133,7 +134,7 @@
         "chg_5d_pct": 4.14,
         "chg_20d_pct": 4.15,
         "source": "Yahoo Finance (ES=F)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "구리 선물": {
@@ -141,7 +142,7 @@
         "chg_5d_pct": 0.8,
         "chg_20d_pct": 2.3,
         "source": "Yahoo Finance (HG=F)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "WTI 원유": {
@@ -149,7 +150,7 @@
         "chg_5d_pct": -0.71,
         "chg_20d_pct": -3.29,
         "source": "Yahoo Finance (CL=F)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "금 선물": {
@@ -157,7 +158,7 @@
         "chg_5d_pct": -2.35,
         "chg_20d_pct": 3.14,
         "source": "Yahoo Finance (GC=F)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "은 선물": {
@@ -165,7 +166,7 @@
         "chg_5d_pct": -2.07,
         "chg_20d_pct": 5.92,
         "source": "Yahoo Finance (SI=F)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "옥수수 선물": {
@@ -173,7 +174,7 @@
         "chg_5d_pct": 0.96,
         "chg_20d_pct": 1.36,
         "source": "Yahoo Finance (ZC=F)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       },
       "대두 선물": {
@@ -181,7 +182,7 @@
         "chg_5d_pct": 1.55,
         "chg_20d_pct": 2.81,
         "source": "Yahoo Finance (ZS=F)",
-        "fetched_at": "2026-12-26 07:52 KST",
+        "fetched_at": "2026-12-26 11:59 KST",
         "status": "OK"
       }
     },
@@ -315,79 +316,79 @@
   "engine4_polymarket": {
     "status": "OK",
     "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-    "fetched_at": "2026-12-26 07:52 KST",
+    "fetched_at": "2026-12-26 11:59 KST",
     "errors": [],
     "total_scanned_events": 28,
-    "gambler_up_prob_pct": 46.9,
-    "risk_on_score_0_100": 44.0,
-    "summary_kr": "폴리마켓 거시 베팅은 뚜렷한 쏠림 없는 중립 탐색 구간(상승확률 46.9%)입니다.",
+    "gambler_up_prob_pct": 44.1,
+    "risk_on_score_0_100": 38.3,
+    "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 44.1%)로 쏠려 있습니다.",
     "top_markets": [
       {
         "category": "크립토 위험선호",
         "title": "What price will Bitcoin hit in December?",
         "lead_outcome": "↓ 47,500",
-        "lead_prob_pct": 51.5,
-        "volume_24h_usd": 694193.0,
+        "lead_prob_pct": 57.5,
+        "volume_24h_usd": 626980.0,
         "sentiment_tilt": 0.25,
         "interp_kr": "크립토 위험자산 심리 반영",
         "slug": "what-price-will-bitcoin-hit-in-december-2026"
       },
       {
-        "category": "거시/지정학",
+        "category": "연준/금리",
         "title": "Fed Decision in January?",
         "lead_outcome": "25 bps increase",
         "lead_prob_pct": 88.5,
-        "volume_24h_usd": 205975.0,
+        "volume_24h_usd": 188353.0,
         "sentiment_tilt": -0.619,
         "interp_kr": "금리 인상 경계 (주식 부담)",
         "slug": "fed-decision-in-january-20260729233815502"
+      },
+      {
+        "category": "거시/지정학",
+        "title": "Strait of Hormuz traffic returns to normal by December 31?",
+        "lead_outcome": "No (미달성)",
+        "lead_prob_pct": 99.8,
+        "volume_24h_usd": 83675.0,
+        "sentiment_tilt": -0.349,
+        "interp_kr": "지정학 긴장 지속 (유가 경계)",
+        "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
       },
       {
         "category": "금융/AI",
         "title": "Which AI companies default before 2028?",
         "lead_outcome": "Nscale",
         "lead_prob_pct": 28.5,
-        "volume_24h_usd": 88282.0,
+        "volume_24h_usd": 74482.0,
         "sentiment_tilt": 0.2,
         "interp_kr": "신용 리스크 제한적",
         "slug": "which-ai-companies-default-before-2028"
       },
       {
         "category": "거시/지정학",
-        "title": "Strait of Hormuz traffic returns to normal by December 31?",
-        "lead_outcome": "No (미달성)",
-        "lead_prob_pct": 99.7,
-        "volume_24h_usd": 79767.0,
-        "sentiment_tilt": -0.349,
-        "interp_kr": "지정학 긴장 지속 (유가 경계)",
-        "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
-      },
-      {
-        "category": "연준/금리",
-        "title": "Lisa Cook officially out as Fed Governor by...?",
-        "lead_outcome": "June 30, 2027",
-        "lead_prob_pct": 16.0,
-        "volume_24h_usd": 15453.0,
+        "title": "Canadian unwrought aluminum duty rate on December 31, 2027?",
+        "lead_outcome": ">40-50%",
+        "lead_prob_pct": 52.5,
+        "volume_24h_usd": 48335.0,
         "sentiment_tilt": 0.0,
         "interp_kr": "거시 이벤트 실시간 모니터링",
-        "slug": "lisa-cook-officially-out-as-fed-governor-byptptpt-20260807214943167"
+        "slug": "section-232-rate-on-canadian-primary-aluminum"
       },
       {
         "category": "연준/금리",
-        "title": "How many Fed rate cuts in 2027?",
-        "lead_outcome": "0",
-        "lead_prob_pct": 47.5,
-        "volume_24h_usd": 8475.0,
-        "sentiment_tilt": 0.0,
-        "interp_kr": "연준 금리 경로 탐색 중",
-        "slug": "how-many-fed-rate-cuts-in-2027"
+        "title": "Fed Decision in March?",
+        "lead_outcome": "25 bps increase",
+        "lead_prob_pct": 64.5,
+        "volume_24h_usd": 23131.0,
+        "sentiment_tilt": -0.451,
+        "interp_kr": "금리 인상 경계 (주식 부담)",
+        "slug": "fed-decision-in-march-2027"
       }
     ]
   },
   "engine5_expert_league": {
     "status": "OK",
     "source": "9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)",
-    "fetched_at": "2026-12-26 07:52 KST",
+    "fetched_at": "2026-12-26 11:59 KST",
     "as_of_date": "2026-12-24",
     "today_regime": "횡보장",
     "warmup_days_scored": 250,
@@ -397,24 +398,24 @@
       "hit_5d_1y_pct": 48.8,
       "hit_regime_pct": 48.1,
       "brier_skill_5d": -2.02,
-      "weight_pct": 15.8
+      "weight_pct": 15.6
     },
     "ace_verdict": {
-      "one_line": "🟡 중립 탐색 (향후 5일 상승 확률 55.1%) — 확실한 우위 없음, 현금 지키며 대기",
+      "one_line": "🟡 중립 탐색 (향후 5일 상승 확률 54.7%) — 확실한 우위 없음, 현금 지키며 대기",
       "color": "#eab308",
-      "ace_1d_up_prob_pct": 50.6,
-      "ace_5d_up_prob_pct": 55.1,
-      "top3_5d_up_prob_pct": 53.9,
-      "kelly_full_edge_pct": 16.1,
-      "kelly_quarter_total_pct": 4.0,
-      "tactical_cash_deploy_pct": 24
+      "ace_1d_up_prob_pct": 50.2,
+      "ace_5d_up_prob_pct": 54.7,
+      "top3_5d_up_prob_pct": 53.1,
+      "kelly_full_edge_pct": 15.3,
+      "kelly_quarter_total_pct": 3.8,
+      "tactical_cash_deploy_pct": 23
     },
     "yesterday_scorecard": {
       "date": "2026-12-23",
       "qqq_ret_pct": 0.53,
       "spy_ret_pct": 0.79,
       "soxx_ret_pct": -0.96,
-      "hits": 3,
+      "hits": 5,
       "total": 8
     },
     "leaderboard": [
@@ -436,7 +437,7 @@
         "yesterday_p1_up_pct": 52.6,
         "yesterday_correct": true,
         "delta_1d_arrow": "▲",
-        "weight_pct": 15.8,
+        "weight_pct": 15.6,
         "rank": 1
       },
       {
@@ -450,14 +451,14 @@
         "hit_1d_1y_pct": 51.2,
         "hit_regime_pct": 46.8,
         "regime_samples": 79,
-        "brier_skill_5d": -2.94,
-        "comp_score": -3.17,
-        "today_p1_up_pct": 53.1,
-        "today_p5_up_pct": 53.3,
-        "yesterday_p1_up_pct": 49.9,
-        "yesterday_correct": false,
-        "delta_1d_arrow": "▼",
-        "weight_pct": 14.9,
+        "brier_skill_5d": -2.96,
+        "comp_score": -3.22,
+        "today_p1_up_pct": 52.9,
+        "today_p5_up_pct": 51.0,
+        "yesterday_p1_up_pct": 51.4,
+        "yesterday_correct": true,
+        "delta_1d_arrow": "▲",
+        "weight_pct": 14.7,
         "rank": 2
       },
       {
@@ -468,17 +469,17 @@
         "scored_days": 250,
         "hit_5d_1y_pct": 49.2,
         "hit_5d_30d_pct": 43.3,
-        "hit_1d_1y_pct": 50.4,
+        "hit_1d_1y_pct": 50.8,
         "hit_regime_pct": 48.1,
         "regime_samples": 79,
-        "brier_skill_5d": -3.75,
-        "comp_score": -3.62,
+        "brier_skill_5d": -3.74,
+        "comp_score": -3.59,
         "today_p1_up_pct": 51.4,
-        "today_p5_up_pct": 53.2,
-        "yesterday_p1_up_pct": 49.8,
-        "yesterday_correct": false,
-        "delta_1d_arrow": "▼",
-        "weight_pct": 14.2,
+        "today_p5_up_pct": 53.3,
+        "yesterday_p1_up_pct": 50.1,
+        "yesterday_correct": true,
+        "delta_1d_arrow": "▲",
+        "weight_pct": 14.1,
         "rank": 3
       },
       {
@@ -534,14 +535,14 @@
         "hit_1d_1y_pct": 50.4,
         "hit_regime_pct": 48.1,
         "regime_samples": 79,
-        "brier_skill_5d": -5.49,
-        "comp_score": -6.77,
-        "today_p1_up_pct": 43.1,
-        "today_p5_up_pct": 52.3,
-        "yesterday_p1_up_pct": 36.4,
+        "brier_skill_5d": -5.52,
+        "comp_score": -6.85,
+        "today_p1_up_pct": 41.9,
+        "today_p5_up_pct": 53.9,
+        "yesterday_p1_up_pct": 37.2,
         "yesterday_correct": false,
         "delta_1d_arrow": "▼",
-        "weight_pct": 10.0,
+        "weight_pct": 10.1,
         "rank": 6
       },
       {
@@ -557,8 +558,8 @@
         "regime_samples": 1,
         "brier_skill_5d": null,
         "comp_score": null,
-        "today_p1_up_pct": 46.9,
-        "today_p5_up_pct": 46.9,
+        "today_p1_up_pct": 44.1,
+        "today_p5_up_pct": 44.1,
         "yesterday_p1_up_pct": null,
         "yesterday_correct": false,
         "delta_1d_arrow": "실시간",
@@ -576,14 +577,14 @@
         "hit_1d_1y_pct": 51.6,
         "hit_regime_pct": 48.1,
         "regime_samples": 79,
-        "brier_skill_5d": -6.68,
-        "comp_score": -7.37,
-        "today_p1_up_pct": 55.1,
-        "today_p5_up_pct": 59.8,
-        "yesterday_p1_up_pct": 53.9,
+        "brier_skill_5d": -6.66,
+        "comp_score": -7.31,
+        "today_p1_up_pct": 54.6,
+        "today_p5_up_pct": 59.5,
+        "yesterday_p1_up_pct": 55.0,
         "yesterday_correct": true,
         "delta_1d_arrow": "▲",
-        "weight_pct": 9.3,
+        "weight_pct": 9.6,
         "rank": 8
       },
       {
@@ -597,11 +598,11 @@
         "hit_1d_1y_pct": 50.4,
         "hit_regime_pct": 43.0,
         "regime_samples": 79,
-        "brier_skill_5d": -26.17,
-        "comp_score": -28.89,
-        "today_p1_up_pct": 56.8,
-        "today_p5_up_pct": 73.8,
-        "yesterday_p1_up_pct": 45.3,
+        "brier_skill_5d": -26.85,
+        "comp_score": -30.66,
+        "today_p1_up_pct": 60.4,
+        "today_p5_up_pct": 78.9,
+        "yesterday_p1_up_pct": 38.8,
         "yesterday_correct": false,
         "delta_1d_arrow": "▼",
         "weight_pct": 0.8,

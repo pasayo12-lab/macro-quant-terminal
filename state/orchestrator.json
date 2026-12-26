@@ -1,31 +1,31 @@
 {
   "patch_version": "v2.3",
   "status": "OK",
-  "computed_at": "2026-12-26 07:53 KST",
+  "computed_at": "2026-12-26 12:00 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 54.9,
+      "score": 52.1,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 46.9% · 베이시스 +63.3"
+      "basis": "폴리마켓 44.1% · 베이시스 +63.3"
     },
     {
       "key": "short",
       "name": "단기 (1~5일)",
-      "score": 55.1,
+      "score": 54.7,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "9인 에이스 55.1% · 함정경고 25.9%"
+      "basis": "9인 에이스 54.7% · 함정경고 25.9%"
     },
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 53.9,
+      "score": 54.5,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 53.9% · 공포탐욕 65.6점"
+      "basis": "56선물 54.5% · 공포탐욕 65.6점"
     },
     {
       "key": "long",
@@ -73,20 +73,20 @@
     "factor": 0.65
   },
   "convergence": {
-    "score_pct": 72.0,
-    "std_dev": 7.12,
-    "badge": "🟡 보통 합의 (72.0%)",
+    "score_pct": 66.6,
+    "std_dev": 8.98,
+    "badge": "🟡 보통 합의 (66.6%)",
     "message_kr": "전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.",
     "factor": 0.7
   },
   "final_allocation": {
-    "raw_kelly_pct": 24,
+    "raw_kelly_pct": 23,
     "reflection_factor": 0.96,
     "atr_factor": 1.0,
     "atr_ratio": 1.22,
     "bottleneck_name": "서킷브레이커",
     "bottleneck_factor": 0.65,
-    "adjusted_deploy_pct": 16,
-    "formula_kr": "켈리 24% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 16% (중복 감속 제거)"
+    "adjusted_deploy_pct": 15,
+    "formula_kr": "켈리 23% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 15% (중복 감속 제거)"
   }
 }
