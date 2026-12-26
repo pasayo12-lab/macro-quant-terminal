@@ -1,72 +1,72 @@
 {
   "status": "OK",
   "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-  "fetched_at": "2026-12-26 11:59 KST",
+  "fetched_at": "2026-12-26 18:53 KST",
   "errors": [],
-  "total_scanned_events": 28,
-  "gambler_up_prob_pct": 44.1,
-  "risk_on_score_0_100": 38.3,
-  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 44.1%)로 쏠려 있습니다.",
+  "total_scanned_events": 27,
+  "gambler_up_prob_pct": 44.6,
+  "risk_on_score_0_100": 39.5,
+  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 44.6%)로 쏠려 있습니다.",
   "top_markets": [
     {
       "category": "크립토 위험선호",
-      "title": "What price will Bitcoin hit in December?",
-      "lead_outcome": "↓ 47,500",
-      "lead_prob_pct": 57.5,
-      "volume_24h_usd": 626980.0,
-      "sentiment_tilt": 0.25,
+      "title": "What price will Bitcoin hit in 2026?",
+      "lead_outcome": "↑ 55,000",
+      "lead_prob_pct": 10.8,
+      "volume_24h_usd": 595464.0,
+      "sentiment_tilt": -0.15,
       "interp_kr": "크립토 위험자산 심리 반영",
-      "slug": "what-price-will-bitcoin-hit-in-december-2026"
+      "slug": "what-price-will-bitcoin-hit-before-2027"
     },
     {
       "category": "연준/금리",
       "title": "Fed Decision in January?",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 88.5,
-      "volume_24h_usd": 188353.0,
+      "volume_24h_usd": 233803.0,
       "sentiment_tilt": -0.619,
       "interp_kr": "금리 인상 경계 (주식 부담)",
       "slug": "fed-decision-in-january-20260729233815502"
-    },
-    {
-      "category": "거시/지정학",
-      "title": "Strait of Hormuz traffic returns to normal by December 31?",
-      "lead_outcome": "No (미달성)",
-      "lead_prob_pct": 99.8,
-      "volume_24h_usd": 83675.0,
-      "sentiment_tilt": -0.349,
-      "interp_kr": "지정학 긴장 지속 (유가 경계)",
-      "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
     },
     {
       "category": "금융/AI",
       "title": "Which AI companies default before 2028?",
       "lead_outcome": "Nscale",
       "lead_prob_pct": 28.5,
-      "volume_24h_usd": 74482.0,
+      "volume_24h_usd": 73010.0,
       "sentiment_tilt": 0.2,
       "interp_kr": "신용 리스크 제한적",
       "slug": "which-ai-companies-default-before-2028"
     },
     {
       "category": "거시/지정학",
+      "title": "Strait of Hormuz traffic returns to normal by December 31?",
+      "lead_outcome": "No (미달성)",
+      "lead_prob_pct": 99.8,
+      "volume_24h_usd": 67525.0,
+      "sentiment_tilt": -0.349,
+      "interp_kr": "지정학 긴장 지속 (유가 경계)",
+      "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
+    },
+    {
+      "category": "거시/지정학",
       "title": "Canadian unwrought aluminum duty rate on December 31, 2027?",
       "lead_outcome": ">40-50%",
-      "lead_prob_pct": 52.5,
-      "volume_24h_usd": 48335.0,
+      "lead_prob_pct": 52.0,
+      "volume_24h_usd": 46973.0,
       "sentiment_tilt": 0.0,
       "interp_kr": "거시 이벤트 실시간 모니터링",
       "slug": "section-232-rate-on-canadian-primary-aluminum"
     },
     {
       "category": "연준/금리",
-      "title": "Fed Decision in March?",
-      "lead_outcome": "25 bps increase",
-      "lead_prob_pct": 64.5,
-      "volume_24h_usd": 23131.0,
-      "sentiment_tilt": -0.451,
-      "interp_kr": "금리 인상 경계 (주식 부담)",
-      "slug": "fed-decision-in-march-2027"
+      "title": "Lisa Cook officially out as Fed Governor by...?",
+      "lead_outcome": "June 30, 2027",
+      "lead_prob_pct": 14.5,
+      "volume_24h_usd": 29522.0,
+      "sentiment_tilt": 0.0,
+      "interp_kr": "거시 이벤트 실시간 모니터링",
+      "slug": "lisa-cook-officially-out-as-fed-governor-byptptpt-20260807214943167"
     }
   ]
 }
