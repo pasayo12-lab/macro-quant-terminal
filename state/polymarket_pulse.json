@@ -1,19 +1,19 @@
 {
   "status": "OK",
   "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-  "fetched_at": "2026-12-27 23:32 KST",
+  "fetched_at": "2026-12-28 04:44 KST",
   "errors": [],
   "total_scanned_events": 27,
-  "gambler_up_prob_pct": 43.2,
-  "risk_on_score_0_100": 36.7,
-  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.2%)로 쏠려 있습니다.",
+  "gambler_up_prob_pct": 43.0,
+  "risk_on_score_0_100": 36.3,
+  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.0%)로 쏠려 있습니다.",
   "top_markets": [
     {
       "category": "거시/지정학",
       "title": "Fed Decision in January?",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 90.5,
-      "volume_24h_usd": 763852.0,
+      "volume_24h_usd": 1041871.0,
       "sentiment_tilt": -0.633,
       "interp_kr": "금리 인상 경계 (주식 부담)",
       "slug": "fed-decision-in-january-20260729233815502"
@@ -23,7 +23,7 @@
       "title": "Will Satoshi move any Bitcoin by...?",
       "lead_outcome": "December 31, 2027",
       "lead_prob_pct": 23.5,
-      "volume_24h_usd": 512521.0,
+      "volume_24h_usd": 486201.0,
       "sentiment_tilt": -0.15,
       "interp_kr": "크립토 위험자산 심리 반영",
       "slug": "will-satoshi-move-any-bitcoin-in-2026"
@@ -33,7 +33,7 @@
       "title": "Which AI companies default before 2028?",
       "lead_outcome": "Nscale",
       "lead_prob_pct": 28.5,
-      "volume_24h_usd": 196071.0,
+      "volume_24h_usd": 163431.0,
       "sentiment_tilt": 0.2,
       "interp_kr": "신용 리스크 제한적",
       "slug": "which-ai-companies-default-before-2028"
@@ -43,30 +43,30 @@
       "title": "Strait of Hormuz traffic returns to normal by December 31?",
       "lead_outcome": "No (미달성)",
       "lead_prob_pct": 99.8,
-      "volume_24h_usd": 121186.0,
+      "volume_24h_usd": 123161.0,
       "sentiment_tilt": -0.349,
       "interp_kr": "지정학 긴장 지속 (유가 경계)",
       "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
     },
     {
       "category": "연준/금리",
-      "title": "How many Fed rate cuts in 2027?",
-      "lead_outcome": "0",
-      "lead_prob_pct": 46.5,
-      "volume_24h_usd": 11089.0,
-      "sentiment_tilt": 0.0,
-      "interp_kr": "연준 금리 경로 탐색 중",
-      "slug": "how-many-fed-rate-cuts-in-2027"
+      "title": "Fed decisions December 2026 to March 2027?",
+      "lead_outcome": "Hike-Hike-Hike",
+      "lead_prob_pct": 52.5,
+      "volume_24h_usd": 6012.0,
+      "sentiment_tilt": -0.367,
+      "interp_kr": "금리 인상 경계 (주식 부담)",
+      "slug": "fed-decisions-dec-mar"
     },
     {
       "category": "연준/금리",
-      "title": "Fed decisions December 2026 to March 2027?",
-      "lead_outcome": "Hike-Hike-Hike",
-      "lead_prob_pct": 52.0,
-      "volume_24h_usd": 6052.0,
-      "sentiment_tilt": -0.364,
-      "interp_kr": "금리 인상 경계 (주식 부담)",
-      "slug": "fed-decisions-dec-mar"
+      "title": "Fed Funds Rate Hit In 2027?",
+      "lead_outcome": "↑ 4.5%",
+      "lead_prob_pct": 92.5,
+      "volume_24h_usd": 5179.0,
+      "sentiment_tilt": 0.0,
+      "interp_kr": "연준 금리 경로 탐색 중",
+      "slug": "what-will-fed-rate-hit-in-2027"
     }
   ]
 }
