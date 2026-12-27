@@ -1,45 +1,30 @@
 {
   "patch_version": "v2.0",
   "status": "OK",
-  "updated_at": "2026-12-24 11:11 KST",
-  "generation": 1,
-  "promoted_this_round": false,
-  "outcome_kr": "🛡️ Gen 1 챔피언 방어 성공! [VIX·변동성 특화·로지스틱 (4.8년기억)] 유지 (GRPO +1.08σ · 도전자 9명 기각)",
-  "candidates_tested": 10,
-  "sec_weakness_days": 114,
+  "updated_at": "2026-12-28 02:51 KST",
+  "generation": 2,
+  "promoted_this_round": true,
+  "outcome_kr": "🧬 Gen 2 승격! [추세·RSI 모멘텀·AI트리 (4.8년기억)] (GRPO +0.96σ · KL제동 -0.10 · 1년 적중 52.8%)",
+  "candidates_tested": 12,
+  "sec_weakness_days": 115,
   "champion_genome": {
-    "feature_group": "vix_vol",
-    "model_family": "logreg",
+    "feature_group": "momentum_rsi",
+    "model_family": "lgbm",
     "lookback_days": 1200,
     "reg": 0.8
   },
   "champion_summary": {
-    "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
-    "hit_5d_1y_pct": 54.8,
-    "brier_skill_5d": 1.15,
-    "sec_weakness_bss": -0.05,
-    "grpo_adv": 1.08,
-    "kl_penalty": 0.0,
-    "diversity_bonus": 0.43,
-    "fitness_score": 2.59,
-    "today_p5_up_pct": 57.5
+    "label": "추세·RSI 모멘텀·AI트리 (4.8년기억)",
+    "hit_5d_1y_pct": 52.8,
+    "brier_skill_5d": -4.47,
+    "sec_weakness_bss": -6.14,
+    "grpo_adv": 0.96,
+    "kl_penalty": 0.1,
+    "diversity_bonus": 0.63,
+    "fitness_score": 2.45,
+    "today_p5_up_pct": 61.9
   },
   "dgm_archive": [
-    {
-      "group": "VIX·변동성 특화",
-      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
-      "genome": {
-        "feature_group": "vix_vol",
-        "model_family": "logreg",
-        "lookback_days": 1200,
-        "reg": 0.8
-      },
-      "hit_5d_1y_pct": 54.8,
-      "sec_weakness_bss": -0.05,
-      "grpo_adv": 1.08,
-      "fitness_score": 2.59,
-      "today_p5_up_pct": 57.5
-    },
     {
       "group": "추세·RSI 모멘텀",
       "label": "추세·RSI 모멘텀·AI트리 (4.8년기억)",
@@ -47,13 +32,28 @@
         "feature_group": "momentum_rsi",
         "model_family": "lgbm",
         "lookback_days": 1200,
-        "reg": 0.35
+        "reg": 0.8
+      },
+      "hit_5d_1y_pct": 52.8,
+      "sec_weakness_bss": -6.14,
+      "grpo_adv": 0.96,
+      "fitness_score": 2.45,
+      "today_p5_up_pct": 61.9
+    },
+    {
+      "group": "VIX·변동성 특화",
+      "label": "VIX·변동성 특화·로지스틱 (2.4년기억)",
+      "genome": {
+        "feature_group": "vix_vol",
+        "model_family": "logreg",
+        "lookback_days": 600,
+        "reg": 0.8
       },
       "hit_5d_1y_pct": 49.2,
-      "sec_weakness_bss": -7.81,
-      "grpo_adv": 0.3,
-      "fitness_score": 1.43,
-      "today_p5_up_pct": 53.3
+      "sec_weakness_bss": -8.65,
+      "grpo_adv": 0.61,
+      "fitness_score": 2.05,
+      "today_p5_up_pct": 34.7
     },
     {
       "group": "금리·신용·구리 거시",
@@ -64,11 +64,11 @@
         "lookback_days": 1200,
         "reg": 0.35
       },
-      "hit_5d_1y_pct": 40.8,
-      "sec_weakness_bss": -12.84,
-      "grpo_adv": -0.21,
-      "fitness_score": 0.44,
-      "today_p5_up_pct": 62.0
+      "hit_5d_1y_pct": 47.2,
+      "sec_weakness_bss": -12.51,
+      "grpo_adv": 0.07,
+      "fitness_score": 0.83,
+      "today_p5_up_pct": 68.3
     },
     {
       "group": "거시+변동성 융합",
@@ -79,49 +79,49 @@
         "lookback_days": 1200,
         "reg": 0.35
       },
-      "hit_5d_1y_pct": 49.2,
-      "sec_weakness_bss": -10.47,
-      "grpo_adv": 0.03,
-      "fitness_score": 0.38,
-      "today_p5_up_pct": 43.2
+      "hit_5d_1y_pct": 45.6,
+      "sec_weakness_bss": -15.23,
+      "grpo_adv": -0.31,
+      "fitness_score": -0.43,
+      "today_p5_up_pct": 58.4
     }
   ],
   "eliminated_summary": {
     "label": "금리·신용·구리 거시·로지스틱 (4.8년기억)",
-    "fitness_score": -5.59
+    "fitness_score": -5.28
   },
   "top3_challengers": [
     {
-      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
-      "hit_5d_1y_pct": 54.8,
-      "brier_skill_5d": 1.15,
-      "diversity_bonus": 0.43,
-      "fitness_score": 2.59,
-      "today_p5_up_pct": 57.5
-    },
-    {
-      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
-      "hit_5d_1y_pct": 54.0,
-      "brier_skill_5d": 0.71,
-      "diversity_bonus": 0.42,
-      "fitness_score": 2.5,
-      "today_p5_up_pct": 56.3
+      "label": "추세·RSI 모멘텀·AI트리 (4.8년기억)",
+      "hit_5d_1y_pct": 52.8,
+      "brier_skill_5d": -4.47,
+      "diversity_bonus": 0.63,
+      "fitness_score": 2.45,
+      "today_p5_up_pct": 61.9
     },
     {
       "label": "추세·RSI 모멘텀·AI트리 (4.8년기억)",
+      "hit_5d_1y_pct": 50.4,
+      "brier_skill_5d": -4.8,
+      "diversity_bonus": 0.56,
+      "fitness_score": 2.3,
+      "today_p5_up_pct": 66.5
+    },
+    {
+      "label": "VIX·변동성 특화·로지스틱 (2.4년기억)",
       "hit_5d_1y_pct": 49.2,
-      "brier_skill_5d": -6.17,
-      "diversity_bonus": 0.94,
-      "fitness_score": 1.43,
-      "today_p5_up_pct": 53.3
+      "brier_skill_5d": -10.37,
+      "diversity_bonus": 1.02,
+      "fitness_score": 2.05,
+      "today_p5_up_pct": 34.7
     }
   ],
   "adversarial_pair": {
-    "bull_hunter_prob_pct": 53.4,
-    "trap_detector_prob_pct": 25.9,
-    "net_edge_pct": 27.5,
-    "verdict_kr": "⚖️ 공방 팽팽! 공격수 상승 53.4% vs 감별사 함정경고 25.9% — 확실한 바닥 확인 후 진입",
-    "verdict_color": "#eab308"
+    "bull_hunter_prob_pct": 70.5,
+    "trap_detector_prob_pct": 26.0,
+    "net_edge_pct": 44.5,
+    "verdict_kr": "🟢 공격수 승리! 상승 기회 70.5% · 함정 위험 낮음(26.0%) — 분할 매수 우호",
+    "verdict_color": "#10b981"
   },
   "history": [
     {
@@ -149,6 +149,15 @@
       "champion_label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
       "fitness_score": 2.59,
       "hit_5d_1y_pct": 54.8,
+      "eliminated_label": "금리·신용·구리 거시·로지스틱 (4.8년기억)"
+    },
+    {
+      "date": "2026-12-28",
+      "generation": 2,
+      "promoted": true,
+      "champion_label": "추세·RSI 모멘텀·AI트리 (4.8년기억)",
+      "fitness_score": 2.45,
+      "hit_5d_1y_pct": 52.8,
       "eliminated_label": "금리·신용·구리 거시·로지스틱 (4.8년기억)"
     }
   ]
