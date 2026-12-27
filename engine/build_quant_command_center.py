@@ -1099,13 +1099,13 @@ def build_command_center() -> Path:
 <style>
   :root {{
     /* SaveTicker (오선의 세이브) Low-Glare Soft-Stone Light Mode */
-    --bg: #dfe4ec;
-    --surface: #edf0f5;
-    --surface-2: #e4e8f0;
+    --bg: #e5e8f0;
+    --surface: #f4f6fa;
+    --surface-2: #eaeef5;
     --surface-tint: rgba(136, 159, 255, 0.14);
-    --surface-hover: #d8dee9;
-    --border: rgba(15, 23, 42, 0.10);
-    --border-strong: rgba(15, 23, 42, 0.18);
+    --surface-hover: #dde3ee;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.16);
     --text: #1f2428;
     --text-2: #475660;
     --text-3: #898d99;
@@ -1113,47 +1113,47 @@ def build_command_center() -> Path:
     --primary-hover: #5254e8;
     --primary-bg: rgba(99, 101, 255, 0.11);
     --accent: #1f2428;
-    --up: #0f8a52;
-    --down: #e11d5f;
-    --up-bg: rgba(27, 184, 116, 0.13);
-    --down-bg: rgba(247, 43, 114, 0.12);
-    --up-bd: rgba(27, 184, 116, 0.30);
-    --down-bd: rgba(247, 43, 114, 0.28);
+    --up: #089981;
+    --down: #f23645;
+    --up-bg: rgba(8, 153, 129, 0.13);
+    --down-bg: rgba(242, 54, 69, 0.12);
+    --up-bd: rgba(8, 153, 129, 0.30);
+    --down-bd: rgba(242, 54, 69, 0.28);
     --warn: #c27803;
     --warn-bg: rgba(245, 158, 11, 0.13);
     --warn-bd: rgba(245, 158, 11, 0.32);
     --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
-    --chart-bg: #edf0f5;
+    --chart-bg: #f4f6fa;
     --rail-w: 68px;
     --topbar-h: 56px;
   }}
   body.dark-theme {{
-    /* SaveTicker Eye-Comfort Dark Slate Default */
-    --bg: #0c1017;
-    --surface: #141923;
-    --surface-2: #1a2130;
+    /* SaveTicker Dark Charcoal + TradingView Pure Obsidian */
+    --bg: #09090a;
+    --surface: #131619;
+    --surface-2: #1c2026;
     --surface-tint: rgba(133, 134, 255, 0.12);
-    --surface-hover: #222b3d;
-    --border: rgba(148, 163, 184, 0.14);
-    --border-strong: rgba(148, 163, 184, 0.26);
-    --text: #e8edf5;
-    --text-2: #9aa7bc;
-    --text-3: #6b7a90;
-    --primary: #7c7eff;
-    --primary-hover: #6b6df2;
+    --surface-hover: #252a33;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f5f7fa;
+    --text-2: #9dadbc;
+    --text-3: #6c727f;
+    --primary: #8586ff;
+    --primary-hover: #7374f0;
     --primary-bg: rgba(133, 134, 255, 0.16);
-    --accent: #f1f5f9;
-    --up: #26a69a;
-    --down: #ef5350;
-    --up-bg: rgba(38, 166, 154, 0.15);
-    --down-bg: rgba(239, 83, 80, 0.15);
-    --up-bd: rgba(38, 166, 154, 0.36);
-    --down-bd: rgba(239, 83, 80, 0.36);
+    --accent: #f5f7fa;
+    --up: #089981;
+    --down: #f23645;
+    --up-bg: rgba(8, 153, 129, 0.16);
+    --down-bg: rgba(242, 54, 69, 0.16);
+    --up-bd: rgba(8, 153, 129, 0.36);
+    --down-bd: rgba(242, 54, 69, 0.36);
     --warn: #e5a93c;
     --warn-bg: rgba(245, 158, 11, 0.14);
     --warn-bd: rgba(245, 158, 11, 0.35);
-    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
-    --chart-bg: #0f131b;
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45);
+    --chart-bg: #000000;
   }}
   body.kr-colors {{
     --up: #e52538;
@@ -1405,6 +1405,7 @@ def build_command_center() -> Path:
   .tape-item::after {{ content: "·"; color: var(--text-3); margin-left: 12px; opacity: 0.45; }}
   .tape b {{ color: var(--text); font-weight: 600; }}
   .wrap {{ max-width: 1120px; margin: 22px auto 72px auto; padding: 0 28px 0 calc(var(--rail-w) + 28px); }}
+  body.tab-part3 .wrap {{ max-width: 1520px; padding: 0 18px 0 calc(var(--rail-w) + 18px); }}
   .part-hdr {{
     display: flex;
     align-items: baseline;
@@ -1563,6 +1564,8 @@ def build_command_center() -> Path:
   .tbl-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
   .tbl-wrap table {{ min-width: 520px; }}
   .chart-shell {{ border-radius: 10px; overflow: hidden; background: var(--chart-bg); border: 1px solid var(--border-strong); }}
+  .tv-workspace {{ padding: 14px 16px; }}
+  .tv-workspace .card-hdr {{ margin-bottom: 8px; }}
   .tv-workspace.tv-fullscreen {{
     position: fixed !important;
     inset: 0 !important;
@@ -1632,7 +1635,7 @@ def build_command_center() -> Path:
   .tv-icon-btn.active {{ color: var(--primary); border-color: var(--primary); background: var(--primary-bg); }}
   .tv-body {{
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 256px;
+    grid-template-columns: 44px minmax(0, 1fr) 244px;
     background: var(--chart-bg);
   }}
   .tv-body.hide-sidebar {{ grid-template-columns: 44px minmax(0, 1fr); }}
@@ -1662,7 +1665,8 @@ def build_command_center() -> Path:
   }}
   .draw-tool-btn:hover {{ background: var(--surface-hover); color: var(--text); }}
   .draw-tool-btn.active {{ background: var(--primary-bg); color: var(--primary); border-color: var(--primary); }}
-  .draw-tool-btn.magnet-on {{ background: rgba(33, 184, 243, 0.16); color: #21b8f3; border-color: rgba(33, 184, 243, 0.45); }}
+  .draw-tool-btn.magnet-on {{ background: #f5f7fa; color: #09090a; border-color: #f5f7fa; }}
+  body:not(.dark-theme) .draw-tool-btn.magnet-on {{ background: #1f2428; color: #ffffff; border-color: #1f2428; }}
   .draw-tool-btn svg {{ width: 17px; height: 17px; }}
   .draw-sep {{ width: 22px; height: 1px; background: var(--border-strong); margin: 3px 0; }}
   .draw-color-dot {{ width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.75); display: block; }}
@@ -1721,21 +1725,22 @@ def build_command_center() -> Path:
   .t3-float-box {{
     position: absolute;
     right: 80px;
-    top: 46%;
-    transform: translateY(-50%);
+    bottom: 34px;
+    top: auto;
+    transform: none;
     z-index: 5;
     pointer-events: none;
     text-align: right;
-    font-size: 11px;
-    line-height: 1.45;
+    font-size: 10.5px;
+    line-height: 1.4;
     font-family: 'JetBrains Mono', monospace;
-    background: rgba(15, 19, 27, 0.65);
-    padding: 5px 8px;
+    background: rgba(9, 9, 10, 0.72);
+    padding: 4px 8px;
     border-radius: 6px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.10);
     color: var(--text-2);
   }}
-  body:not(.dark-theme) .t3-float-box {{ background: rgba(237, 240, 245, 0.86); }}
+  body:not(.dark-theme) .t3-float-box {{ background: rgba(244, 246, 250, 0.88); border-color: rgba(15, 23, 42, 0.10); }}
   .draw-sel-bar {{
     position: absolute;
     top: 8px;
@@ -1790,19 +1795,21 @@ def build_command_center() -> Path:
   }}
   .tv-wl-item {{
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
+    gap: 8px;
+    padding: 5px 10px;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11.8px;
     border-left: 2px solid transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.035);
   }}
+  body:not(.dark-theme) .tv-wl-item {{ border-bottom-color: rgba(15, 23, 42, 0.045); }}
   .tv-wl-item:hover {{ background: var(--surface-hover); }}
   .tv-wl-item.active {{ background: var(--primary-bg); border-left-color: var(--primary); }}
   .tv-wl-sym {{ font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-  .tv-wl-sub {{ font-size: 10.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-  .tv-wl-px {{ text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }}
+  .tv-wl-sub {{ font-size: 10px; color: var(--text-3); margin-left: 4px; font-weight: 500; }}
+  .tv-wl-px {{ text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11.3px; white-space: nowrap; }}
   .tv-sel-card {{
     border-top: 1px solid var(--border);
     padding: 11px 12px;
@@ -1814,7 +1821,7 @@ def build_command_center() -> Path:
     color: var(--text-2);
     line-height: 1.4;
   }}
-  #chartContainer {{ width: 100%; height: 510px; background: var(--chart-bg); }}
+  #chartContainer {{ width: 100%; height: 530px; background: var(--chart-bg); }}
   @media (max-width: 1080px) {{
     .tv-body {{ grid-template-columns: 44px minmax(0, 1fr); }}
     .tv-sidebar {{ grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); max-height: 290px; }}
@@ -1959,7 +1966,7 @@ def build_command_center() -> Path:
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.2</span>
+      <span class="ver-tag">v3.2.1</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']}</span>
     </div>
@@ -2779,8 +2786,8 @@ function calcRSIAdaptiveT3(candles, rsiLen = 14, minLen = 5, maxLen = 50, v = 0.
             position: currDiff > 0 ? 'belowBar' : 'aboveBar',
             color: t3Col,
             shape: 'circle',
-            text: '◆',
-            size: 1,
+            text: '',
+            size: 0.35,
           }});
         }}
       }}
@@ -2926,20 +2933,20 @@ function initChart() {{
   }});
   const isKrInit = document.body.classList.contains('kr-colors');
   candleSeries = chart.addCandlestickSeries({{
-    upColor: isKrInit ? '#f04452' : '#26a69a',
-    downColor: isKrInit ? '#3182f6' : '#ef5350',
+    upColor: isKrInit ? '#f04452' : '#089981',
+    downColor: isKrInit ? '#3182f6' : '#f23645',
     borderVisible: false,
-    wickUpColor: isKrInit ? '#f04452' : '#26a69a',
-    wickDownColor: isKrInit ? '#3182f6' : '#ef5350',
+    wickUpColor: isKrInit ? '#f04452' : '#089981',
+    wickDownColor: isKrInit ? '#3182f6' : '#f23645',
   }});
   volSeries = chart.addHistogramSeries({{
     priceFormat: {{ type: 'volume' }},
     priceScaleId: '',
   }});
   volSeries.priceScale().applyOptions({{ scaleMargins: {{ top: 0.79, bottom: 0.0 }} }});
-  ma20Series = chart.addLineSeries({{ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, visible: showMaLines }});
-  ma60Series = chart.addLineSeries({{ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, visible: showMaLines }});
-  ma200Series = chart.addLineSeries({{ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, visible: showMaLines }});
+  ma20Series = chart.addLineSeries({{ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: showMaLines }});
+  ma60Series = chart.addLineSeries({{ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: showMaLines }});
+  ma200Series = chart.addLineSeries({{ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false, visible: showMaLines }});
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({{
@@ -3020,6 +3027,7 @@ function initChart() {{
   const t3Fb = document.getElementById('t3FloatBox'); if (t3Fb) t3Fb.style.display = showT3Lines ? 'block' : 'none';
   const rw = document.getElementById('rsiWrap'); if (rw) rw.style.display = showRsiPane ? 'block' : 'none';
   const mw = document.getElementById('macdWrap'); if (mw) mw.style.display = showMacdPane ? 'block' : 'none';
+  syncTimeAxisVisibility();
 
   // Sync zoom & pan from main chart -> RSI & MACD + redraw drawing canvas
   chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {{
@@ -3037,11 +3045,17 @@ function initChart() {{
   window.addEventListener('resize', resizeAllCharts);
 }}
 
+function syncTimeAxisVisibility() {{
+  if (chart) chart.timeScale().applyOptions({{ visible: !showRsiPane && !showMacdPane }});
+  if (rsiChart) rsiChart.timeScale().applyOptions({{ visible: showRsiPane && !showMacdPane }});
+  if (macdChart) macdChart.timeScale().applyOptions({{ visible: showMacdPane }});
+}}
+
 function resizeAllCharts() {{
   const c = document.getElementById('chartContainer');
   if (!c || c.clientWidth <= 0) return;
   const w = c.clientWidth;
-  if (chart) chart.applyOptions({{ width: w, height: c.clientHeight || 510 }});
+  if (chart) chart.applyOptions({{ width: w, height: c.clientHeight || 530 }});
   const rEl = document.getElementById('rsiContainer');
   if (rsiChart && rEl && showRsiPane) rsiChart.applyOptions({{ width: w, height: rEl.clientHeight || 115 }});
   const mEl = document.getElementById('macdContainer');
@@ -3081,6 +3095,7 @@ function toggleIndicator(which) {{
     const b = document.getElementById('btnRsi');
     if (w) w.style.display = showRsiPane ? 'block' : 'none';
     if (b) b.classList.toggle('active', showRsiPane);
+    syncTimeAxisVisibility();
   }} else if (which === 'macd') {{
     showMacdPane = !showMacdPane;
     try {{ localStorage.setItem('qcc_ind_macd', showMacdPane ? '1' : '0'); }} catch (e) {{}}
@@ -3088,6 +3103,7 @@ function toggleIndicator(which) {{
     const b = document.getElementById('btnMacd');
     if (w) w.style.display = showMacdPane ? 'block' : 'none';
     if (b) b.classList.toggle('active', showMacdPane);
+    syncTimeAxisVisibility();
   }}
   setTimeout(resizeAllCharts, 40);
 }}
@@ -3327,6 +3343,7 @@ let drawingsVisible = true;
 let activeDrawDraft = null;
 let selectedDrawingId = null;
 let drawHoverCoord = null;
+let drawHoverPoint = null;
 let drawHoverSnap = false;
 let draggingHandle = null; // {{ id, part: 'p1'|'p2' }}
 let drawRafId = null;
@@ -3572,8 +3589,12 @@ function resolvePointLogical(pt) {{
 
 function pointToCoord(pt) {{
   if (!chart || !candleSeries || !pt || !lastLoadedCandles.length) return null;
+  let x = null;
   const logical = resolvePointLogical(pt);
-  const x = chart.timeScale().logicalToCoordinate(logical);
+  if (!pt.futureBars) {{
+    try {{ x = chart.timeScale().timeToCoordinate(pt.time); }} catch (e) {{}}
+  }}
+  if (x == null) x = chart.timeScale().logicalToCoordinate(logical);
   const y = candleSeries.priceToCoordinate(pt.price);
   if (x == null || y == null) return null;
   return {{ x, y, logical }};
@@ -3586,23 +3607,51 @@ function coordToPoint(x, y, applyMagnet = true) {{
   if (rawLog == null || price == null) return null;
   const n = lastLoadedCandles.length;
   const bi = Math.round(rawLog);
-  let time, futureBars = 0, snapped = false;
-  if (bi >= 0 && bi < n) {{
-    time = lastLoadedCandles[bi].time;
-    if (magnetEnabled && applyMagnet) {{
-      const bar = lastLoadedCandles[bi];
-      const ohlc = [bar.open, bar.high, bar.low, bar.close];
-      let bestDist = 28, bestVal = price;
-      for (const v of ohlc) {{
-        const cy = candleSeries.priceToCoordinate(v);
-        if (cy != null && Math.abs(cy - y) < bestDist) {{
-          bestDist = Math.abs(cy - y);
-          bestVal = v;
-          snapped = true;
+  let time, futureBars = 0, snapped = false, snapKind = '', snapX = x, snapY = y;
+  if (magnetEnabled && applyMagnet && n > 0) {{
+    const lo = Math.max(0, bi - 2);
+    const hi = Math.min(n - 1, bi + 2);
+    let bestScore = 56, bestBar = null, bestVal = price, bestKind = '', bestBx = x, bestCy = y;
+    for (let i = lo; i <= hi; i++) {{
+      const bar = lastLoadedCandles[i];
+      let bx = null;
+      try {{ bx = chart.timeScale().timeToCoordinate(bar.time); }} catch (e) {{}}
+      if (bx == null) bx = chart.timeScale().logicalToCoordinate(i);
+      if (bx == null || Math.abs(bx - x) > 26) continue;
+      const verts = [
+        {{ k: 'H', v: bar.high, w: 0.78 }},
+        {{ k: 'L', v: bar.low, w: 0.78 }},
+        {{ k: 'O', v: bar.open, w: 1.0 }},
+        {{ k: 'C', v: bar.close, w: 1.0 }},
+      ];
+      for (const item of verts) {{
+        const cy = candleSeries.priceToCoordinate(item.v);
+        if (cy == null) continue;
+        const sc = Math.hypot(bx - x, cy - y) * item.w;
+        if (sc < bestScore) {{
+          bestScore = sc;
+          bestBar = bar;
+          bestVal = item.v;
+          bestKind = item.k;
+          bestBx = bx;
+          bestCy = cy;
         }}
       }}
-      price = bestVal;
     }}
+    if (bestBar) {{
+      return {{
+        time: bestBar.time,
+        futureBars: 0,
+        price: Number(bestVal),
+        snapped: true,
+        snapKind: bestKind,
+        snapX: bestBx,
+        snapY: bestCy,
+      }};
+    }}
+  }}
+  if (bi >= 0 && bi < n) {{
+    time = lastLoadedCandles[bi].time;
   }} else if (bi >= n) {{
     time = lastLoadedCandles[n - 1].time;
     futureBars = bi - (n - 1);
@@ -3610,7 +3659,7 @@ function coordToPoint(x, y, applyMagnet = true) {{
     time = lastLoadedCandles[0].time;
     futureBars = bi;
   }}
-  return {{ time, futureBars, price: Number(price), snapped }};
+  return {{ time, futureBars, price: Number(price), snapped, snapKind, snapX, snapY }};
 }}
 
 function distPointToSeg(px, py, x1, y1, x2, y2) {{
@@ -3864,18 +3913,70 @@ function renderDrawings() {{
   getDrawingsForKey().forEach(d => renderSingleDrawing(ctx, d, plotW, plotH, d.id === selectedDrawingId, isDark));
   if (activeDrawDraft) renderSingleDrawing(ctx, activeDrawDraft, plotW, plotH, true, isDark);
 
-  // Cyan magnet snap ring indicator
-  if (drawHoverCoord && drawHoverSnap && drawTool !== 'select') {{
+  // Live TradingView dashed crosshair + axis pills + candle-peak snap lock indicator
+  if (drawHoverCoord && drawTool !== 'select') {{
+    const hx = drawHoverCoord.x, hy = drawHoverCoord.y;
     ctx.save();
+    ctx.strokeStyle = isDark ? 'rgba(157, 173, 188, 0.45)' : 'rgba(71, 86, 96, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
     ctx.beginPath();
-    ctx.arc(drawHoverCoord.x, drawHoverCoord.y, 7, 0, Math.PI * 2);
-    ctx.strokeStyle = '#21b8f3';
-    ctx.lineWidth = 2;
+    ctx.moveTo(0, hy); ctx.lineTo(plotW, hy);
+    ctx.moveTo(hx, 0); ctx.lineTo(hx, plotH);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(drawHoverCoord.x, drawHoverCoord.y, 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#21b8f3';
-    ctx.fill();
+    ctx.setLineDash([]);
+
+    if (drawHoverPoint && drawHoverPoint.price != null) {{
+      // Right-axis price pill
+      const pTxt = formatChartPrice(drawHoverPoint.price);
+      ctx.fillStyle = '#363a45';
+      ctx.fillRect(plotW + 1, Math.max(0, Math.min(plotH - 18, hy - 9)), 70, 18);
+      ctx.fillStyle = '#f5f7fa';
+      ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pTxt, plotW + 36, Math.max(9, Math.min(plotH - 9, hy)));
+
+      // Bottom-axis date pill
+      if (drawHoverPoint.time) {{
+        const dTxt = String(drawHoverPoint.time);
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        const dtw = ctx.measureText(dTxt).width + 12;
+        const dx = Math.max(2, Math.min(plotW - dtw - 2, hx - dtw / 2));
+        ctx.fillStyle = '#363a45';
+        ctx.fillRect(dx, plotH + 2, dtw, 19);
+        ctx.fillStyle = '#f5f7fa';
+        ctx.fillText(dTxt, dx + dtw / 2, plotH + 11.5);
+      }}
+    }}
+
+    if (drawHoverSnap) {{
+      ctx.beginPath();
+      ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(hx, hy, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#21b8f3';
+      ctx.fill();
+      if (drawHoverPoint && drawHoverPoint.snapKind) {{
+        const badgeTxt = `${{drawHoverPoint.snapKind}} ${{formatChartPrice(drawHoverPoint.price)}}`;
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        const btw = ctx.measureText(badgeTxt).width + 10;
+        const bx = Math.min(plotW - btw - 4, hx + 10);
+        const by = Math.max(4, hy - 22);
+        ctx.fillStyle = 'rgba(19, 22, 25, 0.92)';
+        ctx.strokeStyle = '#21b8f3';
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx, by, btw, 16);
+        ctx.strokeRect(bx, by, btw, 16);
+        ctx.fillStyle = '#21b8f3';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeTxt, bx + 5, by + 8);
+      }}
+    }}
     ctx.restore();
   }}
 }}
@@ -3973,8 +4074,13 @@ function initDrawingEngine() {{
     }}
     const pt = coordToPoint(x, y, true);
     if (pt) {{
-      const sc = pointToCoord(pt);
-      drawHoverCoord = sc ? {{ x: sc.x, y: sc.y }} : {{ x, y }};
+      drawHoverPoint = pt;
+      if (pt.snapped && pt.snapX != null && pt.snapY != null) {{
+        drawHoverCoord = {{ x: pt.snapX, y: pt.snapY }};
+      }} else {{
+        const sc = pointToCoord(pt);
+        drawHoverCoord = sc ? {{ x: sc.x, y: sc.y }} : {{ x, y }};
+      }}
       drawHoverSnap = Boolean(pt.snapped);
       if (activeDrawDraft) activeDrawDraft.p2 = pt;
       requestDrawRender();
@@ -3990,7 +4096,15 @@ function initDrawingEngine() {{
   }};
 
   cv.addEventListener('pointerdown', onDown);
+  cv.addEventListener('pointermove', onMove);
+  cv.addEventListener('pointerleave', () => {{
+    drawHoverCoord = null;
+    drawHoverPoint = null;
+    drawHoverSnap = false;
+    requestDrawRender();
+  }});
   wrap.addEventListener('pointermove', onMove);
+  window.addEventListener('pointermove', (ev) => {{ if (draggingHandle) onMove(ev); }});
   window.addEventListener('pointerup', onUp);
   // Also allow selecting drawings when canvas is click-through in select mode + sync axis drag
   wrap.addEventListener('click', (ev) => {{
@@ -4087,14 +4201,11 @@ function renderTvSidebarWatchlist(rows) {{
     const active = tk === currentChartTicker ? 'active' : '';
     return `
       <div class="tv-wl-item ${{active}}" data-ticker="${{tk}}" onclick="loadChart('${{tk}}', null, true)">
-        <div style="min-width:0;">
-          <div class="tv-wl-sym">${{isKr ? tk.replace(/\\.K[SQ]$/, '') : tk}}</div>
-          <div class="tv-wl-sub">${{lbl}}</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <span class="tv-wl-sym">${{isKr ? tk.replace(/\\.K[SQ]$/, '') : tk}}</span><span class="tv-wl-sub">${{lbl}}</span>
         </div>
-        <div class="tv-wl-px">
-          <div style="color:var(--text);font-weight:700;">${{px}}</div>
-          <div class="${{rCls}}" style="font-size:10.5px;">${{rTxt}}</div>
-        </div>
+        <div class="tv-wl-px" style="color:var(--text);font-weight:700;">${{px}}</div>
+        <div class="tv-wl-px ${{rCls}}" style="font-size:10.8px;min-width:50px;">${{rTxt}}</div>
       </div>`;
   }}).join('');
   box.innerHTML =
@@ -4748,6 +4859,7 @@ async function runHedgeCoach() {{
 
 // --- 6. PATCH v1.8 TABBED APP SWITCHER & LINKS MODAL ---
 function switchTab(tabId) {{
+  document.body.classList.toggle('tab-part3', tabId === 'part3');
   const panels = document.querySelectorAll('.tab-panel');
   panels.forEach(p => {{
     if (tabId === 'all' || p.dataset.tab === tabId) p.classList.add('active');
@@ -4825,8 +4937,8 @@ function applyColorScheme(mode) {{
       : '🎨 <span class="up">초록↑</span>/<span class="dn">빨강↓</span>';
   }}
   if (candleSeries) {{
-    const u = isKr ? '#f04452' : '#26a69a';
-    const d = isKr ? '#3182f6' : '#ef5350';
+    const u = isKr ? '#f04452' : '#089981';
+    const d = isKr ? '#3182f6' : '#f23645';
     candleSeries.applyOptions({{ upColor: u, downColor: d, wickUpColor: u, wickDownColor: d }});
   }}
 }}
@@ -5529,15 +5641,16 @@ function getChartThemeOpts() {{
   const isDark = document.body.classList.contains('dark-theme');
   return {{
     layout: {{
-      background: {{ color: isDark ? '#0f131b' : '#edf0f5' }},
-      textColor: isDark ? '#9aa7bc' : '#475660',
+      background: {{ color: isDark ? '#000000' : '#f4f6fa' }},
+      textColor: isDark ? '#9dadbc' : '#475660',
+      attributionLogo: false,
     }},
     grid: {{
-      vertLines: {{ color: isDark ? 'rgba(148,163,184,0.045)' : 'rgba(15,23,42,0.05)' }},
-      horzLines: {{ color: isDark ? 'rgba(148,163,184,0.045)' : 'rgba(15,23,42,0.05)' }},
+      vertLines: {{ color: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)' }},
+      horzLines: {{ color: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)' }},
     }},
-    rightPriceScale: {{ borderColor: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.10)' }},
-    timeScale: {{ borderColor: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.10)' }},
+    rightPriceScale: {{ borderColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.10)' }},
+    timeScale: {{ borderColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.10)' }},
   }};
 }}
 
