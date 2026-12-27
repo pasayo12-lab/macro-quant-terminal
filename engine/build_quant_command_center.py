@@ -1098,14 +1098,14 @@ def build_command_center() -> Path:
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {{
-    /* SaveTicker (오선의 세이브) Crisp Light Default */
-    --bg: #f5f7fa;
-    --surface: #ffffff;
-    --surface-2: #f8fafc;
+    /* SaveTicker (오선의 세이브) Low-Glare Soft-Stone Light Mode */
+    --bg: #dfe4ec;
+    --surface: #edf0f5;
+    --surface-2: #e4e8f0;
     --surface-tint: rgba(136, 159, 255, 0.14);
-    --surface-hover: #f1f5f9;
-    --border: rgba(0, 68, 151, 0.09);
-    --border-strong: rgba(0, 68, 151, 0.18);
+    --surface-hover: #d8dee9;
+    --border: rgba(15, 23, 42, 0.10);
+    --border-strong: rgba(15, 23, 42, 0.18);
     --text: #1f2428;
     --text-2: #475660;
     --text-3: #898d99;
@@ -1123,24 +1123,24 @@ def build_command_center() -> Path:
     --warn-bg: rgba(245, 158, 11, 0.13);
     --warn-bd: rgba(245, 158, 11, 0.32);
     --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
-    --chart-bg: #ffffff;
+    --chart-bg: #edf0f5;
     --rail-w: 68px;
     --topbar-h: 56px;
   }}
   body.dark-theme {{
-    /* SaveTicker Dark Mode */
-    --bg: #0b0e14;
-    --surface: #131720;
-    --surface-2: #1a202c;
+    /* SaveTicker Eye-Comfort Dark Slate Default */
+    --bg: #0c1017;
+    --surface: #141923;
+    --surface-2: #1a2130;
     --surface-tint: rgba(133, 134, 255, 0.12);
-    --surface-hover: #222a3a;
+    --surface-hover: #222b3d;
     --border: rgba(148, 163, 184, 0.14);
     --border-strong: rgba(148, 163, 184, 0.26);
-    --text: #f1f5f9;
-    --text-2: #94a3b8;
-    --text-3: #64748b;
-    --primary: #8586ff;
-    --primary-hover: #7374f0;
+    --text: #e8edf5;
+    --text-2: #9aa7bc;
+    --text-3: #6b7a90;
+    --primary: #7c7eff;
+    --primary-hover: #6b6df2;
     --primary-bg: rgba(133, 134, 255, 0.16);
     --accent: #f1f5f9;
     --up: #26a69a;
@@ -1153,7 +1153,7 @@ def build_command_center() -> Path:
     --warn-bg: rgba(245, 158, 11, 0.14);
     --warn-bd: rgba(245, 158, 11, 0.35);
     --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
-    --chart-bg: #0c0f15;
+    --chart-bg: #0f131b;
   }}
   body.kr-colors {{
     --up: #e52538;
@@ -1700,11 +1700,11 @@ def build_command_center() -> Path:
   }}
 </style>
 </head>
-<body>
+<body class="dark-theme">
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.1.9</span>
+      <span class="ver-tag">v3.1.10</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']}</span>
     </div>
@@ -1713,7 +1713,7 @@ def build_command_center() -> Path:
       <input id="globalSearchInp" type="text" placeholder="종목 검색 (예: NVDA, QQQ, 삼성전자 → 엔터로 차트)" onkeydown="if(event.key==='Enter') runGlobalTickerSearch()" />
     </div>
     <div class="nav-pills">
-      <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">🌙</button>
+      <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">☀️</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
       <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)">새로고침</button>
       <button class="nav-pill" onclick="toggleLinksModal(true)">링크</button>
@@ -1750,8 +1750,8 @@ def build_command_center() -> Path:
       </button>
     </div>
     <button class="rail-btn" id="themeToggleBtn" onclick="toggleThemeMode()" title="라이트 / 다크 모드 전환">
-      <svg id="themeIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <span id="themeLbl">다크</span>
+      <svg id="themeIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      <span id="themeLbl">라이트</span>
     </button>
   </aside>
   <div class="tape" id="macroTape" title="마우스로 좌우 드래그하거나 올려두면 멈춥니다"><div class="tape-track" id="macroTapeTrack">{tape_html}{tape_html}</div></div>
@@ -4186,8 +4186,8 @@ function getChartThemeOpts() {{
   const isDark = document.body.classList.contains('dark-theme');
   return {{
     layout: {{
-      background: {{ color: isDark ? '#0c0f15' : '#ffffff' }},
-      textColor: isDark ? '#94a3b8' : '#475660',
+      background: {{ color: isDark ? '#0f131b' : '#edf0f5' }},
+      textColor: isDark ? '#9aa7bc' : '#475660',
     }},
     grid: {{
       vertLines: {{ color: isDark ? 'rgba(148,163,184,0.045)' : 'rgba(15,23,42,0.05)' }},
@@ -4203,8 +4203,12 @@ function applyThemeMode(mode) {{
   document.body.classList.toggle('dark-theme', isDark);
   const lbl = document.getElementById('themeLbl');
   const mob = document.getElementById('themeToggleMobile');
+  const ico = document.getElementById('themeIco');
   if (lbl) lbl.textContent = isDark ? '라이트' : '다크';
   if (mob) mob.textContent = isDark ? '☀️' : '🌙';
+  if (ico) ico.innerHTML = isDark
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
   const opts = getChartThemeOpts();
   if (chart) chart.applyOptions(opts);
   if (rsiChart) rsiChart.applyOptions(opts);
@@ -4213,7 +4217,7 @@ function applyThemeMode(mode) {{
 
 function toggleThemeMode() {{
   const next = document.body.classList.contains('dark-theme') ? 'light' : 'dark';
-  try {{ localStorage.setItem('qcc_theme_mode', next); }} catch (e) {{}}
+  try {{ localStorage.setItem('qcc_theme_mode_v2', next); }} catch (e) {{}}
   applyThemeMode(next);
 }}
 
@@ -4227,7 +4231,7 @@ function runGlobalTickerSearch() {{
   loadChart(norm);
 }}
 
-applyThemeMode(localStorage.getItem('qcc_theme_mode') || 'light');
+applyThemeMode(localStorage.getItem('qcc_theme_mode_v2') || 'dark');
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 initTickerMarquee();
 loadLocalPortfolio();
