@@ -1,0 +1,143 @@
+/**
+ * Patch v3.2.3 — Personalized Portfolio AI Coach (/api/portfolio-coach)
+ * - Uses process.env.GEMINI_API_KEY via x-goog-api-key header (zero secrets in repo).
+ * - Zero storage: never logs or persists portfolio inputs.
+ * - Strictly respects actual PnL (never tells losing positions to take profit).
+ */
+
+const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 차분하고 현실적인 퀀트 포트폴리오 코치입니다.
+사용자의 목표 금액, 선택한 투자 방식(드롭다운), 직접 작성한 투자 원칙(주관식 메모), 오늘의 거시 시장 환경, 실제 보유 종목(비중·실제 손익률·RSI·20일선 위치·레버리지 여부)을 모두 반영해 맞춤 조언을 작성하세요.
+
+절대 규칙:
+1. 손실 중인 종목(pnlPct < 0)에 절대 "익절"이라는 표현을 쓰지 마세요. 손실 중 RSI가 높으면 "반등 과열(추가 추격 매수·물타기 주의, 반등 시 리스크 축소 검토)"로 표현하세요.
+2. 사용자의 주관식 메모(customStrategy)와 목표 금액(targetAmountMan)을 반드시 직접 언급하고 반영하세요.
+3. 선택한 투자 방식(또는 주관식 메모)과 실제 포트폴리오가 충돌하면 솔직하게 짚어주세요 (예: 안정/원금방어 지향인데 레버리지 ETF 비중이 높음, 단일 종목 쏠림 등).
+4. 쉬운 한국어만 쓰고 전문 용어는 풀어서 설명하며, 막연한 응원 대신 구체적 행동(추가 매수 보류, 비중 조절, 목표치 대비 단계별 계획 등)을 제시하세요.
+5. 반드시 아래 JSON 형식으로만 응답하세요 (다른 텍스트 금지):
+{
+  "headline": "한 줄 핵심 진단 (50자 이내)",
+  "goal_gap_strategy": "목표 금액 대비 현재 위치와 투자 방식 정합성 평가 (2~3문장)",
+  "action_items": ["구체적 실행 항목 1", "구체적 실행 항목 2", "구체적 실행 항목 3"],
+  "caution": "반드시 피해야 할 실수 한 줄 경고"
+}`;
+
+async function callGemini(apiKey, model, userPayload) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const body = {
+    contents: [
+      {
+        parts: [
+          { text: SYSTEM_PROMPT },
+          { text: JSON.stringify(userPayload) },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.3,
+      maxOutputTokens: 750,
+      responseMimeType: "application/json",
+    },
+  };
+  return fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method !== "POST") return res.status(405).json({ status: "ERROR", error: "POST only" });
+
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) {
+    return res.status(200).json({ status: "NO_KEY", error: "GEMINI_API_KEY not configured on Vercel" });
+  }
+
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+    const targetAmountMan = Math.max(0, Number(body.targetAmountMan) || 0);
+    const totalValMan = Math.max(0, Number(body.totalValMan) || 0);
+    const totalPnlPct = Number.isFinite(Number(body.totalPnlPct)) ? Number(Number(body.totalPnlPct).toFixed(2)) : 0;
+    const styleLabel = String(body.styleLabel || "균형·분할매매형").slice(0, 80);
+    const customStrategy = String(body.customStrategy || "").trim().slice(0, 300);
+    const marketNote = String(body.marketNote || "").trim().slice(0, 200);
+    const rawHoldings = Array.isArray(body.holdings) ? body.holdings : [];
+    const holdings = rawHoldings.slice(0, 25).map((h) => ({
+      name: String(h.name || "").slice(0, 60),
+      weightPct: Number.isFinite(Number(h.weightPct)) ? Number(Number(h.weightPct).toFixed(1)) : 0,
+      pnlPct: Number.isFinite(Number(h.pnlPct)) ? Number(Number(h.pnlPct).toFixed(1)) : 0,
+      rsi14: Number.isFinite(Number(h.rsi14)) ? Number(Number(h.rsi14).toFixed(1)) : 50,
+      vsMa20: h.vsMa20 === "위" ? "위" : "아래",
+      isLev: Boolean(h.isLev),
+    })).filter((h) => h.name);
+
+    if (!holdings.length) {
+      return res.status(400).json({ status: "ERROR", error: "분석할 보유 종목이 없습니다." });
+    }
+
+    const userPayload = {
+      targetAmountMan,
+      totalValMan,
+      totalPnlPct,
+      styleLabel,
+      customStrategy,
+      marketNote,
+      holdings,
+    };
+
+    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+    let lastErr = "";
+
+    for (const model of models) {
+      const resp = await callGemini(apiKey, model, userPayload);
+      if (resp.status === 429) {
+        lastErr = "QUOTA_EXCEEDED";
+        continue;
+      }
+      if (!resp.ok) {
+        lastErr = `HTTP ${resp.status}`;
+        continue;
+      }
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!rawText) continue;
+
+      let parsed = null;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (_) {
+        const m = rawText.match(/\{[\s\S]*\}/);
+        if (m) parsed = JSON.parse(m[0]);
+      }
+      if (!parsed || typeof parsed !== "object") continue;
+
+      return res.status(200).json({
+        status: "OK",
+        model,
+        advice: {
+          headline: String(parsed.headline || "").slice(0, 140),
+          goal_gap_strategy: String(parsed.goal_gap_strategy || "").slice(0, 500),
+          action_items: Array.isArray(parsed.action_items)
+            ? parsed.action_items.slice(0, 4).map((x) => String(x || "").slice(0, 260)).filter(Boolean)
+            : [],
+          caution: String(parsed.caution || "").slice(0, 260),
+        },
+      });
+    }
+
+    return res.status(200).json({
+      status: "ERROR",
+      error: lastErr || "AI 심층 처방 응답을 받지 못했습니다.",
+    });
+  } catch (err) {
+    return res.status(500).json({ status: "ERROR", error: "서버 처리 중 오류가 발생했습니다." });
+  }
+}
