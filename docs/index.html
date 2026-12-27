@@ -805,17 +805,19 @@
   @media (max-width: 768px) {
     body { font-size: 15px; line-height: 1.6; }
     .left-rail { display: none; }
-    .topbar { padding: 8px 14px; height: auto; gap: 6px; }
-    .brand { font-size: 14.5px; flex: 1; gap: 5px; }
+    .topbar { padding: 8px 10px; height: 52px; gap: 6px; flex-wrap: nowrap; overflow: hidden; }
+    .brand { font-size: 13.5px; flex: 0 1 auto; gap: 5px; min-width: 0; white-space: nowrap; }
     .modal-backdrop { align-items: flex-end; padding: 0; }
     .modal-card { border-radius: 18px 18px 0 0; max-height: 86vh; padding: 18px 16px 26px 16px; }
-    .brand span#liveSyncMeta { display: block; width: 100%; font-size: 11px; }
+    .brand #visitBadge, .brand #liveSyncMeta { display: none !important; }
+    .nav-pills { gap: 4px; flex-shrink: 0; }
     .nav-pills .nav-pill { display: none; }
-    .nav-pills #themeToggleMobile, .nav-pills #authBtn, .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn { display: inline-flex; font-size: 11.5px; padding: 5px 8px; }
+    .nav-pills #themeToggleMobile, .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn { display: inline-flex; font-size: 11px; padding: 5px 7px; white-space: nowrap; }
+    .nav-pills #authBtn { display: inline-flex; font-size: 11px; padding: 5px 9px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .topbar .btn { white-space: nowrap; font-size: 11.5px; padding: 5px 9px; min-height: 30px; }
     .tape { margin-left: 0; padding: 8px 0; font-size: 13px; }
     .tape-track { gap: 20px; padding: 0 16px; }
-    .wrap { margin: 14px auto 0 auto; padding: 0 14px 96px 14px; }
+    body.tab-part3 .wrap, .wrap { margin: 14px auto 0 auto; padding: 0 12px 96px 12px; }
     .part-hdr { margin: 22px 0 10px 0; scroll-margin-top: 76px; }
     .part-title { font-size: 14.5px; }
     .card { padding: 18px 16px; border-radius: 14px; margin-bottom: 14px; }
@@ -880,7 +882,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.2.1</span>
+      <span class="ver-tag">v3.2.2</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -1882,6 +1884,7 @@
       </div>
 
       <div id="pfGoalBar" style="margin-bottom:12px;"></div>
+      <div class="swipe-hint">← 표를 좌우로 밀어 손익률·AI 진단 보기 →</div>
       <div class="tbl-wrap" style="margin-bottom:12px;">
         <table>
           <thead>
@@ -5097,12 +5100,22 @@ async function refreshPortfolioSandbox() {
       const valKrw = nowP_krw * h.qty;
       const costKrw = avgP_krw * h.qty;
       const pnlKrw = valKrw - costKrw;
+      let atrSum = 0, atrCnt = 0;
+      const startAtr = Math.max(1, cd.candles.length - 14);
+      for (let i = startAtr; i < cd.candles.length; i++) {
+        const cCur = cd.candles[i], cPrev = cd.candles[i - 1];
+        const tr = Math.max(cCur.high - cCur.low, Math.abs(cCur.high - cPrev.close), Math.abs(cCur.low - cPrev.close));
+        if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
+      }
+      const atr14 = atrCnt > 0 ? atrSum / atrCnt : nowP * 0.04;
+      const supportPrice = Math.max(nowP * 0.05, nowP - 1.5 * atr14);
+      const isLev = /(2X|3X|TQQQ|SQQQ|SOXL|SOXS|QLD|QID|SNXX|NVDL|TSLL|CONL|UPRO|SPXL|레버리지|인버스)/i.test((h.ticker || '') + ' ' + (h.name_kr || '') + ' ' + yhName);
       let risk = 50;
       if (nowP < ma200) risk += 15; else risk -= 12;
       if (nowP < ma20) risk += 10; else risk -= 8;
       if (rsi14 <= 32) risk -= 22; else if (rsi14 >= 70) risk += 12;
       risk = Math.max(15, Math.min(85, Math.round(risk)));
-      return { ...h, resolved: cd.ticker || h.ticker, yhName, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, pnlPct, valKrw, costKrw, pnlKrw, risk };
+      return { ...h, resolved: cd.ticker || h.ticker, yhName, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, atr14, supportPrice, isLev, pnlPct, valKrw, costKrw, pnlKrw, risk };
     } catch (e) {
       return { ...h, error: '조회 오류' };
     }
@@ -5175,24 +5188,51 @@ function renderPortfolioTableAndAdvice() {
       : (it.pnlKrw >= 0 ? '+' : '') + fmtKrw(it.pnlKrw);
     const valMan = Math.round(it.valKrw / 10000);
     const fmtP = p => it.isKR ? fmtKrw(p) : fmtUsd(p, 2);
+    const pnlStr = `${it.pnlPct >= 0 ? '+' : ''}${it.pnlPct.toFixed(1)}%`;
+    const trim25 = Math.max(1, Math.round(it.qty * 0.25));
+    const trim15 = Math.max(1, Math.round(it.qty * 0.15));
+    const supTxt = fmtP(it.supportPrice || it.nowP * 0.92);
+    const ma20Txt = fmtP(it.ma20);
+    const invName = it.isKR ? 'KODEX 인버스(1배)' : 'PSQ/SH(1배 인버스)';
     let stTag = '<span class="tag-neu">● 중립 보유</span>';
-    if (it.rsi14 <= 33) {
-      stTag = '<span class="tag-up">🛡️ 과매도(투매금지)</span>';
-      adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${it.pnlPct >= 0 ? '+' : ''}${it.pnlPct.toFixed(1)}%</span>): RSI <b>${it.rsi14}</b> 과매도 바닥권 → 지금 팔면 최저점 투매 위험! 보유 후 20일선(${fmtP(it.ma20)}) 반등 대기.`);
-    } else if (it.risk >= 60) {
-      stTag = `<span class="tag-dn">⚡ 하락경계 (${it.risk}%)</span>`;
-      const trimQty = Math.max(1, Math.round(it.qty * 0.25));
-      const invName = it.isKR ? 'KODEX 인버스(1배)' : 'PSQ/SH(1배 인버스)';
-      if (style === 'split') {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${it.pnlPct >= 0 ? '+' : ''}${it.pnlPct.toFixed(1)}%</span>): 하락 추세 경계 → 선택한 <b>옵션 A(분할 현금화)</b> 기준 <b>${trimQty}주(약 25%)</b>만 현금화 후 아래 지지선 재매수 고려.`);
-      } else if (style === 'inverse') {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${it.pnlPct >= 0 ? '+' : ''}${it.pnlPct.toFixed(1)}%</span>): 하락 추세 경계 → 선택한 <b>옵션 B(1배 인버스)</b> 기준 현물 유지 + 평가액의 <b>25%(약 ${Math.round(valMan*0.25).toLocaleString()}만 원)</b> <b>${invName}</b> 단기 방어.`);
+    if (it.pnlPct <= -70) {
+      stTag = '<span class="tag-dn">🚨 심층 손실(물타기금지)</span>';
+      if (it.isLev) {
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 레버리지 음의 복리가 누적된 극심한 손실 구간 → 추가 물타기 엄금! 지금 1~2주 분할 매매는 실익이 적으므로, 잔여 평가액(<b>${exactValStr}</b>) 정리·교체 여부만 냉정히 결정하세요.`);
       } else {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${it.pnlPct >= 0 ? '+' : ''}${it.pnlPct.toFixed(1)}%</span>): 하락 추세 경계 → 선택한 <b>옵션 C(현금 비중)</b> 기준 추가 물타기 중단, 20일선(${fmtP(it.ma20)}) 회복 전까지 현금 보유.`);
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 깊은 손실 구간 → 지금 성급한 추가 물타기 금지! 20일선(<b>${ma20Txt}</b>) 종가 안착·실적 반등 확인 전까지 관망하며 신규 자금은 다른 주도주로 분산하세요.`);
       }
     } else if (it.rsi14 >= 70) {
-      stTag = '<span class="tag-neu">🔥 단기 과열</span>';
-      adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${it.pnlPct >= 0 ? '+' : ''}${it.pnlPct.toFixed(1)}%</span>): RSI <b>${it.rsi14}</b> 단기 과열권 → 수익 구간이라면 15~20% 일부 익절로 현금 확보 유리.`);
+      if (it.pnlPct >= 5) {
+        stTag = '<span class="tag-neu">🔥 단기 과열(익절검토)</span>';
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 단기 과열 + 수익 구간 → <b>${trim15}주(약 15~20%)</b> 분할 익절로 수익 확정·현금 확보 유리.`);
+      } else if (it.pnlPct >= -5) {
+        stTag = '<span class="tag-neu">🔥 단기 과열(본전권)</span>';
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 단기 과열권에서 본전 부근 도달 → 단기 숨고르기 대비 <b>${trim15}주</b> 소량 비중 축소 또는 20일선(<b>${ma20Txt}</b>) 이탈 방어선 설정.`);
+      } else {
+        stTag = '<span class="tag-neu">🔥 반등 과열(추격금지)</span>';
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 손실 중이나 최근 단기 급반등으로 RSI <b>${it.rsi14}</b> 과열권 → 지금 추가 물타기(추격 매수) 금지! 단기 되밀림이 나올 수 있으니 20일선(<b>${ma20Txt}</b>) 지지 확인을 기다리거나, 비중이 부담스럽다면 반등 틈타 <b>${trim15}주</b>만 리스크 축소 고려.`);
+      }
+    } else if (it.rsi14 <= 33) {
+      stTag = '<span class="tag-up">🛡️ 과매도(투매금지)</span>';
+      if (it.pnlPct >= 0) {
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 수익 유지 중이나 RSI <b>${it.rsi14}</b> 단기 급락 과매도 → 공포 투매보다 20일선(<b>${ma20Txt}</b>) 반등 회복 여부 관찰.`);
+      } else {
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 과매도 바닥권 → 지금 손절하면 최저점 투매 위험! 추가 물타기 없이 20일선(<b>${ma20Txt}</b>) 기술적 반등 대기.`);
+      }
+    } else if (it.risk >= 60) {
+      stTag = `<span class="tag-dn">⚡ 하락경계 (${it.risk}%)</span>`;
+      if (it.pnlPct >= 5) {
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 수익 중이나 20일선(<b>${ma20Txt}</b>) 아래 하락 전환 경계 → 수익 보존을 위해 <b>${trim25}주(약 25%)</b> 분할 익절 후 재진입 대기 권장.`);
+      } else if (it.isLev && it.pnlPct <= -35) {
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 레버리지 상품 깊은 손실 + 20일선(<b>${ma20Txt}</b>) 아래 약세 → 횡보만 해도 가치가 녹는 구조입니다. 물타기 중단, 반등 시마다 <b>${trim25}주</b>씩 현금·현물로 단계 전환 권장.`);
+      } else if (style === 'split') {
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → 선택한 <b>옵션 A(분할 현금화)</b> 기준 <b>${trim25}주(약 25%)</b>만 유동화해 지지선(<b>${supTxt}</b>) 재매수·평단 개선 여력 확보.`);
+      } else if (style === 'inverse') {
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → 선택한 <b>옵션 B(1배 인버스)</b> 기준 현물 유지 + 평가액 25%(약 <b>${Math.round(valMan*0.25).toLocaleString()}만 원</b>) <b>${invName}</b> 단기 헷지.`);
+      } else {
+        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → 선택한 <b>옵션 C(현금 비중)</b> 기준 성급한 물타기 중단, 20일선(<b>${ma20Txt}</b>) 종가 회복 전까지 현금 대기.`);
+      }
     } else if (it.nowP >= it.ma20 && it.nowP >= it.ma200) {
       stTag = '<span class="tag-up">▲ 추세 건강</span>';
     }
