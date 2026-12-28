@@ -3,8 +3,8 @@
 > New session quick-start: **`@HANDOFF.md 보고 이어서 작업하자`** (open `C:\Users\park\.gemini\antigravity\scratch\macro-valley-model` as the active workspace so `AGENTS.md` and `.agents/skills/` load automatically).
 
 ## Current Snapshot
-- **Version:** `v3.6.2` (single source of truth: `TERMINAL_VERSION` in `engine/config.py`)
-- **Branch / Tag:** `main` / rollback tag `v3.6.2` (previous: `v3.6.1`, `v3.6`, `v3.5.3`)
+- **Version:** `v3.6.3` (single source of truth: `TERMINAL_VERSION` in `engine/config.py`)
+- **Branch / Tag:** `main` / rollback tag `v3.6.3` (previous: `v3.6.2`, `v3.6.1`, `v3.6`, `v3.5.3`)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app
 - **GitHub Pages:** https://pasayo12-lab.github.io/macro-quant-terminal/
 - **Supabase Project:** `macro-quant-terminal` (ref `yugmefcgtawwtgfxvmpj`, region `ap-northeast-2`, RLS enabled; no secrets in repo)
@@ -12,6 +12,7 @@
 - **Workspace Skill:** `.agents/skills/release-terminal/SKILL.md`
 
 ## Recent Milestones
+- **`v3.6.3`**: Showed all 7 M7 earnings (including `NVDA`) under `빅테크 실적` filter and hardened `/api/calendar` DBnomics Core PCE timeout + conditional CDN cache (`s-maxage=3600` when 4/4 ready, `120` when partial).
 - **`v3.6.2`**: Closed all Stage 2.5 polish items & pipeline audit fixes — `/api/calendar` now serves live official NY Fed/BLS/BEA(DBnomics) actuals + M7 Q4 earnings; Portfolio X-Ray gained Supabase-synced `cash_krw` reserve & live Nasdaq shock slider; Signal Radar gained static fallback + `BRAIN_CTX` macro guard; fixed `SOYBEANS`/`US_10Y_NOTE` mismatches (`macro_economist_debate.py`), dynamic `n_exp` (`orchestrator.py`), Treasury/NY Fed fallbacks (`data_collector.py`), static `signals` (`command_center_server.py`), and aligned `AGENTS.md`/`ROADMAP_v1.6.md`.
 - **`v3.6.1`**: Fixed Portfolio X-Ray sector classification (`QQQ` `Invesco` no longer false-matches `O\b` ticker) by separating exact ticker `Set`/map matching from Korean/English name keywords in `04_portfolio_and_rr.js`.
 - **`v3.6`**: Shipped all 4 Stage 2.5 Pro modules — ① Watchlist & Portfolio Multi-Signal Radar (`#signalRadarCard` + `#briefingRadarStrip`), ② Chart Pro Upgrade (`VPVR`+`POC` toggle, auto Pivot `S/R`, 1-click draggable `1:2` RR drawing synced with `#rrReviewCard`), ③ Macro Economic Calendar (`/api/calendar`, official 2027 FOMC/NFP/CPI/PCE dates + DST-safe KST + FRED actuals + D-Day strip & `#macroCalCard`), and ④ Portfolio Risk X-Ray (`#pfXrayCard`, USD/KRW, leverage vs spot, sector SVG donut/HHI, 3-scenario stress test).

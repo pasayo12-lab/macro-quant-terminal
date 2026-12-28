@@ -146,6 +146,8 @@ function calcBlsYoY(seriesJson) {
   return { yoy, label: `${latest.year}-${latest.period.slice(1)}` };
 }
 
+let lastGoodPce = null;
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
@@ -154,12 +156,12 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const [effrJson, cpiJson, coreCpiJson, unrateJson, payemsJson, pceJson] = await Promise.all([
-    fetchJsonWithTimeout("https://markets.newyorkfed.org/api/rates/unsecured/effr/last/2.json", 4000),
-    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0", 4500),
-    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0L1E", 4500),
-    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/LNS14000000", 4500),
-    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CES0000000001", 4500),
-    fetchJsonWithTimeout("https://api.db.nomics.world/v22/series/BEA/NIPA-T20804/DPCCRG-M?observations=1&limit=1", 5000),
+    fetchJsonWithTimeout("https://markets.newyorkfed.org/api/rates/unsecured/effr/last/2.json", 4500),
+    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0", 5000),
+    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0L1E", 5000),
+    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/LNS14000000", 5000),
+    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CES0000000001", 5000),
+    fetchJsonWithTimeout("https://api.db.nomics.world/v22/series/BEA/NIPA-T20804/DPCCRG-M?observations=1&limit=1", 7500),
   ]);
 
   const actuals = { FOMC: null, CPI: null, PCE: null, NFP: null };
@@ -208,7 +210,11 @@ export default async function handler(req, res) {
       const ago = pts[pts.length - 13];
       const yoy = ((cur.v / ago.v) - 1) * 100;
       actuals.PCE = `근원 YoY ${yoy.toFixed(2)}% (${cur.p})`;
+      lastGoodPce = actuals.PCE;
     }
+  }
+  if (!actuals.PCE && lastGoodPce) {
+    actuals.PCE = lastGoodPce;
   }
 
   const cutoffMs = Date.now() - 12 * 60 * 60 * 1000;
@@ -235,7 +241,13 @@ export default async function handler(req, res) {
     .sort((a, b) => a.utc_ms - b.utc_ms)
     .slice(0, 24);
 
-  res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=7200");
+  const allActualsReady = Object.values(actuals).every(Boolean);
+  res.setHeader(
+    "Cache-Control",
+    allActualsReady
+      ? "public, s-maxage=3600, stale-while-revalidate=7200"
+      : "public, s-maxage=120, stale-while-revalidate=300"
+  );
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   return res.status(200).json({
     status: "OK",

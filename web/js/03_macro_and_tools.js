@@ -1122,7 +1122,7 @@ function renderMacroCalendar() {
   const listEl = document.getElementById('macroCalList');
   if (!listEl) return;
   const filtered = macroCalFilter === 'ALL' ? allEv : allEv.filter(e => e.type === macroCalFilter);
-  const shown = filtered.slice(0, macroCalFilter === 'ALL' ? 8 : 6);
+  const shown = filtered.slice(0, (macroCalFilter === 'ALL' || macroCalFilter === 'EARN') ? 8 : 6);
   if (!shown.length) {
     listEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">선택한 유형의 예정된 일정이 없습니다.</div>`;
   } else {
