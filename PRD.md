@@ -1,6 +1,6 @@
 # Macro Quant Terminal — Product & Architecture Spec (`PRD.md`)
 
-Current Version: **`v3.6.3`** (see `TERMINAL_VERSION` in `engine/config.py`)
+Current Version: **`v3.8`** (see `TERMINAL_VERSION` in `engine/config.py`)
 
 ## 1. Product Overview & Live Endpoints
 Personal macro-quant intelligence terminal ("데이터·ML·채점은 AI가, 판단은 내가") combining automated daily/hourly macro-quant ML scoring, interactive charting with cloud-synced drawings, live theme money-flow tracking, and a private AI portfolio sandbox.
@@ -95,10 +95,7 @@ flowchart LR
 - `public.user_portfolios`: `user_id`, `target_amount`, `cash_krw`, `currency`, `hedge_style`, `custom_strategy`, `holdings` (jsonb), `watchlist` (jsonb), `updated_at`.
 - `public.user_chart_drawings`: `user_id`, `symbol`, `timeframe`, `drawings` (jsonb; includes optional `rrMeta` for `1:2` auto-review), `updated_at`.
 
-## 6. Roadmap Status
-- **Stage 1 (Core Terminal, Cloud Sync, Chart/Drawings, AI Coach):** Complete (`v3.0`–`v3.3`).
-- **Stage 2 (Theme Money Flow, Brain Audit, AI Proof Card, `1:2` RR Review, News KR Translation, Modular `web/` + Verify Gate, Live UI Polish):** Complete (`v3.4`–`v3.5.3`).
-- **Stage 2.5 (Signal Radar + Macro Guard, Chart Pro VPVR/S&R/1:2 RR, Macro & M7 Earnings Calendar with Live Official Actuals, Portfolio Risk X-Ray with Cash & Shock Slider, Pipeline Conflict Fixes):** Complete (`v3.6`–`v3.6.2`).
-- **Stage 3 (Parked in Drawer — Do NOT Start Unprompted):**
-  - `v3.7` Telegram Push Alerts
-  - `v4.0` KIS Paper Trading (`engine/kis_paper_trader.py` local untracked draft)
+## 6. Roadmap Status (Single Source of Truth: `ROADMAP.md`)
+- **Stage 1 (`v3.0`–`v3.3`) & Stage 2 (`v3.4`–`v3.5.3`) & Stage 2.5 (`v3.6`–`v3.6.3`):** Complete.
+- **Stage 2.8 (`v3.7`–`v3.8`):** Complete (`Stock AI Mentor`, `api/_shared.js`, security lockdown, crash-proof pipeline, official WSJ ZBT + VRP, Battle v2 17 strategies + Martin Ratio, `failure_journal`, Bollinger+Volume).
+- **Stage 3+ (`v3.9`–`v4.0+`):** See **`ROADMAP.md`** (KakaoPay Securities legal 2-track real-account scan, integrated holding news assistant, standalone 2-stock compare, bee-collector + Workspace `narrative_feed.json` noise gate, `Market Reality Verifier`/`CPCV`, and legal/regulatory guardrails).
