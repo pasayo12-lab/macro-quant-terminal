@@ -1,0 +1,277 @@
+"""Permanent integrity gate for Macro Quant Terminal (no Node.js required).
+
+Checks:
+1. Python syntax & SyntaxWarning compile check (daily_master_pipeline.py, scripts/, engine/*.py)
+2. Regex-aware JS delimiter/template-literal balance check on:
+   - web/js/*.js
+   - api/*.js
+   - compiled inline <script> inside docs/index.html
+3. Compiled docs/index.html invariants:
+   - No unreplaced placeholders (__TERMINAL_CSS__, __TERMINAL_JS__)
+   - No Python f-string leaks (${{)
+   - Contains TERMINAL_VERSION from engine/config.py
+   - Zero duplicate HTML id="..." attributes outside <script>
+   - Zero duplicate top-level JS function declarations
+4. State math & deduplication invariants (when state files exist):
+   - state/expert_league.json leaderboard weight_pct sums to ~100.0%
+   - state/hedge_weights.json each horizon sums to ~1.0
+   - state/prediction_log.parquet has zero duplicate (date, key) rows
+"""
+
+from __future__ import annotations
+
+import json
+import py_compile
+import re
+import sys
+import warnings
+from collections import Counter
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_DIR / "engine"))
+from config import TERMINAL_VERSION  # noqa: E402
+
+
+def check_js_balance(js: str, label: str) -> list[str]:
+    """Regex-aware bracket/paren/brace/template-literal balance validator."""
+    errors: list[str] = []
+    lines = js.splitlines()
+    for idx, ln in enumerate(lines, 1):
+        if "${{" in ln:
+            errors.append(f"[{label}] Python f-string leak '${{{{' at line {idx}: {ln.strip()[:100]}")
+
+    i = 0
+    n = len(js)
+    stack: list[tuple[str, int, str]] = []
+    pairs = {")": "(", "]": "[", "}": "{"}
+    line = 1
+    in_s: str | None = None
+
+    while i < n:
+        ch = js[i]
+        nxt = js[i + 1] if i + 1 < n else ""
+        if ch == "\n":
+            line += 1
+            if in_s == "//":
+                in_s = None
+            i += 1
+            continue
+        if in_s == "//":
+            i += 1
+            continue
+        if in_s == "/*":
+            if ch == "*" and nxt == "/":
+                in_s = None
+                i += 2
+                continue
+            i += 1
+            continue
+        if in_s in ("'", '"'):
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == in_s:
+                in_s = None
+            i += 1
+            continue
+        if in_s == "`":
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == "`":
+                in_s = None
+                i += 1
+                continue
+            if ch == "$" and nxt == "{":
+                stack.append(("{", line, "tpl"))
+                in_s = None
+                i += 2
+                continue
+            i += 1
+            continue
+        if ch == "/" and nxt == "/":
+            in_s = "//"
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_s = "/*"
+            i += 2
+            continue
+        if ch in ("'", '"', "`"):
+            in_s = ch
+            i += 1
+            continue
+        if ch == "/" and nxt not in ("/", "*"):
+            j = i - 1
+            while j >= 0 and js[j] in " \t":
+                j -= 1
+            prev = js[j] if j >= 0 else ""
+            if prev in ("(", "=", ":", "[", "!", "&", "|", "?", ",", ";", "{", "}", "\n"):
+                k = i + 1
+                in_cls = False
+                while k < n and js[k] != "\n":
+                    if js[k] == "\\":
+                        k += 2
+                        continue
+                    if js[k] == "[":
+                        in_cls = True
+                    elif js[k] == "]":
+                        in_cls = False
+                    elif js[k] == "/" and not in_cls:
+                        i = k + 1
+                        break
+                    k += 1
+                else:
+                    i += 1
+                continue
+        if ch in "([{":
+            stack.append((ch, line, "norm"))
+        elif ch in ")]}":
+            if not stack or stack[-1][0] != pairs[ch]:
+                snippet = lines[line - 1].strip()[:100] if 0 < line <= len(lines) else ""
+                errors.append(f"[{label}] Mismatched '{ch}' at line {line}: {snippet}")
+                return errors
+            top = stack.pop()
+            if top[2] == "tpl":
+                in_s = "`"
+        i += 1
+
+    if stack:
+        errors.append(f"[{label}] Unclosed delimiters: {stack[-5:]}")
+    if in_s is not None:
+        errors.append(f"[{label}] Unclosed string/comment state: {in_s!r}")
+    return errors
+
+
+def check_python_compile() -> list[str]:
+    errors: list[str] = []
+    targets: list[Path] = [PROJECT_DIR / "daily_master_pipeline.py", Path(__file__).resolve()]
+    targets.extend(sorted((PROJECT_DIR / "engine").glob("*.py")))
+    for p in targets:
+        if not p.exists():
+            continue
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", SyntaxWarning)
+                py_compile.compile(str(p), doraise=True)
+        except Exception as exc:
+            errors.append(f"[py_compile] {p.relative_to(PROJECT_DIR)}: {exc}")
+    return errors
+
+
+def check_web_and_api_js() -> list[str]:
+    errors: list[str] = []
+    js_files = sorted((PROJECT_DIR / "web" / "js").glob("*.js"))
+    if not js_files:
+        errors.append("[web/js] No JS modules found.")
+    for jf in js_files:
+        errors.extend(check_js_balance(jf.read_text(encoding="utf-8"), f"web/js/{jf.name}"))
+
+    api_files = sorted((PROJECT_DIR / "api").glob("*.js"))
+    for af in api_files:
+        errors.extend(check_js_balance(af.read_text(encoding="utf-8"), f"api/{af.name}"))
+    return errors
+
+
+def check_compiled_html() -> list[str]:
+    errors: list[str] = []
+    doc_path = PROJECT_DIR / "docs" / "index.html"
+    if not doc_path.exists():
+        return ["[docs/index.html] Missing compiled HTML bundle."]
+    html = doc_path.read_text(encoding="utf-8")
+
+    for ph in ("__TERMINAL_CSS__", "__TERMINAL_JS__"):
+        if ph in html:
+            errors.append(f"[docs/index.html] Unreplaced placeholder: {ph}")
+
+    if f'<span class="ver-tag">{TERMINAL_VERSION}</span>' not in html:
+        errors.append(f"[docs/index.html] Version badge does not match TERMINAL_VERSION={TERMINAL_VERSION}")
+
+    # Extract main inline <script>...</script> (skip external <script src=...>)
+    scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+    if len(scripts) != 1:
+        errors.append(f"[docs/index.html] Expected 1 inline <script> block, found {len(scripts)}")
+    else:
+        inline_js = scripts[0]
+        errors.extend(check_js_balance(inline_js, "docs/index.html:<script>"))
+        fn_names = re.findall(r"^(?:async\s+)?function\s+(\w+)\s*\(", inline_js, flags=re.MULTILINE)
+        dup_fns = [name for name, cnt in Counter(fn_names).items() if cnt > 1]
+        if dup_fns:
+            errors.append(f"[docs/index.html] Duplicate top-level JS functions: {dup_fns}")
+
+    # Strip <script> and <style> before scanning HTML id="..." attributes
+    html_no_script = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.DOTALL | re.IGNORECASE)
+    html_no_assets = re.sub(r"<style\b[^>]*>.*?</style>", "", html_no_script, flags=re.DOTALL | re.IGNORECASE)
+    ids = re.findall(r'\bid="([^"]+)"', html_no_assets)
+    dup_ids = [hid for hid, cnt in Counter(ids).items() if cnt > 1]
+    if dup_ids:
+        errors.append(f"[docs/index.html] Duplicate HTML id attributes: {dup_ids}")
+    return errors
+
+
+def check_state_invariants() -> list[str]:
+    errors: list[str] = []
+    state_dir = PROJECT_DIR / "state"
+
+    league_path = state_dir / "expert_league.json"
+    if league_path.exists():
+        league = json.loads(league_path.read_text(encoding="utf-8"))
+        lb = league.get("leaderboard") or []
+        if lb:
+            wsum = round(sum(float(r.get("weight_pct", 0.0)) for r in lb), 2)
+            if not (99.9 <= wsum <= 100.1):
+                errors.append(f"[state/expert_league.json] weight_pct sum={wsum:.2f} (expected ~100.0)")
+
+    hedge_path = state_dir / "hedge_weights.json"
+    if hedge_path.exists():
+        hw = json.loads(hedge_path.read_text(encoding="utf-8"))
+        for key, dist in hw.items():
+            if isinstance(dist, dict):
+                s = sum(float(v) for v in dist.values())
+                if not (0.999 <= s <= 1.001):
+                    errors.append(f"[state/hedge_weights.json] {key} sum={s:.4f} (expected ~1.0)")
+
+    pred_path = state_dir / "prediction_log.parquet"
+    if pred_path.exists():
+        try:
+            import pandas as pd
+            df = pd.read_parquet(pred_path)
+            if {"date", "key"}.issubset(df.columns):
+                dups = int(df.duplicated(subset=["date", "key"]).sum())
+                if dups > 0:
+                    errors.append(f"[state/prediction_log.parquet] Found {dups} duplicate (date, key) rows")
+        except Exception as exc:
+            errors.append(f"[state/prediction_log.parquet] Failed to inspect: {exc}")
+
+    return errors
+
+
+def main() -> int:
+    print(f"=== Macro Quant Terminal Integrity Gate ({TERMINAL_VERSION}) ===")
+    all_errors: list[str] = []
+    checks = [
+        ("Python compile (-W error::SyntaxWarning)", check_python_compile),
+        ("Modular web/js + api/*.js balance", check_web_and_api_js),
+        ("Compiled docs/index.html integrity", check_compiled_html),
+        ("State math & deduplication invariants", check_state_invariants),
+    ]
+    for title, fn in checks:
+        errs = fn()
+        if errs:
+            print(f"[FAIL] {title} ({len(errs)} issue(s))")
+            for e in errs:
+                print(f"  - {e}")
+            all_errors.extend(errs)
+        else:
+            print(f"[PASS] {title}")
+
+    if all_errors:
+        print(f"\nFAILED: {len(all_errors)} total issue(s).")
+        return 1
+    print("\nALL CHECKS PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

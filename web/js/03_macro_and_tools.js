@@ -1,0 +1,710 @@
+// --- 2. ACCOUNT CALCULATOR ---
+function loadSaved() {
+  ['preset','curSchd','curQld','curCash'].forEach(id => {
+    const v = localStorage.getItem('qcc_' + id);
+    if (v !== null) document.getElementById(id).value = v;
+  });
+}
+
+function calcAction() {
+  const preset = document.getElementById('preset').value;
+  const [ws, wq, wc] = preset.split(',').map(x => Number(x) / 100);
+  const schd = Number(document.getElementById('curSchd').value) || 0;
+  const qld = Number(document.getElementById('curQld').value) || 0;
+  const cash = Number(document.getElementById('curCash').value) || 0;
+  ['preset','curSchd','curQld','curCash'].forEach(id => localStorage.setItem('qcc_' + id, document.getElementById(id).value));
+
+  const tot = schd + qld + cash;
+  const diffS = Math.round(tot * ws - schd);
+  const diffQ = Math.round(tot * wq - qld);
+  const tgtC = tot * wc;
+  const deployAmt = Math.round(tgtC * (DEPLOY_PCT / 100));
+  const keepCash = Math.round(tgtC - deployAmt);
+  const fmt = n => `<span class="${n >= 0 ? 'up' : 'dn'}">${n >= 0 ? '▲ +' : '▼ '}${n.toLocaleString()}만 원</span>`;
+
+  document.getElementById('calcOut').innerHTML = `
+    <b>총 자산: ${tot.toLocaleString()}만 원</b><br>
+    • <b>기본 바벨 리밸런싱:</b> SCHD ${fmt(diffS)} &nbsp;|&nbsp; QLD ${fmt(diffQ)}<br>
+    • <b>대기현금 주머니 (목표 ${Math.round(tgtC).toLocaleString()}만 원):</b>
+      오늘 신호 기준 <span class="up">레버리지 투입 ${deployAmt.toLocaleString()}만 원 (${DEPLOY_PCT}%)</span> / <b>현금 유지 ${keepCash.toLocaleString()}만 원</b>
+  `;
+}
+
+// --- 3. PERSISTENT WATCHLIST (WORKS ON BOTH LOCAL & GITHUB PAGES WEB) ---
+const DEFAULT_WATCHLIST = ['SPY', 'QQQ', 'SOXX', '005930.KS', '000660.KS', 'SCHD'];
+const WL_STORAGE_KEY = 'qcc_watchlist_v2';
+const TICKER_LABELS = {
+  'SPY': 'S&P 500 (SPY)', 'QQQ': '나스닥100 (QQQ)', 'SOXX': '반도체 ETF (SOXX)',
+  '005930.KS': '삼성전자 (005930)', '000660.KS': 'SK하이닉스 (000660)', 'SCHD': '슈드 배당 (SCHD)',
+  '035420.KS': '네이버 (035420)', '005380.KS': '현대차 (005380)',
+  '204320.KS': 'HL만도 (204320)', '006400.KS': '삼성SDI (006400)', '035720.KS': '카카오 (035720)',
+  'QLD': '나스닥 2배 (QLD)', 'TQQQ': '나스닥 3배 (TQQQ)', 'SOXL': '반도체 3배 (SOXL)',
+  'TSLA': '테슬라 (TSLA)', 'NVDA': '엔비디아 (NVDA)', 'AAPL': '애플 (AAPL)', 'MSFT': '마이크로소프트 (MSFT)',
+  'GSIT': 'GSI 테크놀로지 (GSIT)', 'BTQ': 'BTQ 테크놀로지스 (BTQ)', 'DVLT': 'Datavault AI (DVLT)',
+  'OPEN': '오픈도어 테크놀로지스 (OPEN)', 'RAM': 'RAM (RAM)',
+  'TLT': '미국 장기채 (TLT)', 'GLD': '금 ETF (GLD)', 'IBIT': '비트코인 ETF (IBIT)'
+};
+const TICKER_ALIASES = {
+  'S&P': 'SPY', 'S&P500': 'SPY', 'SP500': 'SPY', '나스닥': 'QQQ', '반도체': 'SOXX', '슈드': 'SCHD',
+  '삼성전자': '005930.KS', '삼성': '005930.KS', 'SK하이닉스': '000660.KS', 'SK 하이닉스': '000660.KS', '하이닉스': '000660.KS',
+  '네이버': '035420.KS', '현대차': '005380.KS', '엔비디아': 'NVDA', '테슬라': 'TSLA', '애플': 'AAPL',
+  '마소': 'MSFT', '마이크로소프트': 'MSFT', '구글': 'GOOGL', '아마존': 'AMZN', '메타': 'META', '브로드컴': 'AVGO', '팔란티어': 'PLTR'
+};
+
+function normalizeTicker(raw) {
+  const s = raw.trim();
+  if (!s) return '';
+  const up = s.toUpperCase();
+  if (TICKER_ALIASES[s]) return TICKER_ALIASES[s];
+  if (TICKER_ALIASES[up]) return TICKER_ALIASES[up];
+  return /^\d{6}$/.test(up) ? up + '.KS' : up;
+}
+
+function getWatchlist() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(WL_STORAGE_KEY) || 'null');
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+  } catch (e) {}
+  return [...DEFAULT_WATCHLIST];
+}
+
+let wlCloudTimer = null;
+function persistWatchlistChange(list) {
+  try { localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+  if (sbClient && sbUser) {
+    clearTimeout(wlCloudTimer);
+    wlCloudTimer = setTimeout(() => persistPortfolio(), 400);
+  }
+}
+
+function quickAdd(tk) {
+  const list = getWatchlist();
+  if (!list.includes(tk) && list.length < 20) {
+    list.push(tk);
+    persistWatchlistChange(list);
+  }
+  refreshWatchlist();
+}
+
+function resetWatchlist() {
+  persistWatchlistChange([...DEFAULT_WATCHLIST]);
+  refreshWatchlist();
+}
+
+function addToWatchlist() {
+  const inp = document.getElementById('customTicker');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const list = getWatchlist();
+  raw.split(',').map(normalizeTicker).filter(Boolean).forEach(norm => {
+    if (!list.includes(norm) && list.length < 20) list.push(norm);
+  });
+  persistWatchlistChange(list);
+  inp.value = '';
+  refreshWatchlist();
+}
+
+function removeFromWatchlist(tk) {
+  persistWatchlistChange(getWatchlist().filter(x => x !== tk));
+  refreshWatchlist();
+}
+
+async function refreshWatchlist() {
+  const list = getWatchlist();
+  const st = document.getElementById('customStatus');
+  const tbody = document.getElementById('watchBody');
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;">와치리스트가 비어 있습니다. 위 입력창이나 빠른 추가 버튼으로 종목을 넣어보세요!</td></tr>';
+    st.innerHTML = '';
+    return;
+  }
+  st.innerHTML = `⏳ 와치리스트 ${list.length}개 종목 불러오는 중...`;
+  try {
+    let rows = [];
+    if (IS_LOCAL_SERVER) {
+      const resp = await fetch(`${API_BASE}/api/analyze?ticker=${encodeURIComponent(list.join(','))}`);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      rows = data.results || [];
+      st.innerHTML = `✅ ${rows.length}개 종목 실시간 분석 완료 (종목명 클릭 시 바로 위 캔들차트가 열립니다!)`;
+    } else if (IS_VERCEL || LIVE_RELAY_BASE) {
+      // Live ALL-ticker mode via Vercel Serverless Yahoo Relay!
+      let catalog = {};
+      try {
+        const cResp = await fetch(`static_api/watchlist.json`);
+        if (cResp.ok) {
+          const cData = await cResp.json();
+          (cData.results || []).forEach(item => { if (item.ticker) catalog[item.ticker] = item; });
+        }
+      } catch (e) {}
+      rows = await Promise.all(list.map(async tk => {
+        try {
+          const live = await fetchLiveYahooChart(tk);
+          if (live) return analyzeYahooForWatchlist(live.res, live.resolvedTicker);
+        } catch (e) {}
+        if (catalog[tk]) return catalog[tk];
+        return { ticker: tk, error: '해당 티커를 찾지 못했습니다. (미국 티커 또는 한국 6자리 코드 확인)' };
+      }));
+      st.innerHTML = `✅ 실시간 웹 모드: 전 세계 모든 티커 무제한 조회 가능 (${rows.length}개 표시 중)`;
+    } else {
+      const resp = await fetch(`static_api/watchlist.json`);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      const catalog = {};
+      (data.results || []).forEach(item => { if (item.ticker) catalog[item.ticker] = item; });
+      rows = list.map(tk => catalog[tk] || {
+        ticker: tk,
+        error: '웹 공유 모드 기본 26개 인기 종목 외 티커입니다 (Vercel 실시간 웹 또는 내 PC 버전에서 전 세계 모든 티커 조회 가능)'
+      });
+      st.innerHTML = `✅ 웹 공유 모드: 내 와치리스트 ${list.length}개 표시 중 (인기 26종목 자유 추가·삭제 & 차트 지원!)`;
+    }
+    tbody.innerHTML = rows.map(r => {
+      const tk = r.ticker || '';
+      const dispName = TICKER_LABELS[tk] || tk;
+      if (r.error) {
+        return `<tr><td><b>${dispName}</b></td><td colspan="6" style="color:#facc15;font-size:12.5px;">${r.error}</td><td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${tk}')">✕</button></td></tr>`;
+      }
+      const d = r.daily, w = r.weekly;
+      const dCls = d.ret_pct >= 0 ? 'up' : 'dn';
+      const wCls = w.ret_pct >= 0 ? 'up' : 'dn';
+      const m20Cls = d.vs_ma20_pct >= 0 ? 'up' : 'dn';
+      const m200Cls = d.vs_ma200_pct >= 0 ? 'up' : 'dn';
+      const scCls = r.timing_score >= 65 ? 'up' : (r.timing_score <= 45 ? 'dn' : 'neu');
+      const priceTxt = tk.endsWith('.KS') ? Number(r.close).toLocaleString() + '원' : '$' + r.close;
+      return `
+        <tr class="w-row">
+          <td style="cursor:pointer;" onclick="loadChart('${tk}')"><b style="font-size:14.5px;color:#38bdf8;text-decoration:underline;">${dispName}</b><br><span class="muted">${r.last_date}</span></td>
+          <td><b>${priceTxt}</b></td>
+          <td class="${scCls}" style="font-size:15.5px;">${r.timing_score}점</td>
+          <td><span class="badge-sm" style="background:${r.verdict_color};margin:0;">${r.verdict}</span></td>
+          <td><span class="${dCls}">${d.ret_pct >= 0 ? '▲ +' : '▼ '}${d.ret_pct}%</span> · Vol <b>${d.vol_ratio}x</b> · RSI ${d.rsi14}<br><span class="muted">${d.pattern}</span></td>
+          <td><span class="${wCls}">${w.ret_pct >= 0 ? '▲ +' : '▼ '}${w.ret_pct}%</span> · Vol <b>${w.vol_ratio}x</b> · RSI ${w.rsi14}<br><span class="muted">20일 <span class="${m20Cls}">${d.vs_ma20_pct >= 0 ? '+' : ''}${d.vs_ma20_pct}%</span> / 200일 <span class="${m200Cls}">${d.vs_ma200_pct >= 0 ? '+' : ''}${d.vs_ma200_pct}%</span></span></td>
+          <td>낙폭 <span class="dn">${r.dd52_pct}%</span><br><span class="muted">변동성 ${r.vol20_pct}%</span></td>
+          <td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${tk}')">✕</button></td>
+        </tr>
+      `;
+    }).join('');
+    renderTvSidebarWatchlist(rows);
+  } catch (err) {
+    st.innerHTML = '<span style="color:#f87171;">⚠️ 실시간 분석 서버가 꺼져 있습니다. <b>나만의_퀀트_상황실_열기.bat</b>을 더블클릭해서 열어주세요!</span>';
+  }
+}
+
+// --- 4. PATCH v1.2 LIVE 5-MINUTE EDGE-CACHED AUTO-REFRESH (MACRO + POLYMARKET) ---
+const MACRO_HELP_JS = {
+  "VIX 공포지수": "월가 공포 온도계 (낮을수록 평온)",
+  "하이일드 신용스프레드": "부실기업 대출 가산금리 (낮을수록 안전)",
+  "달러 인덱스": "미국 달러의 힘 (낮을수록 증시 우호)",
+  "미국 10년물 금리": "전 세계 금리의 기준 (낮을수록 기술주 호재)",
+  "미국채 2년물 선물": "연준 기준금리 선행 지표 (가격↑ = 금리인하 기대)",
+  "S&P500 선물": "24시간 거래되는 미국 증시 대표 선물",
+  "구리 선물": "실물 경기 온도계 (오를수록 경기 호황)",
+  "WTI 원유": "국제 유가·물가 압력 (안정적일수록 좋음)",
+  "금 선물": "위기·인플레 피난처 (안전자산 선호도)",
+  "은 선물": "귀금속 + 태양광·산업재 동반 온도계",
+  "옥수수 선물": "식량·사료 물가 선행 (급등 시 인플레 압력)",
+  "대두 선물": "글로벌 곡물·무역(미중 관세) 민감 지표"
+};
+const MACRO_GUIDE_JS = {
+  "VIX 공포지수": "• <b>20 미만:</b> 🟢 평온 (상승장 유리)<br>• <b>20~30:</b> 🟡 긴장 (출렁임 주의)<br>• <b>30~40:</b> 🟠 공포 (급락·방어 구간)<br>• <b>40 이상:</b> 🚨 극단적 공포 (역사적 바닥 세일 찬스!)",
+  "하이일드 신용스프레드": "• <b>4.0 미만:</b> 🟢 기업 부도위험 낮음 (주식 호재)<br>• <b>4.0~6.0:</b> 🟡 경기 둔화 경계<br>• <b>6.0 이상:</b> 🔴 기업 줄도산 공포 (방어 필수)",
+  "달러 인덱스": "• <b>100 미만:</b> 🟢 약달러 (글로벌 자금 주식 유입)<br>• <b>100~105:</b> 🟡 보통 구간<br>• <b>105 이상:</b> 🟠 강달러 (증시 부담)",
+  "미국 10년물 금리": "• <b>4.0% 미만:</b> 🟢 저금리 (나스닥·반도체 호재)<br>• <b>4.0~4.5%:</b> 🟡 적정 구간<br>• <b>4.5~5.0%:</b> 🟠 고금리 부담<br>• <b>5.0% 이상:</b> 🔴 채권으로 자금 이탈, 기술주 압박",
+  "미국채 2년물 선물": "• <b>가격 상승(+):</b> 🟢 2년물 금리 하락 = 연준 금리 인하 기대 (증시 호재)<br>• <b>가격 하락(-):</b> 🟠 2년물 금리 상승 = 연준 긴축 부담",
+  "S&P500 선물": "• <b>상승 추세(+):</b> 🟢 글로벌 야간·선물 매수세 유입<br>• <b>하락 추세(-):</b> 🟠 선물 시장 위험회피 심리",
+  "구리 선물": "• <b>상승 추세:</b> 🟢 실물 경기·AI 데이터센터 호황 신호<br>• <b>급락 추세:</b> 🔴 실물 경기 침체 우려 신호",
+  "WTI 원유": "• <b>$60~$80:</b> 🟢 물가·경기 안정 구간<br>• <b>$90 이상:</b> 🔴 물가 자극 → 금리 인하 막힘<br>• <b>$55 이하:</b> 🟠 경기 침체 공포",
+  "금 선물": "• <b>주식과 동반 상승:</b> 🟢 유동성 장세<br>• <b>주식 하락 + 금 급등:</b> 🟠 위기 안전자산 피난 신호",
+  "은 선물": "• <b>금과 동반 상승:</b> 🟢 유동성·산업 수요 활발<br>• <b>급락:</b> 🟠 산업 경기 둔화 신호",
+  "옥수수 선물": "• <b>안정 흐름:</b> 🟢 식료품 물가(CPI) 안정<br>• <b>단기 +5% 급등:</b> 🟠 공급망·기후 인플레 압력 경계",
+  "대두 선물": "• <b>안정 흐름:</b> 🟢 글로벌 곡물·무역 흐름 원활<br>• <b>급등/급락:</b> 🟠 미중 무역·식량 물가 변동성 신호"
+};
+const POLY_GUIDE_JS = {
+  "연준/금리": "연준(미국 중앙은행) 금리 결정 베팅입니다. <b>금리 인하 확률이 높을수록 주식 호재</b>, <b>인상·동결 확률이 높으면 주가에 부담</b>입니다.",
+  "거시/지정학": "전쟁·해상 물류·경기침체 베팅입니다. <b>갈등 해소·침체 회피가 높으면 호재</b>, <b>긴장 지속이면 유가·증시 부담</b> 신호입니다.",
+  "금융/AI": "AI 기업 부도·신용 강등 베팅입니다. <b>부도 확률이 낮으면 AI·반도체 투자 심리가 건강함</b>을 뜻합니다.",
+  "크립토 위험선호": "비트코인은 글로벌 위험자산 선호 온도계입니다. <b>상승 베팅이 몰릴수록 나스닥·레버리지 심리도 강해집니다.</b>"
+};
+
+function macroBadgeJS(name, val, c20) {
+  if (name === "VIX 공포지수") return val >= 40 ? "🚨 극단 공포(바닥찬스)" : val >= 30 ? "🔴 공포 구간" : val >= 20 ? "🟡 긴장 구간" : "🟢 평온(정상)";
+  if (name === "하이일드 신용스프레드") return val >= 6 ? "🔴 신용경색 경계" : val >= 4 ? "🟡 슬슬 경계" : "🟢 기업 안전";
+  if (name === "달러 인덱스") return val >= 105 ? "🟠 강달러(부담)" : val < 100 ? "🟢 약달러(호재)" : "🟡 보통 구간";
+  if (name === "미국 10년물 금리") return val >= 5 ? "🔴 고금리 압박" : val >= 4.5 ? "🟠 금리 부담" : val < 4 ? "🟢 저금리 호재" : "🟡 적정 구간";
+  if (name === "미국채 2년물 선물") return c20 >= 0 ? "🟢 완화 기대" : "🟠 긴축 경계";
+  if (name === "S&P500 선물") return c20 >= 0 ? "🟢 상승 흐름" : "🟠 약세 흐름";
+  if (name === "구리 선물") return c20 >= 0 ? "🟢 경기 회복세" : "🟠 경기 둔화세";
+  if (name === "WTI 원유") return val >= 90 ? "🔴 물가 부담" : val <= 55 ? "🟠 침체 우려" : "🟢 안정 구간";
+  if (name === "금 선물") return c20 >= 2 ? "🟡 안전자산 강세" : "🟢 안정 흐름";
+  if (name === "은 선물") return c20 >= 0 ? "🟢 산업·금속 강세" : "🟠 금속 조정";
+  if (name === "옥수수 선물" || name === "대두 선물") return c20 >= 5 ? "🟠 식량물가 자극" : "🟢 안정 구간";
+  return "🟡 참고";
+}
+
+async function refreshLiveMacroAndPoly(manual = false) {
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  if (!base && !IS_VERCEL) return;
+  const btn = document.getElementById('liveRefreshBtn');
+  if (btn && manual) btn.textContent = '⏳ 갱신 중...';
+  try {
+    const [mResp, pResp] = await Promise.all([
+      fetch(`${base}/api/macro`).catch(() => null),
+      fetch(`${base}/api/polymarket`).catch(() => null),
+    ]);
+
+    if (mResp && mResp.ok) {
+      const md = await mResp.json();
+      if (md && md.macro_pulse) {
+        const tapeEl = document.getElementById('macroTape');
+        const gridEl = document.getElementById('macroPulseGrid');
+        const metaEl = document.getElementById('liveSyncMeta');
+        const tapeArr = [], cardArr = [];
+        for (const [k, v] of Object.entries(md.macro_pulse)) {
+          if (!v || v.now == null || v.chg_5d_pct == null || v.chg_20d_pct == null || v.status === 'FAILED') {
+            tapeArr.push(`<span class='tape-item'><b>${k}</b> <span style='color:#f87171;'>❌ 수집실패</span></span>`);
+            cardArr.push(`<div class="subcard" style="border-color:#b91c1c;background:#251419;"><div class="muted">${k}</div><div style="font-size:16px;font-weight:bold;color:#f87171;margin:6px 0;">❌ 수집 실패</div><div class="src-tag warn">${v ? v.source : '응답 없음'}<br>🕒 ${md.fetched_at}</div></div>`);
+          } else {
+            const c5 = Number(v.chg_5d_pct), c20 = Number(v.chg_20d_pct);
+            const c5Cls = c5 >= 0 ? 'up' : 'dn';
+            const c20Cls = c20 >= 0 ? 'up' : 'dn';
+            const arr5 = c5 >= 0 ? '▲ +' : '▼ ', arr20 = c20 >= 0 ? '▲ +' : '▼ ';
+            tapeArr.push(`<span class='tape-item'><b>${k}</b> ${v.now} (<span class='${c5Cls}'>${arr5}${c5.toFixed(2)}</span>)</span>`);
+            const badge = macroBadgeJS(k, Number(v.now), c20);
+            const srcCls = v.status === 'FALLBACK' ? 'src-tag warn' : 'src-tag';
+            cardArr.push(`
+              <div class="subcard">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <span class="muted" style="font-weight:600;color:#cbd5e1;">${k}</span>
+                  <span style="font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.2);">${badge}</span>
+                </div>
+                <div class="kpi-num" style="margin:6px 0 4px 0;color:#fff;">${v.now}</div>
+                <div style="font-size:12px;">5일 <span class="${c5Cls}">${arr5}${c5.toFixed(2)}</span> <span class="muted">/</span> 20일 <span class="${c20Cls}">${arr20}${c20.toFixed(2)}</span></div>
+                <div class="muted" style="font-size:11.5px;margin-top:4px;">${MACRO_HELP_JS[k] || ''}</div>
+                <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">${MACRO_GUIDE_JS[k] || ''}</div></details>
+                <div class="${srcCls}">📡 ${v.source}<br>🕒 ${v.fetched_at}</div>
+              </div>`);
+          }
+        }
+        const tapeTrackEl = document.getElementById('macroTapeTrack');
+        if (tapeTrackEl) {
+          const oneSet = tapeArr.join('');
+          tapeTrackEl.innerHTML = oneSet + oneSet;
+        } else if (tapeEl) {
+          tapeEl.innerHTML = tapeArr.join('');
+        }
+        if (gridEl) gridEl.innerHTML = cardArr.join('');
+        if (metaEl) metaEl.innerHTML = `🟢 실시간 시세: <b>${md.fetched_at}</b> · AI 기준: ${US_MARKET_CLOSE_DATE}`;
+      }
+    }
+
+    if (pResp && pResp.ok) {
+      const pd = await pResp.json();
+      if (pd && pd.status === 'OK' && Array.isArray(pd.top_markets) && pd.top_markets.length > 0) {
+        const probEl = document.getElementById('polyProbVal');
+        const riskEl = document.getElementById('polyRiskVal');
+        const sumEl = document.getElementById('polySummaryTxt');
+        const gridEl = document.getElementById('polyCardsGrid');
+        const srcEl = document.getElementById('polySrcLine');
+        if (probEl) {
+          probEl.textContent = pd.gambler_up_prob_pct + '%';
+          probEl.className = pd.gambler_up_prob_pct >= 54 ? 'up' : (pd.gambler_up_prob_pct <= 46 ? 'dn' : 'neu');
+        }
+        if (riskEl) riskEl.textContent = pd.risk_on_score_0_100 + ' / 100';
+        if (sumEl) sumEl.textContent = pd.summary_kr || '';
+        if (srcEl) srcEl.innerHTML = `📡 출처: ${pd.source} &nbsp;|&nbsp; 🕒 수집시각: ${pd.fetched_at}`;
+        if (gridEl) {
+          gridEl.innerHTML = pd.top_markets.map(pm => {
+            const tCls = pm.sentiment_tilt > 0.05 ? 'up' : (pm.sentiment_tilt < -0.05 ? 'dn' : 'neu');
+            const badge = pm.sentiment_tilt > 0.05 ? "<span class='tag-up'>▲ 주식 호재</span>" : (pm.sentiment_tilt < -0.05 ? "<span class='tag-dn'>▼ 주식 경계</span>" : "<span class='tag-neu'>● 중립 참고</span>");
+            const volK = '$' + Math.round(pm.volume_24h_usd / 1000).toLocaleString() + 'K';
+            const gTxt = POLY_GUIDE_JS[pm.category] || '실제 현금이 걸린 글로벌 예측 시장 실시간 확률입니다.';
+            return `
+              <div class="subcard">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
+                  <span class="pill" style="font-size:11px;">${pm.category} ${badge}</span>
+                  <span class="muted">24h 베팅액 ${volK}</span>
+                </div>
+                <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">${pm.title}</div>
+                <div class="${tCls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ${pm.lead_outcome} (${pm.lead_prob_pct}%)</div>
+                <div class="muted" style="font-size:12px;margin-bottom:6px;">${pm.interp_kr}</div>
+                <details class="mini-help"><summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary><div class="mini-help-body">${gTxt}</div></details>
+              </div>`;
+          }).join('');
+        }
+      }
+    }
+  } catch (e) {}
+  if (btn) btn.textContent = '🔄 실시간 갱신';
+}
+
+// --- 5. PATCH v1.7 VISITOR COUNTER & AI LOSS-RECOVERY SPLIT-HEDGE COACH ---
+async function loadVisitCounter() {
+  const el = document.getElementById('visitBadge');
+  if (!el) return;
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  if (!base && !IS_VERCEL) { el.style.display = 'none'; return; }
+  const counted = sessionStorage.getItem('qcc_visit_counted');
+  const mode = counted ? 'get' : 'hit';
+  try {
+    const r = await fetch(`${base}/api/visits?mode=${mode}`);
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.ok && d.total != null) {
+        sessionStorage.setItem('qcc_visit_counted', '1');
+        el.textContent = `👁️ 오늘 ${Number(d.today || 1).toLocaleString()} · 누적 ${Number(d.total).toLocaleString()}`;
+        return;
+      }
+    }
+  } catch (e) {}
+  el.style.display = 'none';
+}
+
+function loadHedgeSaved() {
+  ['hedgeTicker', 'hedgeAvg', 'hedgeQty'].forEach(id => {
+    const v = localStorage.getItem('qcc_' + id);
+    if (v !== null && document.getElementById(id)) document.getElementById(id).value = v;
+  });
+}
+
+async function runHedgeCoach() {
+  const rawTk = (document.getElementById('hedgeTicker').value || '').trim();
+  const avgP = Number(document.getElementById('hedgeAvg').value);
+  const qty = Number(document.getElementById('hedgeQty').value);
+  const out = document.getElementById('hedgeOut');
+  if (!rawTk || !(avgP > 0) || !(qty > 0)) {
+    out.innerHTML = '<span style="color:#f59e0b;">⚠️ 종목명(예: NVDA, 삼성전자), 평균 매수가, 보유 수량을 모두 입력해 주세요.</span>';
+    return;
+  }
+  localStorage.setItem('qcc_hedgeTicker', rawTk);
+  localStorage.setItem('qcc_hedgeAvg', String(avgP));
+  localStorage.setItem('qcc_hedgeQty', String(qty));
+
+  const normTk = normalizeTicker(rawTk);
+  out.innerHTML = `⏳ <b>${normTk}</b> 실시간 1년 차트를 불러와 추가 하락 위험도와 분할 헷징 지지선을 계산 중...`;
+
+  try {
+    let cd = null;
+    if (IS_LOCAL_SERVER) {
+      const r = await fetch(`${API_BASE}/api/ohlcv?ticker=${encodeURIComponent(normTk)}`);
+      if (r.ok) cd = await r.json();
+    } else {
+      const live = await fetchLiveYahooChart(normTk);
+      if (live) cd = parseYahooToChartData(live.res, live.resolvedTicker);
+    }
+    if (!cd || !cd.candles || cd.candles.length < 30) {
+      out.innerHTML = `<span style="color:#ef4444;">❌ <b>${normTk}</b>의 실시간 시세를 찾지 못했습니다. 미국 티커(예: NVDA) 또는 한국 6자리 코드(예: 005930)를 확인해 주세요.</span>`;
+      return;
+    }
+
+    const c = cd.candles;
+    const closes = c.map(x => x.close);
+    const highs = c.map(x => x.high);
+    const lows = c.map(x => x.low);
+    const nowP = closes[closes.length - 1];
+    const isKR = (cd.ticker || normTk).endsWith('.KS') || (cd.ticker || normTk).endsWith('.KQ');
+    const fmtP = p => isKR ? Math.round(p).toLocaleString() + '원' : '$' + Number(p).toFixed(2);
+
+    const pnlPct = ((nowP / avgP) - 1) * 100;
+    const needUpPct = pnlPct < 0 ? ((avgP / nowP) - 1) * 100 : 0;
+    const rsi14 = calcRSI(closes, 14);
+    const ma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+    const ma60 = closes.slice(-Math.min(60, closes.length)).reduce((a, b) => a + b, 0) / Math.min(60, closes.length);
+    const ma200 = closes.slice(-Math.min(200, closes.length)).reduce((a, b) => a + b, 0) / Math.min(200, closes.length);
+    const vs20 = ((nowP / ma20) - 1) * 100;
+    const vs60 = ((nowP / ma60) - 1) * 100;
+    const vs200 = ((nowP / ma200) - 1) * 100;
+
+    // 14-day ATR (volatility range) for realistic support re-entry zones
+    let atrSum = 0;
+    const atrN = Math.min(14, c.length - 1);
+    for (let i = c.length - atrN; i < c.length; i++) {
+      const tr = Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1]));
+      atrSum += tr;
+    }
+    const atr14 = atrSum / atrN;
+    const atrPct = (atr14 / nowP) * 100;
+
+    // Downside Risk Score (0~100): higher = stronger downtrend risk, lower = oversold bounce likely
+    let risk = 50;
+    if (vs200 < 0) risk += 15; else risk -= 12;
+    if (vs60 < 0) risk += 10; else risk -= 8;
+    if (vs20 < -2) risk += 8; else if (vs20 > 2) risk -= 6;
+    if (ma20 < ma60) risk += 7; else risk -= 6;
+    if (rsi14 <= 32) risk -= 24;       // Oversold brake! Selling here risks selling at the bottom
+    else if (rsi14 <= 40) risk -= 8;
+    else if (rsi14 >= 68) risk += 10;  // Bounce resistance
+    risk = Math.max(15, Math.min(85, Math.round(risk)));
+    const bounceProb = 100 - risk;
+
+    // Support re-entry prices (1st support = -2.2 ATR or -7%, 2nd support = -4.0 ATR or -14%)
+    const drop1 = Math.max(0.06, Math.min(0.12, (atrPct * 2.2) / 100));
+    const drop2 = Math.max(0.12, Math.min(0.22, (atrPct * 4.0) / 100));
+    const sup1 = nowP * (1 - drop1);
+    const sup2 = nowP * (1 - drop2);
+    const rebuyAvg = (sup1 + sup2) / 2;
+
+    // Split-hedge math (30% trim -> rebuy at avg of sup1 & sup2)
+    const trimFrac = risk >= 60 ? 0.30 : 0.20;
+    const trimQty = Math.max(1, Math.round(qty * trimFrac));
+    const cashFreed = trimQty * nowP;
+    const rebuyQty = cashFreed / rebuyAvg;
+    const extraShares = Math.max(0, rebuyQty - trimQty);
+    const newTotalQty = (qty - trimQty) + rebuyQty;
+    const newAvgP = (qty * avgP) / newTotalQty; // same original invested cost spread over more shares!
+
+    let verdictTitle = '', verdictColor = '#f59e0b', actionHtml = '';
+    if (rsi14 <= 33) {
+      verdictTitle = '🛡️ 바닥 투매 주의 — 지금은 팔지 말고 반등 대기가 유리합니다';
+      verdictColor = '#22c55e';
+      actionHtml = `
+        • <b>AI 진단:</b> 현재 RSI가 <b>${rsi14}</b>로 이미 단기 과매도(너무 많이 빠진 자리)입니다. 지금 겁나서 팔면 <b>최저점에 던지고 바로 반등 구경할 위험</b>이 큽니다.<br>
+        • <b>권장 대응:</b> 당장 손절 대신 보유 유지 → 단기 반등으로 <b>20일선(${fmtP(ma20)})</b> 부근까지 올라올 때 부담되는 비중의 20% 정도만 덜어내는 편이 훨씬 안전합니다.
+      `;
+    } else if (risk >= 60) {
+      verdictTitle = `⚡ 하락 추세 경계 (추가 하락 위험 ${risk}%) — 전량 매도 금지, 30% 분할 헷징 고려`;
+      verdictColor = '#ef4444';
+      actionHtml = `
+        • <b>AI 진단:</b> 20일선(${vs20.toFixed(1)}%)·60일선(${vs60.toFixed(1)}%)·200일선(${vs200.toFixed(1)}%) 대비 약세 흐름이라 추가 하락 위험이 높습니다.<br>
+        • <b>안전한 분할 헷징 시나리오 (전량 손절 절대 금지!):</b><br>
+          &nbsp;&nbsp;1) 보유 <b>${qty}주 중 ${trimQty}주(약 30%)</b>만 지금 현금화 (확보 현금 약 <b>${fmtP(cashFreed)}</b>)<br>
+          &nbsp;&nbsp;2) 만약 더 빠지면 → <b>1차 지지선 ${fmtP(sup1)} (-${(drop1*100).toFixed(0)}%)</b>에 절반 재매수, <b>2차 지지선 ${fmtP(sup2)} (-${(drop2*100).toFixed(0)}%)</b>에 나머지 재매수<br>
+          &nbsp;&nbsp;3) <b>기대 효과:</b> 추가 돈을 안 넣어도 보유 수량이 <b>+${extraShares.toFixed(1)}주</b> 늘어나고, 내 평단가가 <b>${fmtP(avgP)} → ${fmtP(newAvgP)}</b>로 낮아집니다! (반대로 바로 반등해도 나머지 70% 물량이 수익 회복에 참여)
+      `;
+    } else {
+      verdictTitle = `⚖️ 중립·방향성 탐색 (하락 위험 ${risk}% / 반등 ${bounceProb}%) — 성급한 손절보다 기준선 대기`;
+      verdictColor = '#f59e0b';
+      actionHtml = `
+        • <b>AI 진단:</b> 뚜렷한 붕괴도, 극단적 과매도도 아닌 숨 고르기 구간입니다. 지금 성급하게 팔면 수수료·세금만 내고 방향을 놓치기 쉽습니다.<br>
+        • <b>대응 기준선:</b> <b>20일선(${fmtP(ma20)})</b> 위로 안착하면 보유 유지 / 반대로 <b>1차 지지선(${fmtP(sup1)})</b>이 깨질 때만 <b>${trimQty}주(20%)</b> 부분 방어 현금화 후 <b>${fmtP(sup2)}</b> 부근 재매수를 검토하세요.
+      `;
+    }
+
+    // Option B (v2.1 M3FT Dynamic Inverse Beta Hedge): keep 100% spot shares, offset downside with 1x inverse ETF
+    const curVal = qty * nowP;
+    const invEtf = isKR ? 'KODEX 인버스 (114800 · 1배)' : 'PSQ (나스닥 1배 인버스) 또는 SH (S&P 1배 인버스)';
+    const dynHedgeRatio = risk >= 60 ? Math.min(0.45, Math.max(0.25, risk / 180)) : (risk >= 45 ? 0.20 : 0.0);
+    const dynHedgeAmt = curVal * dynHedgeRatio;
+    const optionBHtml = dynHedgeRatio > 0
+      ? `<div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+           <b>🛡️ [옵션 B · M3FT 동적 인버스 베타 헷징] 현물을 팔기 싫을 때:</b><br>
+           • 보유 중인 <b>${cd.ticker || normTk} ${qty}주</b>를 1주도 팔지 않고 그대로 유지하면서,<br>
+           • 현재 평가액(<b>${fmtP(curVal)}</b>)의 <b>약 ${Math.round(dynHedgeRatio*100)}% (약 ${fmtP(dynHedgeAmt)})</b> 규모로 <b>${invEtf}</b>를 별도 단기 방어용으로 매수해 시장 하락분(베타)을 부분 상쇄합니다.<br>
+           <span class="muted">• 20일선(${fmtP(ma20)}) 회복 시 인버스만 정리! (※ 레버리지 인버스 2~3배는 음의 복리 위험이 커 1배 인버스만 권장)</span>
+         </div>`
+      : `<div style="margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+           🛡️ <b>[옵션 B · 동적 인버스 헷징]:</b> 현재 하락 위험(${risk}%)이 낮거나 과매도 구간이므로 <b>인버스 헷지 필요 비중 0%</b> (불필요한 헷지 비용 절약)
+         </div>`;
+
+    const pnlCls = pnlPct >= 0 ? 'up' : 'dn';
+    out.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <b style="font-size:15.5px;color:${verdictColor};">${verdictTitle}</b>
+        <span class="pill">${cd.ticker || normTk} 현재가 <b>${fmtP(nowP)}</b></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="pill">현재 손익률: <span class="${pnlCls}">${pnlPct >= 0 ? '▲ +' : '▼ '}${pnlPct.toFixed(1)}%</span></span>
+        <span class="pill">본전 필요 상승률: <span class="up">+${needUpPct.toFixed(1)}%</span></span>
+        <span class="pill">추가 하락 위험도: <span class="dn">${risk}%</span></span>
+        <span class="pill">과매도 반등 가능성: <span class="up">${bounceProb}%</span></span>
+        <span class="pill">RSI(14): <b>${rsi14}</b></span>
+      </div>
+      <div style="margin-bottom:8px;">${actionHtml}</div>
+      ${optionBHtml}
+      <div class="src-tag" style="color:var(--text-3);">
+        ⚠️ <b>중요 안전 안내:</b> 어떤 AI도 단기 저점을 100% 맞출 수 없습니다. 한 번에 전량 매도·재매수(올인)는 반등 시 손실만 확정할 위험이 크므로, 반드시 <b>분할 대응(옵션 A) 또는 1배 인버스 부분 헷징(옵션 B) 참고용</b>으로만 활용해 주세요.
+      </div>
+    `;
+  } catch (err) {
+    out.innerHTML = '<span style="color:#ef4444;">⚠️ 시세 조회 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.</span>';
+  }
+}
+
+// --- 6. PATCH v1.8 TABBED APP SWITCHER & LINKS MODAL ---
+function switchTab(tabId) {
+  document.body.classList.toggle('tab-part3', tabId === 'part3');
+  const panels = document.querySelectorAll('.tab-panel');
+  panels.forEach(p => {
+    if (tabId === 'all' || p.dataset.tab === tabId) p.classList.add('active');
+    else p.classList.remove('active');
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.dataset.tab === tabId) b.classList.add('tab-active');
+    else b.classList.remove('tab-active');
+  });
+  try { sessionStorage.setItem('qcc_active_tab', tabId); } catch (e) {}
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (tabId === 'part3' || tabId === 'all') {
+    setTimeout(() => {
+      resizeAllCharts();
+      if (chart) chart.timeScale().fitContent();
+      if (rsiChart) rsiChart.timeScale().fitContent();
+      if (macdChart) macdChart.timeScale().fitContent();
+    }, 60);
+  }
+  if (tabId === 'part6' || tabId === 'all') {
+    if (!themeFlowData) loadThemeMoneyFlow(false);
+  }
+}
+
+function toggleLinksModal(open) {
+  const m = document.getElementById('linksModal');
+  if (m) m.classList.toggle('open', !!open);
+}
+
+function toggleOrchModal(open) {
+  const m = document.getElementById('orchModal');
+  if (m) m.classList.toggle('open', !!open);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    toggleLinksModal(false);
+    toggleOrchModal(false);
+    closeRrPopup();
+  }
+});
+
+async function loadLiveBreakingNews() {
+  const el = document.getElementById('liveNewsStrip');
+  if (!el) return;
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  if (!base && !IS_VERCEL) { el.style.display = 'none'; return; }
+  try {
+    const r = await fetch(`${base}/api/news`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (!d || d.status !== 'OK' || !Array.isArray(d.items) || d.items.length === 0) {
+      el.innerHTML = `<span class="muted">⚠️ 실시간 속보 피드 일시 지연 (${d ? d.fetched_at : ''})</span>`;
+      return;
+    }
+    const summaryTxt = d.shock_count > 0
+      ? `⚡ 실시간 미국 속보 ${d.items.length}건 (충격 키워드 ${d.shock_count}건 · ${d.fetched_at}) 보기 ▾`
+      : `📰 실시간 미국 증시 속보 ${d.items.length}건 (${d.fetched_at}) 보기 ▾`;
+    const rows = d.items.map((it, idx) => {
+      const tagClr = it.is_shock ? '#e5a93c' : 'var(--text-2)';
+      const koHtml = it.title_ko
+        ? ` <span style="color:var(--text);font-weight:600;">(${escapeHtml(it.title_ko)})</span>`
+        : '';
+      const safeTitle = escapeHtml(it.title || '');
+      const innerTitle = `${safeTitle}${koHtml}`;
+      const titleHtml = it.link
+        ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer" style="color:var(--text-2);text-decoration:none;">${innerTitle} ↗</a>`
+        : innerTitle;
+      const biasMap = {
+        bullish: '<span class="tag-up" style="font-size:10.5px;">▲ 호재</span>',
+        bearish: '<span class="tag-dn" style="font-size:10.5px;">▼ 악재</span>',
+        mixed: '<span class="tag-neu" style="font-size:10.5px;">⚖️ 혼조</span>',
+        neutral: '<span class="pill" style="font-size:10.2px;padding:1px 6px;">● 중립</span>',
+      };
+      const impactHtml = it.impact_note
+        ? `<div style="margin-top:3px;padding-left:2px;font-size:11.8px;line-height:1.45;">${biasMap[it.impact_bias] || biasMap.neutral}<span class="muted" style="margin-left:5px;">${escapeHtml(it.impact_note)}</span></div>`
+        : '';
+      const sepStyle = idx < d.items.length - 1 ? 'margin-bottom:8px;padding-bottom:7px;border-bottom:1px dashed var(--border);' : 'margin-bottom:2px;';
+      return `<div style="${sepStyle}line-height:1.45;"><span style="color:${tagClr};font-weight:600;margin-right:6px;">[${escapeHtml(it.tag || '속보')}]</span>${titleHtml}${impactHtml}</div>`;
+    }).join('');
+    el.innerHTML = `<details class="mini-help" style="margin-top:0;"><summary style="color:${d.shock_count > 0 ? '#e5a93c' : 'var(--text-2)'};">${summaryTxt}</summary><div class="mini-help-body">${rows}</div></details>`;
+  } catch (e) {
+    el.innerHTML = '<span class="muted">⚠️ 실시간 속보 피드 연결 지연</span>';
+  }
+}
+
+function applyColorScheme(mode) {
+  const isKr = (mode === 'kr');
+  document.body.classList.toggle('kr-colors', isKr);
+  const btn = document.getElementById('colorModeBtn');
+  if (btn) {
+    btn.innerHTML = isKr
+      ? '🎨 <span class="up">빨강↑</span>/<span class="dn">파랑↓</span>'
+      : '🎨 <span class="up">초록↑</span>/<span class="dn">빨강↓</span>';
+  }
+  if (candleSeries) {
+    const u = isKr ? '#f04452' : '#089981';
+    const d = isKr ? '#3182f6' : '#f23645';
+    candleSeries.applyOptions({ upColor: u, downColor: d, wickUpColor: u, wickDownColor: d });
+  }
+}
+
+function toggleColorScheme() {
+  const next = document.body.classList.contains('kr-colors') ? 'us' : 'kr';
+  try { localStorage.setItem('qcc_color_mode', next); } catch (e) {}
+  applyColorScheme(next);
+}
+
+// --- 7. PATCH v2.7.2 SEAMLESS INTERACTIVE LED TICKER MARQUEE (MOUSE + TOUCH DRAG) ---
+function initTickerMarquee() {
+  const el = document.getElementById('macroTape');
+  if (!el) return;
+  let paused = false;
+  let isDown = false;
+  let startX = 0;
+  let startScroll = 0;
+  let resumeTimer = null;
+  let acc = 0;
+
+  const pauseBriefly = (ms = 1200) => {
+    paused = true;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => { if (!isDown) paused = false; }, ms);
+  };
+
+  el.addEventListener('mouseenter', () => { paused = true; clearTimeout(resumeTimer); });
+  el.addEventListener('mouseleave', () => { isDown = false; el.classList.remove('dragging'); paused = false; });
+
+  // Mouse drag
+  el.addEventListener('mousedown', (e) => {
+    isDown = true;
+    paused = true;
+    el.classList.add('dragging');
+    startX = e.pageX;
+    startScroll = el.scrollLeft;
+  });
+  window.addEventListener('mouseup', () => {
+    if (!isDown) return;
+    isDown = false;
+    el.classList.remove('dragging');
+    pauseBriefly(900);
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const walk = (e.pageX - startX) * 1.2;
+    el.scrollLeft = startScroll - walk;
+    const half = el.scrollWidth / 2;
+    if (half > 0) {
+      if (el.scrollLeft >= half) { el.scrollLeft -= half; startScroll -= half; }
+      else if (el.scrollLeft <= 0) { el.scrollLeft += half; startScroll += half; }
+    }
+  });
+
+  // Wheel horizontal scrub
+  el.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY * 0.8;
+      pauseBriefly(1200);
+    }
+  }, { passive: false });
+
+  // Touch drag (native smooth scroll + auto pause/resume)
+  el.addEventListener('touchstart', () => { paused = true; clearTimeout(resumeTimer); }, { passive: true });
+  el.addEventListener('touchend', () => { pauseBriefly(1400); }, { passive: true });
+
+  // Smooth slow LED glide (~32px/sec)
+  function step() {
+    if (!paused && !isDown && document.visibilityState === 'visible') {
+      const half = el.scrollWidth / 2;
+      if (half > 50) {
+        acc += 0.55;
+        if (acc >= 1) {
+          const move = Math.floor(acc);
+          acc -= move;
+          el.scrollLeft += move;
+          if (el.scrollLeft >= half) el.scrollLeft -= half;
+        }
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
