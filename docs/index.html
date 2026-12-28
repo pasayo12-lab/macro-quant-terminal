@@ -966,7 +966,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.4</span>
+      <span class="ver-tag">v3.4.1</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -990,10 +990,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
         <span>브리핑</span>
       </button>
-      <button class="rail-btn tab-btn" data-tab="part2" onclick="switchTab('part2')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <span>거시·툴</span>
-      </button>
       <button class="rail-btn tab-btn" data-tab="part6" onclick="switchTab('part6')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
         <span>테마수급</span>
@@ -1002,13 +998,17 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
         <span>차트</span>
       </button>
-      <button class="rail-btn tab-btn" data-tab="part4" onclick="switchTab('part4')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>
-        <span>AI리그</span>
-      </button>
       <button class="rail-btn tab-btn" data-tab="part5" onclick="switchTab('part5')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
         <span>내계좌</span>
+      </button>
+      <button class="rail-btn tab-btn" data-tab="part2" onclick="switchTab('part2')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>거시·툴</span>
+      </button>
+      <button class="rail-btn tab-btn" data-tab="part4" onclick="switchTab('part4')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>
+        <span>AI리그</span>
       </button>
       <button class="rail-btn tab-btn" data-tab="all" onclick="switchTab('all')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -1024,7 +1024,6 @@
 
   <div class="wrap">
     <details class='health warn'><summary style='cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;'><span>⚠️ 데이터 상태 알림: Yahoo 60개 최신 · FRED 7개 대체 적용</span><span style='font-size:11.5px;opacity:0.85;'>상세 내역 보기 ▾</span></summary><div style='margin-top:9px;padding-top:8px;border-top:1px dashed rgba(248,113,113,0.3);font-size:12px;line-height:1.6;'>⚠️ <b>FRED 응답 지연 (7개):</b> FRED_DGS2, FRED_DGS10, FRED_DGS3MO, FRED_HY_OAS, FRED_IG_OAS, FRED_T10YIE, FRED_FEDFUNDS<br>↳ FRED_DGS10 -> Yahoo ^TNX(실시간 10년물 금리)로 대체<br>↳ FRED_DGS3MO -> Yahoo ^IRX(실시간 3개월 금리)로 대체<br>↳ FRED_DGS2 -> Yahoo ^FVX/^IRX 보간으로 대체<br>↳ FRED_HY_OAS -> Yahoo IEF/HYG 채권비율 신용스트레스로 대체<br>↳ 병렬 실시간 검증 완료 (11/11 핵심 지표 fast_info 최신가 반영)</div></details>
-    <div style='display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 13px;border-radius:9px;margin-bottom:12px;background:var(--primary-bg);border:1px solid rgba(133,134,255,0.28);font-size:12px;color:var(--text-2);'><span>🧠 <b style='color:var(--text);'>통합 AI 두뇌 실시간 연동</b> &nbsp;·&nbsp; 🧬 진화 <b>Gen 2</b> (다음 회차 정식 편입) &nbsp;·&nbsp; 🌍 <b>🟡 긴축·전환기 혼조 (방향성 탐색)</b> &nbsp;·&nbsp; 📝 오답교훈 <b>4건</b> (확신보정 96%)</span><span style='color:var(--primary);font-weight:600;font-size:11.2px;'>브리핑 ↔ 차트 ↔ 1:2팝업 ↔ 계좌코치 연결됨</span></div>
 
     <!-- PART 1: EXECUTIVE VERDICT -->
     <section class="tab-panel active" data-tab="part1">
@@ -1554,10 +1553,6 @@
         </div>
       </div>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> <b>한국</b>은 네이버 금융 공개 수급을 바탕으로 <b>외국인·기관·개인 순매수(억 원)</b>를 테마별로 묶어 <b>"쌍끌이 매수 vs 개인만 쏠림"</b>을 한눈에 보여줍니다. <b>미국</b>은 핵심 테마 ETF의 <b>거래량 급증률 + S&amp;P500(SPY) 대비 상대강도</b>로 자금 유입 점수를 매깁니다. 관련주 칩을 누르면 바로 <b>트레이딩뷰 차트·작도</b>로 이동합니다!</div></details>
-
-      <div id="themeBrainBar" class="subcard" style="padding:9px 13px;margin-bottom:12px;font-size:12.2px;border-color:rgba(133,134,255,0.28);background:var(--primary-bg);">
-        <span class="muted">🧠 통합 AI 두뇌와 거시 체제를 불러오는 중...</span>
-      </div>
 
       <div id="krThemesSection">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
@@ -5563,7 +5558,6 @@ function renderPortfolioTableAndAdvice() {
     </div>
     <div style="margin-bottom:8px;">• <b>내 투자 방식:</b> <span class="pill" style="font-size:11.5px;padding:2px 8px;">${styleLabel}</span> &nbsp;${styleAlignHtml}${memoDispHtml}</div>
     <div style="margin-bottom:8px;">• <b>시장 환경:</b> ${mktSummary}</div>
-    <div style="margin-bottom:8px;">• <b>🧠 통합 AI 두뇌 연동:</b> ${brainLinkLine}</div>
     <div style="padding-top:8px;border-top:1px dashed var(--border);">
       <div class="muted" style="font-size:11.5px;margin-bottom:6px;">💡 종목 이름에 마우스를 올리거나 터치하면 <b>AI 추천 봉(일·주·월) + 1:2 손익비 작도 팝업</b>이 열립니다.</div>
       ${detailHtml}
@@ -6077,16 +6071,6 @@ async function loadThemeMoneyFlow(force = false) {
 }
 
 function renderThemeMoneyFlow(d) {
-  const bBar = document.getElementById('themeBrainBar');
-  if (bBar) {
-    const hint = BRAIN_CTX.cb_count >= 2
-      ? '🚨 안전 점검 경고 2개 이상 — 테마가 강해도 추격 매수 대신 배당·방어 테마 위주 관망 권장'
-      : (BRAIN_CTX.cb_count === 1
-        ? `🟡 안전 점검 경고 1개 구간 — 수급 쏠림 상위 테마라도 분할 접근 (추천 투입 ${BRAIN_CTX.adj_deploy_pct}%)`
-        : '🟢 안전 점검 통과 — 외인·기관 쌍끌이 &amp; 자금 유입 상위 테마 중심 선별 접근');
-    bBar.innerHTML = `🧠 <b>통합 AI 두뇌 연동 (Gen ${BRAIN_CTX.evo_gen}):</b> 거시 <b>${escapeHtml(BRAIN_CTX.macro_regime)}</b> · AI리그 5일상승 <b>${BRAIN_CTX.ace_5d_prob}%</b> &nbsp;|&nbsp; ${hint}`;
-  }
-
   // KR Market KOSPI / KOSDAQ Investor Cards
   const mBox = document.getElementById('krMarketFlowBox');
   if (mBox && d.kr_market) {
@@ -6231,11 +6215,11 @@ setInterval(() => {
 </script>
   <nav class="mobile-dock" aria-label="모바일 빠른 이동">
     <button class="dock-item tab-btn" data-tab="part1" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part1')"><span class="ico">🚦</span><span>브리핑</span></button>
-    <button class="dock-item tab-btn" data-tab="part2" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part2')"><span class="ico">🌍</span><span>거시·툴</span></button>
     <button class="dock-item tab-btn" data-tab="part6" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part6')"><span class="ico">🔥</span><span>테마</span></button>
     <button class="dock-item tab-btn" data-tab="part3" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part3')"><span class="ico">📈</span><span>차트</span></button>
-    <button class="dock-item tab-btn" data-tab="part4" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part4')"><span class="ico">🤖</span><span>AI리그</span></button>
     <button class="dock-item tab-btn" data-tab="part5" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part5')"><span class="ico">🩹</span><span>계좌</span></button>
+    <button class="dock-item tab-btn" data-tab="part2" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part2')"><span class="ico">🌍</span><span>거시·툴</span></button>
+    <button class="dock-item tab-btn" data-tab="part4" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part4')"><span class="ico">🤖</span><span>AI리그</span></button>
   </nav>
 </body>
 </html>
