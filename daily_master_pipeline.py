@@ -23,6 +23,7 @@ from config import HORIZONS, OUTPUT_DIR, STATE_DIR, TARGETS
 from data_collector import collect_all_data
 from features_and_labels import build_macro_features, build_target_features_and_labels
 from models_and_scoring import EXPERT_NAMES, FiveExpertEnsemble, FixedShareHedge
+from pipeline_utils import load_json_safe, run_step_guarded, write_json_atomic, write_parquet_atomic
 from v6_64yr_macro_ai import build_64yr_features, collect_64yr_weekly_data, run_64yr_ai_vs_macd
 from v7_40yr_strategy_battle import generate_interactive_html, load_40yr_daily_data, run_14_strategy_battle
 
@@ -108,10 +109,10 @@ def run_engine1_56asset_ml(df: pd.DataFrame, cov: dict = None, macro_feats: pd.D
                 entry[f"{n}_pos"] = exp_preds[n][2]
             new_logs.append(entry)
 
-    weights_path.write_text(json.dumps(saved_weights, indent=2), encoding="utf-8")
+    write_json_atomic(weights_path, saved_weights)
     new_df = pd.DataFrame(new_logs)
     combined = pd.concat([pred_log, new_df], ignore_index=True).drop_duplicates(subset=["date", "key"], keep="last") if not pred_log.empty else new_df
-    combined.to_parquet(log_path, index=False)
+    write_parquet_atomic(log_path, combined)
 
     # Extract key macro pulse snapshot with exact source & fetch timestamp
     fetched_ts = datetime.now().strftime("%Y-%m-%d %H:%M KST")
@@ -163,99 +164,105 @@ def run_engine1_56asset_ml(df: pd.DataFrame, cov: dict = None, macro_feats: pd.D
 
 def run_master_pipeline():
     print("=" * 70, flush=True)
-    print(f"[MASTER PIPELINE] Start: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
+    print(f"[MASTER PIPELINE v3.8] Start: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
     print("=" * 70, flush=True)
+
+    health_log = []
+    out_json = STATE_DIR / "daily_briefing.json"
+    prev_brief = load_json_safe(out_json, default={})
 
     # 1. Engine 1: 56+ Global Futures 5-Expert ML & Delayed Self-Scoring
     # v3.7.2: Compute build_macro_features(df_56) ONCE and share with Expert League
-    df_56, cov = collect_all_data()
-    macro_feats_56 = build_macro_features(df_56)
-    eng1 = run_engine1_56asset_ml(df_56, cov, macro_feats_56)
+    df_56, cov = run_step_guarded("data_collector_56", collect_all_data, fallback=(None, {}), health_log=health_log)
+    if df_56 is not None and not df_56.empty:
+        macro_feats_56 = run_step_guarded("build_macro_features", lambda: build_macro_features(df_56), fallback=None, health_log=health_log)
+        eng1 = run_step_guarded("engine1_56asset_ml", lambda: run_engine1_56asset_ml(df_56, cov, macro_feats_56), fallback=prev_brief.get("engine1_56asset_ml", {}), health_log=health_log)
+    else:
+        macro_feats_56 = None
+        eng1 = prev_brief.get("engine1_56asset_ml", {})
 
     # 1B. Engine 4: Polymarket Live Macro Gambler Consensus + 9-Expert Daily Scoring League
-    polymarket_res = {"status": "FAILED", "source": "❌ 수집 실패", "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M KST"), "top_markets": []}
-    league_res = {"status": "FAILED"}
-    try:
+    def _run_poly():
         from polymarket_collector import collect_polymarket_consensus
-        polymarket_res = collect_polymarket_consensus()
-        print(f"[POLYMARKET] status={polymarket_res.get('status')} | gambler_up={polymarket_res.get('gambler_up_prob_pct')}%", flush=True)
-    except Exception as exc:
-        print(f"[WARN] Polymarket collector failed: {exc}", flush=True)
+        res = collect_polymarket_consensus()
+        print(f"[POLYMARKET] status={res.get('status')} | gambler_up={res.get('gambler_up_prob_pct')}%", flush=True)
+        return res
+    polymarket_res = run_step_guarded(
+        "engine4_polymarket",
+        _run_poly,
+        fallback=prev_brief.get("engine4_polymarket", {"status": "FAILED", "source": "❌ 수집 실패", "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M KST"), "top_markets": []}),
+        health_log=health_log,
+    )
 
-    try:
-        from expert_league import run_daily_expert_league
-        league_res = run_daily_expert_league(df_56, macro_feats_56, build_target_features_and_labels, polymarket_res)
-        print(f"[EXPERT LEAGUE] Regime={league_res.get('today_regime')} | TopAce={league_res.get('top_ace', {}).get('name_kr')} | Ace5D={league_res.get('ace_verdict', {}).get('ace_5d_up_prob_pct')}%", flush=True)
-    except Exception as exc:
-        print(f"[WARN] Expert league failed: {exc}", flush=True)
+    if df_56 is not None and macro_feats_56 is not None:
+        def _run_league():
+            from expert_league import run_daily_expert_league
+            res = run_daily_expert_league(df_56, macro_feats_56, build_target_features_and_labels, polymarket_res)
+            print(f"[EXPERT LEAGUE] Regime={res.get('today_regime')} | TopAce={res.get('top_ace', {}).get('name_kr')} | Ace5D={res.get('ace_verdict', {}).get('ace_5d_up_prob_pct')}%", flush=True)
+            return res
+        league_res = run_step_guarded("engine5_expert_league", _run_league, fallback=prev_brief.get("engine5_expert_league", {"status": "FAILED"}), health_log=health_log)
+    else:
+        league_res = prev_brief.get("engine5_expert_league", {"status": "FAILED"})
 
-    # 2. Engine 2: 66-Year Historical Macro AI & Top 7 Historical Twins
-    w64 = collect_64yr_weekly_data()
-    f64 = build_64yr_features(w64)
-    run_64yr_ai_vs_macd(w64, f64)
-    eng2 = json.loads((OUTPUT_DIR / "v6_64yr_ai_vs_macd.json").read_text(encoding="utf-8"))["today_2026_12_reading"]
+    # 1C. Engine 6: Official WSJ NYSE/NASDAQ ZBT Market Breadth
+    def _run_breadth():
+        from breadth_collector import collect_market_breadth
+        return collect_market_breadth()
+    breadth_res = run_step_guarded("engine6_market_breadth", _run_breadth, fallback=prev_brief.get("engine6_market_breadth", {}), health_log=health_log)
 
-    # 3. Engine 3: 40-Year 14-Strategy Survival Battle Today's Signals
-    df_40 = load_40yr_daily_data()
-    strats = run_14_strategy_battle(df_40)
-    generate_interactive_html(strats, str(df_40.index[-1].date()))
+    # 2. Engine 2: 66-Year Historical Macro AI & Top 7 Historical Twins (guarded)
+    def _run_eng2():
+        w64 = collect_64yr_weekly_data()
+        f64 = build_64yr_features(w64)
+        run_64yr_ai_vs_macd(w64, f64)
+        return json.loads((OUTPUT_DIR / "v6_64yr_ai_vs_macd.json").read_text(encoding="utf-8"))["today_2026_12_reading"]
+    eng2 = run_step_guarded("engine2_66yr_macro_ai", _run_eng2, fallback=prev_brief.get("engine2_66yr_historical_ai", {}), health_log=health_log)
 
-    top_strats = [
-        {"rank": i + 1, "name": s["name"], "eff_score": s["eff_score"], "today_signal": s["today_signal"]}
-        for i, s in enumerate(sorted(strats, key=lambda x: x["eff_score"], reverse=True)[:6])
-    ]
+    # 3. Engine 3: 40-Year 17-Strategy Survival Battle v2 Today's Signals (guarded)
+    def _run_eng3():
+        df_40 = load_40yr_daily_data()
+        strats = run_14_strategy_battle(df_40)
+        generate_interactive_html(strats, str(df_40.index[-1].date()))
+        return [
+            {"rank": i + 1, "name": s["name"], "tier": s.get("tier", "B"), "martin_ratio": s.get("martin_ratio", 0), "eff_score": s["eff_score"], "today_signal": s["today_signal"]}
+            for i, s in enumerate(sorted(strats, key=lambda x: x.get("martin_ratio", x["eff_score"]), reverse=True)[:6])
+        ]
+    top_strats = run_step_guarded("engine3_40yr_battle_v2", _run_eng3, fallback=prev_brief.get("engine3_40yr_top_strategies", []), health_log=health_log)
 
     briefing = {
         "generated_at_kst": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "us_market_close_date": eng1["as_of_date"],
-        "data_health": cov.get("data_health", {}),
+        "us_market_close_date": eng1.get("as_of_date") or prev_brief.get("us_market_close_date", ""),
+        "data_health": cov.get("data_health", prev_brief.get("data_health", {})),
         "engine1_56asset_ml": eng1,
         "engine2_66yr_historical_ai": eng2,
         "engine3_40yr_top_strategies": top_strats,
         "engine4_polymarket": polymarket_res,
         "engine5_expert_league": league_res,
+        "engine6_market_breadth": {
+            "status": breadth_res.get("status") if isinstance(breadth_res, dict) else "UNKNOWN",
+            "as_of_date": breadth_res.get("as_of_date") if isinstance(breadth_res, dict) else None,
+            "zbt": breadth_res.get("zbt") if isinstance(breadth_res, dict) else None,
+        },
     }
 
-    out_json = STATE_DIR / "daily_briefing.json"
-    out_json.write_text(json.dumps(briefing, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\n[DONE] Master briefing saved -> {out_json}", flush=True)
+    write_json_atomic(out_json, briefing)
+    print(f"\n[DONE] Master briefing saved atomically -> {out_json}", flush=True)
 
-    # 4. Run Daily/Weekly Candle + Volume Scanner & Build Unified Command Center (non-breaking)
-    try:
-        from ohlcv_scanner import scan_ohlcv_targets
-        scan_ohlcv_targets()
-    except Exception as exc:
-        print(f"[WARN] OHLCV scanner skipped: {exc}", flush=True)
+    # 4. Run Daily/Weekly Candle + Volume Scanner & Build Unified Command Center (guarded)
+    run_step_guarded("ohlcv_scanner", lambda: __import__("ohlcv_scanner").scan_ohlcv_targets(), health_log=health_log)
+    run_step_guarded("quant_tools", lambda: __import__("quant_tools").build_quant_tools(), health_log=health_log)
+    run_step_guarded("macro_economist_debate", lambda: __import__("macro_economist_debate").run_macro_economist_debate(), health_log=health_log)
+    run_step_guarded("reflection_memory", lambda: __import__("reflection_memory").run_reflection_memory(), health_log=health_log)
+    run_step_guarded("orchestrator", lambda: __import__("orchestrator").run_orchestrator(), health_log=health_log)
+    run_step_guarded("build_command_center", lambda: __import__("build_quant_command_center").build_command_center(), health_log=health_log)
 
-    try:
-        from quant_tools import build_quant_tools
-        build_quant_tools()
-    except Exception as exc:
-        print(f"[WARN] Quant tools v1.6 skipped: {exc}", flush=True)
-
-    try:
-        from macro_economist_debate import run_macro_economist_debate
-        run_macro_economist_debate()
-    except Exception as exc:
-        print(f"[WARN] Macro economist debate v2.2 skipped: {exc}", flush=True)
-
-    try:
-        from reflection_memory import run_reflection_memory
-        run_reflection_memory()
-    except Exception as exc:
-        print(f"[WARN] Reflection memory v2.0 skipped: {exc}", flush=True)
-
-    try:
-        from orchestrator import run_orchestrator
-        run_orchestrator()
-    except Exception as exc:
-        print(f"[WARN] Orchestrator v1.9 skipped: {exc}", flush=True)
-
-    try:
-        from build_quant_command_center import build_command_center
-        build_command_center()
-    except Exception as exc:
-        print(f"[WARN] Command center render skipped: {exc}", flush=True)
+    write_json_atomic(STATE_DIR / "pipeline_health.json", {
+        "schema_version": "1.0",
+        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S KST"),
+        "ok_count": sum(1 for x in health_log if x["status"] == "OK"),
+        "total_steps": len(health_log),
+        "steps": health_log,
+    })
 
 
 if __name__ == "__main__":

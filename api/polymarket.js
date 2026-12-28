@@ -16,7 +16,7 @@ const MACRO_KEYWORDS = [
   "stock", "oil", "hormuz", "tariff", "default", "downgrade", "bitcoin", "btc", "gold", "treasury", "yield", "company"
 ];
 
-import { kstNowString } from "./_shared.js";
+import { kstNowString, applyCorsAndSecurityHeaders, fetchJsonWithTimeout } from "./_shared.js";
 
 function safeList(val) {
   if (Array.isArray(val)) return val;
@@ -94,9 +94,7 @@ function scoreSentiment(title, label, prob) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  applyCorsAndSecurityHeaders(req, res, "GET, OPTIONS");
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const fetchedAt = kstNowString();
@@ -107,9 +105,7 @@ export default async function handler(req, res) {
     TAG_SPECS.map(async ([slug, catKr, lim]) => {
       try {
         const u = `${GAMMA_URL}?tag_slug=${slug}&active=true&closed=false&limit=${lim}&order=volume24hr&ascending=false`;
-        const r = await fetch(u, { headers: { "User-Agent": "MacroQuantTerminal/1.2" } });
-        if (!r.ok) return;
-        const arr = await r.json();
+        const arr = await fetchJsonWithTimeout(u, 4800, { headers: { "User-Agent": "MacroQuantTerminal/1.2" } });
         for (const ev of arr || []) {
           const eid = ev.id || ev.slug || ev.title;
           if (eid && !seen.has(eid)) {

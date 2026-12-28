@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "status": "OK",
+  "source": "WSJ Markets Diary (공식 NYSE/NASDAQ 거래소 집계)",
+  "fetched_at": "2026-12-29 01:56 KST",
+  "as_of_date": "2026-12-24",
+  "latest": {
+    "date": "2026-12-24",
+    "nyse_adv": 2074,
+    "nyse_dec": 558,
+    "nyse_unch": 72,
+    "nyse_ratio": 0.788,
+    "new_highs": 41,
+    "new_lows": 51,
+    "nasdaq_adv": 3141,
+    "nasdaq_dec": 1443,
+    "nasdaq_ratio": 0.6852
+  },
+  "prev_close_snapshot": {
+    "nyse_adv": 1677,
+    "nyse_dec": 992,
+    "nyse_ratio": 0.6283
+  },
+  "zbt": {
+    "state": "BUILDING_HISTORY",
+    "ema10": 0.788,
+    "days_collected": 1,
+    "days_left": null,
+    "gap_to_0615": -0.173,
+    "armed_date": null,
+    "triggered_date": null,
+    "label_kr": "공식 NYSE 일봉 누적 중 (1/10일) · 대용 추정 없음"
+  },
+  "event_study": {
+    "period": "1943~2025",
+    "sample_count": 20,
+    "sample_12m": 19,
+    "zbt_avg_pct": {
+      "1M": 4.9,
+      "3M": 8.0,
+      "6M": 15.2,
+      "12M": 23.4
+    },
+    "zbt_median_pct": {
+      "1M": 5.1,
+      "3M": 9.1,
+      "6M": 13.4,
+      "12M": 24.8
+    },
+    "zbt_win_rate_pct": {
+      "1M": 95.0,
+      "3M": 80.0,
+      "6M": 100.0,
+      "12M": 100.0
+    },
+    "baseline_period": "1950~",
+    "baseline_avg_pct": {
+      "1M": 0.7,
+      "3M": 2.2,
+      "6M": 4.5,
+      "12M": 9.2
+    },
+    "baseline_win_rate_pct": {
+      "1M": 60.7,
+      "3M": 66.0,
+      "6M": 70.1,
+      "12M": 73.8
+    },
+    "recent_signals": [
+      "2023-03-31",
+      "2023-11-03",
+      "2025-04-25"
+    ]
+  },
+  "history": [
+    {
+      "date": "2026-12-24",
+      "nyse_adv": 2074,
+      "nyse_dec": 558,
+      "nyse_unch": 72,
+      "nyse_ratio": 0.788,
+      "new_highs": 41,
+      "new_lows": 51,
+      "nasdaq_adv": 3141,
+      "nasdaq_dec": 1443,
+      "nasdaq_ratio": 0.6852
+    }
+  ]
+}

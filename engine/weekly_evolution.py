@@ -12,7 +12,7 @@ Patch v1.1 — Weekly Autonomous Evolution & Adversarial Detector ("스스로 �
 - Persists generation lineage & history in state/evolution_genome.json.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 import random
 from typing import Dict, List, Tuple
@@ -28,11 +28,13 @@ from sklearn.preprocessing import StandardScaler
 
 from config import DATA_DIR, STATE_DIR
 from features_and_labels import build_macro_features, build_target_features_and_labels
+from pipeline_utils import load_json_safe, write_json_atomic
 
 warnings.filterwarnings("ignore")
 
 GENOME_PATH = STATE_DIR / "evolution_genome.json"
 ARCHIVE_PATH = STATE_DIR / "evolution_archive.json"
+FAILURE_JOURNAL_PATH = STATE_DIR / "failure_journal.json"
 
 FEATURE_GROUPS = {
     "vix_vol": ("vix_", "tgt_vol", "tgt_dd_", "tgt_rsi"),
@@ -263,9 +265,25 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     vix_s = df["VIX"].ffill() if "VIX" in df.columns else pd.Series(18.0, index=df.index)
     weak_mask = ((qqq_close < ma60) | (vix_s >= 22.0)).to_numpy(copy=True)
 
-    # Load previous generation + DGM archive tree
-    prev = json.loads(GENOME_PATH.read_text(encoding="utf-8")) if GENOME_PATH.exists() else {}
-    prev_archive = json.loads(ARCHIVE_PATH.read_text(encoding="utf-8")) if ARCHIVE_PATH.exists() else []
+    # Load previous generation + DGM archive tree + failure_journal (#75)
+    prev = load_json_safe(GENOME_PATH, default={})
+    prev_archive = load_json_safe(ARCHIVE_PATH, default=[])
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    today_regime = "약세·공포" if bool(weak_mask[-1]) else "정상·상승"
+    raw_journal = load_json_safe(FAILURE_JOURNAL_PATH, default={"entries": []})
+    journal_entries = [
+        e for e in (raw_journal.get("entries") or [])
+        if isinstance(e, dict) and str(e.get("expires_at", "9999-12-31")) >= today_iso
+    ]
+    def _gkey(g: dict):
+        return (g["feature_group"], g["model_family"], g["lookback_days"], g["reg"])
+    blacklist_keys = {
+        _gkey(e["genome"])
+        for e in journal_entries
+        if e.get("regime") == today_regime and isinstance(e.get("genome"), dict)
+    }
+    skipped_known_failures = 0
+
     cur_gen = int(prev.get("generation", 0))
     history = list(prev.get("history", []))
     prev_champ = prev.get("champion_genome") or {
@@ -285,9 +303,17 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     if len(prev_archive) >= 2:
         for _ in range(3):
             p1, p2 = rng.sample(prev_archive, 2)
-            candidates.append(_crossover_genomes(p1["genome"], p2["genome"], rng))
-    for _ in range(4):
-        candidates.append(_mutate_genome(prev_champ, rng))
+            cand_x = _crossover_genomes(p1["genome"], p2["genome"], rng)
+            if _gkey(cand_x) in blacklist_keys:
+                skipped_known_failures += 1
+            else:
+                candidates.append(cand_x)
+    for _ in range(6):
+        cand_m = _mutate_genome(prev_champ, rng)
+        if _gkey(cand_m) in blacklist_keys:
+            skipped_known_failures += 1
+        else:
+            candidates.append(cand_m)
 
     # Deduplicate candidate genomes
     unique_cands = []
@@ -356,7 +382,7 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
                 "today_p5_up_pct": r["today_p5_up_pct"],
             }
     dgm_archive = sorted(best_by_group.values(), key=lambda x: x["fitness_score"], reverse=True)[:4]
-    ARCHIVE_PATH.write_text(json.dumps(dgm_archive, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_json_atomic(ARCHIVE_PATH, dgm_archive)
 
     # Hall-of-Fame Guard: compare best challenger vs previous champion
     champ_rec = eval_records[0]
@@ -405,8 +431,38 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
         for r in sorted(eval_records, key=lambda x: x["fitness_score"], reverse=True)[:3]
     ]
 
+    # Record rejected challengers into failure_journal.json (#75, 90-day expiry per regime)
+    expires_iso = (datetime.now() + timedelta(days=90)).strftime("%Y-%m-%d")
+    for rec in eval_records:
+        if rec["label"] == winner["label"]:
+            continue
+        bad_fit = rec["fitness_score"] < champ_rec["fitness_score"] - 0.2
+        bad_bss = rec["brier_skill_5d"] < champ_rec["brier_skill_5d"] - 1.0
+        if bad_fit or bad_bss:
+            reason = (
+                f"챔피언 대비 적합도 열세 ({rec['fitness_score']} vs {champ_rec['fitness_score']})"
+                if bad_fit else f"브라이어 점수 열세 ({rec['brier_skill_5d']} vs {champ_rec['brier_skill_5d']})"
+            )
+            journal_entries.append({
+                "date": today_iso,
+                "expires_at": expires_iso,
+                "regime": today_regime,
+                "label": rec["label"],
+                "genome": rec["genome"],
+                "fitness_score": rec["fitness_score"],
+                "brier_skill_5d": rec["brier_skill_5d"],
+                "reason": reason,
+            })
+    journal_entries = journal_entries[-120:]
+    write_json_atomic(FAILURE_JOURNAL_PATH, {
+        "schema_version": "1.0",
+        "updated_at": fetched_ts,
+        "active_count": len(journal_entries),
+        "entries": journal_entries,
+    })
+
     result = {
-        "patch_version": "v2.0",
+        "patch_version": "v3.8",
         "status": "OK",
         "updated_at": fetched_ts,
         "generation": new_gen,
@@ -414,6 +470,8 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
         "outcome_kr": outcome_kr,
         "candidates_tested": len(unique_cands),
         "sec_weakness_days": int(weak_mask[eval_start:eval_end].sum()),
+        "failure_journal_active_count": len(journal_entries),
+        "skipped_known_failures": skipped_known_failures,
         "champion_genome": winner["genome"],
         "champion_summary": {
             "label": winner["label"],
@@ -436,8 +494,8 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
         "history": history,
     }
 
-    GENOME_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[EVOLUTION v2.0 SEC+DGM+GRPO+KL] {outcome_kr} | Archive={len(dgm_archive)}", flush=True)
+    write_json_atomic(GENOME_PATH, result)
+    print(f"[EVOLUTION v3.8 SEC+DGM+GRPO+KL+FJ] {outcome_kr} | Archive={len(dgm_archive)} | FJ={len(journal_entries)} (skip {skipped_known_failures})", flush=True)
     print(f"[ADVERSARIAL] {adversarial['verdict_kr']}", flush=True)
     return result
 

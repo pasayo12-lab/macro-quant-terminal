@@ -10,7 +10,7 @@
  * - Protected by 1-hour Edge CDN shared cache (s-maxage=3600): zero secrets, zero LLM tokens.
  */
 
-import { kstNowString, fetchJsonWithTimeout as _fetchJson } from "./_shared.js";
+import { kstNowString, applyCorsAndSecurityHeaders, fetchJsonWithTimeout as _fetchJson } from "./_shared.js";
 
 function nthSundayOfMonth(year, month0, n) {
   const first = new Date(Date.UTC(year, month0, 1));
@@ -151,10 +151,7 @@ function calcBlsYoY(seriesJson) {
 let lastGoodPce = null;
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  applyCorsAndSecurityHeaders(req, res, "GET, OPTIONS");
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const [effrJson, cpiJson, coreCpiJson, unrateJson, payemsJson, pceJson] = await Promise.all([

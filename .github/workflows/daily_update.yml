@@ -16,6 +16,7 @@ permissions:
 jobs:
   update-dashboard:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       TZ: Asia/Seoul
     steps:

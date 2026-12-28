@@ -6,18 +6,11 @@
  * - 100% transparent: reports exact source, KST timestamp, and FAILED status if any ticker fails.
  */
 
-import { kstNowString } from "./_shared.js";
+import { kstNowString, applyCorsAndSecurityHeaders, fetchJsonWithTimeout } from "./_shared.js";
 
 async function fetchYahooSeries(ticker) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=2mo&interval=1d`;
-  const resp = await fetch(url, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      Accept: "application/json",
-    },
-  });
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-  const j = await resp.json();
+  const j = await fetchJsonWithTimeout(url, 4800);
   const res = j && j.chart && j.chart.result && j.chart.result[0];
   if (!res) throw new Error("Empty result");
   const rawCloses = (res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close) || [];
@@ -44,9 +37,7 @@ function buildMetric(closes, isDiffMode) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  applyCorsAndSecurityHeaders(req, res, "GET, OPTIONS");
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const fetchedAt = kstNowString();

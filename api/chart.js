@@ -5,14 +5,13 @@
  * - Zero secrets, zero database, 100% free tier on Vercel Hobby plan.
  */
 
+import { applyCorsAndSecurityHeaders, fetchTextWithTimeout } from "./_shared.js";
+
 const ALLOWED_RANGES = new Set(["5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "max"]);
 const ALLOWED_INTERVALS = new Set(["1d", "1wk", "1mo"]);
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  applyCorsAndSecurityHeaders(req, res, "GET, OPTIONS");
 
   if (req.method === "OPTIONS") {
     return res.status(204).end();
@@ -30,17 +29,15 @@ export default async function handler(req, res) {
   const yhUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(raw)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
 
   try {
-    const resp = await fetch(yhUrl, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "application/json",
-      },
-    });
-    const text = await resp.text();
+    const resp = await fetchTextWithTimeout(yhUrl, 6500, { Accept: "application/json" });
     res.setHeader("Cache-Control", "s-maxage=180, stale-while-revalidate=300");
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    return res.status(resp.status).send(text);
+    return res.status(resp.status).send(resp.text);
   } catch (err) {
-    return res.status(502).json({ error: "Yahoo Finance 연결 오류", detail: String(err) });
+    const isTimeout = err && err.name === "AbortError";
+    return res.status(isTimeout ? 504 : 502).json({
+      error: isTimeout ? "Yahoo Finance 응답 시간 초과" : "Yahoo Finance 연결 오류",
+      detail: String(err),
+    });
   }
 }

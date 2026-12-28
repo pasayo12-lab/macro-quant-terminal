@@ -1,11 +1,13 @@
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
 let chart = null, candleSeries = null, volSeries = null, ma5Series = null, ma20Series = null, ma60Series = null, ma200Series = null;
+let bbUpperSeries = null, bbMidSeries = null, bbLowerSeries = null;
 let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
 let lastLoadedCandles = [], lastLoadedVolumes = [], lastLoadedT3Map = new Map(), lastLoadedT3Markers = [];
 let cachedAutoSR = [];
 let lastMaSnapshot = { ma5: null, ma20: null, ma60: null, ma200: null };
+let lastBollingerVolRegime = '';
 let lastChartSnapshot = null;
 let lastMentorTicker = '';
 let pendingOpenMentorTicker = '';
@@ -17,6 +19,7 @@ let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
 let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
 let showVpvr = localStorage.getItem('qcc_ind_vpvr') === '1';
 let showAutoSR = localStorage.getItem('qcc_ind_sr') === '1';
+let showBB = localStorage.getItem('qcc_ind_bb') === '1';
 let cleanSwingMode = localStorage.getItem('qcc_ind_clean_swing') === '1';
 let isSyncingCharts = false;
 
@@ -52,10 +55,14 @@ function initChart() {
     priceScaleId: '',
   });
   volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.79, bottom: 0.0 } });
-  ma5Series = chart.addLineSeries({ color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
-  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma5Series = chart.addLineSeries({ title: 'MA5', color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
+  ma20Series = chart.addLineSeries({ title: 'MA20', color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma60Series = chart.addLineSeries({ title: 'MA60', color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma200Series = chart.addLineSeries({ title: 'MA200', color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  // v3.8 Bollinger Bands (20, 2σ) — #5 healthy pullback / selloff / weak bounce filter
+  bbUpperSeries = chart.addLineSeries({ title: 'BB+', color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbMidSeries = chart.addLineSeries({ title: 'BB20', color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbLowerSeries = chart.addLineSeries({ title: 'BB-', color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({
@@ -128,6 +135,7 @@ function initChart() {
   syncBtnState('btnMacd', showMacdPane);
   syncBtnState('btnVpvr', showVpvr);
   syncBtnState('btnAutoSR', showAutoSR);
+  syncBtnState('btnToggleBB', showBB);
   syncBtnState('btnCleanSwing', cleanSwingMode);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
   const maLr = document.getElementById('maLegRow'); if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
@@ -222,6 +230,59 @@ function applyCleanSwingVisuals(triggerResize = true) {
     }
   }
   if (triggerResize) setTimeout(resizeAllCharts, 30);
+}
+
+function computeBollingerData(candles, period = 20, mult = 2.0) {
+  const upper = [], mid = [], lower = [];
+  if (!candles || candles.length < period) return { upper, mid, lower };
+  for (let i = period - 1; i < candles.length; i++) {
+    let sum = 0;
+    for (let j = i - period + 1; j <= i; j++) sum += candles[j].close;
+    const mean = sum / period;
+    let sq = 0;
+    for (let j = i - period + 1; j <= i; j++) { const d = candles[j].close - mean; sq += d * d; }
+    const sd = Math.sqrt(sq / period);
+    const t = candles[i].time;
+    upper.push({ time: t, value: Number((mean + mult * sd).toFixed(4)) });
+    mid.push({ time: t, value: Number(mean.toFixed(4)) });
+    lower.push({ time: t, value: Number((mean - mult * sd).toFixed(4)) });
+  }
+  return { upper, mid, lower };
+}
+
+function classifyBollingerVolRegime(candles, volumes, bbMidArr) {
+  if (!candles || candles.length < 22 || !bbMidArr || !bbMidArr.length) return '중립 (밴드 내 흐름)';
+  const last = candles[candles.length - 1];
+  const midVal = bbMidArr[bbMidArr.length - 1].value;
+  const vArr = (volumes || []).map(x => (x && x.value) || 0);
+  const vWin = vArr.slice(-21, -1);
+  const vAvg = vWin.length ? vWin.reduce((a, b) => a + b, 0) / vWin.length : 0;
+  const vLast = vArr.length ? vArr[vArr.length - 1] : 0;
+  const vRatio = vAvg > 0 ? vLast / vAvg : 1.0;
+  if (last.close >= midVal && last.close > last.open && vRatio >= 1.15) return '건강한 눌림 돌파';
+  if (last.close < midVal && last.close < last.open && vRatio >= 1.15) return '매도 출하 (진입 주의)';
+  if (last.close < midVal && last.close >= last.open && vRatio < 0.90) return '약한 반등 저항';
+  return '중립 (밴드 내 흐름)';
+}
+
+function toggleBollingerVol() {
+  showBB = !showBB;
+  try { localStorage.setItem('qcc_ind_bb', showBB ? '1' : '0'); } catch (e) {}
+  const b = document.getElementById('btnToggleBB');
+  if (b) b.classList.toggle('active', showBB);
+  [bbUpperSeries, bbMidSeries, bbLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showBB }); });
+  if (lastLoadedCandles.length) {
+    const bbEl = document.getElementById('chartSwingStrip');
+    if (bbEl) {
+      const existing = bbEl.querySelector('.bb-regime-chip');
+      if (existing) existing.remove();
+      if (showBB && lastBollingerVolRegime) {
+        const cls = lastBollingerVolRegime.includes('건강한') ? 'tag-up' : (lastBollingerVolRegime.includes('출하') ? 'tag-dn' : 'tag-neu');
+        bbEl.insertAdjacentHTML('beforeend', `<span class="swing-step bb-regime-chip"><b>BB+거래량</b> <span class="${cls}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(lastBollingerVolRegime)}</span></span>`);
+      }
+    }
+  }
+  requestDrawRender();
 }
 
 function toggleCleanSwingMode() {
@@ -380,7 +441,10 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     else if (rsiVal <= 32) { actionTxt = '투매 금지 · 반등 확인'; actionCls = 'tag-up'; }
     else if (isBullAlign && hNow >= 0) { actionTxt = '분할 진입·보유 유리'; actionCls = 'tag-up'; }
     else if (isBearAlign) { actionTxt = '보수적 관망 · 지지 대기'; actionCls = 'tag-dn'; }
-    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>`;
+    const bbTag = (showBB && lastBollingerVolRegime)
+      ? `<span class="swing-step bb-regime-chip"><b>BB+거래량</b> <span class="${lastBollingerVolRegime.includes('건강한') ? 'tag-up' : (lastBollingerVolRegime.includes('출하') ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(lastBollingerVolRegime)}</span></span>`
+      : '';
+    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${bbTag}`;
   }
   // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
   const atr14Val = calcATR14(candles, 0.04);
@@ -419,6 +483,7 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     volRatio: Number(vRatio.toFixed(2)),
     atr14: Number(atr14Val.toFixed(4)),
     vpvrPoc: vpvrPocVal,
+    bollingerVolRegime: lastBollingerVolRegime || '',
     srLevels: (cachedAutoSR || []).map(s => ({ kind: s.label || s.kind || '', price: Number(s.price) })).slice(0, 6),
   };
   detEl.innerHTML = `
@@ -508,6 +573,12 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     ma20Series.setData(ma20);
     ma60Series.setData(ma60);
     ma200Series.setData(ma200);
+    const bbData = computeBollingerData(candles, 20, 2.0);
+    if (bbUpperSeries) bbUpperSeries.setData(bbData.upper);
+    if (bbMidSeries) bbMidSeries.setData(bbData.mid);
+    if (bbLowerSeries) bbLowerSeries.setData(bbData.lower);
+    lastBollingerVolRegime = classifyBollingerVolRegime(candles, volumes, bbData.mid);
+    [bbUpperSeries, bbMidSeries, bbLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showBB }); });
     if (t3MainSeries) {
       t3MainSeries.setData(t3Data.main);
       t3MainSeries.setMarkers((showT3Lines && !cleanSwingMode) ? lastLoadedT3Markers : []);

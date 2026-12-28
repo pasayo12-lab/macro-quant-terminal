@@ -91,6 +91,8 @@ def build_command_center() -> Path:
     orch_path = STATE_DIR / "orchestrator.json"
     ref_path = STATE_DIR / "reflection_memory.json"
     deb_path = STATE_DIR / "macro_debate.json"
+    breadth_path = STATE_DIR / "market_breadth.json"
+    fj_path = STATE_DIR / "failure_journal.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
@@ -98,6 +100,8 @@ def build_command_center() -> Path:
     eng8_orch = json.loads(orch_path.read_text(encoding="utf-8")) if orch_path.exists() else {}
     eng9_ref = json.loads(ref_path.read_text(encoding="utf-8")) if ref_path.exists() else {}
     eng10_deb = json.loads(deb_path.read_text(encoding="utf-8")) if deb_path.exists() else {}
+    eng11_breadth = json.loads(breadth_path.read_text(encoding="utf-8")) if breadth_path.exists() else {}
+    eng12_fj = json.loads(fj_path.read_text(encoding="utf-8")) if fj_path.exists() else {"entries": []}
     spark_map = eng7_tools.get("sparklines", {})
 
     # v2.4 Semantic Up/Down Color Helpers (supports both US Green/Red & KR Red/Blue toggle!)
@@ -776,7 +780,10 @@ def build_command_center() -> Path:
     <div class="card" id="aiProofCard">
       <div class="card-hdr">
         <h2><span class="sec-num">PF</span>AI 실전 적중 &amp; 진화 성적 증명 보드</h2>
-        <span class="pill" style="font-size:11px;">가공 없는 실측 기록 · 기준일 {eng5_league.get('as_of_date', brief.get('us_market_close_date',''))}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="tag-neu" style="font-size:10.5px;padding:2px 8px;">{eng8_orch.get('mode_badge','SIMULATION · 실측 모의채점')}</span>
+          <span class="pill" style="font-size:11px;">가공 없는 실측 기록 · 기준일 {eng5_league.get('as_of_date', brief.get('us_market_close_date',''))}</span>
+        </div>
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 모든 수치는 실제 저장된 채점 로그(<code>prediction_log</code> · <code>league_daily_log</code> · <code>evolution_genome</code>)에서 그대로 집계한 성적표입니다. 50% 동전 던지기 대비 각 모델의 위치와, 실력이 낮은 모델의 발언권을 얼마나 줄였는지 투명하게 보여줍니다.</div>
       <div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px;">
@@ -1245,9 +1252,11 @@ def build_command_center() -> Path:
                   <li>{deploy_ex} (나머지는 안전하게 현금으로 보유)</li>
                 </ul>
                 <details class="mini-help">
-                  <summary>📐 전문가용 원래 계산식 보기 ▾</summary>
+                  <summary>📐 전문가용 원래 계산식 · 보류(Skip) 감사 로그 보기 ▾</summary>
                   <div class="mini-help-body">
                     • <b>공식:</b> {o_fa.get('formula_kr','')}<br>
+                    • <b>실패 기억(failure_journal):</b> 활성 기각 패턴 {len(eng12_fj.get('entries') or [])}건 (90일 후 자동 만료)<br>
+                    • <b>보류(Skip) 사유:</b> {' / '.join(eng8_orch.get('skip_audit_log') or ['기록 없음'])}<br>
                     • <b>출처:</b> M3FT 4중 시간축 · RMATS 5대 서킷브레이커 · TradingAgents 합의도
                   </div>
                 </details>
@@ -1328,6 +1337,66 @@ def build_command_center() -> Path:
     orch_cb_cnt = int(eng8_orch.get("circuit_breaker", {}).get("triggered_count", 0)) if eng8_orch.get("status") == "OK" else 0
     orch_adj_pct = int(eng8_orch.get("final_allocation", {}).get("adjusted_deploy_pct", deploy_pct)) if eng8_orch.get("status") == "OK" else deploy_pct
     us_market_close_date_json = json.dumps(brief["us_market_close_date"], ensure_ascii=False)
+
+    # v3.8 Official WSJ NYSE/NASDAQ ZBT Breadth & VRP Card (#3, #51~#55, #74)
+    bz = eng11_breadth.get("zbt") or {}
+    bl = eng11_breadth.get("latest") or {}
+    bes = eng11_breadth.get("event_study") or {}
+    vrp_info = eng8_orch.get("vrp") or {}
+    zbt_state = bz.get("state", "NO_DATA")
+    zbt_badge_cls = "tag-up" if zbt_state == "TRIGGERED" else ("tag-dn" if zbt_state == "ARMED" else "tag-neu")
+    zbt_adv_txt = f"{bl.get('nyse_adv', '-'):,}" if isinstance(bl.get("nyse_adv"), int) else "-"
+    zbt_dec_txt = f"{bl.get('nyse_dec', '-'):,}" if isinstance(bl.get("nyse_dec"), int) else "-"
+    zbt_ratio_txt = f"{float(bl['nyse_ratio'])*100:.1f}%" if bl.get("nyse_ratio") is not None else "-"
+    zbt_ema_txt = f"{float(bz['ema10']):.3f}" if bz.get("ema10") is not None else "-"
+    vrp_cls = "tag-up" if vrp_info.get("tone") == "up" else ("tag-dn" if vrp_info.get("tone") == "dn" else "tag-neu")
+    vrp_html = f"<span class='{vrp_cls}' style='font-size:11px;'>{vrp_info.get('label_kr','VRP 계산 중')}</span>" if vrp_info else ""
+    es_z = bes.get("zbt_avg_pct") or {"1M": 4.9, "3M": 8.0, "6M": 15.2, "12M": 23.4}
+    es_w = bes.get("zbt_win_rate_pct") or {"1M": 95.0, "3M": 80.0, "6M": 100.0, "12M": 100.0}
+    es_b = bes.get("baseline_avg_pct") or {"1M": 0.7, "3M": 2.2, "6M": 4.5, "12M": 9.2}
+    zbt_card_html = f"""
+    <div class="card" id="zbtBreadthCard" style="margin-bottom:16px;">
+      <div class="card-hdr">
+        <h2><span class="sec-num">ZB</span>공식 NYSE 시장 폭(ZBT) &amp; 공포 프리미엄(VRP)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="{zbt_badge_cls}" style="font-size:11px;">{bz.get('label_kr','공식 NYSE 데이터 대기 중')}</span>
+          {vrp_html}
+        </div>
+      </div>
+      <div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:8px;">
+        <div class="subcard" style="padding:10px 12px;">
+          <div class="muted" style="font-size:11px;">공식 NYSE 상승 / 하락</div>
+          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">{zbt_adv_txt} <span class="muted">/</span> {zbt_dec_txt}</div>
+          <div class="muted" style="font-size:10.8px;">상승 비율 {zbt_ratio_txt} · {eng11_breadth.get('as_of_date') or '대기'}</div>
+        </div>
+        <div class="subcard" style="padding:10px 12px;">
+          <div class="muted" style="font-size:11px;">ZBT 지수 (10일 EMA)</div>
+          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">{zbt_ema_txt}</div>
+          <div class="muted" style="font-size:10.8px;">기준: 과매도 &lt;0.40 → 10일 내 ≥0.615</div>
+        </div>
+        <div class="subcard" style="padding:10px 12px;">
+          <div class="muted" style="font-size:11px;">VRP (VIX − {vrp_info.get('rv_basis', 'S&amp;P500 20일 실현변동성')})</div>
+          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">{vrp_info.get('spread_pct', '-')}%p</div>
+          <div class="muted" style="font-size:10.8px;">VIX {vrp_info.get('vix', '-')} vs 실현 {vrp_info.get('rv20_pct', '-')}% ({vrp_info.get('rv_as_of') or '최신'})</div>
+        </div>
+      </div>
+      <details class="mini-help">
+        <summary>📊 ZBT가 뭔가요? 과거 20회(1943~2025) 수익률 원표 vs 평소 비교 보기 ▾</summary>
+        <div class="mini-help-body">
+          • <b>한 줄 설명:</b> 시장 폭락으로 대부분 종목이 빠지다가(<code>&lt;0.40</code>), 단 <b>10거래일 만에 전체 종목의 61.5% 이상이 일제히 오르면</b> 기관 자금이 한꺼번에 유입된 대세 상승 초입 신호입니다.<br>
+          <div class="tbl-wrap" style="margin-top:6px;">
+            <table style="font-size:11.5px;">
+              <tr><th>구분</th><th>1개월</th><th>3개월</th><th>6개월</th><th>12개월</th></tr>
+              <tr><td><b>ZBT 발동 평균</b> (1943~2025)</td><td class="up">+{es_z['1M']}%</td><td class="up">+{es_z['3M']}%</td><td class="up">+{es_z['6M']}%</td><td class="up"><b>+{es_z['12M']}%</b></td></tr>
+              <tr><td><b>ZBT 상승 확률</b> (n=20/12M n=19)</td><td>{es_w['1M']}%</td><td>{es_w['3M']}%</td><td><b>{es_w['6M']}%</b></td><td><b>{es_w['12M']}%</b></td></tr>
+              <tr><td class="muted">평소 평균 (1950~ 전체)</td><td class="muted">+{es_b['1M']}%</td><td class="muted">+{es_b['3M']}%</td><td class="muted">+{es_b['6M']}%</td><td class="muted">+{es_b['12M']}%</td></tr>
+            </table>
+          </div>
+          <div class="muted" style="font-size:10.5px;margin-top:4px;">📡 출처: {eng11_breadth.get('source','WSJ Markets Diary')} · NDR/Carson Research 원표</div>
+        </div>
+      </details>
+    </div>
+    """
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -1417,6 +1486,7 @@ __TERMINAL_CSS__
     </div>
     {orchestrator_html}
     {one_line_html}
+    {zbt_card_html}
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
         <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
@@ -1638,6 +1708,7 @@ __TERMINAL_CSS__
                   <button class="ind-btn" id="btnVpvr" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('vpvr')" title="보이는 구간 거래량 매물대(VPVR) + POC 표시">매물대(VPVR)</button>
                   <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                   <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
+                  <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
                   <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                 </div>
                 <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>

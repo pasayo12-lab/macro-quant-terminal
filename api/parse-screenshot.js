@@ -6,7 +6,9 @@
  *   = ~70% input token & ~80% RPM savings) plus legacy single-image { imageBase64, mimeType }.
  * - Images are discarded immediately after parsing (0 bytes stored).
  */
-import { callGeminiCascade, parseJsonSafe } from "./_shared.js";
+import { applyCorsAndSecurityHeaders, createRateLimiter, callGeminiCascade, parseJsonSafe } from "./_shared.js";
+
+const checkScreenshotRateLimit = createRateLimiter(10, 10 * 60 * 1000);
 
 const SYSTEM_PROMPT = `You extract stock holdings from a brokerage account screenshot (Korean or US apps like Toss, Kiwoom, KIS, Samsung, Mirae, NH, Webull, Robinhood).
 Return ONLY valid JSON with this exact schema:
@@ -26,12 +28,14 @@ CRITICAL Rules:
 - If no valid holdings are found, return {"holdings":[]}.`;
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (!applyCorsAndSecurityHeaders(req, res, "POST, OPTIONS", { strictOrigin: true })) {
+    return res.status(403).json({ status: "ERROR", error: "허용되지 않은 출처(Origin)입니다." });
+  }
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ status: "ERROR", error: "POST only" });
+  if (!checkScreenshotRateLimit(req)) {
+    return res.status(429).json({ status: "ERROR", error: "요청이 너무 많습니다. 잠시 후(10분 이내) 다시 시도해 주세요." });
+  }
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {

@@ -19,6 +19,7 @@ import pandas as pd
 import yfinance as yf
 
 from config import DATA_DIR, OUTPUT_DIR
+from pipeline_utils import write_parquet_atomic
 
 
 def load_40yr_daily_data(force_full: bool = False) -> pd.DataFrame:
@@ -28,29 +29,41 @@ def load_40yr_daily_data(force_full: bool = False) -> pd.DataFrame:
         if len(old) > 9000:
             fetch_from = str((old.index.max() - pd.Timedelta(days=14)).date())
             print(f"[FAST] Updating 40-year daily cache incrementally from {fetch_from}...", flush=True)
-            raw = yf.download(["^NDX", "^GSPC", "^VIX", "SCHD"], start=fetch_from, auto_adjust=True, progress=False, group_by="ticker", threads=False)
-            def _g(tk):
-                s = raw[tk]["Close"].dropna()
-                s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
-                return s[~s.index.duplicated(keep="last")].sort_index()
-            ndx, sp, vix, schd = _g("^NDX"), _g("^GSPC"), _g("^VIX"), _g("SCHD")
-            cal = ndx.index
-            upd = pd.DataFrame(index=cal)
-            upd["NDX"] = ndx.reindex(cal).ffill()
-            upd["SP500"] = sp.reindex(cal).ffill()
-            upd["VIX"] = vix.reindex(cal).ffill()
-            upd["R_SCHD"] = schd.reindex(cal).pct_change().combine_first(upd["SP500"].pct_change()).fillna(0.0)
-            p64 = DATA_DIR / "macro_64yr_weekly.parquet"
-            if p64.exists():
-                w64 = pd.read_parquet(p64)
-                upd["CREDIT"] = (w64["BAA"] - w64["GS10"]).reindex(cal, method="ffill").bfill()
-            else:
-                upd["CREDIT"] = old["CREDIT"].iloc[-1]
-            df = pd.concat([old.loc[old.index < upd.index.min()], upd])
-            df = df[~df.index.duplicated(keep="last")].sort_index().ffill()
-            df.to_parquet(cache)
-            print(f"[DONE] 40-year cache updated -> {df.index[-1].date()} ({len(df)} days)", flush=True)
-            return df
+            try:
+                raw = yf.download(["^NDX", "^GSPC", "^VIX", "SCHD"], start=fetch_from, auto_adjust=True, progress=False, group_by="ticker", threads=False)
+                if raw is None or raw.empty:
+                    print("[WARN] 40-year incremental Yahoo empty — reusing cached dataset.", flush=True)
+                    return old
+                def _g(tk):
+                    if tk not in raw.columns.get_level_values(0):
+                        return pd.Series(dtype=float)
+                    s = raw[tk]["Close"].dropna()
+                    s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
+                    return s[~s.index.duplicated(keep="last")].sort_index()
+                ndx, sp, vix, schd = _g("^NDX"), _g("^GSPC"), _g("^VIX"), _g("SCHD")
+                if ndx.empty or sp.empty:
+                    print("[WARN] 40-year incremental NDX/SP500 missing — reusing cached dataset.", flush=True)
+                    return old
+                cal = ndx.index
+                upd = pd.DataFrame(index=cal)
+                upd["NDX"] = ndx.reindex(cal).ffill()
+                upd["SP500"] = sp.reindex(cal).ffill()
+                upd["VIX"] = vix.reindex(cal).ffill() if not vix.empty else old["VIX"].reindex(cal, method="ffill").bfill()
+                upd["R_SCHD"] = schd.reindex(cal).pct_change().combine_first(upd["SP500"].pct_change()).fillna(0.0) if not schd.empty else upd["SP500"].pct_change().fillna(0.0)
+                p64 = DATA_DIR / "macro_64yr_weekly.parquet"
+                if p64.exists():
+                    w64 = pd.read_parquet(p64)
+                    upd["CREDIT"] = (w64["BAA"] - w64["GS10"]).reindex(cal, method="ffill").bfill()
+                else:
+                    upd["CREDIT"] = old["CREDIT"].iloc[-1]
+                df = pd.concat([old.loc[old.index < upd.index.min()], upd])
+                df = df[~df.index.duplicated(keep="last")].sort_index().ffill()
+                write_parquet_atomic(cache, df)
+                print(f"[DONE] 40-year cache updated -> {df.index[-1].date()} ({len(df)} days)", flush=True)
+                return df
+            except Exception as exc:
+                print(f"[WARN] 40-year incremental update failed ({exc}) — reusing cached dataset.", flush=True)
+                return old
 
     print("[INFO] Preparing 40-year daily dataset (1986-01-01 -> 2026-12-16)...", flush=True)
     raw = yf.download(["^NDX", "^GSPC", "^VIX", "SCHD"], start="1985-10-01", auto_adjust=True, progress=False, group_by="ticker", threads=False)
@@ -158,6 +171,9 @@ def run_14_strategy_battle(df: pd.DataFrame):
         sharpe = (r_s.mean() * 252 - 0.035) / tot_std if tot_std > 0 else 0.0
         sortino = (r_s.mean() * 252 - 0.035) / down_std if down_std > 0 else 0.0
         calmar = (cagr / abs(nav_mdd)) if nav_mdd < 0 else 0.0
+        dd_pct_series = ((nav / nav.cummax()) - 1.0) * 100.0
+        ulcer_index = float(np.sqrt(np.mean(dd_pct_series.values ** 2)))
+        martin_ratio = (cagr - 3.5) / max(ulcer_index, 0.5)
 
         # Yearly snapshots for interactive battle timeline!
         yearly_scores = {}
@@ -194,6 +210,9 @@ def run_14_strategy_battle(df: pd.DataFrame):
             "sharpe": round(float(sharpe), 2),
             "sortino": round(float(sortino), 2),
             "calmar": round(float(calmar), 2),
+            "ulcer_index": round(float(ulcer_index), 2),
+            "martin_ratio": round(float(martin_ratio), 3),
+            "tier": "B",
             "eff_score": yearly_scores.get("2026", round(float(0.5 * sortino + 0.5 * calmar), 3)),
             "mdd_2000": _crash_mdd("2000-01-01", "2003-03-31"),
             "mdd_2008": _crash_mdd("2007-10-01", "2009-12-31"),
@@ -335,6 +354,49 @@ def run_14_strategy_battle(df: pd.DataFrame):
     tac_txt = "VIX40 바닥사냥 TQQQ!" if vix_hunt == 1 else ["현금 대피", "QLD 2배", "TQQQ 3배"][st_h]
     _sim_dca(dr, "★ 궁극 바벨(30/20) + 변동성·VIX40(50%)", "하이브리드 추천", "#14b8a6", f"바벨 유지 + 대기현금 {tac_txt}")
 
+    # 15. HAA형 방어 자산배분 (QQQ·SCHD·단기채) — #56/#58 S티어 인과적 재현
+    sp_s = df["SP500"]
+    sp_ma200 = sp_s.rolling(200).mean().values
+    st_haa = 1
+    dr = np.zeros(n)
+    for i in range(n):
+        dr[i] = (0.70 * r_qqq[i] + 0.30 * r_schd[i]) if st_haa == 1 else (0.30 * r_schd[i] + 0.70 * r_cash[i])
+        if is_month_end[i] and not np.isnan(sp_ma200[i]):
+            st_haa = 1 if (sp_s.iloc[i] > sp_ma200[i] and cr_chg60[i] <= 0.50) else 0
+    _sim_dca(dr, "HAA형 방어 자산배분 (QQQ·SCHD·단기채)", "거시 추세 배분", "#38bdf8", "공격(QQQ70+SCHD30)" if st_haa == 1 else "방어(SCHD30+현금70)")
+
+    # 16. 다자산+200일선 추세필터 (QQQ·SCHD·현금) — #56/#58 S티어
+    st_ma = 1
+    dr = np.zeros(n)
+    for i in range(n):
+        dr[i] = (0.60 * r_qqq[i] + 0.40 * r_schd[i]) if st_ma == 1 else (0.30 * r_schd[i] + 0.70 * r_cash[i])
+        if not np.isnan(ma200[i]):
+            st_ma = 1 if p.iloc[i] > ma200[i] else 0
+    _sim_dca(dr, "다자산+200일선 추세필터 (QQQ·SCHD·현금)", "거시 추세 배분", "#818cf8", "QQQ60+SCHD40 보유" if st_ma == 1 else "방어(SCHD30+현금70)")
+
+    # 17. TQQQ 변동성 25% 타겟팅 (strictly causal: i uses vol20[i-1]) — #56/#58
+    dr = np.zeros(n)
+    w_t = 0.0
+    for i in range(n):
+        dr[i] = w_t * r_tqqq[i] + (1.0 - w_t) * r_cash[i]
+        v_prev = max(float(vol20[i]) * 3.0, 0.25)
+        w_t = float(np.clip(0.25 / v_prev, 0.0, 1.0))
+    _sim_dca(dr, "TQQQ 변동성 25% 타겟팅", "변동성 타겟", "#f472b6", f"TQQQ 목표비중 {int(round(w_t*100))}% (나머지 현금)")
+
+    # Assign S / A / B / D tiers relative to QQQ & TQQQ Martin Ratio (#56/#58)
+    qqq_m = strategies["QQQ (1배) 단순 적립"]["martin_ratio"]
+    tqqq_m = strategies["TQQQ (3배) 무한 적립"]["martin_ratio"]
+    for s in strategies.values():
+        m = s["martin_ratio"]
+        if m >= max(qqq_m * 1.8, 0.9):
+            s["tier"] = "S"
+        elif m > qqq_m:
+            s["tier"] = "A"
+        elif m > tqqq_m:
+            s["tier"] = "B"
+        else:
+            s["tier"] = "D"
+
     return list(strategies.values())
 
 
@@ -427,12 +489,14 @@ def generate_interactive_html(strat_list: list, latest_date: str):
   </div>
 
   <div class="panel">
-    <h2 style="margin-top:0; font-size:19px;">📊 전체 14개 전략 상세 비교표 & 오늘({latest_date}) 실시간 신호 (열 제목 클릭 시 정렬)</h2>
+    <h2 style="margin-top:0; font-size:19px;">📊 전체 {len(strat_list)}개 전략 상세 비교표 &amp; 마틴지수 티어 · 오늘({latest_date}) 실시간 신호 (열 제목 클릭 시 정렬)</h2>
     <table id="tbl">
       <thead>
         <tr>
           <th>#</th>
           <th onclick="sortTbl('name')">전략명</th>
+          <th onclick="sortTbl('tier')">티어 ↕</th>
+          <th onclick="sortTbl('martin_ratio')">마틴(UPI) ↕</th>
           <th onclick="sortTbl('eff_score')">효율점수 ↕</th>
           <th onclick="sortTbl('final_eok')">최종자산(억) ↕</th>
           <th onclick="sortTbl('cagr_pct')">연수익률 ↕</th>
@@ -517,11 +581,14 @@ function renderTbl() {{
     if (typeof va === 'string') return sortDesc ? vb.localeCompare(va) : va.localeCompare(vb);
     return sortDesc ? (vb - va) : (va - vb);
   }});
+  const tierColor = (t) => t === 'S' ? '#22c55e' : (t === 'A' ? '#38bdf8' : (t === 'B' ? '#eab308' : '#ef4444'));
   document.getElementById('tbody').innerHTML = rows.map((d, i) => `
     <tr>
       <td>${{i+1}}</td>
       <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${{d.color}};margin-right:6px;"></span><b>${{d.name}}</b></td>
-      <td><b>${{d.eff_score.toFixed(3)}}</b></td>
+      <td style="font-weight:900;color:${{tierColor(d.tier || 'B')}};">${{d.tier || 'B'}}</td>
+      <td><b>${{(d.martin_ratio ?? 0).toFixed(3)}}</b></td>
+      <td>${{d.eff_score.toFixed(3)}}</td>
       <td><b>${{d.final_eok}}억</b></td>
       <td>${{d.cagr_pct}}%</td>
       <td style="color:${{d.dca_mdd_pct > -60 ? '#4ade80' : '#f87171'}};">${{d.dca_mdd_pct}}%</td>

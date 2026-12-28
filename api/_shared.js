@@ -1,14 +1,53 @@
 /**
- * Patch v3.7.2 — Shared Vercel Serverless Utilities (non-route helper module)
+ * Patch v3.8 — Shared Vercel Serverless Utilities (non-route helper module)
  * - Prefix "_" prevents Vercel from exposing this file as a public HTTP endpoint.
- * - Eliminates duplicated KST formatting, XML decoding, fetch timeouts, rate limiters,
- *   FNV-1a hashing, and Gemini cascade logic across api/*.js.
- * - Includes 60-minute warm-instance blacklist for HTTP 404 (retired) Gemini models
- *   so zero round-trips are wasted on dead model IDs.
+ * - Strict Origin Allowlist + Security Headers (CORS lockdown against external abuse).
+ * - AbortController timeouts for JSON & text fetches so no serverless call hangs.
+ * - Rate limiter, FNV-1a hashing, JSON parser, and Gemini cascade with 60-min 404 blacklist.
  */
 
 const DEAD_MODEL_TTL_MS = 60 * 60 * 1000;
 const deadModelUntil = new Map();
+
+const ALLOWED_EXACT_ORIGINS = new Set([
+  "https://macro-quant-terminal.vercel.app",
+  "https://pasayo12-lab.github.io",
+]);
+
+const ALLOWED_ORIGIN_PATTERNS = [
+  /^https:\/\/macro-quant-terminal-[a-z0-9-]+\.vercel\.app$/i,
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i,
+];
+
+export function isAllowedOrigin(origin) {
+  const o = String(origin || "").trim();
+  if (!o) return false;
+  if (ALLOWED_EXACT_ORIGINS.has(o)) return true;
+  return ALLOWED_ORIGIN_PATTERNS.some((re) => re.test(o));
+}
+
+export function applyCorsAndSecurityHeaders(req, res, methods = "GET, OPTIONS", opts = {}) {
+  const { strictOrigin = false } = opts;
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Access-Control-Allow-Methods", methods);
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  const origin = String(req.headers?.origin || "").trim();
+  if (origin) {
+    res.setHeader("Vary", "Origin");
+    if (isAllowedOrigin(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      return true;
+    }
+    if (strictOrigin) {
+      return false;
+    }
+  }
+  return true;
+}
 
 export function kstNowString() {
   const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
@@ -40,6 +79,24 @@ export function simpleHash(str) {
     h = Math.imul(h, 16777619);
   }
   return (h >>> 0).toString(36);
+}
+
+export async function fetchTextWithTimeout(url, timeoutMs = 5000, headers = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, {
+      signal: ctrl.signal,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        ...headers,
+      },
+    });
+    const text = await resp.text();
+    return { ok: resp.ok, status: resp.status, text };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function fetchJsonWithTimeout(url, timeoutMs = 4800, opts = {}) {

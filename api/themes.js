@@ -7,7 +7,7 @@
  * - 100% honest: reports null/failed status rather than fabricating numbers.
  */
 
-import { kstNowString, fetchJsonWithTimeout } from "./_shared.js";
+import { kstNowString, applyCorsAndSecurityHeaders, fetchJsonWithTimeout } from "./_shared.js";
 
 function parseKrNum(val) {
   if (val == null) return 0;
@@ -199,10 +199,7 @@ function krThemeVerdict(f, i, r) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  applyCorsAndSecurityHeaders(req, res, "GET, OPTIONS");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   if (req.method === "OPTIONS") return res.status(204).end();
 

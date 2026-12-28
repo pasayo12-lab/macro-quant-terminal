@@ -247,6 +247,42 @@ def check_state_invariants() -> list[str]:
     return errors
 
 
+def check_security_and_json() -> list[str]:
+    """Patch v3.8: verify POST AI API CORS lockdown, vercel.json headers, and valid state JSONs."""
+    errors: list[str] = []
+    strict_apis = ["stock-mentor.js", "portfolio-coach.js", "parse-screenshot.js"]
+    for name in strict_apis:
+        p = PROJECT_DIR / "api" / name
+        if not p.exists():
+            errors.append(f"[security] Missing api/{name}")
+            continue
+        txt = p.read_text(encoding="utf-8")
+        if '"Access-Control-Allow-Origin", "*"' in txt or "'Access-Control-Allow-Origin', '*'" in txt:
+            errors.append(f"[security] api/{name} still allows wildcard CORS '*'")
+        if "applyCorsAndSecurityHeaders" not in txt:
+            errors.append(f"[security] api/{name} missing applyCorsAndSecurityHeaders()")
+        if "createRateLimiter" not in txt:
+            errors.append(f"[security] api/{name} missing createRateLimiter()")
+
+    vj = PROJECT_DIR / "vercel.json"
+    if vj.exists():
+        try:
+            vdata = json.loads(vj.read_text(encoding="utf-8"))
+            hdr_blob = json.dumps(vdata.get("headers") or [])
+            for req_h in ("X-Frame-Options", "X-Content-Type-Options"):
+                if req_h not in hdr_blob:
+                    errors.append(f"[security] vercel.json missing global header {req_h}")
+        except Exception as exc:
+            errors.append(f"[security] vercel.json invalid JSON: {exc}")
+
+    for jf in sorted((PROJECT_DIR / "state").glob("*.json")):
+        try:
+            json.loads(jf.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"[state_json] Corrupt JSON in state/{jf.name}: {exc}")
+    return errors
+
+
 def main() -> int:
     print(f"=== Macro Quant Terminal Integrity Gate ({TERMINAL_VERSION}) ===")
     all_errors: list[str] = []
@@ -255,6 +291,7 @@ def main() -> int:
         ("Modular web/js + api/*.js balance", check_web_and_api_js),
         ("Compiled docs/index.html integrity", check_compiled_html),
         ("State math & deduplication invariants", check_state_invariants),
+        ("Security headers, CORS lockdown & state JSON", check_security_and_json),
     ]
     for title, fn in checks:
         errs = fn()

@@ -1,13 +1,16 @@
 # Macro Quant Terminal — Agent Rules (`AGENTS.md`)
 
-Always-on project rules for AI coding agents working in this repository. Keep concise; detailed specs live in `PRD.md`, session state in `HANDOFF.md`, and release runbook in `.agents/skills/release-terminal/SKILL.md`.
+Always-on project rules for AI coding agents working in this repository. Keep concise; detailed specs live in `PRD.md`, master plan in `ROADMAP.md`, session state in `HANDOFF.md`, and release runbook in `.agents/skills/release-terminal/SKILL.md`.
+
+## 0. Three Immutable Product Principles (Top Priority)
+1. **1원칙 — "그래서 수익이 되는가?" (`#71`)**: Every feature, metric, and AI verdict must lead to an actionable decision (매수 · 매도 · 보유 · 대기), never decorative noise.
+2. **2원칙 — "정확한가?"**: Official/verifiable sources only (zero fabricated proxies); separate Facts vs Assumptions (`#59~66`); explicitly badge `SIMULATION` vs `PAPER` vs `LIVE` (`#34`, `#72`).
+3. **3원칙 — "속도"**: Fast timeouts, multi-layer caching, atomic state I/O, and zero pipeline jams or crash dumps.
 
 ## 1. Rollback & Versioning (Top Priority)
 - **Backup before edits**: Copy affected files to your session scratch directory before modifying code.
 - **Single source of truth**: Bump `TERMINAL_VERSION` in `engine/config.py` (never hardcode version badges in HTML/JS).
-- **3-digit semantic versioning**:
-  - Patch/polish/refactor/bugfix → bump 3rd digit (e.g., `v3.5.1` → `v3.5.2`).
-  - Major new feature module → bump 2nd digit (e.g., `v3.6`).
+- **3-digit semantic versioning**: Patch/polish/refactor/bugfix → bump 3rd digit; major feature module → bump 2nd digit.
 - **Always tag & push**: Update `PATCH_NOTES.md` and `HANDOFF.md`, commit, create rollback tag `vX.Y.Z`, and push `origin main --tags`.
 
 ## 2. Modular Source Boundaries (No Monolith Creep)
@@ -19,23 +22,24 @@ Always-on project rules for AI coding agents working in this repository. Keep co
   - Calculator, watchlist, macro auto-refresh, news, marquee: `web/js/03_macro_and_tools.js`
   - Supabase auth, portfolio sandbox, screenshot OCR, `1:2` RR popup & review: `web/js/04_portfolio_and_rr.js`
   - Theme mode, global search, theme money-flow board, boot sequence: `web/js/05_themes_and_init.js`
-  - Serverless APIs (Vercel): `api/*.js`
-  - ML/data/pipeline engines: `engine/*.py`, `daily_master_pipeline.py`
+  - Serverless APIs (Vercel): `api/*.js` (use `api/_shared.js` for CORS, security headers, timeouts, Gemini cascade)
+  - ML/data/pipeline engines: `engine/*.py` (use `engine/pipeline_utils.py` for atomic I/O & guarded steps), `daily_master_pipeline.py`
   - Integrity gate: `scripts/verify_terminal.py`
-- `outputs/quant_command_center.html` and `docs/index.html` are **compiled single-file build artifacts** generated from `engine/build_quant_command_center.py` + `web/` + `state/`. Never hand-edit `docs/index.html`.
+- `outputs/quant_command_center.html` and `docs/index.html` are **compiled single-file build artifacts**. Never hand-edit `docs/index.html`.
 
 ## 3. Environment & Pipeline Safety
-- Local shell: **Windows PowerShell 5.1** (`;` not `&&`; use single-quoted `@' ... '@` here-strings for inline Python).
+- Local shell: **Windows PowerShell 5.1** (`;` not `&&`; use single-quoted `@' ... '@` here-strings piped to `.venv\Scripts\python.exe -`).
 - Python interpreter: `.venv\Scripts\python.exe` (**`node` / `npx` are NOT installed** on this PC).
 - **Do NOT commit** local-only paths: `data/`, `outputs/`, `secrets/`, `engine/kis_paper_trader.py`.
 - **Do NOT overwrite cloud `state/`** from stale local `data/`. GitHub Actions updates `state/` on schedule; rebuild `docs/index.html` directly from the repo's existing `state/`.
-- **Strict secret separation**: Never place API keys, OAuth secrets, DB passwords, or private tokens in tracked files, docs, or commits. (Only the public client publishable Supabase key lives in `web/js/01_core_indicators.js`.)
+- **Strict secret & CORS separation**: Zero secrets/keys/tokens in tracked files. AI POST endpoints enforce strict Origin allowlist + IP rate limiting + security headers.
 
-## 4. Product & Privacy Principles
+## 4. Product, Privacy & Partnership Principles
 - **Zero-byte retention**: Sensitive user uploads (e.g., brokerage screenshots) are parsed in memory and discarded immediately.
-- **Token & cost discipline**: Keep LLM prompts/outputs ultra-compact and cache public endpoints on Vercel Edge CDN (`s-maxage`).
-- **UI philosophy**: Understated SaveTicker Charcoal + TradingView Obsidian aesthetic. Never add self-congratulatory "AI 연동됨!" bragging banners.
-- **Roadmap scope guard**: Stage 3 (`v3.7` Telegram push alerts & `v4.0` KIS paper trading / `engine/kis_paper_trader.py`) is **parked in the drawer** until the user explicitly requests it.
+- **Token & cost discipline**: Compact LLM prompts, multi-layer caching, Edge CDN `s-maxage`, atomic `state/` JSON.
+- **Partner & coaching tone**: Never silently discard user study material; explain tradeoffs plainly, surface first-principles reverse questions (`#59~66`), and keep responses calm and scannable.
+- **UI philosophy**: Understated SaveTicker Charcoal + TradingView Obsidian aesthetic. Never add self-congratulatory bragging banners.
+- **Roadmap scope guard**: Stage 3 auto-execution (`engine/kis_paper_trader.py` / Telegram push) waits until explicitly requested.
 
 ## 5. Mandatory Pre-Commit Verification
 Before committing any change, rebuild HTML if `engine/`, `web/`, or `state/` changed and run:
@@ -44,6 +48,7 @@ Before committing any change, rebuild HTML if `engine/`, `web/`, or `state/` cha
 ```
 Must exit `0` with `ALL CHECKS PASSED`. For full release/rebase steps, read `.agents/skills/release-terminal/SKILL.md`.
 
-## 6. Proactive Token, `/compact` & Handoff Reminder
-- **Mid-task (`/compact` reminder)**: When a conversation grows long (e.g., ~15+ turns or multiple screenshots) while a task is still underway, proactively add a 1-line plain-Korean note at the end of your reply recommending `/compact` so the user trims token overhead without leaving the chat.
-- **Clean milestone (`HANDOFF.md` + new chat)**: When a major patch or milestone finishes in a long or previously compacted chat, proactively offer to refresh `HANDOFF.md` and suggest opening a fresh chat (`+`) in this same workspace with `HANDOFF.md 보고 이어서 작업하자`.
+## 6. Proactive Token, `/compact`, Antigravity Tips & Handoff Reminder
+- **Mid-task (`/compact`)**: When a chat grows long (~15+ turns or multiple screenshots), add a 1-line note recommending `/compact` so context stays clean (`#6~7`).
+- **Incremental learning (`#42~47`)**: Share 1 bite-sized practical Antigravity workflow tip at major milestones without overwhelming the user.
+- **Clean milestone (`HANDOFF.md`)**: Refresh `HANDOFF.md` and suggest opening a fresh chat (`+`) with `HANDOFF.md 보고 이어서 작업하자`.

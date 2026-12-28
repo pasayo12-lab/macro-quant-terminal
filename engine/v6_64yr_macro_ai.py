@@ -32,6 +32,8 @@ from sklearn.neighbors import NearestNeighbors
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from pipeline_utils import write_parquet_atomic
+
 warnings.filterwarnings("ignore")
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -58,7 +60,11 @@ FRED_64Y = {
 
 def _fetch_fred(series_id: str, start: str = START_64Y) -> pd.Series:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start}"
-    r = requests.get(url, timeout=25)
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "text/csv,*/*",
+    }
+    r = requests.get(url, headers=hdrs, timeout=6)
     r.raise_for_status()
     df = pd.read_csv(io.StringIO(r.text))
     c0, c1 = df.columns[0], df.columns[1]
@@ -75,11 +81,22 @@ def collect_64yr_weekly_data(force_full: bool = False) -> pd.DataFrame:
         if len(w_old) > 3000:
             fetch_from = str((w_old.index.max() - pd.Timedelta(days=60)).date())
             print(f"[FAST] Updating 66-year weekly cache incrementally from {fetch_from}...", flush=True)
-            sp = yf.download("^GSPC", start=fetch_from, auto_adjust=True, progress=False, threads=False)
-            close = sp["Close"].iloc[:, 0] if isinstance(sp["Close"], pd.DataFrame) else sp["Close"]
-            close.index = pd.to_datetime(close.index).tz_localize(None).normalize()
-            sp_w = close.resample("W-FRI").last().dropna()
-            sp_o = close.resample("W-FRI").first().reindex(sp_w.index)
+            try:
+                sp = yf.download("^GSPC", start=fetch_from, auto_adjust=True, progress=False, threads=False)
+                if sp is None or sp.empty or "Close" not in sp.columns:
+                    print("[WARN] ^GSPC incremental download empty — reusing cached 66-year dataset.", flush=True)
+                    return w_old
+                close = sp["Close"].iloc[:, 0] if isinstance(sp["Close"], pd.DataFrame) else sp["Close"]
+                close = close.dropna()
+                if close.empty:
+                    print("[WARN] ^GSPC close series empty — reusing cached 66-year dataset.", flush=True)
+                    return w_old
+                close.index = pd.to_datetime(close.index).tz_localize(None).normalize()
+                sp_w = close.resample("W-FRI").last().dropna()
+                sp_o = close.resample("W-FRI").first().reindex(sp_w.index)
+            except Exception as exc:
+                print(f"[WARN] 66-year incremental Yahoo failed ({exc}) — reusing cached dataset.", flush=True)
+                return w_old
 
             new_w = pd.DataFrame(index=sp_w.index)
             new_w["sp500"] = sp_w
@@ -95,7 +112,7 @@ def collect_64yr_weekly_data(force_full: bool = False) -> pd.DataFrame:
             # Merge onto saved 66-year history
             w = pd.concat([w_old.loc[w_old.index < new_w.index.min()], new_w])
             w = w[~w.index.duplicated(keep="last")].sort_index().ffill()
-            w.to_parquet(cache)
+            write_parquet_atomic(cache, w)
             print(f"[DONE] 66-year cache updated -> {w.index[-1].date()} ({len(w)} weeks)", flush=True)
             return w
 

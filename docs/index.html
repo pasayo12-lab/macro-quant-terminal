@@ -1230,7 +1230,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.7.2</span>
+      <span class="ver-tag">v3.8</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -1321,7 +1321,7 @@
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
-            <span class="muted" style="font-size:11.5px;">🕒 2026-12-28 15:20 KST 기준 · 카드를 클릭(터치)하면 상세 근거가 열립니다</span>
+            <span class="muted" style="font-size:11.5px;">🕒 2026-12-29 01:58 KST 기준 · 카드를 클릭(터치)하면 상세 근거가 열립니다</span>
             <span class="btn dark" style="padding:5px 12px;font-size:12.5px;">🔍 AI 판단 근거 · 상세 보기 ↗</span>
           </div>
         </div>
@@ -1347,6 +1347,49 @@
           <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: 2026-12-28 15:20 KST</div>
         </div>
         
+    
+    <div class="card" id="zbtBreadthCard" style="margin-bottom:16px;">
+      <div class="card-hdr">
+        <h2><span class="sec-num">ZB</span>공식 NYSE 시장 폭(ZBT) &amp; 공포 프리미엄(VRP)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="tag-neu" style="font-size:11px;">공식 NYSE 일봉 누적 중 (1/10일) · 대용 추정 없음</span>
+          <span class='tag-dn' style='font-size:11px;'>🔴 실제 변동성 폭발 (VRP -11.8%p · 위험)</span>
+        </div>
+      </div>
+      <div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:8px;">
+        <div class="subcard" style="padding:10px 12px;">
+          <div class="muted" style="font-size:11px;">공식 NYSE 상승 / 하락</div>
+          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">2,074 <span class="muted">/</span> 558</div>
+          <div class="muted" style="font-size:10.8px;">상승 비율 78.8% · 2026-12-24</div>
+        </div>
+        <div class="subcard" style="padding:10px 12px;">
+          <div class="muted" style="font-size:11px;">ZBT 지수 (10일 EMA)</div>
+          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">0.788</div>
+          <div class="muted" style="font-size:10.8px;">기준: 과매도 &lt;0.40 → 10일 내 ≥0.615</div>
+        </div>
+        <div class="subcard" style="padding:10px 12px;">
+          <div class="muted" style="font-size:11px;">VRP (VIX − S&P500 20일 실현변동성)</div>
+          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">-11.8%p</div>
+          <div class="muted" style="font-size:10.8px;">VIX 14.82 vs 실현 26.6% (2026-12-21)</div>
+        </div>
+      </div>
+      <details class="mini-help">
+        <summary>📊 ZBT가 뭔가요? 과거 20회(1943~2025) 수익률 원표 vs 평소 비교 보기 ▾</summary>
+        <div class="mini-help-body">
+          • <b>한 줄 설명:</b> 시장 폭락으로 대부분 종목이 빠지다가(<code>&lt;0.40</code>), 단 <b>10거래일 만에 전체 종목의 61.5% 이상이 일제히 오르면</b> 기관 자금이 한꺼번에 유입된 대세 상승 초입 신호입니다.<br>
+          <div class="tbl-wrap" style="margin-top:6px;">
+            <table style="font-size:11.5px;">
+              <tr><th>구분</th><th>1개월</th><th>3개월</th><th>6개월</th><th>12개월</th></tr>
+              <tr><td><b>ZBT 발동 평균</b> (1943~2025)</td><td class="up">+4.9%</td><td class="up">+8.0%</td><td class="up">+15.2%</td><td class="up"><b>+23.4%</b></td></tr>
+              <tr><td><b>ZBT 상승 확률</b> (n=20/12M n=19)</td><td>95.0%</td><td>80.0%</td><td><b>100.0%</b></td><td><b>100.0%</b></td></tr>
+              <tr><td class="muted">평소 평균 (1950~ 전체)</td><td class="muted">+0.7%</td><td class="muted">+2.2%</td><td class="muted">+4.5%</td><td class="muted">+9.2%</td></tr>
+            </table>
+          </div>
+          <div class="muted" style="font-size:10.5px;margin-top:4px;">📡 출처: WSJ Markets Diary (공식 NYSE/NASDAQ 거래소 집계) · NDR/Carson Research 원표</div>
+        </div>
+      </details>
+    </div>
+    
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid #f97316;">
         <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
@@ -1578,6 +1621,7 @@
                   <button class="ind-btn" id="btnVpvr" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('vpvr')" title="보이는 구간 거래량 매물대(VPVR) + POC 표시">매물대(VPVR)</button>
                   <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                   <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
+                  <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
                   <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                 </div>
                 <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
@@ -2445,7 +2489,10 @@
     <div class="card" id="aiProofCard">
       <div class="card-hdr">
         <h2><span class="sec-num">PF</span>AI 실전 적중 &amp; 진화 성적 증명 보드</h2>
-        <span class="pill" style="font-size:11px;">가공 없는 실측 기록 · 기준일 2026-12-24</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="tag-neu" style="font-size:10.5px;padding:2px 8px;">SIMULATION · 실측 모의채점</span>
+          <span class="pill" style="font-size:11px;">가공 없는 실측 기록 · 기준일 2026-12-24</span>
+        </div>
       </div>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 모든 수치는 실제 저장된 채점 로그(<code>prediction_log</code> · <code>league_daily_log</code> · <code>evolution_genome</code>)에서 그대로 집계한 성적표입니다. 50% 동전 던지기 대비 각 모델의 위치와, 실력이 낮은 모델의 발언권을 얼마나 줄였는지 투명하게 보여줍니다.</div></details>
       <div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px;">
@@ -2581,7 +2628,7 @@
             <div class="card-hdr" style="margin-bottom:14px;">
               <div>
                 <h2 style="margin:0;">🔍 AI 판단 근거 &amp; 상세 안전 점검</h2>
-                <div class="muted" style="font-size:12px;margin-top:3px;">초보자도 이해하기 쉽게 풀어쓴 오늘의 AI 종합 분석 (2026-12-28 15:20 KST)</div>
+                <div class="muted" style="font-size:12px;margin-top:3px;">초보자도 이해하기 쉽게 풀어쓴 오늘의 AI 종합 분석 (2026-12-29 01:58 KST)</div>
               </div>
               <button class="btn dark" onclick="toggleOrchModal(false)">✕ 닫기</button>
             </div>
@@ -2607,7 +2654,7 @@
               <div class="up" style="font-size:19px;font-weight:800;margin:4px 0 2px 0;">55.6점</div>
               <div class="wtrack" style="margin-bottom:6px;"><div class="wfill" style="width:56%;background:var(--up);"></div></div>
               <div style="font-size:11.5px;color:var(--text-2);">AI 전문가 9명 단기 예측</div>
-              <div class="muted" style="font-size:10.8px;margin-top:3px;opacity:0.8;">참고: 9인 에이스 55.6% · 함정경고 26.0%</div>
+              <div class="muted" style="font-size:10.8px;margin-top:3px;opacity:0.8;">참고: 10인 에이스 55.6% · 함정경고 26.0%</div>
             </div>
             
             <div class="subcard" style="padding:12px 13px;">
@@ -2647,7 +2694,7 @@
                 <div class="muted" style="font-size:11.5px;margin-top:2px;">나스닥이 평소보다 크게 흔들리는지</div>
               </div>
               <div style="text-align:right;white-space:nowrap;">
-                <div style="font-size:12.5px;font-weight:700;color:var(--down);">29.2%</div>
+                <div style="font-size:12.5px;font-weight:700;color:var(--down);">37.9%</div>
                 <div class="muted" style="font-size:10.5px;">나스닥 연변동성 ≥ 28%</div>
               </div>
             </div>
@@ -2710,9 +2757,11 @@
                   <li>예: 100만 원 있으면 16만 원만 매수 (나머지는 안전하게 현금으로 보유)</li>
                 </ul>
                 <details class="mini-help">
-                  <summary>📐 전문가용 원래 계산식 보기 ▾</summary>
+                  <summary>📐 전문가용 원래 계산식 · 보류(Skip) 감사 로그 보기 ▾</summary>
                   <div class="mini-help-body">
                     • <b>공식:</b> 켈리 25% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 16% (중복 감속 제거)<br>
+                    • <b>실패 기억(failure_journal):</b> 활성 기각 패턴 0건 (90일 후 자동 만료)<br>
+                    • <b>보류(Skip) 사유:</b> 서킷브레이커 경보: 나스닥 연변동성 ≥ 28% (37.9%) / AI 의견 합의도 부족 (72%) → 비중 70%로 축소 / 직전 오답 반성 제동 → 확신도 96%로 감쇠 / VRP 역전(-11.8%p): 실제 변동성이 공포지수(VIX)를 초과<br>
                     • <b>출처:</b> M3FT 4중 시간축 · RMATS 5대 서킷브레이커 · TradingAgents 합의도
                   </div>
                 </details>
@@ -3255,12 +3304,14 @@ function analyzeYahooForWatchlist(res, ticker) {
 }
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
 let chart = null, candleSeries = null, volSeries = null, ma5Series = null, ma20Series = null, ma60Series = null, ma200Series = null;
+let bbUpperSeries = null, bbMidSeries = null, bbLowerSeries = null;
 let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
 let lastLoadedCandles = [], lastLoadedVolumes = [], lastLoadedT3Map = new Map(), lastLoadedT3Markers = [];
 let cachedAutoSR = [];
 let lastMaSnapshot = { ma5: null, ma20: null, ma60: null, ma200: null };
+let lastBollingerVolRegime = '';
 let lastChartSnapshot = null;
 let lastMentorTicker = '';
 let pendingOpenMentorTicker = '';
@@ -3272,6 +3323,7 @@ let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
 let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
 let showVpvr = localStorage.getItem('qcc_ind_vpvr') === '1';
 let showAutoSR = localStorage.getItem('qcc_ind_sr') === '1';
+let showBB = localStorage.getItem('qcc_ind_bb') === '1';
 let cleanSwingMode = localStorage.getItem('qcc_ind_clean_swing') === '1';
 let isSyncingCharts = false;
 
@@ -3307,10 +3359,14 @@ function initChart() {
     priceScaleId: '',
   });
   volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.79, bottom: 0.0 } });
-  ma5Series = chart.addLineSeries({ color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
-  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma5Series = chart.addLineSeries({ title: 'MA5', color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
+  ma20Series = chart.addLineSeries({ title: 'MA20', color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma60Series = chart.addLineSeries({ title: 'MA60', color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma200Series = chart.addLineSeries({ title: 'MA200', color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  // v3.8 Bollinger Bands (20, 2σ) — #5 healthy pullback / selloff / weak bounce filter
+  bbUpperSeries = chart.addLineSeries({ title: 'BB+', color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbMidSeries = chart.addLineSeries({ title: 'BB20', color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbLowerSeries = chart.addLineSeries({ title: 'BB-', color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({
@@ -3383,6 +3439,7 @@ function initChart() {
   syncBtnState('btnMacd', showMacdPane);
   syncBtnState('btnVpvr', showVpvr);
   syncBtnState('btnAutoSR', showAutoSR);
+  syncBtnState('btnToggleBB', showBB);
   syncBtnState('btnCleanSwing', cleanSwingMode);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
   const maLr = document.getElementById('maLegRow'); if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
@@ -3477,6 +3534,59 @@ function applyCleanSwingVisuals(triggerResize = true) {
     }
   }
   if (triggerResize) setTimeout(resizeAllCharts, 30);
+}
+
+function computeBollingerData(candles, period = 20, mult = 2.0) {
+  const upper = [], mid = [], lower = [];
+  if (!candles || candles.length < period) return { upper, mid, lower };
+  for (let i = period - 1; i < candles.length; i++) {
+    let sum = 0;
+    for (let j = i - period + 1; j <= i; j++) sum += candles[j].close;
+    const mean = sum / period;
+    let sq = 0;
+    for (let j = i - period + 1; j <= i; j++) { const d = candles[j].close - mean; sq += d * d; }
+    const sd = Math.sqrt(sq / period);
+    const t = candles[i].time;
+    upper.push({ time: t, value: Number((mean + mult * sd).toFixed(4)) });
+    mid.push({ time: t, value: Number(mean.toFixed(4)) });
+    lower.push({ time: t, value: Number((mean - mult * sd).toFixed(4)) });
+  }
+  return { upper, mid, lower };
+}
+
+function classifyBollingerVolRegime(candles, volumes, bbMidArr) {
+  if (!candles || candles.length < 22 || !bbMidArr || !bbMidArr.length) return '중립 (밴드 내 흐름)';
+  const last = candles[candles.length - 1];
+  const midVal = bbMidArr[bbMidArr.length - 1].value;
+  const vArr = (volumes || []).map(x => (x && x.value) || 0);
+  const vWin = vArr.slice(-21, -1);
+  const vAvg = vWin.length ? vWin.reduce((a, b) => a + b, 0) / vWin.length : 0;
+  const vLast = vArr.length ? vArr[vArr.length - 1] : 0;
+  const vRatio = vAvg > 0 ? vLast / vAvg : 1.0;
+  if (last.close >= midVal && last.close > last.open && vRatio >= 1.15) return '건강한 눌림 돌파';
+  if (last.close < midVal && last.close < last.open && vRatio >= 1.15) return '매도 출하 (진입 주의)';
+  if (last.close < midVal && last.close >= last.open && vRatio < 0.90) return '약한 반등 저항';
+  return '중립 (밴드 내 흐름)';
+}
+
+function toggleBollingerVol() {
+  showBB = !showBB;
+  try { localStorage.setItem('qcc_ind_bb', showBB ? '1' : '0'); } catch (e) {}
+  const b = document.getElementById('btnToggleBB');
+  if (b) b.classList.toggle('active', showBB);
+  [bbUpperSeries, bbMidSeries, bbLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showBB }); });
+  if (lastLoadedCandles.length) {
+    const bbEl = document.getElementById('chartSwingStrip');
+    if (bbEl) {
+      const existing = bbEl.querySelector('.bb-regime-chip');
+      if (existing) existing.remove();
+      if (showBB && lastBollingerVolRegime) {
+        const cls = lastBollingerVolRegime.includes('건강한') ? 'tag-up' : (lastBollingerVolRegime.includes('출하') ? 'tag-dn' : 'tag-neu');
+        bbEl.insertAdjacentHTML('beforeend', `<span class="swing-step bb-regime-chip"><b>BB+거래량</b> <span class="${cls}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(lastBollingerVolRegime)}</span></span>`);
+      }
+    }
+  }
+  requestDrawRender();
 }
 
 function toggleCleanSwingMode() {
@@ -3635,7 +3745,10 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     else if (rsiVal <= 32) { actionTxt = '투매 금지 · 반등 확인'; actionCls = 'tag-up'; }
     else if (isBullAlign && hNow >= 0) { actionTxt = '분할 진입·보유 유리'; actionCls = 'tag-up'; }
     else if (isBearAlign) { actionTxt = '보수적 관망 · 지지 대기'; actionCls = 'tag-dn'; }
-    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>`;
+    const bbTag = (showBB && lastBollingerVolRegime)
+      ? `<span class="swing-step bb-regime-chip"><b>BB+거래량</b> <span class="${lastBollingerVolRegime.includes('건강한') ? 'tag-up' : (lastBollingerVolRegime.includes('출하') ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(lastBollingerVolRegime)}</span></span>`
+      : '';
+    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${bbTag}`;
   }
   // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
   const atr14Val = calcATR14(candles, 0.04);
@@ -3674,6 +3787,7 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     volRatio: Number(vRatio.toFixed(2)),
     atr14: Number(atr14Val.toFixed(4)),
     vpvrPoc: vpvrPocVal,
+    bollingerVolRegime: lastBollingerVolRegime || '',
     srLevels: (cachedAutoSR || []).map(s => ({ kind: s.label || s.kind || '', price: Number(s.price) })).slice(0, 6),
   };
   detEl.innerHTML = `
@@ -3763,6 +3877,12 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     ma20Series.setData(ma20);
     ma60Series.setData(ma60);
     ma200Series.setData(ma200);
+    const bbData = computeBollingerData(candles, 20, 2.0);
+    if (bbUpperSeries) bbUpperSeries.setData(bbData.upper);
+    if (bbMidSeries) bbMidSeries.setData(bbData.mid);
+    if (bbLowerSeries) bbLowerSeries.setData(bbData.lower);
+    lastBollingerVolRegime = classifyBollingerVolRegime(candles, volumes, bbData.mid);
+    [bbUpperSeries, bbMidSeries, bbLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showBB }); });
     if (t3MainSeries) {
       t3MainSeries.setData(t3Data.main);
       t3MainSeries.setMarkers((showT3Lines && !cleanSwingMode) ? lastLoadedT3Markers : []);

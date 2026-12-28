@@ -5,7 +5,7 @@
  * - Clean decimal formatting in deterministic fallback (no 658.8019 leaks).
  * - Deterministic quant fallback if ALL Gemini pools transiently return 503/429/timeout (never cached).
  */
-import { decodeXml, createRateLimiter, simpleHash, callGeminiCascade, parseJsonSafe } from "./_shared.js";
+import { decodeXml, applyCorsAndSecurityHeaders, createRateLimiter, simpleHash, callGeminiCascade, parseJsonSafe } from "./_shared.js";
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const CACHE_MAX_KEYS = 120;
@@ -88,7 +88,7 @@ const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 냉철하고 
 }`;
 
 function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbackT2, recentHeadlines, lastErr) {
-  const { ticker, price, ma5, ma20, ma60, ma200, rsi14, t3Trend, aboveT3, volRatio, macdState, brainContext, upcomingEvents, userThesis, mode, holdingMeta } = userPayload;
+  const { ticker, price, ma5, ma20, ma60, ma200, rsi14, t3Trend, aboveT3, volRatio, macdState, bollingerVolRegime, brainContext, upcomingEvents, userThesis, mode, holdingMeta } = userPayload;
   const isQuestion = /[?？]|갈아타|묻어|올인|몰빵|다팔|팔고|살까|들어갈/.test(String(userThesis || ""));
   const isAllInQ = /(다\s*팔|올인|몰빵|묻어|전액|나머지\s*종목)/.test(String(userThesis || ""));
   const aboveMa20 = ma20 != null ? price >= ma20 : aboveT3;
@@ -124,7 +124,8 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
     ? `MA20(${m20Txt}) ~ 현재가(${pTxt}) 분할`
     : `지지 확인 후 분할 (${sTxt} 이탈 시 보류)`;
   const volTxt = volRatio != null ? `거래량 배수 ${volRatio}x` : "거래량 데이터 참고";
-  const maSummary = `현재가(${pTxt}) 기준 MA20(${m20Txt}) ${aboveMa20 ? "위" : "아래"}, MA60(${m60Txt}) ${aboveMa60 ? "위" : "아래"}, MA200(${m200Txt}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}.`;
+  const bbTxt = bollingerVolRegime ? ` · 볼린저+거래량 [${bollingerVolRegime}]` : "";
+  const maSummary = `현재가(${pTxt}) 기준 MA20(${m20Txt}) ${aboveMa20 ? "위" : "아래"}, MA60(${m60Txt}) ${aboveMa60 ? "위" : "아래"}, MA200(${m200Txt}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}${bbTxt}.`;
   const qNote = isAllInQ
     ? " 특히 기존 자산을 전부 팔아 단일 종목에 몰빵하면 하락 시 회복 불능 손실 위험이 급증하므로 최대 5~15% 소액만 분리 대응하세요."
     : (volRatio != null && volRatio < 0.7 ? " 거래량이 한산해 가짜 반등·흔들림 가능성이 높습니다." : "");
@@ -165,10 +166,9 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (!applyCorsAndSecurityHeaders(req, res, "POST, OPTIONS", { strictOrigin: true })) {
+    return res.status(403).json({ status: "ERROR", error: "허용되지 않은 출처(Origin)입니다." });
+  }
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ status: "ERROR", error: "POST only" });
@@ -266,6 +266,7 @@ export default async function handler(req, res) {
       volRatio: numOrNull(body.volRatio),
       atr14,
       vpvrPoc: numOrNull(body.vpvrPoc),
+      bollingerVolRegime: String(body.bollingerVolRegime || "").slice(0, 60),
       srLevels,
       upcomingEvents,
       brainContext,

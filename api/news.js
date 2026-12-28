@@ -5,7 +5,7 @@
  * - Protected by 5-minute Edge CDN shared cache (s-maxage=300).
  */
 
-import { kstNowString, decodeXml, callGeminiCascade, parseJsonSafe } from "./_shared.js";
+import { kstNowString, decodeXml, applyCorsAndSecurityHeaders, fetchTextWithTimeout, callGeminiCascade, parseJsonSafe } from "./_shared.js";
 
 const RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,SOXX,NVDA&region=US&lang=en-US";
 
@@ -73,19 +73,14 @@ const SHOCK_RULES = [
 ];
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  applyCorsAndSecurityHeaders(req, res, "GET, OPTIONS");
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const fetchedAt = kstNowString();
   try {
-    const r = await fetch(RSS_URL, {
-      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" },
-    });
+    const r = await fetchTextWithTimeout(RSS_URL, 5000, { Accept: "application/rss+xml, application/xml, text/xml" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const xml = await r.text();
+    const xml = r.text;
 
     const items = [];
     const seen = new Set();

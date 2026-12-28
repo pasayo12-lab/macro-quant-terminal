@@ -5,7 +5,7 @@
  * - 10-min warm-instance cache (coachCache) prevents duplicate Gemini token burn on re-clicks.
  * - Zero storage of PII; strictly respects actual PnL (never tells losing positions to take profit).
  */
-import { createRateLimiter, simpleHash, callGeminiCascade, parseJsonSafe } from "./_shared.js";
+import { applyCorsAndSecurityHeaders, createRateLimiter, simpleHash, callGeminiCascade, parseJsonSafe } from "./_shared.js";
 
 const COACH_CACHE_TTL_MS = 10 * 60 * 1000;
 const COACH_CACHE_MAX = 80;
@@ -32,10 +32,9 @@ const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 차분하고 
 }`;
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (!applyCorsAndSecurityHeaders(req, res, "POST, OPTIONS", { strictOrigin: true })) {
+    return res.status(403).json({ status: "ERROR", error: "허용되지 않은 출처(Origin)입니다." });
+  }
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ status: "ERROR", error: "POST only" });
   if (!checkCoachRateLimit(req)) {

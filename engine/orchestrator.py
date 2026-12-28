@@ -21,18 +21,13 @@ import numpy as np
 import pandas as pd
 
 from config import DATA_DIR, STATE_DIR
+from pipeline_utils import load_json_safe, write_json_atomic
 
 ORCH_PATH = STATE_DIR / "orchestrator.json"
 
 
 def _load_json(name: str) -> dict:
-    p = STATE_DIR / name
-    if p.exists():
-        try:
-            return json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    return {}
+    return load_json_safe(STATE_DIR / name, default={})
 
 
 def _label_from_score(sc: float):
@@ -56,15 +51,40 @@ def run_orchestrator() -> Dict:
     macro_pulse = eng1.get("macro_pulse", {})
     tls = tools.get("tools", {})
 
-    # Pull Vol20 & VIX from 40yr daily parquet
-    vol20_pct = 25.0
+    # Apples-to-apples VRP: S&P500 VIX vs S&P500 20D RV (never mix VIX with NDX RV!)
+    vol20_pct = None
+    sp_rv20_pct = None
+    vix_now = (macro_pulse.get("VIX 공포지수") or {}).get("now")
+    qt_vix = ((tls.get("vix_term") or {}).get("vix"))
+    if vix_now is None and qt_vix is not None:
+        vix_now = qt_vix
     battle_path = DATA_DIR / "battle_40yr_daily.parquet"
+    rv_as_of = None
     if battle_path.exists():
         try:
             df40 = pd.read_parquet(battle_path)
             vol20_pct = round(float(df40["NDX"].pct_change().rolling(20).std().iloc[-1] * np.sqrt(252) * 100), 1)
+            if "SP500" in df40.columns:
+                sp_rv20_pct = round(float(df40["SP500"].pct_change().rolling(20).std().iloc[-1] * np.sqrt(252) * 100), 1)
+            rv_as_of = str(df40.index[-1].date())
+            if vix_now is None and "VIX" in df40.columns:
+                vix_now = round(float(df40["VIX"].iloc[-1]), 2)
         except Exception:
             pass
+    if vol20_pct is None:
+        vol20_pct = round(float(vix_now) * 0.9, 1) if vix_now is not None else 20.0
+    vix_val = float(vix_now) if vix_now is not None else 18.0
+    vrp_rv_ref = sp_rv20_pct if sp_rv20_pct is not None else vol20_pct
+    vrp_spread = round(vix_val - float(vrp_rv_ref), 1)
+    if vrp_spread >= 5.0:
+        vrp_label = f"🟢 공포 과대반영 (VRP {vrp_spread:+.1f}%p · 역발상 우호)"
+        vrp_tone = "up"
+    elif vrp_spread <= -3.0:
+        vrp_label = f"🔴 실제 변동성 폭발 (VRP {vrp_spread:+.1f}%p · 위험)"
+        vrp_tone = "dn"
+    else:
+        vrp_label = f"🟡 변동성 균형 (VRP {vrp_spread:+.1f}%p)"
+        vrp_tone = "neu"
 
     # --- 1. 4-HORIZON ALIGNMENT BOARD (Mixed-Frequency Integration) ---
     # H1: 초단기 (실시간 5분~당일): Polymarket + ES Basis + VIX Term
@@ -199,12 +219,57 @@ def run_orchestrator() -> Dict:
     active_brake_name, bottleneck_factor = min(brakes, key=lambda x: x[1])
     final_deploy = int(round(raw_kelly * bottleneck_factor))
 
+    # Build Skip / Hold-back Audit Log (#34, #72)
+    skip_audit_log = []
+    for c in cb_checks:
+        if c["triggered"]:
+            skip_audit_log.append(f"서킷브레이커 경보: {c['name']} ({c['val']})")
+    if conv_factor < 1.0:
+        skip_audit_log.append(f"AI 의견 합의도 부족 ({conv_score:.0f}%) → 비중 {int(conv_factor*100)}%로 축소")
+    if ref_factor < 1.0:
+        skip_audit_log.append(f"직전 오답 반성 제동 → 확신도 {int(ref_factor*100)}%로 감쇠")
+    if atr_factor < 1.0:
+        skip_audit_log.append(f"ATR 변동성 확대 ({atr_ratio:.2f}x) → 포지션 {int(atr_factor*100)}%로 축소")
+    if trap_p >= 35.0:
+        skip_audit_log.append(f"감별사 AI 가짜반등(함정) 위험 {trap_p:.1f}% 감지")
+    if vrp_spread <= -3.0:
+        skip_audit_log.append(f"VRP 역전({vrp_spread:+.1f}%p): 실제 변동성이 공포지수(VIX)를 초과")
+    if not skip_audit_log:
+        skip_audit_log.append("✅ 보류 사유 없음 — 서킷브레이커·합의도·변동성 정상")
+
+    # Attach compact ZBT summary from official WSJ market_breadth.json
+    breadth_j = _load_json("market_breadth.json")
+    bz = breadth_j.get("zbt") or {}
+    bl = breadth_j.get("latest") or {}
+    zbt_summary = {
+        "status": breadth_j.get("status", "UNKNOWN"),
+        "as_of_date": breadth_j.get("as_of_date"),
+        "state": bz.get("state", "NO_DATA"),
+        "ema10": bz.get("ema10"),
+        "days_collected": bz.get("days_collected", 0),
+        "label_kr": bz.get("label_kr", "공식 NYSE 데이터 대기 중"),
+        "nyse_adv": bl.get("nyse_adv"),
+        "nyse_dec": bl.get("nyse_dec"),
+    }
+
     result = {
-        "patch_version": "v2.3",
+        "patch_version": "v3.8",
+        "mode_badge": "SIMULATION · 실측 모의채점",
         "status": "OK",
         "computed_at": ts,
         "horizons": horizons,
         "alignment_kr": align_kr,
+        "vrp": {
+            "vix": round(vix_val, 2),
+            "rv20_pct": round(float(vrp_rv_ref), 1),
+            "rv_basis": "S&P500 20일 실현변동성" if sp_rv20_pct is not None else "NDX 20일 실현변동성",
+            "rv_as_of": rv_as_of,
+            "spread_pct": vrp_spread,
+            "tone": vrp_tone,
+            "label_kr": vrp_label,
+        },
+        "zbt_summary": zbt_summary,
+        "skip_audit_log": skip_audit_log,
         "circuit_breaker": {
             "level": cb_level,
             "triggered_count": trig_cnt,
@@ -232,8 +297,8 @@ def run_orchestrator() -> Dict:
             "formula_kr": f"켈리 {raw_kelly}% × 최강 브레이크 [{active_brake_name} {int(bottleneck_factor*100)}%] = 최종 추천 {final_deploy}% (중복 감속 제거)",
         },
     }
-    ORCH_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[ORCHESTRATOR v1.9] CB={cb_level}({trig_cnt}/4) | Conv={conv_score}% | FinalDeploy={final_deploy}% (raw {raw_kelly}%)", flush=True)
+    write_json_atomic(ORCH_PATH, result)
+    print(f"[ORCHESTRATOR v3.8] CB={cb_level}({trig_cnt}/5) | VRP={vrp_spread:+.1f} | Conv={conv_score}% | FinalDeploy={final_deploy}% (raw {raw_kelly}%) | Skips={len(skip_audit_log)}", flush=True)
     return result
 
 

@@ -1,8 +1,9 @@
 /**
- * Patch v1.7 — Free Visitor Counter Relay (/api/visits)
+ * Patch v3.8 — Free Visitor Counter Relay (/api/visits)
+ * - Uses shared CORS/security headers & 3.5s AbortController timeout so slow responses never hang.
  * - Tracks Today (KST) & Total visits via abacus.jasoncameron.dev (zero DB, zero cost).
- * - Supports ?mode=get (read-only, no increment) or default hit (increment once per browser session).
  */
+import { applyCorsAndSecurityHeaders, fetchJsonWithTimeout } from "./_shared.js";
 
 function kstDateKey() {
   const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
@@ -13,17 +14,12 @@ function kstDateKey() {
 }
 
 async function callAbacus(action, key) {
-  const r = await fetch(`https://abacus.jasoncameron.dev/${action}/pasayo12-macro-quant/${key}`);
-  if (!r.ok) return null;
-  const j = await r.json();
-  return typeof j.value === "number" ? j.value : null;
+  const j = await fetchJsonWithTimeout(`https://abacus.jasoncameron.dev/${action}/pasayo12-macro-quant/${key}`, 3500, { allowNull: true });
+  return j && typeof j.value === "number" ? j.value : null;
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  applyCorsAndSecurityHeaders(req, res, "GET, OPTIONS");
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const mode = String(req.query.mode || "hit") === "get" ? "get" : "hit";
