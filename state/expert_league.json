@@ -1,7 +1,9 @@
 {
   "status": "OK",
-  "source": "9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)",
-  "fetched_at": "2026-12-28 08:50 KST",
+  "source": "10인 AI 전문가 리그 (최근 1년 250일 매일 채점 + 진화 Gen 2 + Polymarket)",
+  "evolved_champion_linked": true,
+  "evolved_champion_gen": 2,
+  "fetched_at": "2026-12-28 15:19 KST",
   "as_of_date": "2026-12-24",
   "today_regime": "횡보장",
   "warmup_days_scored": 250,
@@ -11,25 +13,25 @@
     "hit_5d_1y_pct": 48.8,
     "hit_regime_pct": 48.1,
     "brier_skill_5d": -2.02,
-    "weight_pct": 15.8
+    "weight_pct": 13.9
   },
   "ace_verdict": {
-    "one_line": "🟡 중립 탐색 (향후 5일 상승 확률 54.5%) — 확실한 우위 없음, 현금 지키며 대기",
+    "one_line": "🟡 중립 탐색 (향후 5일 상승 확률 55.6%) — 확실한 우위 없음, 현금 지키며 대기",
     "color": "#eab308",
-    "ace_1d_up_prob_pct": 50.1,
-    "ace_5d_up_prob_pct": 54.5,
+    "ace_1d_up_prob_pct": 51.8,
+    "ace_5d_up_prob_pct": 55.6,
     "top3_5d_up_prob_pct": 53.6,
-    "kelly_full_edge_pct": 14.9,
-    "kelly_quarter_total_pct": 3.7,
-    "tactical_cash_deploy_pct": 22
+    "kelly_full_edge_pct": 17.0,
+    "kelly_quarter_total_pct": 4.2,
+    "tactical_cash_deploy_pct": 25
   },
   "yesterday_scorecard": {
     "date": "2026-12-23",
     "qqq_ret_pct": 0.53,
     "spy_ret_pct": 0.79,
     "soxx_ret_pct": -0.96,
-    "hits": 3,
-    "total": 8
+    "hits": 4,
+    "total": 9
   },
   "leaderboard": [
     {
@@ -50,7 +52,7 @@
       "yesterday_p1_up_pct": 52.6,
       "yesterday_correct": true,
       "delta_1d_arrow": "▲",
-      "weight_pct": 15.8,
+      "weight_pct": 13.9,
       "rank": 1
     },
     {
@@ -71,7 +73,7 @@
       "yesterday_p1_up_pct": 49.9,
       "yesterday_correct": false,
       "delta_1d_arrow": "▼",
-      "weight_pct": 14.9,
+      "weight_pct": 13.1,
       "rank": 2
     },
     {
@@ -88,12 +90,33 @@
       "brier_skill_5d": -3.75,
       "comp_score": -3.62,
       "today_p1_up_pct": 51.3,
-      "today_p5_up_pct": 53.2,
+      "today_p5_up_pct": 53.1,
       "yesterday_p1_up_pct": 49.8,
       "yesterday_correct": false,
       "delta_1d_arrow": "▼",
-      "weight_pct": 14.2,
+      "weight_pct": 12.4,
       "rank": 3
+    },
+    {
+      "id": "E10_EvolvedChampion",
+      "name_kr": "진화 챔피언 Gen 2 (추세·RSI 모멘텀·AI트리 (4.8년기억))",
+      "tag": "🧬 진화 Gen2",
+      "desc": "주간 자동 진화 토너먼트 1등 승격 유전자 — 매주 자동 교체·자가채점",
+      "scored_days": 250,
+      "hit_5d_1y_pct": 52.8,
+      "hit_5d_30d_pct": 50.0,
+      "hit_1d_1y_pct": 52.0,
+      "hit_regime_pct": 48.1,
+      "regime_samples": 79,
+      "brier_skill_5d": -4.47,
+      "comp_score": -4.23,
+      "today_p1_up_pct": 62.1,
+      "today_p5_up_pct": 61.9,
+      "yesterday_p1_up_pct": 58.9,
+      "yesterday_correct": true,
+      "delta_1d_arrow": "▲",
+      "weight_pct": 11.6,
+      "rank": 4
     },
     {
       "id": "E4_CapitulationOU",
@@ -113,8 +136,8 @@
       "yesterday_p1_up_pct": 45.3,
       "yesterday_correct": false,
       "delta_1d_arrow": "▼",
-      "weight_pct": 12.8,
-      "rank": 4
+      "weight_pct": 11.1,
+      "rank": 5
     },
     {
       "id": "E6_VolumeMomentum",
@@ -134,28 +157,7 @@
       "yesterday_p1_up_pct": 52.9,
       "yesterday_correct": true,
       "delta_1d_arrow": "▲",
-      "weight_pct": 12.3,
-      "rank": 5
-    },
-    {
-      "id": "E7_CreditCopperLead",
-      "name_kr": "금리·신용·구리 선행",
-      "tag": "신입",
-      "desc": "10년물 금리·하이일드·구리/금 선행 신호 확률",
-      "scored_days": 250,
-      "hit_5d_1y_pct": 50.4,
-      "hit_5d_30d_pct": 50.0,
-      "hit_1d_1y_pct": 50.4,
-      "hit_regime_pct": 48.1,
-      "regime_samples": 79,
-      "brier_skill_5d": -5.49,
-      "comp_score": -6.77,
-      "today_p1_up_pct": 42.5,
-      "today_p5_up_pct": 52.0,
-      "yesterday_p1_up_pct": 36.4,
-      "yesterday_correct": false,
-      "delta_1d_arrow": "▼",
-      "weight_pct": 10.0,
+      "weight_pct": 10.7,
       "rank": 6
     },
     {
@@ -171,13 +173,34 @@
       "regime_samples": 1,
       "brier_skill_5d": null,
       "comp_score": null,
-      "today_p1_up_pct": 42.0,
-      "today_p5_up_pct": 42.0,
+      "today_p1_up_pct": 46.0,
+      "today_p5_up_pct": 46.0,
       "yesterday_p1_up_pct": null,
       "yesterday_correct": false,
       "delta_1d_arrow": "실시간",
       "weight_pct": 10.0,
       "rank": 7
+    },
+    {
+      "id": "E7_CreditCopperLead",
+      "name_kr": "금리·신용·구리 선행",
+      "tag": "신입",
+      "desc": "10년물 금리·하이일드·구리/금 선행 신호 확률",
+      "scored_days": 250,
+      "hit_5d_1y_pct": 50.4,
+      "hit_5d_30d_pct": 50.0,
+      "hit_1d_1y_pct": 50.4,
+      "hit_regime_pct": 48.1,
+      "regime_samples": 79,
+      "brier_skill_5d": -5.49,
+      "comp_score": -6.77,
+      "today_p1_up_pct": 42.6,
+      "today_p5_up_pct": 52.1,
+      "yesterday_p1_up_pct": 36.4,
+      "yesterday_correct": false,
+      "delta_1d_arrow": "▼",
+      "weight_pct": 8.6,
+      "rank": 8
     },
     {
       "id": "E3_HMM_Regime",
@@ -192,13 +215,13 @@
       "regime_samples": 79,
       "brier_skill_5d": -6.68,
       "comp_score": -7.37,
-      "today_p1_up_pct": 55.1,
-      "today_p5_up_pct": 60.0,
+      "today_p1_up_pct": 55.0,
+      "today_p5_up_pct": 59.9,
       "yesterday_p1_up_pct": 53.9,
       "yesterday_correct": true,
       "delta_1d_arrow": "▲",
-      "weight_pct": 9.3,
-      "rank": 8
+      "weight_pct": 8.0,
+      "rank": 9
     },
     {
       "id": "E1_MacroLinear",
@@ -213,13 +236,13 @@
       "regime_samples": 79,
       "brier_skill_5d": -26.15,
       "comp_score": -28.87,
-      "today_p1_up_pct": 56.7,
-      "today_p5_up_pct": 74.4,
+      "today_p1_up_pct": 57.0,
+      "today_p5_up_pct": 75.2,
       "yesterday_p1_up_pct": 45.3,
       "yesterday_correct": false,
       "delta_1d_arrow": "▼",
-      "weight_pct": 0.8,
-      "rank": 9
+      "weight_pct": 0.6,
+      "rank": 10
     }
   ]
 }
