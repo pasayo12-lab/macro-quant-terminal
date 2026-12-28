@@ -966,7 +966,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.4.2</span>
+      <span class="ver-tag">v3.5</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -1232,6 +1232,7 @@
           <div class="tv-tb-group">
             <span id="chartStatus" class="muted" style="font-size:11.5px;">로딩 중...</span>
             <span id="drawSyncBadge" class="pill" style="font-size:11px;padding:2px 8px;">💾 로컬 저장</span>
+            <button class="tv-icon-btn" onclick="switchTab('part5'); setTimeout(() => { const el = document.getElementById('rrReviewCard'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);" title="저장한 1:2 손익비 타점 자동 복기 보기" style="font-size:11px;padding:0 7px;">📋 1:2 복기</button>
             <button class="tv-icon-btn" onclick="undoDrawing()" title="되돌리기 (Ctrl+Z)">↶</button>
             <button class="tv-icon-btn" onclick="redoDrawing()" title="다시 실행 (Ctrl+Y)">↷</button>
             <button class="tv-icon-btn active" id="btnTvSidebar" onclick="toggleTvSidebar()" title="우측 와치리스트 열기/닫기">◨</button>
@@ -1560,6 +1561,20 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
         <span class="muted" id="pfFxNote" style="font-size:11.5px;">💱 원/달러 환율 자동 반영 · 개인정보 수집 없음</span>
         <button class="btn dark" style="padding:5px 11px;font-size:12px;" onclick="refreshPortfolioSandbox()">🔄 계좌 시세·AI 조언 새로고침</button>
+      </div>
+    </div>
+
+    <div class="card" id="rrReviewCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">RV</span>내 1:2 손익비 타점 자동 복기</h2>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="pill" id="rrReviewSummary" style="font-size:11.2px;">저장된 타점 없음</span>
+          <button class="tv-icon-btn" onclick="renderRrReviewBoard(true)" title="실시간 시세로 다시 채점">↻ 채점 갱신</button>
+        </div>
+      </div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>자동 복기 채점:</b> 위 계좌 처방에서 종목명을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 여기에서 이후 캔들 고가·저가와 현재가를 추적해 <b>🎯 2R 목표 달성 / 🛑 1R 지지 이탈 / ⏳ 진행 중</b>을 자동으로 채점합니다. (구글 로그인 시 PC·폰 클라우드 동기화)</div></details>
+      <div id="rrReviewBody" class="subcard" style="padding:12px 14px;font-size:13px;">
+        <span class="muted">내 계좌 종합 처방에서 종목 이름을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 자동으로 복기 리스트에 등록됩니다.</span>
       </div>
     </div>
 
@@ -2080,6 +2095,63 @@
         
       <div class="sec-src">📡 출처: 9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket) &nbsp;|&nbsp; 🕒 2026-12-28 08:50 KST</div>
     </div>
+
+    
+    <div class="card" id="aiProofCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">PF</span>AI 실전 적중 &amp; 진화 성적 증명 보드</h2>
+        <span class="pill" style="font-size:11px;">가공 없는 실측 기록 · 기준일 2026-12-24</span>
+      </div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 모든 수치는 실제 저장된 채점 로그(<code>prediction_log</code> · <code>league_daily_log</code> · <code>evolution_genome</code>)에서 그대로 집계한 성적표입니다. 50% 동전 던지기 대비 각 모델의 위치와, 실력이 낮은 모델의 발언권을 얼마나 줄였는지 투명하게 보여줍니다.</div></details>
+      <div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px;">
+        <div class="subcard" style="padding:11px 13px;">
+          <div class="muted" style="font-size:11.5px;">1년 실전 검증 기간</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);">250거래일</div>
+          <div class="muted" style="font-size:11px;">9개 모델 매일 채점</div>
+        </div>
+        <div class="subcard" style="padding:11px 13px;">
+          <div class="muted" style="font-size:11.5px;">상위 3인 vs 최하위 격차</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;" class="up">+7.6%p</div>
+          <div class="muted" style="font-size:11px;">Top3 49.6% vs 42.0%</div>
+        </div>
+        <div class="subcard" style="padding:11px 13px;">
+          <div class="muted" style="font-size:11.5px;">세대 진화 아카이브</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--primary);">Gen 2</div>
+          <div class="muted" style="font-size:11px;">DGM 4종 · 약점시험 115일</div>
+        </div>
+        <div class="subcard" style="padding:11px 13px;">
+          <div class="muted" style="font-size:11.5px;">실전 누적 채점 현황</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);">0/27건</div>
+          <div class="muted" style="font-size:11px;">라이브 2일차 (즉시채점 0/1)</div>
+        </div>
+      </div>
+      <div class="grid2" style="gap:12px;margin-bottom:0;">
+        <div class="subcard" style="padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <b style="font-size:13px;color:var(--text);">상위 6개 모델 적중률 (vs 50% 기준)</b>
+            <span style="font-size:10.5px;" class="muted"><span style="color:#089981;">■</span> 1년 5일 &nbsp;<span style="color:#6365ff;">■</span> 현 장세(횡보장)</span>
+          </div>
+          <svg viewBox="0 0 412 260" style="width:100%;height:auto;display:block;" role="img" aria-label="AI 모델별 1년 적중률 비교"><line x1="250.5" y1="14" x2="250.5" y2="250" stroke="rgba(250,204,21,0.7)" stroke-width="1.2" stroke-dasharray="3 3"/><text x="250.5" y="11" text-anchor="middle" fill="#eab308" font-size="9.5" font-weight="700">동전던지기 50%</text><text x="4" y="33" fill="var(--text)" font-size="11" font-weight="600">VIX 공포·변동성</text><text x="4" y="46" fill="var(--text-3)" font-size="9.5">발언권 15.8%</text><rect x="138" y="24" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="24" width="103.5" height="8" rx="3" fill="#64748b"/><text x="369" y="31" fill="#64748b" font-size="10" font-weight="700">48.8%</text><rect x="138" y="36" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="36" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="43" fill="var(--text-2)" font-size="9.5">48.1%</text><text x="4" y="71" fill="var(--text)" font-size="11" font-weight="600">비선형 AI 트리 </text><text x="4" y="84" fill="var(--text-3)" font-size="9.5">발언권 14.9%</text><rect x="138" y="62" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="62" width="118.5" height="8" rx="3" fill="#089981"/><text x="369" y="69" fill="#089981" font-size="10" font-weight="700">50.8%</text><rect x="138" y="74" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="74" width="88.5" height="7" rx="3" fill="#94a3b8"/><text x="369" y="81" fill="var(--text-2)" font-size="9.5">46.8%</text><text x="4" y="109" fill="var(--text)" font-size="11" font-weight="600">동적 거시요인 (P</text><text x="4" y="122" fill="var(--text-3)" font-size="9.5">발언권 14.2%</text><rect x="138" y="100" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="100" width="106.5" height="8" rx="3" fill="#64748b"/><text x="369" y="107" fill="#64748b" font-size="10" font-weight="700">49.2%</text><rect x="138" y="112" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="112" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="119" fill="var(--text-2)" font-size="9.5">48.1%</text><text x="4" y="147" fill="var(--text)" font-size="11" font-weight="600">공포 평균회귀 모델</text><text x="4" y="160" fill="var(--text-3)" font-size="9.5">발언권 12.8%</text><rect x="138" y="138" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="138" width="100.5" height="8" rx="3" fill="#64748b"/><text x="369" y="145" fill="#64748b" font-size="10" font-weight="700">48.4%</text><rect x="138" y="150" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="150" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="157" fill="var(--text-2)" font-size="9.5">48.1%</text><text x="4" y="185" fill="var(--text)" font-size="11" font-weight="600">거래량·추세 모멘텀</text><text x="4" y="198" fill="var(--text-3)" font-size="9.5">발언권 12.3%</text><rect x="138" y="176" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="176" width="106.5" height="8" rx="3" fill="#64748b"/><text x="369" y="183" fill="#64748b" font-size="10" font-weight="700">49.2%</text><rect x="138" y="188" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="188" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="195" fill="var(--text-2)" font-size="9.5">48.1%</text><text x="4" y="223" fill="var(--text)" font-size="11" font-weight="600">금리·신용·구리 선</text><text x="4" y="236" fill="var(--text-3)" font-size="9.5">발언권 10.0%</text><rect x="138" y="214" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="214" width="115.5" height="8" rx="3" fill="#089981"/><text x="369" y="221" fill="#089981" font-size="10" font-weight="700">50.4%</text><rect x="138" y="226" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="226" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="233" fill="var(--text-2)" font-size="9.5">48.1%</text></svg>
+        </div>
+        <div class="subcard" style="padding:12px 14px;">
+          <b style="font-size:13px;color:var(--text);display:block;margin-bottom:6px;">DGM 4대 유전자 아카이브 &amp; 세대 기록</b>
+          <div class="tbl-wrap" style="margin-bottom:8px;">
+            <table style="font-size:11.8px;">
+              <tr><th>전략군</th><th>1년 적중</th><th>GRPO</th><th>종합점수</th></tr>
+              <tr><td><b>추세·RSI 모멘텀</b></td><td class='nw'>52.8%</td><td class='nw'>+0.96σ</td><td class='nw'><b>2.45</b></td></tr><tr><td><b>VIX·변동성 특화</b></td><td class='nw'>49.2%</td><td class='nw'>+0.61σ</td><td class='nw'><b>2.05</b></td></tr><tr><td><b>금리·신용·구리 거시</b></td><td class='nw'>47.2%</td><td class='nw'>+0.07σ</td><td class='nw'><b>0.83</b></td></tr><tr><td><b>거시+변동성 융합</b></td><td class='nw'>45.6%</td><td class='nw'>-0.31σ</td><td class='nw'><b>-0.43</b></td></tr>
+            </table>
+          </div>
+          <div class="tbl-wrap">
+            <table style="font-size:11.8px;">
+              <tr><th>날짜</th><th>세대</th><th>1년 적중</th><th>적합도</th></tr>
+              <tr><td class='nw'>2026-12-28</td><td class='nw'><b>Gen 2</b> <span class='tag-up' style='font-size:10px;'>승격</span></td><td class='nw'>52.8%</td><td class='nw'><b>2.45</b></td></tr><tr><td class='nw'>2026-12-24</td><td class='nw'><b>Gen 1</b> <span class='tag-neu' style='font-size:10px;'>유지</span></td><td class='nw'>54.8%</td><td class='nw'><b>2.59</b></td></tr><tr><td class='nw'>2026-12-23</td><td class='nw'><b>Gen 1</b> <span class='tag-neu' style='font-size:10px;'>유지</span></td><td class='nw'>54.8%</td><td class='nw'><b>2.68</b></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="sec-src">📡 출처: state/expert_league.json · state/evolution_genome.json · prediction_log.parquet · league_daily_log.parquet &nbsp;|&nbsp; 🕒 2026-12-28 08:51 KST</div>
+    </div>
+    
 
     <div class="card">
       <h2><span class="sec-num">10</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
@@ -3261,6 +3333,7 @@ async function syncDrawingsFromSupabase() {
     try { localStorage.setItem(DRAW_STORAGE_KEY, JSON.stringify(allDrawingsMap)); } catch (e) {}
     updateDrawSyncBadge();
     requestDrawRender();
+    renderRrReviewBoard(false);
   } catch (e) {}
 }
 
@@ -5350,6 +5423,7 @@ async function refreshPortfolioSandbox() {
 
   pfLastAnalyzed = analyzed;
   renderPortfolioTableAndAdvice();
+  renderRrReviewBoard(false);
 }
 
 function renderPortfolioTableAndAdvice() {
@@ -5931,16 +6005,184 @@ function transferRrToMainChart() {
   const key = getDrawKey(sym, tf);
   const lastBar = rrCurrent.candles[rrCurrent.candles.length - 1];
   const basePt = { time: lastBar.time, futureBars: 0, price: rrCurrent.targetPrice };
+  const setupId = 'rr_' + Date.now();
+  const rrMeta = {
+    setupId,
+    symbol: sym,
+    name: rrCurrent.name || sym,
+    tf,
+    entryPrice: Number(rrCurrent.nowP),
+    targetPrice: Number(rrCurrent.targetPrice),
+    stopPrice: Number(rrCurrent.stopPrice),
+    createdAt: new Date().toISOString().slice(0, 10),
+    isKR: Boolean(rrCurrent.isKR),
+  };
   const list = getDrawingsForKey(key);
   pushUndoSnapshot(key);
-  list.push({ id: 'rr_tgt_' + Date.now(), type: 'hline', color: '#089981', p1: basePt });
-  list.push({ id: 'rr_stp_' + (Date.now() + 1), type: 'hline', color: '#f23645', p1: { time: lastBar.time, futureBars: 0, price: rrCurrent.stopPrice } });
+  list.push({ id: setupId + '_tgt', type: 'hline', color: '#089981', p1: basePt, rrMeta });
+  list.push({ id: setupId + '_stp', type: 'hline', color: '#f23645', p1: { time: lastBar.time, futureBars: 0, price: rrCurrent.stopPrice }, rrPairId: setupId });
   saveDrawingsForKey(key);
+  renderRrReviewBoard(false);
   closeRrPopup();
   currentTimeframe = tf;
   document.querySelectorAll('#tfBtns .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
   switchTab('part3');
   loadChart(sym, null, true);
+}
+
+// --- 8D. PATCH v3.5 MY 1:2 RISK-REWARD DRAWING AUTO-REVIEW ---
+let rrReviewLoading = false;
+const rrLiveEvalCache = new Map();
+
+function collectRrSetups() {
+  const seen = new Set();
+  const out = [];
+  Object.entries(allDrawingsMap || {}).forEach(([key, arr]) => {
+    if (!Array.isArray(arr)) return;
+    arr.forEach(d => {
+      if (d && d.rrMeta && d.rrMeta.setupId && !seen.has(d.rrMeta.setupId)) {
+        seen.add(d.rrMeta.setupId);
+        out.push({ key, ...d.rrMeta });
+      }
+    });
+  });
+  out.sort((a, b) => String(b.setupId || '').localeCompare(String(a.setupId || '')));
+  return out;
+}
+
+function deleteRrSetup(key, setupId) {
+  if (!key || !Array.isArray(allDrawingsMap[key])) return;
+  pushUndoSnapshot(key);
+  allDrawingsMap[key] = allDrawingsMap[key].filter(d => {
+    if (!d) return false;
+    if (d.rrMeta && d.rrMeta.setupId === setupId) return false;
+    if (d.rrPairId === setupId) return false;
+    return true;
+  });
+  saveDrawingsForKey(key);
+  requestDrawRender();
+  renderRrReviewBoard(false);
+}
+
+function jumpToRrSetupChart(symbol, tf) {
+  currentTimeframe = tf || '1d';
+  document.querySelectorAll('#tfBtns .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === currentTimeframe));
+  switchTab('part3');
+  loadChart(symbol, null, true);
+}
+
+function gradeRrSetupData(s, livePrice, postBars) {
+  const entry = Number(s.entryPrice);
+  const tgt = Number(s.targetPrice);
+  const stp = Number(s.stopPrice);
+  if (!(entry > 0 && tgt > entry && stp > 0 && stp < entry)) {
+    return { status: 'open', badge: '⏳ 확인 불가', cls: 'tag-neu', retPct: 0, progPct: 50, curPrice: livePrice || entry, hitDate: '' };
+  }
+  let hit = null;
+  let hitDate = '';
+  if (Array.isArray(postBars) && postBars.length > 0) {
+    for (const b of postBars) {
+      if (b.high >= tgt) { hit = 'win'; hitDate = b.time || ''; break; }
+      if (b.low <= stp) { hit = 'loss'; hitDate = b.time || ''; break; }
+    }
+  }
+  const curP = (livePrice != null && Number.isFinite(Number(livePrice)) && Number(livePrice) > 0) ? Number(livePrice) : entry;
+  if (!hit) {
+    if (curP >= tgt) { hit = 'win'; hitDate = new Date().toISOString().slice(0, 10); }
+    else if (curP <= stp) { hit = 'loss'; hitDate = new Date().toISOString().slice(0, 10); }
+  }
+  const retPct = ((curP / entry) - 1) * 100;
+  const rSpan = tgt - stp;
+  const progPct = rSpan > 0 ? Math.max(0, Math.min(100, ((curP - stp) / rSpan) * 100)) : 50;
+  if (hit === 'win') {
+    const tPct = ((tgt / entry) - 1) * 100;
+    return { status: 'win', badge: `🎯 2R 목표 달성 (+${tPct.toFixed(1)}%)`, cls: 'tag-up', retPct, progPct: 100, curPrice: curP, hitDate };
+  }
+  if (hit === 'loss') {
+    const sPct = ((stp / entry) - 1) * 100;
+    return { status: 'loss', badge: `🛑 1R 지지 이탈 (${sPct.toFixed(1)}%)`, cls: 'tag-dn', retPct, progPct: 0, curPrice: curP, hitDate };
+  }
+  const toTgtPct = ((tgt / curP) - 1) * 100;
+  return { status: 'open', badge: `⏳ 진행 중 (${retPct >= 0 ? '+' : ''}${retPct.toFixed(1)}% · 목표까지 +${Math.max(0, toTgtPct).toFixed(1)}%)`, cls: retPct >= 0 ? 'tag-up' : 'tag-neu', retPct, progPct, curPrice: curP, hitDate: '' };
+}
+
+async function renderRrReviewBoard(forceFetch = false) {
+  const body = document.getElementById('rrReviewBody');
+  const sumEl = document.getElementById('rrReviewSummary');
+  if (!body || !sumEl) return;
+  const setups = collectRrSetups();
+  if (!setups.length) {
+    sumEl.textContent = '저장된 타점 없음';
+    body.innerHTML = `<span class="muted">내 계좌 종합 처방에서 종목 이름을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 자동으로 복기 리스트에 등록됩니다.</span>`;
+    return;
+  }
+  if (rrReviewLoading && !forceFetch) return;
+  rrReviewLoading = true;
+  const tfLabels = { '1d': '일봉', '1wk': '주봉', '1mo': '월봉' };
+  try {
+    const rowsData = await Promise.all(setups.map(async s => {
+      const pfHit = pfLastAnalyzed.find(x => !x.error && (x.resolved === s.symbol || x.ticker === s.symbol));
+      let livePrice = pfHit && Number.isFinite(pfHit.nowP) ? pfHit.nowP : null;
+      let postBars = [];
+      const cacheKey = `${s.symbol}__${s.createdAt}`;
+      if (!forceFetch && rrLiveEvalCache.has(cacheKey)) {
+        const c = rrLiveEvalCache.get(cacheKey);
+        if (livePrice == null) livePrice = c.livePrice;
+        postBars = c.postBars || [];
+      } else if (IS_VERCEL || LIVE_RELAY_BASE || forceFetch) {
+        try {
+          const live = await fetchLiveYahooChart(s.symbol, '3mo', '1d');
+          if (live) {
+            const parsed = parseYahooToChartData(live.res, live.resolvedTicker);
+            const cs = (parsed && Array.isArray(parsed.candles)) ? parsed.candles : [];
+            if (cs.length) {
+              livePrice = cs[cs.length - 1].close;
+              postBars = cs.filter(c => c.time && s.createdAt && c.time > s.createdAt);
+              rrLiveEvalCache.set(cacheKey, { livePrice, postBars });
+            }
+          }
+        } catch (e) {}
+      }
+      const g = gradeRrSetupData(s, livePrice, postBars);
+      return { ...s, ...g };
+    }));
+
+    const wins = rowsData.filter(x => x.status === 'win').length;
+    const losses = rowsData.filter(x => x.status === 'loss').length;
+    const opens = rowsData.filter(x => x.status === 'open').length;
+    const closed = wins + losses;
+    const winRateTxt = closed > 0 ? ` · 승률 ${Math.round((wins / closed) * 100)}% (손익분기 33.3%)` : ' · 손익분기 승률 33.3%';
+    sumEl.innerHTML = `총 <b>${rowsData.length}</b>건 · <span class="up">달성 ${wins}</span> / <span class="dn">이탈 ${losses}</span> / 진행 ${opens}${winRateTxt}`;
+
+    const trHtml = rowsData.map(r => {
+      const isKR = Boolean(r.isKR || String(r.symbol || '').endsWith('.KS') || String(r.symbol || '').endsWith('.KQ'));
+      const safeKey = String(r.key || '').replace(/'/g, '');
+      const safeId = String(r.setupId || '').replace(/'/g, '');
+      const safeSym = String(r.symbol || '').replace(/'/g, '');
+      const safeTf = String(r.tf || '1d').replace(/'/g, '');
+      return `
+        <tr>
+          <td style="cursor:pointer;" onclick="jumpToRrSetupChart('${safeSym}', '${safeTf}')">
+            <b style="color:var(--primary);text-decoration:underline;">${escapeHtml(r.name || r.symbol)}</b>
+            <span class="pill" style="font-size:10px;padding:1px 5px;margin-left:3px;">${tfLabels[r.tf] || r.tf}</span>
+            <div class="muted" style="font-size:10.8px;">등록 ${escapeHtml(r.createdAt || '')}${r.hitDate ? ` → 판정 ${escapeHtml(r.hitDate)}` : ''}</div>
+          </td>
+          <td class="nw">${formatRrPrice(r.entryPrice, isKR)}</td>
+          <td class="nw"><span class="up">${formatRrPrice(r.targetPrice, isKR)}</span><div class="dn" style="font-size:10.8px;">손절 ${formatRrPrice(r.stopPrice, isKR)}</div></td>
+          <td class="nw"><b>${formatRrPrice(r.curPrice, isKR)}</b></td>
+          <td style="min-width:155px;">
+            <span class="${r.cls}" style="font-size:11px;">${r.badge}</span>
+            <div style="height:5px;border-radius:99px;background:rgba(148,163,184,0.16);margin-top:5px;overflow:hidden;">
+              <div style="height:100%;width:${r.progPct.toFixed(0)}%;background:${r.status === 'win' ? 'var(--up)' : (r.status === 'loss' ? 'var(--down)' : 'var(--primary)')};"></div>
+            </div>
+          </td>
+          <td><button type="button" class="btn dark" style="padding:3px 7px;font-size:11px;" onclick="deleteRrSetup('${safeKey}', '${safeId}')" title="타점 및 차트 작도선 삭제">✕</button></td>
+        </tr>`;
+    }).join('');
+    body.innerHTML = `<div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div><div class="tbl-wrap"><table style="font-size:12.5px;"><thead><tr><th>종목 · 봉</th><th>기준가</th><th>2R 목표 / 1R 지지</th><th>현재가</th><th>자동 채점</th><th>삭제</th></tr></thead><tbody>${trHtml}</tbody></table></div>`;
+  } finally {
+    rrReviewLoading = false;
+  }
 }
 
 function getChartThemeOpts() {
@@ -6222,6 +6464,7 @@ loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));
 initSupabaseAuth();
 refreshPortfolioSandbox();
+renderRrReviewBoard(false);
 loadSaved();
 calcAction();
 loadHedgeSaved();

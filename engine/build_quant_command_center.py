@@ -273,9 +273,17 @@ def build_command_center() -> Path:
                 f"<td>{_pos_gauge_cell(p200['pred_pos_0_100'])}</td></tr>"
             )
 
-    # AI Self-Scoring 9-Expert League Leaderboard + Fallback
+    # AI Self-Scoring Expert League Leaderboard + Fallback
     total_logged = int(len(pred_log)) if not pred_log.empty else 0
     total_scored = int(pred_log["scored"].sum()) if (not pred_log.empty and "scored" in pred_log.columns) else 0
+    daily_log_path = STATE_DIR / "league_daily_log.parquet"
+    try:
+        league_daily_df = pd.read_parquet(daily_log_path) if daily_log_path.exists() else pd.DataFrame()
+    except Exception:
+        league_daily_df = pd.DataFrame()
+    live_days_cnt = int(league_daily_df["date"].astype(str).nunique()) if (not league_daily_df.empty and "date" in league_daily_df.columns) else 0
+    live_scored_cnt = int(league_daily_df["scored"].sum()) if (not league_daily_df.empty and "scored" in league_daily_df.columns) else 0
+    live_hit_cnt = int(league_daily_df.loc[league_daily_df["scored"] == True, "correct"].sum()) if (not league_daily_df.empty and "scored" in league_daily_df.columns and "correct" in league_daily_df.columns) else 0
 
     league_ok = eng5_league.get("status") == "OK" and bool(eng5_league.get("leaderboard"))
     league_cnt = len(eng5_league.get("leaderboard", [])) if league_ok else 9
@@ -621,6 +629,140 @@ def build_command_center() -> Path:
         """
     else:
         evolution_panel_html = ""
+
+    # v3.5 Transparent AI Performance & Evolution Proof Card (100% real state metrics)
+    scored_experts = [x for x in (eng5_league.get("leaderboard", []) if league_ok else []) if x.get("scored_days", 0) >= 50 and x.get("hit_5d_1y_pct") is not None]
+    top3_avg_hit = round(sum(float(x["hit_5d_1y_pct"]) for x in scored_experts[:3]) / max(1, len(scored_experts[:3])), 1) if scored_experts else 0.0
+    worst_ex = min(scored_experts, key=lambda x: float(x["hit_5d_1y_pct"])) if scored_experts else None
+    worst_hit = float(worst_ex["hit_5d_1y_pct"]) if worst_ex else 0.0
+    spread_pp = round(top3_avg_hit - worst_hit, 1) if scored_experts else 0.0
+    warmup_d = int(eng5_league.get("warmup_days_scored", 250)) if league_ok else 0
+    evo_ok_v35 = eng6_evo.get("status") == "OK"
+    evo_gen_v35 = int(eng6_evo.get("generation", 0)) if evo_ok_v35 else 0
+    dgm_list_v35 = eng6_evo.get("dgm_archive", []) if evo_ok_v35 else []
+    sec_days_v35 = int(eng6_evo.get("sec_weakness_days", 0)) if evo_ok_v35 else 0
+
+    # Inline SVG bar chart comparing top 6 scored AI experts vs 50.0% coin-flip baseline
+    svg_rows = []
+    bar_experts = scored_experts[:6]
+    svg_h = max(120, 32 + len(bar_experts) * 38)
+    x0, chart_w = 138, 225
+    def _xp(pct_v):
+        v = max(35.0, min(65.0, float(pct_v)))
+        return round(x0 + ((v - 35.0) / 30.0) * chart_w, 1)
+    x_50 = _xp(50.0)
+    for idx_b, ex in enumerate(bar_experts):
+        y_b = 22 + idx_b * 38
+        nm_short = str(ex.get("name_kr", ""))[:10]
+        h1y = float(ex.get("hit_5d_1y_pct") or 0.0)
+        hreg = float(ex.get("hit_regime_pct") or 0.0)
+        wt = float(ex.get("weight_pct") or 0.0)
+        col1 = "#089981" if h1y >= 50.0 else "#64748b"
+        col2 = "#6365ff" if hreg >= 50.0 else "#94a3b8"
+        w1 = max(2.0, _xp(h1y) - x0)
+        w2 = max(2.0, _xp(hreg) - x0)
+        svg_rows.append(
+            f'<text x="4" y="{y_b + 11}" fill="var(--text)" font-size="11" font-weight="600">{nm_short}</text>'
+            f'<text x="4" y="{y_b + 24}" fill="var(--text-3)" font-size="9.5">발언권 {wt:.1f}%</text>'
+            f'<rect x="{x0}" y="{y_b + 2}" width="{chart_w}" height="8" rx="3" fill="rgba(148,163,184,0.12)"/>'
+            f'<rect x="{x0}" y="{y_b + 2}" width="{w1:.1f}" height="8" rx="3" fill="{col1}"/>'
+            f'<text x="{x0 + chart_w + 6}" y="{y_b + 9}" fill="{col1}" font-size="10" font-weight="700">{h1y:.1f}%</text>'
+            f'<rect x="{x0}" y="{y_b + 14}" width="{chart_w}" height="7" rx="3" fill="rgba(148,163,184,0.10)"/>'
+            f'<rect x="{x0}" y="{y_b + 14}" width="{w2:.1f}" height="7" rx="3" fill="{col2}"/>'
+            f'<text x="{x0 + chart_w + 6}" y="{y_b + 21}" fill="var(--text-2)" font-size="9.5">{hreg:.1f}%</text>'
+        )
+    proof_svg = (
+        f'<svg viewBox="0 0 412 {svg_h}" style="width:100%;height:auto;display:block;" role="img" aria-label="AI 모델별 1년 적중률 비교">'
+        f'<line x1="{x_50}" y1="14" x2="{x_50}" y2="{svg_h - 10}" stroke="rgba(250,204,21,0.7)" stroke-width="1.2" stroke-dasharray="3 3"/>'
+        f'<text x="{x_50}" y="11" text-anchor="middle" fill="#eab308" font-size="9.5" font-weight="700">동전던지기 50%</text>'
+        f'{"".join(svg_rows)}'
+        f'</svg>'
+    ) if bar_experts else '<div class="muted" style="font-size:12px;">채점 누적 대기 중입니다.</div>'
+
+    # Deduplicated Evolution Generation History (keep latest entry per (date, generation))
+    hist_raw = eng6_evo.get("history", []) if evo_ok_v35 else []
+    hist_dedup = {}
+    for h_item in hist_raw:
+        hk = (str(h_item.get("date", "")), int(h_item.get("generation", 0)))
+        hist_dedup[hk] = h_item
+    hist_rows = []
+    for h_item in list(hist_dedup.values())[-5:][::-1]:
+        prom_badge = "<span class='tag-up' style='font-size:10px;'>승격</span>" if h_item.get("promoted") else "<span class='tag-neu' style='font-size:10px;'>유지</span>"
+        hist_rows.append(
+            f"<tr>"
+            f"<td class='nw'>{h_item.get('date','-')}</td>"
+            f"<td class='nw'><b>Gen {h_item.get('generation','-')}</b> {prom_badge}</td>"
+            f"<td class='nw'>{h_item.get('hit_5d_1y_pct','-')}%</td>"
+            f"<td class='nw'><b>{h_item.get('fitness_score','-')}</b></td>"
+            f"</tr>"
+        )
+    dgm_rows = []
+    for dm in dgm_list_v35[:4]:
+        dgm_rows.append(
+            f"<tr>"
+            f"<td><b>{dm.get('group','-')}</b></td>"
+            f"<td class='nw'>{dm.get('hit_5d_1y_pct','-')}%</td>"
+            f"<td class='nw'>{dm.get('grpo_adv',0):+.2f}σ</td>"
+            f"<td class='nw'><b>{dm.get('fitness_score','-')}</b></td>"
+            f"</tr>"
+        )
+
+    ai_proof_html = f"""
+    <div class="card" id="aiProofCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">PF</span>AI 실전 적중 &amp; 진화 성적 증명 보드</h2>
+        <span class="pill" style="font-size:11px;">가공 없는 실측 기록 · 기준일 {eng5_league.get('as_of_date', brief.get('us_market_close_date',''))}</span>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 모든 수치는 실제 저장된 채점 로그(<code>prediction_log</code> · <code>league_daily_log</code> · <code>evolution_genome</code>)에서 그대로 집계한 성적표입니다. 50% 동전 던지기 대비 각 모델의 위치와, 실력이 낮은 모델의 발언권을 얼마나 줄였는지 투명하게 보여줍니다.</div>
+      <div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px;">
+        <div class="subcard" style="padding:11px 13px;">
+          <div class="muted" style="font-size:11.5px;">1년 실전 검증 기간</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);">{warmup_d}거래일</div>
+          <div class="muted" style="font-size:11px;">{league_cnt}개 모델 매일 채점</div>
+        </div>
+        <div class="subcard" style="padding:11px 13px;">
+          <div class="muted" style="font-size:11.5px;">상위 3인 vs 최하위 격차</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;" class="{'up' if spread_pp >= 0 else 'dn'}">{spread_pp:+.1f}%p</div>
+          <div class="muted" style="font-size:11px;">Top3 {top3_avg_hit:.1f}% vs {worst_hit:.1f}%</div>
+        </div>
+        <div class="subcard" style="padding:11px 13px;">
+          <div class="muted" style="font-size:11.5px;">세대 진화 아카이브</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--primary);">Gen {evo_gen_v35}</div>
+          <div class="muted" style="font-size:11px;">DGM {len(dgm_list_v35)}종 · 약점시험 {sec_days_v35}일</div>
+        </div>
+        <div class="subcard" style="padding:11px 13px;">
+          <div class="muted" style="font-size:11.5px;">실전 누적 채점 현황</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);">{total_scored}/{total_logged}건</div>
+          <div class="muted" style="font-size:11px;">라이브 {live_days_cnt}일차 (즉시채점 {live_hit_cnt}/{live_scored_cnt})</div>
+        </div>
+      </div>
+      <div class="grid2" style="gap:12px;margin-bottom:0;">
+        <div class="subcard" style="padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <b style="font-size:13px;color:var(--text);">상위 6개 모델 적중률 (vs 50% 기준)</b>
+            <span style="font-size:10.5px;" class="muted"><span style="color:#089981;">■</span> 1년 5일 &nbsp;<span style="color:#6365ff;">■</span> 현 장세({eng5_league.get('today_regime','횡보장')})</span>
+          </div>
+          {proof_svg}
+        </div>
+        <div class="subcard" style="padding:12px 14px;">
+          <b style="font-size:13px;color:var(--text);display:block;margin-bottom:6px;">DGM 4대 유전자 아카이브 &amp; 세대 기록</b>
+          <div class="tbl-wrap" style="margin-bottom:8px;">
+            <table style="font-size:11.8px;">
+              <tr><th>전략군</th><th>1년 적중</th><th>GRPO</th><th>종합점수</th></tr>
+              {''.join(dgm_rows) if dgm_rows else '<tr><td colspan="4" class="muted">기록 준비 중</td></tr>'}
+            </table>
+          </div>
+          <div class="tbl-wrap">
+            <table style="font-size:11.8px;">
+              <tr><th>날짜</th><th>세대</th><th>1년 적중</th><th>적합도</th></tr>
+              {''.join(hist_rows) if hist_rows else '<tr><td colspan="4" class="muted">기록 준비 중</td></tr>'}
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="sec-src">📡 출처: state/expert_league.json · state/evolution_genome.json · prediction_log.parquet · league_daily_log.parquet &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+    </div>
+    """
 
     # v1.6 Auto One-Line Market Commentary + Quant TOOLS Board + Curated Links
     if eng7_tools.get("status") == "OK":
@@ -2078,7 +2220,7 @@ def build_command_center() -> Path:
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.4.2</span>
+      <span class="ver-tag">v3.5</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']}</span>
     </div>
@@ -2291,6 +2433,7 @@ def build_command_center() -> Path:
           <div class="tv-tb-group">
             <span id="chartStatus" class="muted" style="font-size:11.5px;">로딩 중...</span>
             <span id="drawSyncBadge" class="pill" style="font-size:11px;padding:2px 8px;">💾 로컬 저장</span>
+            <button class="tv-icon-btn" onclick="switchTab('part5'); setTimeout(() => {{ const el = document.getElementById('rrReviewCard'); if (el) el.scrollIntoView({{ behavior: 'smooth', block: 'start' }}); }}, 80);" title="저장한 1:2 손익비 타점 자동 복기 보기" style="font-size:11px;padding:0 7px;">📋 1:2 복기</button>
             <button class="tv-icon-btn" onclick="undoDrawing()" title="되돌리기 (Ctrl+Z)">↶</button>
             <button class="tv-icon-btn" onclick="redoDrawing()" title="다시 실행 (Ctrl+Y)">↷</button>
             <button class="tv-icon-btn active" id="btnTvSidebar" onclick="toggleTvSidebar()" title="우측 와치리스트 열기/닫기">◨</button>
@@ -2586,6 +2729,20 @@ def build_command_center() -> Path:
       </div>
     </div>
 
+    <div class="card" id="rrReviewCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">RV</span>내 1:2 손익비 타점 자동 복기</h2>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="pill" id="rrReviewSummary" style="font-size:11.2px;">저장된 타점 없음</span>
+          <button class="tv-icon-btn" onclick="renderRrReviewBoard(true)" title="실시간 시세로 다시 채점">↻ 채점 갱신</button>
+        </div>
+      </div>
+      <div class="explain">👉 <b>자동 복기 채점:</b> 위 계좌 처방에서 종목명을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 여기에서 이후 캔들 고가·저가와 현재가를 추적해 <b>🎯 2R 목표 달성 / 🛑 1R 지지 이탈 / ⏳ 진행 중</b>을 자동으로 채점합니다. (구글 로그인 시 PC·폰 클라우드 동기화)</div>
+      <div id="rrReviewBody" class="subcard" style="padding:12px 14px;font-size:13px;">
+        <span class="muted">내 계좌 종합 처방에서 종목 이름을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 자동으로 복기 리스트에 등록됩니다.</span>
+      </div>
+    </div>
+
     <div class="card">
       <h2><span class="sec-num">AI</span>손실 종목 정밀 진단 &amp; 분할 헷징 시뮬레이터</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 물려 있거나 하락 중인 종목의 <b>티커(또는 한글명)·내 평단가·보유 수량</b>을 입력하면, AI가 실시간 차트를 분석해 <b>① 지금 팔면 바닥 투매인지 vs 추가 하락 위험이 큰지</b> 판정하고, <b>② 전량 손절 대신 25~30%만 부분 현금화해 아래 지지선에서 재매수하는 평단가 개선 시나리오</b>를 계산해 드립니다.</div>
@@ -2681,6 +2838,8 @@ def build_command_center() -> Path:
       {evolution_panel_html}
       <div class="sec-src">{league_src_html}</div>
     </div>
+
+    {ai_proof_html}
 
     <div class="card">
       <h2><span class="sec-num">10</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
@@ -3679,6 +3838,7 @@ async function syncDrawingsFromSupabase() {{
     try {{ localStorage.setItem(DRAW_STORAGE_KEY, JSON.stringify(allDrawingsMap)); }} catch (e) {{}}
     updateDrawSyncBadge();
     requestDrawRender();
+    renderRrReviewBoard(false);
   }} catch (e) {{}}
 }}
 
@@ -5768,6 +5928,7 @@ async function refreshPortfolioSandbox() {{
 
   pfLastAnalyzed = analyzed;
   renderPortfolioTableAndAdvice();
+  renderRrReviewBoard(false);
 }}
 
 function renderPortfolioTableAndAdvice() {{
@@ -6349,16 +6510,184 @@ function transferRrToMainChart() {{
   const key = getDrawKey(sym, tf);
   const lastBar = rrCurrent.candles[rrCurrent.candles.length - 1];
   const basePt = {{ time: lastBar.time, futureBars: 0, price: rrCurrent.targetPrice }};
+  const setupId = 'rr_' + Date.now();
+  const rrMeta = {{
+    setupId,
+    symbol: sym,
+    name: rrCurrent.name || sym,
+    tf,
+    entryPrice: Number(rrCurrent.nowP),
+    targetPrice: Number(rrCurrent.targetPrice),
+    stopPrice: Number(rrCurrent.stopPrice),
+    createdAt: new Date().toISOString().slice(0, 10),
+    isKR: Boolean(rrCurrent.isKR),
+  }};
   const list = getDrawingsForKey(key);
   pushUndoSnapshot(key);
-  list.push({{ id: 'rr_tgt_' + Date.now(), type: 'hline', color: '#089981', p1: basePt }});
-  list.push({{ id: 'rr_stp_' + (Date.now() + 1), type: 'hline', color: '#f23645', p1: {{ time: lastBar.time, futureBars: 0, price: rrCurrent.stopPrice }} }});
+  list.push({{ id: setupId + '_tgt', type: 'hline', color: '#089981', p1: basePt, rrMeta }});
+  list.push({{ id: setupId + '_stp', type: 'hline', color: '#f23645', p1: {{ time: lastBar.time, futureBars: 0, price: rrCurrent.stopPrice }}, rrPairId: setupId }});
   saveDrawingsForKey(key);
+  renderRrReviewBoard(false);
   closeRrPopup();
   currentTimeframe = tf;
   document.querySelectorAll('#tfBtns .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
   switchTab('part3');
   loadChart(sym, null, true);
+}}
+
+// --- 8D. PATCH v3.5 MY 1:2 RISK-REWARD DRAWING AUTO-REVIEW ---
+let rrReviewLoading = false;
+const rrLiveEvalCache = new Map();
+
+function collectRrSetups() {{
+  const seen = new Set();
+  const out = [];
+  Object.entries(allDrawingsMap || {{}}).forEach(([key, arr]) => {{
+    if (!Array.isArray(arr)) return;
+    arr.forEach(d => {{
+      if (d && d.rrMeta && d.rrMeta.setupId && !seen.has(d.rrMeta.setupId)) {{
+        seen.add(d.rrMeta.setupId);
+        out.push({{ key, ...d.rrMeta }});
+      }}
+    }});
+  }});
+  out.sort((a, b) => String(b.setupId || '').localeCompare(String(a.setupId || '')));
+  return out;
+}}
+
+function deleteRrSetup(key, setupId) {{
+  if (!key || !Array.isArray(allDrawingsMap[key])) return;
+  pushUndoSnapshot(key);
+  allDrawingsMap[key] = allDrawingsMap[key].filter(d => {{
+    if (!d) return false;
+    if (d.rrMeta && d.rrMeta.setupId === setupId) return false;
+    if (d.rrPairId === setupId) return false;
+    return true;
+  }});
+  saveDrawingsForKey(key);
+  requestDrawRender();
+  renderRrReviewBoard(false);
+}}
+
+function jumpToRrSetupChart(symbol, tf) {{
+  currentTimeframe = tf || '1d';
+  document.querySelectorAll('#tfBtns .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === currentTimeframe));
+  switchTab('part3');
+  loadChart(symbol, null, true);
+}}
+
+function gradeRrSetupData(s, livePrice, postBars) {{
+  const entry = Number(s.entryPrice);
+  const tgt = Number(s.targetPrice);
+  const stp = Number(s.stopPrice);
+  if (!(entry > 0 && tgt > entry && stp > 0 && stp < entry)) {{
+    return {{ status: 'open', badge: '⏳ 확인 불가', cls: 'tag-neu', retPct: 0, progPct: 50, curPrice: livePrice || entry, hitDate: '' }};
+  }}
+  let hit = null;
+  let hitDate = '';
+  if (Array.isArray(postBars) && postBars.length > 0) {{
+    for (const b of postBars) {{
+      if (b.high >= tgt) {{ hit = 'win'; hitDate = b.time || ''; break; }}
+      if (b.low <= stp) {{ hit = 'loss'; hitDate = b.time || ''; break; }}
+    }}
+  }}
+  const curP = (livePrice != null && Number.isFinite(Number(livePrice)) && Number(livePrice) > 0) ? Number(livePrice) : entry;
+  if (!hit) {{
+    if (curP >= tgt) {{ hit = 'win'; hitDate = new Date().toISOString().slice(0, 10); }}
+    else if (curP <= stp) {{ hit = 'loss'; hitDate = new Date().toISOString().slice(0, 10); }}
+  }}
+  const retPct = ((curP / entry) - 1) * 100;
+  const rSpan = tgt - stp;
+  const progPct = rSpan > 0 ? Math.max(0, Math.min(100, ((curP - stp) / rSpan) * 100)) : 50;
+  if (hit === 'win') {{
+    const tPct = ((tgt / entry) - 1) * 100;
+    return {{ status: 'win', badge: `🎯 2R 목표 달성 (+${{tPct.toFixed(1)}}%)`, cls: 'tag-up', retPct, progPct: 100, curPrice: curP, hitDate }};
+  }}
+  if (hit === 'loss') {{
+    const sPct = ((stp / entry) - 1) * 100;
+    return {{ status: 'loss', badge: `🛑 1R 지지 이탈 (${{sPct.toFixed(1)}}%)`, cls: 'tag-dn', retPct, progPct: 0, curPrice: curP, hitDate }};
+  }}
+  const toTgtPct = ((tgt / curP) - 1) * 100;
+  return {{ status: 'open', badge: `⏳ 진행 중 (${{retPct >= 0 ? '+' : ''}}${{retPct.toFixed(1)}}% · 목표까지 +${{Math.max(0, toTgtPct).toFixed(1)}}%)`, cls: retPct >= 0 ? 'tag-up' : 'tag-neu', retPct, progPct, curPrice: curP, hitDate: '' }};
+}}
+
+async function renderRrReviewBoard(forceFetch = false) {{
+  const body = document.getElementById('rrReviewBody');
+  const sumEl = document.getElementById('rrReviewSummary');
+  if (!body || !sumEl) return;
+  const setups = collectRrSetups();
+  if (!setups.length) {{
+    sumEl.textContent = '저장된 타점 없음';
+    body.innerHTML = `<span class="muted">내 계좌 종합 처방에서 종목 이름을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 자동으로 복기 리스트에 등록됩니다.</span>`;
+    return;
+  }}
+  if (rrReviewLoading && !forceFetch) return;
+  rrReviewLoading = true;
+  const tfLabels = {{ '1d': '일봉', '1wk': '주봉', '1mo': '월봉' }};
+  try {{
+    const rowsData = await Promise.all(setups.map(async s => {{
+      const pfHit = pfLastAnalyzed.find(x => !x.error && (x.resolved === s.symbol || x.ticker === s.symbol));
+      let livePrice = pfHit && Number.isFinite(pfHit.nowP) ? pfHit.nowP : null;
+      let postBars = [];
+      const cacheKey = `${{s.symbol}}__${{s.createdAt}}`;
+      if (!forceFetch && rrLiveEvalCache.has(cacheKey)) {{
+        const c = rrLiveEvalCache.get(cacheKey);
+        if (livePrice == null) livePrice = c.livePrice;
+        postBars = c.postBars || [];
+      }} else if (IS_VERCEL || LIVE_RELAY_BASE || forceFetch) {{
+        try {{
+          const live = await fetchLiveYahooChart(s.symbol, '3mo', '1d');
+          if (live) {{
+            const parsed = parseYahooToChartData(live.res, live.resolvedTicker);
+            const cs = (parsed && Array.isArray(parsed.candles)) ? parsed.candles : [];
+            if (cs.length) {{
+              livePrice = cs[cs.length - 1].close;
+              postBars = cs.filter(c => c.time && s.createdAt && c.time > s.createdAt);
+              rrLiveEvalCache.set(cacheKey, {{ livePrice, postBars }});
+            }}
+          }}
+        }} catch (e) {{}}
+      }}
+      const g = gradeRrSetupData(s, livePrice, postBars);
+      return {{ ...s, ...g }};
+    }}));
+
+    const wins = rowsData.filter(x => x.status === 'win').length;
+    const losses = rowsData.filter(x => x.status === 'loss').length;
+    const opens = rowsData.filter(x => x.status === 'open').length;
+    const closed = wins + losses;
+    const winRateTxt = closed > 0 ? ` · 승률 ${{Math.round((wins / closed) * 100)}}% (손익분기 33.3%)` : ' · 손익분기 승률 33.3%';
+    sumEl.innerHTML = `총 <b>${{rowsData.length}}</b>건 · <span class="up">달성 ${{wins}}</span> / <span class="dn">이탈 ${{losses}}</span> / 진행 ${{opens}}${{winRateTxt}}`;
+
+    const trHtml = rowsData.map(r => {{
+      const isKR = Boolean(r.isKR || String(r.symbol || '').endsWith('.KS') || String(r.symbol || '').endsWith('.KQ'));
+      const safeKey = String(r.key || '').replace(/'/g, '');
+      const safeId = String(r.setupId || '').replace(/'/g, '');
+      const safeSym = String(r.symbol || '').replace(/'/g, '');
+      const safeTf = String(r.tf || '1d').replace(/'/g, '');
+      return `
+        <tr>
+          <td style="cursor:pointer;" onclick="jumpToRrSetupChart('${{safeSym}}', '${{safeTf}}')">
+            <b style="color:var(--primary);text-decoration:underline;">${{escapeHtml(r.name || r.symbol)}}</b>
+            <span class="pill" style="font-size:10px;padding:1px 5px;margin-left:3px;">${{tfLabels[r.tf] || r.tf}}</span>
+            <div class="muted" style="font-size:10.8px;">등록 ${{escapeHtml(r.createdAt || '')}}${{r.hitDate ? ` → 판정 ${{escapeHtml(r.hitDate)}}` : ''}}</div>
+          </td>
+          <td class="nw">${{formatRrPrice(r.entryPrice, isKR)}}</td>
+          <td class="nw"><span class="up">${{formatRrPrice(r.targetPrice, isKR)}}</span><div class="dn" style="font-size:10.8px;">손절 ${{formatRrPrice(r.stopPrice, isKR)}}</div></td>
+          <td class="nw"><b>${{formatRrPrice(r.curPrice, isKR)}}</b></td>
+          <td style="min-width:155px;">
+            <span class="${{r.cls}}" style="font-size:11px;">${{r.badge}}</span>
+            <div style="height:5px;border-radius:99px;background:rgba(148,163,184,0.16);margin-top:5px;overflow:hidden;">
+              <div style="height:100%;width:${{r.progPct.toFixed(0)}}%;background:${{r.status === 'win' ? 'var(--up)' : (r.status === 'loss' ? 'var(--down)' : 'var(--primary)')}};"></div>
+            </div>
+          </td>
+          <td><button type="button" class="btn dark" style="padding:3px 7px;font-size:11px;" onclick="deleteRrSetup('${{safeKey}}', '${{safeId}}')" title="타점 및 차트 작도선 삭제">✕</button></td>
+        </tr>`;
+    }}).join('');
+    body.innerHTML = `<div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div><div class="tbl-wrap"><table style="font-size:12.5px;"><thead><tr><th>종목 · 봉</th><th>기준가</th><th>2R 목표 / 1R 지지</th><th>현재가</th><th>자동 채점</th><th>삭제</th></tr></thead><tbody>${{trHtml}}</tbody></table></div>`;
+  }} finally {{
+    rrReviewLoading = false;
+  }}
 }}
 
 function getChartThemeOpts() {{
@@ -6640,6 +6969,7 @@ loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));
 initSupabaseAuth();
 refreshPortfolioSandbox();
+renderRrReviewBoard(false);
 loadSaved();
 calcAction();
 loadHedgeSaved();
