@@ -977,13 +977,112 @@
     .dock-item span.ico { font-size: 17px; line-height: 1.15; }
     .dock-item:active { background: var(--surface-hover); color: var(--text); }
   }
+  /* --- v3.6 Watchlist Signal Radar, Macro Calendar & Portfolio Risk X-Ray --- */
+  .mini-strip-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.45;
+  }
+  .radar-filters, .cal-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .radar-fbtn {
+    background: var(--surface-2);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.8px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .radar-fbtn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+  .radar-fbtn.active { background: var(--primary-bg); color: var(--primary); border-color: var(--primary); }
+  .radar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .radar-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 13px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.16s ease;
+  }
+  .radar-item:hover { border-color: var(--primary); }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cal-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    min-width: 0;
+    transition: border-color 0.16s ease;
+  }
+  .cal-item:hover { border-color: var(--primary); }
+  .xray-top-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .xray-donut-wrap {
+    display: grid;
+    grid-template-columns: 154px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .xray-stress-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .xray-stack-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--border);
+    width: 100%;
+  }
+  .xray-stack-bar > div { height: 100%; transition: width 0.25s ease; }
+  @media (max-width: 1080px) {
+    .radar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .xray-top-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .cal-grid, .xray-stress-grid { grid-template-columns: 1fr; }
+    .radar-fbtn { font-size: 12px; padding: 5px 10px; }
+  }
+  @media (max-width: 680px) {
+    .radar-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 540px) {
+    .xray-donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+    .xray-donut-wrap > div { width: 100%; }
+  }
 </style>
 </head>
 <body class="dark-theme">
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.5.3</span>
+      <span class="ver-tag">v3.6</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -1090,6 +1189,12 @@
           <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.65;"><li style='margin-bottom:5px;'><b>지수·반도체:</b> S&P500 <b>7,430.93 (<span class='up'>+0.71%</span>)</b>, 나스닥 <b>25,187.15 (<span class='up'>+0.63%</span>)</b>, 다우 <b>50,539.15 (<span class='up'>+0.86%</span>)</b> 마감. 반도체 ETF(SOXX)는 <b><span class='dn'>-0.96%</span></b> 기록.</li><li style='margin-bottom:5px;'><b>금리·유가·달러:</b> 미국 10년물 국채금리 <b>5.03% (보합)</b>, WTI 원유 <b>$81.17 (<span class='up'>+0.30%</span>)</b>, 달러 인덱스 <b>106.35 (<span class='up'>+0.27%</span>)</b>.</li><li style='margin-bottom:5px;'><b>기술적 위치·공포:</b> 나스닥은 <b>50일선 상회 · 200일선 하회(장기 <span class='dn'>침체</span> 주의)</b> 상태이며, 공포지수(VIX)는 <b>14.82 (<span class='dn'>-5.48%</span>)</b>로 마감.</li></ul>
           <div id="liveNewsStrip" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
             <span class="muted">⚡ 실시간 미장 속보 레이더 확인 중...</span>
+          </div>
+          <div id="macroCalMiniStrip" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+            <span class="muted">📅 다가오는 거시 이벤트 확인 중...</span>
+          </div>
+          <div id="briefingRadarStrip" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+            <span class="muted">📡 내 관심·보유종목 시그널 레이더 대기 중...</span>
           </div>
           <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: 2026-12-28 15:20 KST</div>
         </div>
@@ -1282,6 +1387,9 @@
             <button class="draw-tool-btn" data-tool="measure" onclick="setDrawTool('measure')" title="수익률 · 봉수 측정자">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="8" width="18" height="8" rx="1"/><line x1="7" y1="8" x2="7" y2="12"/><line x1="11" y1="8" x2="11" y2="11"/><line x1="15" y1="8" x2="15" y2="12"/><line x1="19" y1="8" x2="19" y2="11"/></svg>
             </button>
+            <button class="draw-tool-btn" data-tool="rr" onclick="setDrawTool('rr')" title="1:2 손익비 구간 작도 (클릭 1번 = 진입·손절·2R 자동 배치, 복기 보드 연동)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="9" rx="1" stroke="#089981"/><rect x="4" y="13" width="16" height="7" rx="1" stroke="#f23645"/><line x1="3" y1="13" x2="21" y2="13"/></svg>
+            </button>
             <div class="draw-sep"></div>
             <button class="draw-tool-btn" id="btnDrawColor" onclick="cycleDrawColor()" title="선 색상 변경">
               <span class="draw-color-dot" id="drawColorDot" style="background:#21b8f3;"></span>
@@ -1317,6 +1425,8 @@
                 <div class="tv-leg-row" style="gap:4px;">
                   <button class="ind-btn active" id="btnRsi" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('rsi')">RSI(14)</button>
                   <button class="ind-btn active" id="btnMacd" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('macd')">MACD(4색)</button>
+                  <button class="ind-btn" id="btnVpvr" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('vpvr')" title="보이는 구간 거래량 매물대(VPVR) + POC 표시">매물대(VPVR)</button>
+                  <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                   <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                 </div>
                 <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
@@ -1414,6 +1524,27 @@
                 </div>
                 </div>
       <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉·월봉 OHLCV + Supabase 클라우드 작도 동기화(RLS 본인 전용) &nbsp;|&nbsp; 🕒 수집시각: 2026-12-28 15:20 KST</div>
+    </div>
+
+    <div class="card" id="signalRadarCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">SR</span>관심·보유종목 멀티 시그널 스캐너</h2>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <select id="radarSortSel" class="tv-cmp-sel" onchange="setRadarSort(this.value)" title="시그널 정렬 기준">
+            <option value="signal">시그널 강도순</option>
+            <option value="score">타이밍 점수순</option>
+            <option value="ret">등락폭순</option>
+            <option value="vol">거래량 배수순</option>
+          </select>
+          <button type="button" class="tv-icon-btn" onclick="scanAllRadarSymbols(true)" title="관심·보유종목 전체 다시 스캔">↻ 전체 스캔</button>
+        </div>
+      </div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 내 관심종목(KR/US)과 내 계좌 보유종목 전체를 한 번에 스캔해 <b>RSI 과매도(≤32)/과열(≥70) · Adaptive T3 추세 전환 · MACD 0선 돌파/이탈 · 거래량 급증(1.5x+)</b>이 포착된 종목만 뱃지로 모아 보여줍니다. 카드를 눌러 바로 차트나 <b>1:2 RR 팝업</b>으로 이동하세요.</div></details>
+      <div class="radar-filters" id="radarFilterBar"></div>
+      <div id="radarStatus" class="muted" style="font-size:12px;margin-bottom:9px;">관심·보유종목 스캔 대기 중...</div>
+      <div class="radar-grid" id="radarGrid">
+        <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 관심종목 및 내 계좌 보유종목 데이터를 모으는 중입니다...</div>
+      </div>
     </div>
 
     <div class="card">
@@ -1578,6 +1709,17 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
         <span class="muted" id="pfFxNote" style="font-size:11.5px;">💱 원/달러 환율 자동 반영 · 개인정보 수집 없음</span>
         <button class="btn dark" style="padding:5px 11px;font-size:12px;" onclick="refreshPortfolioSandbox()">🔄 계좌 시세·AI 조언 새로고침</button>
+      </div>
+    </div>
+
+    <div class="card" id="pfXrayCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">XR</span>포트폴리오 리스크 X-Ray — 편중 진단 &amp; 스트레스 테스트</h2>
+        <span class="pill" id="pfXrayBadge" style="font-size:11.2px;">종목 대기 중</span>
+      </div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 내 보유종목의 <b>USD vs KRW 환율 노출 · 레버리지(2X/3X) vs 현물 비중 · 섹터 편중도(HHI)</b>를 한눈에 진단하고, <b>나스닥 -10% / VIX 30 급락장 / 침체 폭락장</b> 시나리오별 예상 손익(달러 환율 완충 반영)을 미리 시뮬레이션합니다.</div></details>
+      <div id="pfXrayBody">
+        <div class="subcard muted" style="font-size:13px;text-align:center;">위 계좌에 보유 종목을 1개 이상 추가하시면 리스크 X-Ray 진단과 스트레스 테스트 결과가 표시됩니다.</div>
       </div>
     </div>
 
@@ -1858,6 +2000,25 @@
           • <b>환율·변동성·크립토 (10):</b> 달러인덱스(DXY) · 유로(6E) · 엔화(6J) · 파운드(6B) · 스위스프랑(6S) · 호주달러(6A) · 캐나다달러(6C) · VIX · VIX3M · 비트코인(BTC)
         </div>
       </details>
+    </div>
+
+    <div class="card" id="macroCalCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">EC</span>거시 경제 캘린더 &amp; 이벤트 충격 카운트다운</h2>
+        <span class="pill" id="macroCalStatus" style="font-size:11.2px;">일정 로딩 중</span>
+      </div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 증시 변동성을 폭발시키는 4대 핵심 일정(<b>FOMC · CPI · PCE · 고용지표 NFP</b>)의 한국 시각(KST · 서머타임 자동 반영) D-Day 카운트다운과 직전 실측치를 확인해, 빅이벤트 48시간 전 무리한 레버리지 추격을 피하세요.</div></details>
+      <div class="cal-filters" id="macroCalFilter">
+        <button type="button" class="radar-fbtn active" data-cal="ALL" onclick="setMacroCalFilter('ALL')">전체</button>
+        <button type="button" class="radar-fbtn" data-cal="FOMC" onclick="setMacroCalFilter('FOMC')">FOMC</button>
+        <button type="button" class="radar-fbtn" data-cal="CPI" onclick="setMacroCalFilter('CPI')">CPI</button>
+        <button type="button" class="radar-fbtn" data-cal="PCE" onclick="setMacroCalFilter('PCE')">PCE</button>
+        <button type="button" class="radar-fbtn" data-cal="NFP" onclick="setMacroCalFilter('NFP')">고용(NFP)</button>
+      </div>
+      <div class="cal-grid" id="macroCalList">
+        <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 거시 경제 일정을 불러오는 중입니다...</div>
+      </div>
+      <div class="sec-src" id="macroCalSrc">📡 출처: Fed · BLS · BEA 공식 2027 일정 + FRED 직전 실측치</div>
     </div>
 
     
@@ -2759,6 +2920,47 @@ function analyzeYahooForWatchlist(res, ticker) {
   else if (score <= 42) { verdict = '과열·하락 경계'; vColor = '#ef4444'; }
   const pat = dRet >= 1.5 && volRatio >= 1.2 ? '거래량 동반 강세 양봉' : (dRet <= -1.5 ? '단기 매도 압력' : '숨 고르기 캔들');
 
+  // --- v3.6 Multi-Signal Radar flags (zero extra network calls) ---
+  const t3Data = calcRSIAdaptiveT3(c, 14, 5, 50, 0.7, 100);
+  const macdData = calcMACDSeries(c, 12, 26, 9);
+  const signal_badges = [];
+  const rsi_os = rsi14 <= 32;
+  const rsi_ob = rsi14 >= 70;
+  if (rsi_os) signal_badges.push({ id: 'rsi_os', label: `RSI ${rsi14} 과매도`, cls: 'tag-up', prio: 3 });
+  if (rsi_ob) signal_badges.push({ id: 'rsi_ob', label: `RSI ${rsi14} 과열`, cls: 'tag-dn', prio: 3 });
+
+  const last3Times = new Set(c.slice(-3).map(x => x.time));
+  let t3FlipDir = null;
+  if (Array.isArray(t3Data.markers) && t3Data.markers.length) {
+    for (let i = t3Data.markers.length - 1; i >= 0; i--) {
+      if (last3Times.has(t3Data.markers[i].time)) {
+        t3FlipDir = t3Data.markers[i].position === 'belowBar' ? 'up' : 'dn';
+        break;
+      }
+    }
+  }
+  const t3_trend = (t3Data.main.length && t3Data.main[t3Data.main.length - 1].color === '#21b8f3') ? 'up' : 'dn';
+  if (t3FlipDir === 'up') signal_badges.push({ id: 't3_flip', label: '⚡ T3 상승전환', cls: 'tag-up', prio: 4 });
+  else if (t3FlipDir === 'dn') signal_badges.push({ id: 't3_flip', label: '⚡ T3 하락전환', cls: 'tag-dn', prio: 4 });
+
+  const hVals = (macdData.hist || []).filter(x => x && x.value != null).map(x => x.value);
+  let macdCrossDir = null;
+  if (hVals.length >= 3) {
+    const hn = hVals.length;
+    if ((hVals[hn - 2] <= 0 && hVals[hn - 1] > 0) || (hVals[hn - 3] <= 0 && hVals[hn - 2] > 0 && hVals[hn - 1] > 0)) {
+      macdCrossDir = 'up';
+      signal_badges.push({ id: 'macd_cross', label: '🟢 MACD 0선돌파', cls: 'tag-up', prio: 4 });
+    } else if ((hVals[hn - 2] >= 0 && hVals[hn - 1] < 0) || (hVals[hn - 3] >= 0 && hVals[hn - 2] < 0 && hVals[hn - 1] < 0)) {
+      macdCrossDir = 'dn';
+      signal_badges.push({ id: 'macd_cross', label: '🔴 MACD 0선이탈', cls: 'tag-dn', prio: 3 });
+    }
+  }
+
+  const vol_surge = volRatio >= 1.5;
+  if (vol_surge) signal_badges.push({ id: 'vol_surge', label: `🔥 거래량 ${volRatio.toFixed(1)}x`, cls: 'tag-neu', prio: 2 });
+
+  const signal_score = signal_badges.reduce((s, b) => s + b.prio, 0);
+
   return {
     ticker,
     last_date: last.time,
@@ -2781,6 +2983,18 @@ function analyzeYahooForWatchlist(res, ticker) {
       vol_ratio: Math.round(volRatio * 100) / 100,
       rsi14: wRsi,
     },
+    signals: {
+      rsi_os,
+      rsi_ob,
+      t3_flip: Boolean(t3FlipDir),
+      t3_flip_dir: t3FlipDir,
+      t3_trend,
+      macd_cross: Boolean(macdCrossDir),
+      macd_cross_dir: macdCrossDir,
+      vol_surge,
+      badges: signal_badges,
+      score: signal_score,
+    },
   };
 }
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
@@ -2788,13 +3002,16 @@ let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60
 let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
-let lastLoadedCandles = [], lastLoadedT3Map = new Map();
+let lastLoadedCandles = [], lastLoadedVolumes = [], lastLoadedT3Map = new Map();
+let cachedAutoSR = [];
 let currentChartTicker = 'QQQ';
 let currentTimeframe = '1d';
 let showMaLines = localStorage.getItem('qcc_ind_ma') !== '0';
 let showT3Lines = localStorage.getItem('qcc_ind_t3') !== '0';
 let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
 let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
+let showVpvr = localStorage.getItem('qcc_ind_vpvr') === '1';
+let showAutoSR = localStorage.getItem('qcc_ind_sr') === '1';
 let isSyncingCharts = false;
 
 function initChart() {
@@ -2902,6 +3119,8 @@ function initChart() {
   const syncBtnState = (id, on) => { const b = document.getElementById(id); if (b) b.classList.toggle('active', on); };
   syncBtnState('btnRsi', showRsiPane);
   syncBtnState('btnMacd', showMacdPane);
+  syncBtnState('btnVpvr', showVpvr);
+  syncBtnState('btnAutoSR', showAutoSR);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
   const maLr = document.getElementById('maLegRow'); if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
   const eyeT3 = document.getElementById('eyeT3'); if (eyeT3) eyeT3.classList.toggle('off', !showT3Lines);
@@ -2984,6 +3203,20 @@ function toggleIndicator(which) {
     if (w) w.style.display = showMacdPane ? 'block' : 'none';
     if (b) b.classList.toggle('active', showMacdPane);
     syncTimeAxisVisibility();
+  } else if (which === 'vpvr') {
+    showVpvr = !showVpvr;
+    try { localStorage.setItem('qcc_ind_vpvr', showVpvr ? '1' : '0'); } catch (e) {}
+    const b = document.getElementById('btnVpvr');
+    if (b) b.classList.toggle('active', showVpvr);
+    requestDrawRender();
+    return;
+  } else if (which === 'sr') {
+    showAutoSR = !showAutoSR;
+    try { localStorage.setItem('qcc_ind_sr', showAutoSR ? '1' : '0'); } catch (e) {}
+    const b = document.getElementById('btnAutoSR');
+    if (b) b.classList.toggle('active', showAutoSR);
+    requestDrawRender();
+    return;
   }
   setTimeout(resizeAllCharts, 40);
 }
@@ -3141,6 +3374,8 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     const t3Data = calcRSIAdaptiveT3(candles, 14, 5, 50, 0.7, 100);
 
     lastLoadedCandles = candles;
+    lastLoadedVolumes = volumes || [];
+    cachedAutoSR = computeAutoSRLevels(candles);
     lastLoadedT3Map = new Map(t3Data.main.map(x => [x.time, x.value]));
     candleTimeToIdx = new Map(candles.map((c, i) => [c.time, i]));
     candleSeries.setData(candles);
@@ -3219,7 +3454,7 @@ const FIB_LEVELS = [
 ];
 const DRAW_TOOL_NAMES = {
   select: '선택', trend: '추세선', ray: '연장선', hline: '수평선',
-  fib: '피보나치', rect: '박스', text: '메모', measure: '측정자'
+  fib: '피보나치', rect: '박스', text: '메모', measure: '측정자', rr: '1:2 손익비'
 };
 
 let candleTimeToIdx = new Map();
@@ -3458,12 +3693,14 @@ function recolorSelectedDrawing(hex) {
 function deleteSelectedDrawing() {
   if (!selectedDrawingId) return;
   const key = getDrawKey();
+  const prev = getDrawingsForKey(key).find(x => x.id === selectedDrawingId);
   pushUndoSnapshot(key);
   allDrawingsMap[key] = getDrawingsForKey(key).filter(x => x.id !== selectedDrawingId);
   selectedDrawingId = null;
   updateDrawSelectionBar();
   saveDrawingsForKey(key);
   requestDrawRender();
+  if (prev && prev.rrMeta && typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
 }
 
 function resolvePointLogical(pt) {
@@ -3571,6 +3808,17 @@ function hitTestHandle(px, py) {
   const d = getDrawingsForKey().find(x => x.id === selectedDrawingId);
   if (!d) return null;
   const c1 = pointToCoord(d.p1);
+  if (d.type === 'rr' && c1 && d.p2 && d.p3) {
+    const c2 = pointToCoord(d.p2);
+    const c3 = pointToCoord(d.p3);
+    if (!c2 || !c3) return null;
+    const xL = Math.min(c1.x, c2.x);
+    const xR = Math.max(c1.x, c2.x, xL + 95);
+    if (Math.hypot(px - xL, py - c1.y) <= 10) return { id: d.id, part: 'p1' };
+    if (Math.hypot(px - xR, py - c2.y) <= 10) return { id: d.id, part: 'p2' };
+    if (Math.hypot(px - xR, py - c3.y) <= 10) return { id: d.id, part: 'p3' };
+    return null;
+  }
   if (c1 && Math.hypot(px - c1.x, py - c1.y) <= 10 && d.type !== 'hline') return { id: d.id, part: 'p1' };
   if (d.p2 && d.type !== 'hline' && d.type !== 'text') {
     const c2 = pointToCoord(d.p2);
@@ -3593,6 +3841,15 @@ function hitTestDrawing(px, py) {
       if (px <= plotW && Math.abs(py - c1.y) <= 8) return d.id;
     } else if (d.type === 'text') {
       if (Math.abs(px - c1.x) <= 75 && Math.abs(py - c1.y) <= 18) return d.id;
+    } else if (d.type === 'rr' && d.p2 && d.p3) {
+      const c2 = pointToCoord(d.p2);
+      const c3 = pointToCoord(d.p3);
+      if (!c2 || !c3) continue;
+      const xL = Math.min(c1.x, c2.x) - 6;
+      const xR = Math.max(c1.x, c2.x, xL + 101) + 6;
+      const minY = Math.min(c1.y, c2.y, c3.y) - 6;
+      const maxY = Math.max(c1.y, c2.y, c3.y) + 6;
+      if (px >= xL && px <= xR && py >= minY && py <= maxY) return d.id;
     } else if (d.p2) {
       const c2 = pointToCoord(d.p2);
       if (!c2) continue;
@@ -3622,6 +3879,261 @@ function drawHandleDot(ctx, x, y, color) {
   ctx.strokeStyle = color;
   ctx.stroke();
   ctx.restore();
+}
+
+// --- 1C. PATCH v3.6 VPVR (VISIBLE RANGE VOLUME PROFILE) + AUTO PIVOT S/R + 1:2 RR TOOL ---
+function computeAutoSRLevels(candles) {
+  if (!Array.isArray(candles) || candles.length < 20) return [];
+  const win = candles.slice(-Math.min(180, candles.length));
+  const lastClose = win[win.length - 1].close;
+  const swings = [];
+  const lb = 5;
+  for (let i = lb; i < win.length - lb; i++) {
+    const hi = win[i].high, lo = win[i].low;
+    let isHi = true, isLo = true;
+    for (let j = i - lb; j <= i + lb; j++) {
+      if (j === i) continue;
+      if (win[j].high > hi) isHi = false;
+      if (win[j].low < lo) isLo = false;
+      if (!isHi && !isLo) break;
+    }
+    if (isHi) swings.push({ price: hi, idx: i });
+    if (isLo) swings.push({ price: lo, idx: i });
+  }
+  const clusters = [];
+  for (const s of swings) {
+    let matched = null;
+    for (const c of clusters) {
+      if (Math.abs(s.price - c.price) / Math.max(c.price, 1e-9) <= 0.012) {
+        matched = c;
+        break;
+      }
+    }
+    if (matched) {
+      matched.price = (matched.price * matched.touches + s.price) / (matched.touches + 1);
+      matched.touches += 1;
+      matched.lastIdx = Math.max(matched.lastIdx, s.idx);
+    } else {
+      clusters.push({ price: s.price, touches: 1, lastIdx: s.idx });
+    }
+  }
+  clusters.forEach(c => { c.score = c.touches * 2.2 + (c.lastIdx / win.length) * 1.5; });
+  const res = clusters
+    .filter(c => c.price > lastClose * 1.004)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .sort((a, b) => a.price - b.price)
+    .map((c, i) => ({ kind: 'R', label: `R${i + 1}`, price: Number(c.price), touches: c.touches }));
+  const sup = clusters
+    .filter(c => c.price < lastClose * 0.996)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .sort((a, b) => b.price - a.price)
+    .map((c, i) => ({ kind: 'S', label: `S${i + 1}`, price: Number(c.price), touches: c.touches }));
+  return [...res, ...sup];
+}
+
+function renderVpvrOverlay(ctx, plotW, plotH) {
+  if (!showVpvr || !chart || !candleSeries || lastLoadedCandles.length < 6 || !lastLoadedVolumes.length) return;
+  const vr = chart.timeScale().getVisibleLogicalRange();
+  const from = Math.max(0, Math.floor(vr && vr.from != null ? vr.from : 0));
+  const to = Math.min(lastLoadedCandles.length - 1, Math.ceil(vr && vr.to != null ? vr.to : lastLoadedCandles.length - 1));
+  if (to <= from) return;
+  let minP = Infinity, maxP = -Infinity;
+  for (let i = from; i <= to; i++) {
+    const c = lastLoadedCandles[i];
+    if (c.low < minP) minP = c.low;
+    if (c.high > maxP) maxP = c.high;
+  }
+  if (!(maxP > minP) || !isFinite(minP) || !isFinite(maxP)) return;
+
+  const BINS = 28;
+  const step = (maxP - minP) / BINS;
+  const upVol = new Array(BINS).fill(0);
+  const dnVol = new Array(BINS).fill(0);
+  let totalVol = 0;
+
+  for (let i = from; i <= to; i++) {
+    const c = lastLoadedCandles[i];
+    const v = (lastLoadedVolumes[i] && lastLoadedVolumes[i].value) ? Number(lastLoadedVolumes[i].value) : 0;
+    if (!(v > 0)) continue;
+    const loBin = Math.max(0, Math.min(BINS - 1, Math.floor((c.low - minP) / step)));
+    const hiBin = Math.max(0, Math.min(BINS - 1, Math.floor((c.high - minP) / step)));
+    const span = Math.max(1, hiBin - loBin + 1);
+    const share = v / span;
+    const isUp = c.close >= c.open;
+    for (let b = loBin; b <= hiBin; b++) {
+      if (isUp) upVol[b] += share;
+      else dnVol[b] += share;
+    }
+    totalVol += v;
+  }
+  if (!(totalVol > 0)) return;
+
+  const totBin = upVol.map((u, i) => u + dnVol[i]);
+  let pocIdx = 0, maxBinVol = 0;
+  for (let b = 0; b < BINS; b++) {
+    if (totBin[b] > maxBinVol) { maxBinVol = totBin[b]; pocIdx = b; }
+  }
+  if (!(maxBinVol > 0)) return;
+
+  // Value Area (70% volume expanding outward from POC)
+  let vaLow = pocIdx, vaHigh = pocIdx, vaSum = totBin[pocIdx];
+  const vaTarget = totalVol * 0.70;
+  while (vaSum < vaTarget && (vaLow > 0 || vaHigh < BINS - 1)) {
+    const nextLo = vaLow > 0 ? totBin[vaLow - 1] : -1;
+    const nextHi = vaHigh < BINS - 1 ? totBin[vaHigh + 1] : -1;
+    if (nextHi >= nextLo && vaHigh < BINS - 1) { vaHigh++; vaSum += totBin[vaHigh]; }
+    else if (vaLow > 0) { vaLow--; vaSum += totBin[vaLow]; }
+    else break;
+  }
+
+  const maxBarW = Math.min(130, plotW * 0.22);
+  const isKr = document.body.classList.contains('kr-colors');
+  const upRgb = isKr ? '240,68,82' : '8,153,129';
+  const dnRgb = isKr ? '49,130,246' : '242,54,69';
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, plotW, plotH);
+  ctx.clip();
+  for (let b = 0; b < BINS; b++) {
+    if (!(totBin[b] > 0)) continue;
+    const yTop = candleSeries.priceToCoordinate(minP + (b + 1) * step);
+    const yBot = candleSeries.priceToCoordinate(minP + b * step);
+    if (yTop == null || yBot == null) continue;
+    const barH = Math.max(1.5, Math.abs(yBot - yTop) - 1);
+    const yDraw = Math.min(yTop, yBot) + 0.5;
+    const totalW = (totBin[b] / maxBinVol) * maxBarW;
+    const uW = (upVol[b] / totBin[b]) * totalW;
+    const dW = totalW - uW;
+    const alpha = (b >= vaLow && b <= vaHigh) ? 0.30 : 0.15;
+    const xStart = plotW - totalW;
+    if (dW > 0) {
+      ctx.fillStyle = `rgba(${dnRgb},${alpha})`;
+      ctx.fillRect(xStart, yDraw, dW, barH);
+    }
+    if (uW > 0) {
+      ctx.fillStyle = `rgba(${upRgb},${alpha})`;
+      ctx.fillRect(xStart + dW, yDraw, uW, barH);
+    }
+  }
+  const pocPrice = minP + (pocIdx + 0.5) * step;
+  const pocY = candleSeries.priceToCoordinate(pocPrice);
+  if (pocY != null && pocY >= 4 && pocY <= plotH - 4) {
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(0, pocY);
+    ctx.lineTo(plotW, pocY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    const lbl = `POC ${formatChartPrice(pocPrice)}`;
+    const tw = ctx.measureText(lbl).width;
+    ctx.fillStyle = 'rgba(19,22,25,0.88)';
+    ctx.fillRect(Math.max(6, plotW - tw - 16), Math.max(4, pocY - 17), tw + 10, 15);
+    ctx.fillStyle = '#facc15';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(lbl, Math.max(11, plotW - tw - 11), Math.max(11.5, pocY - 9.5));
+  }
+  ctx.restore();
+  if (pocY != null && pocY >= 4 && pocY <= plotH - 4) {
+    ctx.save();
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(plotW + 1, pocY - 9, 70, 18);
+    ctx.fillStyle = '#0c1017';
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(formatChartPrice(pocPrice), plotW + 36, pocY);
+    ctx.restore();
+  }
+}
+
+function renderAutoSROverlay(ctx, plotW, plotH) {
+  if (!showAutoSR || !cachedAutoSR.length || !candleSeries) return;
+  for (const lv of cachedAutoSR) {
+    const y = candleSeries.priceToCoordinate(lv.price);
+    if (y == null || y < 6 || y > plotH - 6) continue;
+    const isRes = lv.kind === 'R';
+    const col = isRes ? '#ef5350' : '#089981';
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, plotW, plotH);
+    ctx.clip();
+    ctx.fillStyle = isRes ? 'rgba(239,83,80,0.09)' : 'rgba(8,153,129,0.09)';
+    ctx.fillRect(0, y - 3, plotW, 6);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(plotW, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const tag = `${isRes ? '저항' : '지지'} ${lv.label} · ${lv.touches}회`;
+    ctx.font = 'bold 10px "Pretendard Variable", sans-serif';
+    const tw = ctx.measureText(tag).width + 10;
+    const ty = isRes ? Math.max(4, y - 18) : Math.min(plotH - 18, y + 3);
+    ctx.fillStyle = 'rgba(19,22,25,0.88)';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1;
+    ctx.fillRect(8, ty, tw, 15);
+    ctx.strokeRect(8, ty, tw, 15);
+    ctx.fillStyle = col;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, 13, ty + 7.5);
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = col;
+    ctx.fillRect(plotW + 1, y - 8, 70, 16);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 9.8px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(formatChartPrice(lv.price), plotW + 36, y);
+    ctx.restore();
+  }
+}
+
+function buildRrDrawingAtPoint(entryPt) {
+  let atrSum = 0, atrCnt = 0;
+  const startAtr = Math.max(1, lastLoadedCandles.length - 14);
+  for (let i = startAtr; i < lastLoadedCandles.length; i++) {
+    const c = lastLoadedCandles[i], p = lastLoadedCandles[i - 1];
+    const tr = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
+    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
+  }
+  const atr = atrCnt > 0 ? atrSum / atrCnt : entryPt.price * 0.04;
+  const riskDist = Math.max(entryPt.price * 0.02, Math.min(entryPt.price * 0.25, atr * 1.5));
+  const stopPrice = Math.max(entryPt.price * 0.05, entryPt.price - riskDist);
+  const targetPrice = entryPt.price + riskDist * 2.0;
+  const setupId = 'rr_' + Date.now();
+  const isKR = String(currentChartTicker).endsWith('.KS') || String(currentChartTicker).endsWith('.KQ');
+  const cleanTk = String(currentChartTicker).replace(/\.(KS|KQ)$/, '');
+  const nm = (TICKER_LABELS[currentChartTicker] || cleanTk).replace(/\s*\([^)]+\)$/, '').trim() || cleanTk;
+  return {
+    id: setupId,
+    type: 'rr',
+    color: '#089981',
+    p1: { time: entryPt.time, futureBars: entryPt.futureBars || 0, price: Number(entryPt.price) },
+    p2: { time: entryPt.time, futureBars: (entryPt.futureBars || 0) + 14, price: Number(stopPrice) },
+    p3: { time: entryPt.time, futureBars: (entryPt.futureBars || 0) + 14, price: Number(targetPrice) },
+    rrMeta: {
+      setupId,
+      symbol: currentChartTicker,
+      name: nm,
+      tf: currentTimeframe,
+      entryPrice: Number(entryPt.price),
+      targetPrice: Number(targetPrice),
+      stopPrice: Number(stopPrice),
+      createdAt: new Date().toISOString().slice(0, 10),
+      isKR,
+    },
+  };
 }
 
 function renderSingleDrawing(ctx, d, plotW, plotH, isSel, isDark) {
@@ -3679,6 +4191,76 @@ function renderSingleDrawing(ctx, d, plotW, plotH, isSel, isDark) {
     ctx.textBaseline = 'middle';
     ctx.fillText(txt, c1.x + 1, c1.y);
     ctx.restore();
+    return;
+  }
+
+  if (d.type === 'rr' && d.p2 && d.p3) {
+    const c2 = pointToCoord(d.p2);
+    const c3 = pointToCoord(d.p3);
+    if (!c2 || !c3) { ctx.restore(); return; }
+    const xL = Math.min(c1.x, c2.x);
+    const xR = Math.max(c1.x, c2.x, xL + 95);
+    const bw = Math.max(40, xR - xL);
+    const risk = Math.abs(d.p1.price - d.p2.price);
+    const reward = Math.abs(d.p3.price - d.p1.price);
+    const ratio = risk > 0 ? (reward / risk) : 2.0;
+    const rewPct = d.p1.price ? ((d.p3.price / d.p1.price) - 1) * 100 : 0;
+    const riskPct = d.p1.price ? ((d.p2.price / d.p1.price) - 1) * 100 : 0;
+
+    // Reward (+2R) zone
+    const topY = Math.min(c3.y, c1.y), rewH = Math.abs(c1.y - c3.y);
+    ctx.fillStyle = 'rgba(8, 153, 129, 0.20)';
+    ctx.fillRect(xL, topY, bw, rewH);
+    ctx.strokeStyle = '#089981';
+    ctx.lineWidth = isSel ? 2.2 : 1.5;
+    ctx.beginPath(); ctx.moveTo(xL, c3.y); ctx.lineTo(xR, c3.y); ctx.stroke();
+
+    // Risk (-1R) zone
+    const botY = Math.min(c1.y, c2.y), riskH = Math.abs(c2.y - c1.y);
+    ctx.fillStyle = 'rgba(242, 54, 69, 0.20)';
+    ctx.fillRect(xL, botY, bw, riskH);
+    ctx.strokeStyle = '#f23645';
+    ctx.lineWidth = isSel ? 2.2 : 1.5;
+    ctx.beginPath(); ctx.moveTo(xL, c2.y); ctx.lineTo(xR, c2.y); ctx.stroke();
+
+    // Entry dashed line
+    ctx.strokeStyle = isDark ? 'rgba(245,247,250,0.90)' : 'rgba(31,36,40,0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(xL, c1.y); ctx.lineTo(xR, c1.y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = 'bold 10.2px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'middle';
+    const lx = Math.max(4, Math.min(plotW - 140, xL + 6));
+    ctx.fillStyle = '#089981';
+    ctx.fillText(`목표 +${rewPct.toFixed(1)}% (${formatChartPrice(d.p3.price)})`, lx, Math.max(10, Math.min(plotH - 10, c3.y + 11)));
+    ctx.fillStyle = isDark ? '#f5f7fa' : '#1f2428';
+    ctx.fillText(`진입 ${formatChartPrice(d.p1.price)} · 1:${ratio.toFixed(1)}`, lx, Math.max(12, Math.min(plotH - 12, c1.y - 10)));
+    ctx.fillStyle = '#f23645';
+    ctx.fillText(`손절 ${riskPct.toFixed(1)}% (${formatChartPrice(d.p2.price)})`, lx, Math.max(10, Math.min(plotH - 10, c2.y - 11)));
+
+    if (isSel) {
+      drawHandleDot(ctx, xL, c1.y, '#f5f7fa');
+      drawHandleDot(ctx, xR, c2.y, '#f23645');
+      drawHandleDot(ctx, xR, c3.y, '#089981');
+    }
+    ctx.restore();
+    // Right-axis pills for Target and Stop
+    const drawRrPill = (pyRaw, txt, bg) => {
+      if (pyRaw < 4 || pyRaw > plotH - 4) return;
+      ctx.save();
+      ctx.fillStyle = bg;
+      ctx.fillRect(plotW + 1, pyRaw - 9, 70, 18);
+      ctx.fillStyle = '#f5f7fa';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, plotW + 36, pyRaw);
+      ctx.restore();
+    };
+    drawRrPill(c3.y, formatChartPrice(d.p3.price), '#089981');
+    drawRrPill(c2.y, formatChartPrice(d.p2.price), '#f23645');
     return;
   }
 
@@ -3800,13 +4382,21 @@ function renderDrawings() {
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  if (!drawingsVisible || !lastLoadedCandles.length) return;
+  if (!lastLoadedCandles.length) return;
   const plotW = Math.max(10, w - 72);
   const plotH = Math.max(10, h - 26);
   const isDark = document.body.classList.contains('dark-theme');
 
-  getDrawingsForKey().forEach(d => renderSingleDrawing(ctx, d, plotW, plotH, d.id === selectedDrawingId, isDark));
-  if (activeDrawDraft) renderSingleDrawing(ctx, activeDrawDraft, plotW, plotH, true, isDark);
+  renderVpvrOverlay(ctx, plotW, plotH);
+  renderAutoSROverlay(ctx, plotW, plotH);
+
+  if (drawingsVisible) {
+    getDrawingsForKey().forEach(d => renderSingleDrawing(ctx, d, plotW, plotH, d.id === selectedDrawingId, isDark));
+    if (activeDrawDraft) renderSingleDrawing(ctx, activeDrawDraft, plotW, plotH, true, isDark);
+    if (drawTool === 'rr' && drawHoverPoint && !activeDrawDraft) {
+      renderSingleDrawing(ctx, buildRrDrawingAtPoint(drawHoverPoint), plotW, plotH, false, isDark);
+    }
+  }
 
   // Live TradingView dashed crosshair + axis pills + candle-peak snap lock indicator
   if (drawHoverCoord && drawTool !== 'select') {
@@ -3919,6 +4509,17 @@ function initDrawingEngine() {
     ev.preventDefault();
     const pt = coordToPoint(x, y, true);
     if (!pt) return;
+    if (drawTool === 'rr') {
+      const rrObj = buildRrDrawingAtPoint(pt);
+      pushUndoSnapshot(key);
+      getDrawingsForKey(key).push(rrObj);
+      saveDrawingsForKey(key);
+      selectedDrawingId = rrObj.id;
+      setDrawTool('select');
+      updateDrawSelectionBar();
+      if (typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
+      return;
+    }
     if (drawTool === 'hline') {
       pushUndoSnapshot(key);
       getDrawingsForKey(key).push({ id: 'd_' + Date.now(), type: 'hline', color: drawColor, p1: pt });
@@ -3956,7 +4557,33 @@ function initDrawingEngine() {
       if (pt) {
         const d = getDrawingsForKey().find(it => it.id === draggingHandle.id);
         if (d) {
-          d[draggingHandle.part] = pt;
+          if (d.type === 'rr') {
+            if (draggingHandle.part === 'p1') {
+              d.p1.price = Math.max(0.01, Number(pt.price));
+              if (d.p2.price >= d.p1.price * 0.995) d.p2.price = d.p1.price * 0.96;
+              d.p3.price = d.p1.price + Math.max(0.01, d.p1.price - d.p2.price) * 2.0;
+            } else if (draggingHandle.part === 'p2') {
+              d.p2.price = Math.min(d.p1.price * 0.995, Math.max(0.01, Number(pt.price)));
+              d.p2.futureBars = (pt.futureBars || 0);
+              d.p2.time = pt.time;
+              d.p3.futureBars = d.p2.futureBars;
+              d.p3.time = d.p2.time;
+              d.p3.price = d.p1.price + (d.p1.price - d.p2.price) * 2.0;
+            } else if (draggingHandle.part === 'p3') {
+              d.p3.price = Math.max(d.p1.price * 1.005, Number(pt.price));
+              d.p3.futureBars = (pt.futureBars || 0);
+              d.p3.time = pt.time;
+              d.p2.futureBars = d.p3.futureBars;
+              d.p2.time = d.p3.time;
+            }
+            if (d.rrMeta) {
+              d.rrMeta.entryPrice = Number(d.p1.price);
+              d.rrMeta.stopPrice = Number(d.p2.price);
+              d.rrMeta.targetPrice = Number(d.p3.price);
+            }
+          } else {
+            d[draggingHandle.part] = pt;
+          }
           requestDrawRender();
         }
       }
@@ -3984,9 +4611,12 @@ function initDrawingEngine() {
 
   const onUp = () => {
     if (draggingHandle) {
+      const draggedId = draggingHandle.id;
       draggingHandle = null;
       saveDrawingsForKey(getDrawKey());
       requestDrawRender();
+      const dd = getDrawingsForKey().find(it => it.id === draggedId);
+      if (dd && dd.rrMeta && typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
     }
   };
 
@@ -4425,10 +5055,242 @@ async function refreshWatchlist() {
         </tr>
       `;
     }).join('');
+    rows.forEach(r => {
+      if (r && r.ticker && !r.error && r.signals) {
+        window._signalRadarCache.set(r.ticker, r);
+      }
+    });
     renderTvSidebarWatchlist(rows);
+    renderSignalRadar();
   } catch (err) {
     st.innerHTML = '<span style="color:#f87171;">⚠️ 실시간 분석 서버가 꺼져 있습니다. <b>나만의_퀀트_상황실_열기.bat</b>을 더블클릭해서 열어주세요!</span>';
   }
+}
+
+// --- 3B. PATCH v3.6 WATCHLIST & PORTFOLIO MULTI-SIGNAL RADAR ---
+window._signalRadarCache = new Map();
+let radarFilter = 'signals';
+let radarSort = 'signal';
+let radarScanning = false;
+
+function jumpToRadarCard() {
+  switchTab('part3');
+  setTimeout(() => {
+    const el = document.getElementById('signalRadarCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scanAllRadarSymbols(false);
+  }, 80);
+}
+
+function setRadarFilter(f) {
+  radarFilter = f || 'signals';
+  renderSignalRadar();
+}
+
+function setRadarSort(s) {
+  radarSort = s || 'signal';
+  renderSignalRadar();
+}
+
+async function scanAllRadarSymbols(force = false) {
+  if (radarScanning) return;
+  const wl = getWatchlist();
+  const pfHoldings = (typeof pfState !== 'undefined' && pfState && Array.isArray(pfState.holdings)) ? pfState.holdings : [];
+  const nameMap = new Map();
+  pfHoldings.forEach(h => { if (h && h.ticker && h.name_kr) nameMap.set(h.ticker, h.name_kr); });
+
+  const allSet = new Set([...wl, ...pfHoldings.map(h => h.ticker).filter(Boolean)]);
+  const targets = Array.from(allSet).slice(0, 24);
+  const needFetch = targets.filter(tk => {
+    if (force) return true;
+    const hit = window._signalRadarCache.get(tk);
+    return !hit || !hit.signals;
+  });
+
+  if (!needFetch.length || !(IS_VERCEL || LIVE_RELAY_BASE)) {
+    renderSignalRadar();
+    return;
+  }
+
+  radarScanning = true;
+  const stEl = document.getElementById('radarStatus');
+  if (stEl) stEl.textContent = `⏳ 관심·보유종목 ${needFetch.length}개 멀티 시그널 스캔 중...`;
+  try {
+    for (let i = 0; i < needFetch.length; i += 4) {
+      const batch = needFetch.slice(i, i + 4);
+      await Promise.all(batch.map(async tk => {
+        try {
+          const live = await fetchLiveYahooChart(tk, '1y', '1d');
+          if (!live) return;
+          const row = analyzeYahooForWatchlist(live.res, live.resolvedTicker);
+          if (row && !row.error) {
+            if (nameMap.has(tk)) row.name_kr = nameMap.get(tk);
+            else if (live.res.meta && (live.res.meta.shortName || live.res.meta.longName)) {
+              row.name_kr = row.name_kr || '';
+            }
+            window._signalRadarCache.set(tk, row);
+            if (row.ticker !== tk) window._signalRadarCache.set(row.ticker, row);
+          }
+        } catch (e) {}
+      }));
+      renderSignalRadar();
+    }
+  } finally {
+    radarScanning = false;
+    renderSignalRadar();
+  }
+}
+
+function renderSignalRadar() {
+  const wlList = getWatchlist();
+  const wlSet = new Set(wlList);
+  const pfHoldings = (typeof pfState !== 'undefined' && pfState && Array.isArray(pfState.holdings)) ? pfState.holdings : [];
+  const pfSet = new Set(pfHoldings.map(h => h.ticker).filter(Boolean));
+  const pfNameMap = new Map();
+  pfHoldings.forEach(h => { if (h && h.ticker && h.name_kr) pfNameMap.set(h.ticker, h.name_kr); });
+
+  // Deduplicate by resolved ticker
+  const byTicker = new Map();
+  const allRequested = new Set([...wlList, ...pfSet]);
+  allRequested.forEach(tk => {
+    const row = window._signalRadarCache.get(tk);
+    if (!row || row.error || !row.signals) return;
+    const key = row.ticker || tk;
+    const prev = byTicker.get(key);
+    const inWl = wlSet.has(tk) || wlSet.has(key);
+    const inPf = pfSet.has(tk) || pfSet.has(key);
+    const srcLabel = (inWl && inPf) ? '보유·관심' : (inPf ? '보유' : '관심');
+    if (!prev) {
+      byTicker.set(key, {
+        ...row,
+        srcLabel,
+        displayName: (row.name_kr || pfNameMap.get(tk) || pfNameMap.get(key) || (TICKER_LABELS[key] || key)).replace(/\s*\([^)]+\)$/, '').trim(),
+      });
+    } else if (prev.srcLabel !== srcLabel) {
+      prev.srcLabel = '보유·관심';
+    }
+  });
+
+  const rows = Array.from(byTicker.values());
+  const sigRows = rows.filter(r => r.signals.badges.length > 0);
+  const osCnt = rows.filter(r => r.signals.rsi_os).length;
+  const obCnt = rows.filter(r => r.signals.rsi_ob).length;
+  const t3Cnt = rows.filter(r => r.signals.t3_flip).length;
+  const macdCnt = rows.filter(r => r.signals.macd_cross).length;
+  const volCnt = rows.filter(r => r.signals.vol_surge).length;
+
+  // 1) Compact Briefing Strip (PART 1)
+  const bStrip = document.getElementById('briefingRadarStrip');
+  if (bStrip) {
+    if (!rows.length) {
+      bStrip.innerHTML = `<span class="muted">📡 내 관심·보유종목 시그널 레이더 확인 중...</span>`;
+    } else if (sigRows.length > 0) {
+      const topSig = [...sigRows].sort((a, b) => (b.signals.score - a.signals.score) || (Math.abs(b.daily.ret_pct) - Math.abs(a.daily.ret_pct))).slice(0, 4);
+      const chips = topSig.map(r => {
+        const topB = [...r.signals.badges].sort((a, b) => b.prio - a.prio)[0];
+        const safeTk = String(r.ticker || '').replace(/'/g, '');
+        return `<button type="button" class="theme-chip" onclick="switchTab('part3'); loadChart('${safeTk}', null, false);"><b>${escapeHtml(r.displayName)}</b> <span class="${topB.cls}" style="font-size:10.3px;padding:1px 5px;">${escapeHtml(topB.label)}</span></button>`;
+      }).join('');
+      bStrip.innerHTML = `<div class="mini-strip-chips"><span style="font-weight:700;color:var(--text);">📡 내 종목 시그널 레이더 (${sigRows.length}건):</span>${chips}<button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToRadarCard()">전체 스캐너 →</button></div>`;
+    } else {
+      bStrip.innerHTML = `<div class="mini-strip-chips"><span class="muted">📡 내 종목 시그널 레이더: 스캔된 <b>${rows.length}</b>개 종목 모두 특이 과열/전환 없음 (안정)</span><button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToRadarCard()">스캐너 열기 →</button></div>`;
+    }
+  }
+
+  // 2) Full Scanner Card (PART 3)
+  const barEl = document.getElementById('radarFilterBar');
+  const gridEl = document.getElementById('radarGrid');
+  const stEl = document.getElementById('radarStatus');
+  if (!gridEl) return;
+
+  if (barEl) {
+    const fItems = [
+      ['signals', `⚡ 시그널 발생 (${sigRows.length})`],
+      ['all', `전체 (${rows.length})`],
+      ['rsi_os', `RSI 과매도 (${osCnt})`],
+      ['rsi_ob', `RSI 과열 (${obCnt})`],
+      ['t3_flip', `T3 추세전환 (${t3Cnt})`],
+      ['macd_cross', `MACD 0선 (${macdCnt})`],
+      ['vol_surge', `거래량 1.5x+ (${volCnt})`],
+    ];
+    barEl.innerHTML = fItems.map(([k, lbl]) =>
+      `<button type="button" class="radar-fbtn ${radarFilter === k ? 'active' : ''}" onclick="setRadarFilter('${k}')">${lbl}</button>`
+    ).join('');
+  }
+
+  const sortSel = document.getElementById('radarSortSel');
+  if (sortSel && sortSel.value !== radarSort) sortSel.value = radarSort;
+
+  if (stEl && !radarScanning) {
+    stEl.textContent = rows.length
+      ? `✅ 총 ${rows.length}개 종목 스캔 완료 (시그널 감지 ${sigRows.length}개 · 관심 ${wlList.length} + 보유 ${pfHoldings.length})`
+      : '스캔할 종목을 불러오는 중입니다...';
+  }
+
+  let filtered = rows;
+  if (radarFilter === 'signals') filtered = sigRows;
+  else if (radarFilter === 'rsi_os') filtered = rows.filter(r => r.signals.rsi_os);
+  else if (radarFilter === 'rsi_ob') filtered = rows.filter(r => r.signals.rsi_ob);
+  else if (radarFilter === 't3_flip') filtered = rows.filter(r => r.signals.t3_flip);
+  else if (radarFilter === 'macd_cross') filtered = rows.filter(r => r.signals.macd_cross);
+  else if (radarFilter === 'vol_surge') filtered = rows.filter(r => r.signals.vol_surge);
+
+  filtered = [...filtered].sort((a, b) => {
+    if (radarSort === 'score') return (b.timing_score - a.timing_score) || (b.signals.score - a.signals.score);
+    if (radarSort === 'ret') return (Math.abs(b.daily.ret_pct) - Math.abs(a.daily.ret_pct));
+    if (radarSort === 'vol') return (b.daily.vol_ratio - a.daily.vol_ratio);
+    return (b.signals.score - a.signals.score) || (b.timing_score - a.timing_score);
+  });
+
+  if (!rows.length) {
+    gridEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 관심종목 및 내 계좌 보유종목 데이터를 모으는 중입니다...</div>`;
+    return;
+  }
+
+  if (!filtered.length) {
+    gridEl.innerHTML = `<div class="subcard" style="grid-column:1/-1;text-align:center;font-size:13px;">
+      <span class="muted">현재 스캔된 <b>${rows.length}</b>개 종목 중 해당 조건의 시그널 발생 종목이 없습니다.</span>
+      ${radarFilter === 'signals' ? `<div style="margin-top:8px;"><button type="button" class="btn dark" style="padding:5px 12px;font-size:12px;" onclick="setRadarFilter('all')">전체 ${rows.length}종목 상태 보기</button></div>` : ''}
+    </div>`;
+    return;
+  }
+
+  gridEl.innerHTML = filtered.map(r => {
+    const tk = String(r.ticker || '');
+    const safeTk = tk.replace(/'/g, '');
+    const isKr = tk.endsWith('.KS') || tk.endsWith('.KQ');
+    const cleanTk = tk.replace(/\.(KS|KQ)$/, '');
+    const pxTxt = isKr ? `${Math.round(r.close).toLocaleString('ko-KR')}원` : `$${Number(r.close).toFixed(Math.abs(r.close) < 2 ? 4 : 2)}`;
+    const rCls = r.daily.ret_pct >= 0 ? 'up' : 'dn';
+    const scCls = r.timing_score >= 65 ? 'up' : (r.timing_score <= 45 ? 'dn' : 'neu');
+    const badgesHtml = r.signals.badges.length
+      ? r.signals.badges.map(b => `<span class="${b.cls}" style="font-size:10.8px;padding:2px 7px;">${escapeHtml(b.label)}</span>`).join('')
+      : `<span class="muted" style="font-size:11.6px;">특이 시그널 없음 · RSI ${r.daily.rsi14} · Vol ${r.daily.vol_ratio}x · T3 ${r.signals.t3_trend === 'up' ? '상승' : '하락'}</span>`;
+    return `
+      <div class="radar-item">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <b style="font-size:13.5px;color:var(--text);">${escapeHtml(r.displayName)}</b>
+              <span class="pill" style="font-size:10px;padding:1px 5px;">${r.srcLabel}</span>
+            </div>
+            <div class="muted" style="font-size:11px;font-family:'JetBrains Mono',monospace;">${escapeHtml(cleanTk)}</div>
+          </div>
+          <div style="text-align:right;white-space:nowrap;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--text);">${pxTxt}</div>
+            <div class="${rCls}" style="font-size:11.5px;">${r.daily.ret_pct >= 0 ? '▲ +' : '▼ '}${r.daily.ret_pct}%</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin:9px 0;">${badgesHtml}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--border);">
+          <span class="pill" style="font-size:10.8px;padding:2px 7px;">타이밍 <b class="${scCls}">${r.timing_score}점</b></span>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="tv-icon-btn" style="height:26px;font-size:11px;padding:0 8px;" onclick="switchTab('part3'); loadChart('${safeTk}', null, false);">📈 차트</button>
+            <button type="button" class="tv-icon-btn" style="height:26px;font-size:11px;padding:0 8px;" onclick="openRrPopup('${safeTk}', true);">📐 1:2 RR</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
 }
 
 // --- 4. PATCH v1.2 LIVE 5-MINUTE EDGE-CACHED AUTO-REFRESH (MACRO + POLYMARKET) ---
@@ -4785,6 +5647,7 @@ function switchTab(tabId) {
       if (rsiChart) rsiChart.timeScale().fitContent();
       if (macdChart) macdChart.timeScale().fitContent();
     }, 60);
+    if (typeof scanAllRadarSymbols === 'function') scanAllRadarSymbols(false);
   }
   if (tabId === 'part6' || tabId === 'all') {
     if (!themeFlowData) loadThemeMoneyFlow(false);
@@ -4951,6 +5814,179 @@ function initTickerMarquee() {
     requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
+}
+
+// --- 8. PATCH v3.6 MACRO ECONOMIC CALENDAR & EVENT RISK COUNTDOWN ---
+const CAL_FALLBACK_RAW = [
+  ['FOMC', '2027-01-27', 14, 0, 3, 'FOMC 금리 결정', false],
+  ['FOMC', '2027-03-17', 14, 0, 3, 'FOMC 금리 결정 · 점도표', true],
+  ['FOMC', '2027-04-28', 14, 0, 3, 'FOMC 금리 결정', false],
+  ['FOMC', '2027-06-09', 14, 0, 3, 'FOMC 금리 결정 · 점도표', true],
+  ['FOMC', '2027-07-28', 14, 0, 3, 'FOMC 금리 결정', false],
+  ['FOMC', '2027-09-15', 14, 0, 3, 'FOMC 금리 결정 · 점도표', true],
+  ['FOMC', '2027-10-27', 14, 0, 2, 'FOMC 전략회의 (금리결정 없음)', false],
+  ['FOMC', '2027-11-17', 14, 0, 3, 'FOMC 금리 결정 · 점도표', true],
+  ['FOMC', '2028-01-26', 14, 0, 3, 'FOMC 금리 결정', false],
+  ['NFP', '2027-01-08', 8, 30, 3, '미국 고용지표 (NFP · 12월분)', false],
+  ['NFP', '2027-02-05', 8, 30, 3, '미국 고용지표 (NFP · 1월분)', false],
+  ['NFP', '2027-03-05', 8, 30, 3, '미국 고용지표 (NFP · 2월분)', false],
+  ['NFP', '2027-04-02', 8, 30, 3, '미국 고용지표 (NFP · 3월분)', false],
+  ['NFP', '2027-05-07', 8, 30, 3, '미국 고용지표 (NFP · 4월분)', false],
+  ['NFP', '2027-06-04', 8, 30, 3, '미국 고용지표 (NFP · 5월분)', false],
+  ['CPI', '2027-01-13', 8, 30, 3, '미국 소비자물가 (CPI · 12월분)', false],
+  ['CPI', '2027-02-11', 8, 30, 3, '미국 소비자물가 (CPI · 1월분)', false],
+  ['CPI', '2027-03-10', 8, 30, 3, '미국 소비자물가 (CPI · 2월분)', false],
+  ['CPI', '2027-04-13', 8, 30, 3, '미국 소비자물가 (CPI · 3월분)', false],
+  ['CPI', '2027-05-12', 8, 30, 3, '미국 소비자물가 (CPI · 4월분)', false],
+  ['CPI', '2027-06-10', 8, 30, 3, '미국 소비자물가 (CPI · 5월분)', false],
+  ['PCE', '2027-01-28', 8, 30, 3, '연준 선호 물가 (PCE · 12월분)', false],
+  ['PCE', '2027-02-25', 8, 30, 3, '연준 선호 물가 (PCE · 1월분)', false],
+  ['PCE', '2027-03-31', 8, 30, 3, '연준 선호 물가 (PCE · 2월분)', false],
+  ['PCE', '2027-04-29', 8, 30, 3, '연준 선호 물가 (PCE · 3월분)', false],
+  ['PCE', '2027-05-27', 8, 30, 3, '연준 선호 물가 (PCE · 4월분)', false],
+  ['PCE', '2027-06-25', 8, 30, 3, '연준 선호 물가 (PCE · 5월분)', false],
+];
+const CAL_GUIDES_LOCAL = {
+  FOMC: '금리 인하·비둘기파 발언 시 나스닥·반도체 호재 / 매파·동결 강화 시 단기 변동성 급등',
+  CPI: '예상치 하회 시 금리 인하 기대↑(증시 호재) / 상회 시 국채금리 급등·기술주 부담',
+  PCE: '연준이 가장 중시하는 근원 물가 지표 — 예상 하회 시 안도 랠리, 상회 시 긴축 경계',
+  NFP: '적당한 고용(골디락스)이 최선 — 과열은 금리 부담, 급냉(실업률↑)은 침체 공포 유발',
+};
+
+let macroCalData = null;
+let macroCalFilter = 'ALL';
+
+function buildLocalFallbackCalendar() {
+  const nthSun = (y, m0, n) => 1 + ((7 - new Date(Date.UTC(y, m0, 1)).getUTCDay()) % 7) + (n - 1) * 7;
+  const isDst = (y, m1, d) => {
+    const md = m1 * 100 + d;
+    return md >= 300 + nthSun(y, 2, 2) && md < 1100 + nthSun(y, 10, 1);
+  };
+  const cutoff = Date.now() - 12 * 3600 * 1000;
+  const events = CAL_FALLBACK_RAW.map(([type, dt, h, m, impact, title, has_sep]) => {
+    const [y, mo, d] = dt.split('-').map(Number);
+    const utcMs = Date.UTC(y, mo - 1, d, h + (isDst(y, mo, d) ? 4 : 5), m, 0);
+    const kd = new Date(utcMs + 9 * 3600 * 1000);
+    const dow = ['일', '월', '화', '수', '목', '금', '토'][kd.getUTCDay()];
+    const kstLabel = `${String(kd.getUTCMonth() + 1).padStart(2, '0')}/${String(kd.getUTCDate()).padStart(2, '0')}(${dow}) ${String(kd.getUTCHours()).padStart(2, '0')}:${String(kd.getUTCMinutes()).padStart(2, '0')} KST`;
+    return { id: `${type}_${dt}`, type, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: null, guide_kr: CAL_GUIDES_LOCAL[type] };
+  }).filter(e => e.utc_ms >= cutoff).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 16);
+  return { status: 'OK', source: 'Fed · BLS · BEA 공식 2027 일정 (로컬 내장)', fetched_at: '', events };
+}
+
+function calcKstDDay(utcMs) {
+  const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
+  const kstEvt = new Date(utcMs + 9 * 3600 * 1000);
+  const dayNow = Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate());
+  const dayEvt = Date.UTC(kstEvt.getUTCFullYear(), kstEvt.getUTCMonth(), kstEvt.getUTCDate());
+  return Math.round((dayEvt - dayNow) / 86400000);
+}
+
+function jumpToCalendarCard() {
+  switchTab('part2');
+  setTimeout(() => {
+    const el = document.getElementById('macroCalCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 80);
+}
+
+function setMacroCalFilter(type) {
+  macroCalFilter = type || 'ALL';
+  document.querySelectorAll('#macroCalFilter .radar-fbtn').forEach(b => b.classList.toggle('active', b.dataset.cal === macroCalFilter));
+  if (macroCalData) renderMacroCalendar();
+}
+
+async function loadMacroCalendar(force = false) {
+  if (macroCalData && !force) { renderMacroCalendar(); return; }
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  try {
+    if (base || IS_VERCEL) {
+      const r = await fetch(`${base}/api/calendar`);
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.status === 'OK' && Array.isArray(j.events) && j.events.length) {
+          macroCalData = j;
+          renderMacroCalendar();
+          return;
+        }
+      }
+    }
+  } catch (e) {}
+  macroCalData = buildLocalFallbackCalendar();
+  renderMacroCalendar();
+}
+
+function renderMacroCalendar() {
+  if (!macroCalData || !Array.isArray(macroCalData.events)) return;
+  const allEv = macroCalData.events;
+  const highSoon = allEv.find(e => e.impact === 3 && calcKstDDay(e.utc_ms) >= 0);
+  const nearD = highSoon ? calcKstDDay(highSoon.utc_ms) : 99;
+
+  // 1) Compact Briefing Strip (PART 1)
+  const miniEl = document.getElementById('macroCalMiniStrip');
+  if (miniEl) {
+    const top3 = allEv.slice(0, 3);
+    const chips = top3.map(e => {
+      const dd = calcKstDDay(e.utc_ms);
+      const dTxt = dd <= 0 ? 'D-Day!' : `D-${dd}`;
+      const dCls = dd <= 2 ? 'tag-dn' : (dd <= 7 ? 'tag-neu' : 'pill');
+      const shortDate = String(e.kst_label || '').slice(0, 5);
+      return `<button type="button" class="theme-chip" onclick="jumpToCalendarCard()"><b>${escapeHtml(e.type)}</b> <span class="${dCls}" style="font-size:10.2px;padding:1px 5px;">${dTxt}</span> <span class="muted" style="font-size:10.8px;">${shortDate}</span></button>`;
+    }).join('');
+    miniEl.innerHTML = `<div class="mini-strip-chips"><span style="font-weight:700;color:var(--text);">📅 다가오는 거시 이벤트:</span>${chips}<button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToCalendarCard()">캘린더 보기 →</button></div>`;
+  }
+
+  // 2) Full Calendar Card (PART 2)
+  const stEl = document.getElementById('macroCalStatus');
+  if (stEl) {
+    if (nearD <= 2) {
+      stEl.className = 'tag-dn';
+      stEl.textContent = `🚨 초고충격 임박 (${highSoon.type} ${nearD <= 0 ? 'D-Day' : 'D-' + nearD})`;
+    } else if (nearD <= 7) {
+      stEl.className = 'tag-neu';
+      stEl.textContent = `🟡 이벤트 경계 (${highSoon.type} D-${nearD})`;
+    } else {
+      stEl.className = 'tag-up';
+      stEl.textContent = `🟢 이벤트 여유 (다음 ${highSoon ? highSoon.type : ''} D-${nearD})`;
+    }
+  }
+
+  const listEl = document.getElementById('macroCalList');
+  if (!listEl) return;
+  const filtered = macroCalFilter === 'ALL' ? allEv : allEv.filter(e => e.type === macroCalFilter);
+  const shown = filtered.slice(0, 6);
+  if (!shown.length) {
+    listEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">선택한 유형의 예정된 일정이 없습니다.</div>`;
+  } else {
+    listEl.innerHTML = shown.map(e => {
+      const dd = calcKstDDay(e.utc_ms);
+      const dTxt = dd < 0 ? '발표 완료' : (dd === 0 ? '🔥 오늘 발표' : `D-${dd}`);
+      const dCls = (dd >= 0 && dd <= 2) ? 'tag-dn' : ((dd > 2 && dd <= 7) ? 'tag-neu' : 'tag-up');
+      const stars = '★'.repeat(e.impact || 2) + '☆'.repeat(Math.max(0, 3 - (e.impact || 2)));
+      const prevHtml = e.prev_actual ? `<div style="font-size:11.8px;color:var(--text-2);margin-top:5px;">직전 실측: <b style="color:var(--text);font-family:'JetBrains Mono',monospace;">${escapeHtml(e.prev_actual)}</b></div>` : '';
+      return `
+        <div class="cal-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="pill" style="font-size:10.5px;padding:1px 6px;font-weight:700;color:var(--primary);border-color:var(--primary);">${escapeHtml(e.type)}</span>
+              <b style="font-size:13.5px;color:var(--text);">${escapeHtml(e.title)}</b>
+            </div>
+            <span class="${dCls}" style="font-size:10.8px;padding:2px 7px;">${dTxt}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);font-family:'JetBrains Mono',monospace;">
+            <span>🕒 ${escapeHtml(e.kst_label)}</span>
+            <span style="color:#f59e0b;letter-spacing:1px;">${stars}</span>
+          </div>
+          ${prevHtml}
+          <div class="muted" style="font-size:11.6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);line-height:1.45;">${escapeHtml(e.guide_kr || '')}</div>
+        </div>`;
+    }).join('');
+  }
+
+  const srcEl = document.getElementById('macroCalSrc');
+  if (srcEl) {
+    srcEl.innerHTML = `📡 출처: ${escapeHtml(macroCalData.source || 'Fed · BLS · BEA 공식 일정')}${macroCalData.fetched_at ? ` &nbsp;|&nbsp; 🕒 ${escapeHtml(macroCalData.fetched_at)}` : ''}`;
+  }
 }
 // --- 8. PATCH v3.0 SUPABASE GOOGLE AUTH + PRIVATE PORTFOLIO SANDBOX & AI COACH ---
 let sbClient = null;
@@ -5391,6 +6427,7 @@ async function refreshPortfolioSandbox() {
     tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">아직 등록된 종목이 없습니다. 위 입력창에서 내 보유 종목을 추가해 보세요!</td></tr>';
     if (goalEl) goalEl.innerHTML = '';
     advEl.innerHTML = '<span class="muted">🤖 종목을 1개 이상 추가하시면 오늘 시장 상황과 내 보유 종목 차트를 결합해 맞춤 AI 조언을 만들어 드립니다.</span>';
+    renderPortfolioXray([], 0, window._lastUsdKrw || 1340);
     return;
   }
 
@@ -5451,6 +6488,17 @@ async function refreshPortfolioSandbox() {
       if (nowP < ma20) risk += 10; else risk -= 8;
       if (rsi14 <= 32) risk -= 22; else if (rsi14 >= 70) risk += 12;
       risk = Math.max(15, Math.min(85, Math.round(risk)));
+      // Reuse fetched live OHLCV for Watchlist Signal Radar (zero duplicate fetches!)
+      try {
+        const radarRow = analyzeYahooForWatchlist(live.res, live.resolvedTicker);
+        if (radarRow && !radarRow.error) {
+          radarRow.name_kr = h.name_kr || yhName || '';
+          if (window._signalRadarCache) {
+            window._signalRadarCache.set(h.ticker, radarRow);
+            if (radarRow.ticker && radarRow.ticker !== h.ticker) window._signalRadarCache.set(radarRow.ticker, radarRow);
+          }
+        }
+      } catch (_re) {}
       return { ...h, resolved: cd.ticker || h.ticker, yhName, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, atr14, supportPrice, isLev, pnlPct, valKrw, costKrw, pnlKrw, risk };
     } catch (e) {
       return { ...h, error: '조회 오류' };
@@ -5460,6 +6508,7 @@ async function refreshPortfolioSandbox() {
   pfLastAnalyzed = analyzed;
   renderPortfolioTableAndAdvice();
   renderRrReviewBoard(false);
+  if (typeof renderSignalRadar === 'function') renderSignalRadar();
 }
 
 function renderPortfolioTableAndAdvice() {
@@ -5655,6 +6704,247 @@ function renderPortfolioTableAndAdvice() {
       ${detailHtml}
     </div>
     <div id="pfDeepAiOut" style="margin-top:10px;">${keepDeepHtml}</div>
+  `;
+  renderPortfolioXray(sorted.filter(it => !it.error), totalValKrw, usdKrw);
+}
+
+// --- 8A-2. PATCH v3.6 PORTFOLIO RISK X-RAY & STRESS TEST ---
+const XRAY_SECTORS = {
+  'AI·반도체': '#6365ff',
+  '빅테크·지수': '#21b8f3',
+  '배당·가치': '#089981',
+  '모빌리티·2차전지': '#f59e0b',
+  '방산·전력·산업': '#ec4899',
+  '채권·금·크립토': '#a855f7',
+  '성장·개별주': '#94a3b8',
+};
+
+function getHoldingLeverageMult(it) {
+  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  if (/(TQQQ|SOXL|UPRO|SPXL|SQQQ|SOXS|TMF|LABU|BULZ|FNGU|\b3X\b|3배)/.test(s)) return 3;
+  if (/(QLD|QID|NVDL|TSLL|CONL|SNXX|SSO|\b2X\b|2배|레버리지|인버스2X)/.test(s)) return 2;
+  if (/\bUSD\b/.test(String(it.ticker || '').toUpperCase())) return 2;
+  return 1;
+}
+
+function isInverseHolding(it) {
+  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  return /(SQQQ|SOXS|QID|SH\b|PSQ|인버스|INVERSE)/.test(s);
+}
+
+function classifyHoldingSector(it) {
+  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  if (/(NVDA|NVDL|AMD|AVGO|TSM|ASML|MU|INTC|QCOM|ARM|SOXX|SOXL|SOXS|SMH|SNXX|GSIT|005930|000660|반도체|SEMI|하이닉스|삼성전자|MICRON|NVIDIA)/.test(s)) return 'AI·반도체';
+  if (/(TSLA|TSLL|RIVN|LCID|005380|000270|204320|006400|373220|현대차|기아|만도|삼성SDI|LG에너지|2차전지|BATTERY|EV)/.test(s)) return '모빌리티·2차전지';
+  if (/(TLT|IEF|SHY|TMF|SGOV|BIL|GLD|IAU|SLV|IBIT|FBTC|BTC|ETH|BITO|MSTR|COIN|CONL|BTQ|채권|국채|금|비트코인|CRYPTO|BITCOIN)/.test(s)) return '채권·금·크립토';
+  if (/(SCHD|VYM|JEPI|JEPQ|DGRO|HDV|KO|PEP|JNJ|PG|ABBV|O\b|BRK|배당|가치|DIVIDEND|VALUE|금융|은행|KB|신한)/.test(s)) return '배당·가치';
+  if (/(LMT|RTX|NOC|GE\b|CAT|DE\b|ETN|VST|CEG|GEV|NRG|NEE|PWR|XLE|CVX|XOM|012450|034020|267260|329180|방산|전력|원전|중공업|산업|에너지)/.test(s)) return '방산·전력·산업';
+  if (/(QQQ|QLD|TQQQ|SQQQ|QID|PSQ|SPY|VOO|IVV|UPRO|SPXL|SH\b|VTI|AAPL|MSFT|GOOG|GOOGL|AMZN|META|NFLX|035420|035720|네이버|카카오|S&P|NASDAQ)/.test(s)) return '빅테크·지수';
+  return '성장·개별주';
+}
+
+function estimateHoldingBeta(it, sector, mult) {
+  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  let base = 1.15;
+  if (sector === 'AI·반도체') base = 1.30;
+  else if (sector === '빅테크·지수') base = 1.05;
+  else if (sector === '모빌리티·2차전지') base = 1.35;
+  else if (sector === '방산·전력·산업') base = 0.95;
+  else if (sector === '배당·가치') base = 0.68;
+  else if (sector === '성장·개별주') base = 1.40;
+  else if (sector === '채권·금·크립토') {
+    base = /(IBIT|FBTC|BTC|ETH|BITO|MSTR|COIN|CONL|BTQ|CRYPTO)/.test(s) ? 1.65 : -0.18;
+  }
+  const sign = isInverseHolding(it) ? -1 : 1;
+  return base * mult * sign;
+}
+
+function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
+  const body = document.getElementById('pfXrayBody');
+  const badge = document.getElementById('pfXrayBadge');
+  if (!body || !badge) return;
+  if (!Array.isArray(validItems) || !validItems.length || !(totalValKrw > 0)) {
+    badge.className = 'pill';
+    badge.textContent = '종목 대기 중';
+    body.innerHTML = `<div class="subcard muted" style="font-size:13px;text-align:center;">위 계좌에 보유 종목을 1개 이상 추가하시면 <b>USD vs KRW 환율 노출 · 레버리지 비중 · 섹터 도넛 · 나스닥 -10% / VIX 30 스트레스 테스트</b> 결과를 자동으로 계산해 드립니다.</div>`;
+    return;
+  }
+
+  const fmtAmt = (krwVal) => {
+    const abs = Math.abs(krwVal);
+    if (pfDisplayCurrency === 'USD') {
+      return '$' + Math.round(abs / Math.max(usdKrw, 1)).toLocaleString('en-US');
+    }
+    return Math.round(abs).toLocaleString('ko-KR') + '원';
+  };
+
+  let usdVal = 0, krwVal = 0;
+  let spotVal = 0, lev2Val = 0, lev3Val = 0;
+  let effLevSum = 0;
+  const sectorMap = new Map();
+  let topStock = { name: '', pct: 0 };
+
+  const enriched = validItems.map(it => {
+    const val = Number(it.valKrw) || 0;
+    const w = val / totalValKrw;
+    const mult = getHoldingLeverageMult(it);
+    const sector = classifyHoldingSector(it);
+    const beta = estimateHoldingBeta(it, sector, mult);
+    if (it.isKR) krwVal += val; else usdVal += val;
+    if (mult === 3) lev3Val += val;
+    else if (mult === 2) lev2Val += val;
+    else spotVal += val;
+    effLevSum += w * mult;
+    sectorMap.set(sector, (sectorMap.get(sector) || 0) + val);
+    const nm = (it.name_kr || TICKER_LABELS[it.ticker] || it.yhName || it.ticker).replace(/\s*\([^)]+\)$/, '').trim();
+    if (w * 100 > topStock.pct) topStock = { name: nm, pct: w * 100 };
+    return { it, val, w, mult, sector, beta };
+  });
+
+  const usdPct = (usdVal / totalValKrw) * 100;
+  const krwPct = (krwVal / totalValKrw) * 100;
+  const spotPct = (spotVal / totalValKrw) * 100;
+  const lev2Pct = (lev2Val / totalValKrw) * 100;
+  const lev3Pct = (lev3Val / totalValKrw) * 100;
+  const levTotPct = lev2Pct + lev3Pct;
+  const fx5ImpactPct = (usdPct / 100) * 5;
+
+  // Sector list & HHI concentration
+  const sectors = Array.from(sectorMap.entries())
+    .map(([name, val]) => ({ name, val, pct: (val / totalValKrw) * 100, color: XRAY_SECTORS[name] || '#94a3b8' }))
+    .sort((a, b) => b.val - a.val);
+  const hhi = Math.round(sectors.reduce((acc, s) => acc + s.pct * s.pct, 0));
+  const hhiLabel = hhi >= 4500 ? '초집중 주의' : (hhi >= 2500 ? '중간 집중' : '분산 양호');
+  const hhiCls = hhi >= 4500 ? 'dn' : (hhi >= 2500 ? 'neu' : 'up');
+  const topSec = sectors[0] || { name: '-', pct: 0 };
+
+  // Inline SVG Donut (r=52, circumference ~326.73)
+  const r = 52;
+  const circ = 2 * Math.PI * r;
+  let offsetAcc = 0;
+  const donutSegs = sectors.map(s => {
+    const len = (s.pct / 100) * circ;
+    const seg = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${s.color}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offsetAcc).toFixed(2)}" transform="rotate(-90 75 75)" />`;
+    offsetAcc += len;
+    return seg;
+  }).join('');
+  const donutSvg = `
+    <svg viewBox="0 0 150 150" style="width:148px;height:148px;display:block;margin:0 auto;">
+      <circle cx="75" cy="75" r="${r}" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="20" />
+      ${donutSegs}
+      <text x="75" y="70" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="18" font-weight="800">${topSec.pct.toFixed(0)}%</text>
+      <text x="75" y="88" text-anchor="middle" fill="var(--text-2)" font-size="10.5">${escapeHtml(topSec.name.slice(0, 7))}</text>
+    </svg>`;
+
+  const secLegend = sectors.map(s => `
+    <div style="display:grid;grid-template-columns:10px minmax(0,1fr) 44px auto;align-items:center;gap:7px;font-size:12px;margin-bottom:5px;">
+      <span style="width:9px;height:9px;border-radius:3px;background:${s.color};display:inline-block;"></span>
+      <span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</span>
+      <b style="text-align:right;font-family:'JetBrains Mono',monospace;">${s.pct.toFixed(1)}%</b>
+      <span class="muted" style="text-align:right;font-size:11px;white-space:nowrap;">${fmtAmt(s.val)}</span>
+    </div>`).join('');
+
+  // 3 Stress Test Scenarios (with USD/KRW safe-haven cushion in KRW terms)
+  const scenarios = [
+    { id: 's1', name: '나스닥 -10% 일반 조정', desc: '단기 숨고르기 · 환율 +2.5% 완충', mktDrop: -0.10, fxShift: 0.025 },
+    { id: 's2', name: 'VIX 30 돌파 급락장', desc: '나스닥 -18% · 환율 +6.0% 완충', mktDrop: -0.18, fxShift: 0.06 },
+    { id: 's3', name: '침체·폭락장 (VIX 40+)', desc: '나스닥 -30% · 환율 +8.0% 완충', mktDrop: -0.30, fxShift: 0.08 },
+  ];
+  const stressCards = scenarios.map(sc => {
+    let shockVal = 0;
+    for (const e of enriched) {
+      const rawDrop = Math.max(-0.95, Math.min(0.45, sc.mktDrop * e.beta));
+      const mult = (e.it.isKR || pfDisplayCurrency === 'USD')
+        ? (1 + rawDrop)
+        : (1 + rawDrop) * (1 + sc.fxShift);
+      shockVal += e.val * mult;
+    }
+    const delta = shockVal - totalValKrw;
+    const pct = (delta / totalValKrw) * 100;
+    const dCls = pct >= 0 ? 'up' : (pct <= -22 ? 'dn' : 'neu');
+    const bdCol = pct <= -22 ? 'var(--down-bd)' : (pct <= -10 ? 'var(--warn-bd)' : 'var(--border)');
+    const sgn = delta >= 0 ? '+' : '-';
+    const cushionNote = (pfDisplayCurrency === 'KRW' && usdPct >= 10)
+      ? `<div class="muted" style="font-size:10.6px;margin-top:4px;">💱 달러 비중(${usdPct.toFixed(0)}%) 환율 완충 반영</div>`
+      : '';
+    return `
+      <div class="subcard" style="padding:12px 13px;border-color:${bdCol};">
+        <div style="font-size:12.5px;font-weight:700;color:var(--text);">${sc.name}</div>
+        <div class="muted" style="font-size:10.8px;margin:2px 0 7px 0;">${sc.desc}</div>
+        <div class="${dCls}" style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:800;">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px;">예상 손익 <b class="${dCls}">${sgn}${fmtAmt(delta)}</b></div>
+        <div class="muted" style="font-size:11.2px;margin-top:2px;">예상 잔고 ${fmtAmt(shockVal)}</div>
+        ${cushionNote}
+      </div>`;
+  }).join('');
+
+  // Overall Risk Grade Badge
+  if (levTotPct >= 40 || effLevSum >= 1.7 || (hhi >= 5000 && topStock.pct >= 45)) {
+    badge.className = 'tag-dn';
+    badge.textContent = '🔴 고위험 집중';
+  } else if (levTotPct >= 20 || effLevSum >= 1.35 || hhi >= 4000 || topStock.pct >= 35) {
+    badge.className = 'tag-neu';
+    badge.textContent = '🟠 편중·레버리지 주의';
+  } else if (hhi < 2500 && levTotPct < 10) {
+    badge.className = 'tag-up';
+    badge.textContent = '🛡️ 안정 분산';
+  } else {
+    badge.className = 'pill';
+    badge.textContent = '⚖️ 적정 리스크';
+  }
+
+  const singleWarn = topStock.pct >= 35
+    ? `<div style="margin-top:9px;padding:7px 10px;border-radius:7px;background:var(--warn-bg);border:1px solid var(--warn-bd);font-size:11.8px;color:var(--warn);">⚠️ 단일 종목 편중 주의: <b>${escapeHtml(topStock.name)}</b> 비중이 <b>${topStock.pct.toFixed(1)}%</b>입니다. (권장 상한 30~35%)</div>`
+    : '';
+
+  body.innerHTML = `
+    <div class="xray-top-grid" style="margin-bottom:12px;">
+      <div class="subcard" style="padding:13px 14px;display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:5px;">
+            <b style="color:var(--text);">💱 통화 노출 (USD vs KRW)</b>
+            <span class="muted" style="font-size:11.2px;">USD <b style="color:#21b8f3;">${usdPct.toFixed(1)}%</b> · KRW <b style="color:#f59e0b;">${krwPct.toFixed(1)}%</b></span>
+          </div>
+          <div class="xray-stack-bar">
+            <div style="width:${usdPct.toFixed(1)}%;background:#21b8f3;" title="USD ${usdPct.toFixed(1)}%"></div>
+            <div style="width:${krwPct.toFixed(1)}%;background:#f59e0b;" title="KRW ${krwPct.toFixed(1)}%"></div>
+          </div>
+          <div class="muted" style="font-size:11.2px;margin-top:4px;">원/달러 ±5% 변동 시 계좌 평가액 <b>±${fx5ImpactPct.toFixed(1)}%</b> 영향</div>
+        </div>
+        <div style="padding-top:10px;border-top:1px dashed var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:5px;">
+            <b style="color:var(--text);">⚡ 레버리지 vs 현물</b>
+            <span class="muted" style="font-size:11.2px;">실효 <b class="${effLevSum >= 1.5 ? 'dn' : (effLevSum >= 1.25 ? 'neu' : 'up')}">${effLevSum.toFixed(2)}x</b></span>
+          </div>
+          <div class="xray-stack-bar">
+            <div style="width:${spotPct.toFixed(1)}%;background:#089981;" title="현물 ${spotPct.toFixed(1)}%"></div>
+            <div style="width:${lev2Pct.toFixed(1)}%;background:#f59e0b;" title="2배 ${lev2Pct.toFixed(1)}%"></div>
+            <div style="width:${lev3Pct.toFixed(1)}%;background:#f23645;" title="3배 ${lev3Pct.toFixed(1)}%"></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11.2px;margin-top:5px;" class="muted">
+            <span><span style="color:#089981;">■</span> 현물 ${spotPct.toFixed(1)}%</span>
+            <span><span style="color:#f59e0b;">■</span> 2X ${lev2Pct.toFixed(1)}%</span>
+            <span><span style="color:#f23645;">■</span> 3X ${lev3Pct.toFixed(1)}%</span>
+          </div>
+        </div>
+        ${singleWarn}
+      </div>
+
+      <div class="subcard" style="padding:13px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <b style="font-size:12.5px;color:var(--text);">🧩 섹터 편중도</b>
+          <span class="pill" style="font-size:10.8px;padding:2px 7px;">HHI ${hhi.toLocaleString()} · <b class="${hhiCls}">${hhiLabel}</b></span>
+        </div>
+        <div class="xray-donut-wrap">
+          ${donutSvg}
+          <div>${secLegend}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:12.5px;font-weight:700;color:var(--text);margin:4px 0 7px 0;">🌪️ 하락장 스트레스 테스트 (예상 계좌 손익 시뮬레이션)</div>
+    <div class="xray-stress-grid">${stressCards}</div>
+    <div class="muted" style="font-size:11px;margin-top:8px;">※ 섹터별 추정 베타(AI·반도체 1.30 · 빅테크 1.05 · 배당 0.68 · 채권/금 -0.18) × 상품 레버리지 배수 기준 단순 시뮬레이션입니다. 실제 폭락장 상관계수는 달라질 수 있습니다.</div>
   `;
 }
 
@@ -6040,7 +7330,6 @@ function transferRrToMainChart() {
   const tf = rrCurrent.tf;
   const key = getDrawKey(sym, tf);
   const lastBar = rrCurrent.candles[rrCurrent.candles.length - 1];
-  const basePt = { time: lastBar.time, futureBars: 0, price: rrCurrent.targetPrice };
   const setupId = 'rr_' + Date.now();
   const rrMeta = {
     setupId,
@@ -6055,8 +7344,15 @@ function transferRrToMainChart() {
   };
   const list = getDrawingsForKey(key);
   pushUndoSnapshot(key);
-  list.push({ id: setupId + '_tgt', type: 'hline', color: '#089981', p1: basePt, rrMeta });
-  list.push({ id: setupId + '_stp', type: 'hline', color: '#f23645', p1: { time: lastBar.time, futureBars: 0, price: rrCurrent.stopPrice }, rrPairId: setupId });
+  list.push({
+    id: setupId,
+    type: 'rr',
+    color: '#089981',
+    p1: { time: lastBar.time, futureBars: 0, price: Number(rrCurrent.nowP) },
+    p2: { time: lastBar.time, futureBars: 14, price: Number(rrCurrent.stopPrice) },
+    p3: { time: lastBar.time, futureBars: 14, price: Number(rrCurrent.targetPrice) },
+    rrMeta,
+  });
   saveDrawingsForKey(key);
   renderRrReviewBoard(false);
   closeRrPopup();
@@ -6509,6 +7805,7 @@ calcAction();
 loadHedgeSaved();
 loadVisitCounter();
 loadLiveBreakingNews();
+loadMacroCalendar(false);
 switchTab(sessionStorage.getItem('qcc_active_tab') || 'part1');
 loadChart('QQQ');
 refreshWatchlist();

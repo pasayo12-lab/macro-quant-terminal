@@ -331,6 +331,47 @@ function analyzeYahooForWatchlist(res, ticker) {
   else if (score <= 42) { verdict = '과열·하락 경계'; vColor = '#ef4444'; }
   const pat = dRet >= 1.5 && volRatio >= 1.2 ? '거래량 동반 강세 양봉' : (dRet <= -1.5 ? '단기 매도 압력' : '숨 고르기 캔들');
 
+  // --- v3.6 Multi-Signal Radar flags (zero extra network calls) ---
+  const t3Data = calcRSIAdaptiveT3(c, 14, 5, 50, 0.7, 100);
+  const macdData = calcMACDSeries(c, 12, 26, 9);
+  const signal_badges = [];
+  const rsi_os = rsi14 <= 32;
+  const rsi_ob = rsi14 >= 70;
+  if (rsi_os) signal_badges.push({ id: 'rsi_os', label: `RSI ${rsi14} 과매도`, cls: 'tag-up', prio: 3 });
+  if (rsi_ob) signal_badges.push({ id: 'rsi_ob', label: `RSI ${rsi14} 과열`, cls: 'tag-dn', prio: 3 });
+
+  const last3Times = new Set(c.slice(-3).map(x => x.time));
+  let t3FlipDir = null;
+  if (Array.isArray(t3Data.markers) && t3Data.markers.length) {
+    for (let i = t3Data.markers.length - 1; i >= 0; i--) {
+      if (last3Times.has(t3Data.markers[i].time)) {
+        t3FlipDir = t3Data.markers[i].position === 'belowBar' ? 'up' : 'dn';
+        break;
+      }
+    }
+  }
+  const t3_trend = (t3Data.main.length && t3Data.main[t3Data.main.length - 1].color === '#21b8f3') ? 'up' : 'dn';
+  if (t3FlipDir === 'up') signal_badges.push({ id: 't3_flip', label: '⚡ T3 상승전환', cls: 'tag-up', prio: 4 });
+  else if (t3FlipDir === 'dn') signal_badges.push({ id: 't3_flip', label: '⚡ T3 하락전환', cls: 'tag-dn', prio: 4 });
+
+  const hVals = (macdData.hist || []).filter(x => x && x.value != null).map(x => x.value);
+  let macdCrossDir = null;
+  if (hVals.length >= 3) {
+    const hn = hVals.length;
+    if ((hVals[hn - 2] <= 0 && hVals[hn - 1] > 0) || (hVals[hn - 3] <= 0 && hVals[hn - 2] > 0 && hVals[hn - 1] > 0)) {
+      macdCrossDir = 'up';
+      signal_badges.push({ id: 'macd_cross', label: '🟢 MACD 0선돌파', cls: 'tag-up', prio: 4 });
+    } else if ((hVals[hn - 2] >= 0 && hVals[hn - 1] < 0) || (hVals[hn - 3] >= 0 && hVals[hn - 2] < 0 && hVals[hn - 1] < 0)) {
+      macdCrossDir = 'dn';
+      signal_badges.push({ id: 'macd_cross', label: '🔴 MACD 0선이탈', cls: 'tag-dn', prio: 3 });
+    }
+  }
+
+  const vol_surge = volRatio >= 1.5;
+  if (vol_surge) signal_badges.push({ id: 'vol_surge', label: `🔥 거래량 ${volRatio.toFixed(1)}x`, cls: 'tag-neu', prio: 2 });
+
+  const signal_score = signal_badges.reduce((s, b) => s + b.prio, 0);
+
   return {
     ticker,
     last_date: last.time,
@@ -352,6 +393,18 @@ function analyzeYahooForWatchlist(res, ticker) {
       ret_pct: Math.round(wRet * 100) / 100,
       vol_ratio: Math.round(volRatio * 100) / 100,
       rsi14: wRsi,
+    },
+    signals: {
+      rsi_os,
+      rsi_ob,
+      t3_flip: Boolean(t3FlipDir),
+      t3_flip_dir: t3FlipDir,
+      t3_trend,
+      macd_cross: Boolean(macdCrossDir),
+      macd_cross_dir: macdCrossDir,
+      vol_surge,
+      badges: signal_badges,
+      score: signal_score,
     },
   };
 }

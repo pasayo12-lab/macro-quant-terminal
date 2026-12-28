@@ -847,6 +847,12 @@ def build_command_center() -> Path:
           <div id="liveNewsStrip" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
             <span class="muted">⚡ 실시간 미장 속보 레이더 확인 중...</span>
           </div>
+          <div id="macroCalMiniStrip" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+            <span class="muted">📅 다가오는 거시 이벤트 확인 중...</span>
+          </div>
+          <div id="briefingRadarStrip" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
+            <span class="muted">📡 내 관심·보유종목 시그널 레이더 대기 중...</span>
+          </div>
           <div class="sec-src">📡 출처: Yahoo Finance (^GSPC · ^IXIC · ^DJI · SOXX · ^TNX · CL=F · ^VIX) &nbsp;|&nbsp; 🕒 생성시각: {t_ts}</div>
         </div>
         """
@@ -1587,6 +1593,9 @@ __TERMINAL_CSS__
             <button class="draw-tool-btn" data-tool="measure" onclick="setDrawTool('measure')" title="수익률 · 봉수 측정자">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="8" width="18" height="8" rx="1"/><line x1="7" y1="8" x2="7" y2="12"/><line x1="11" y1="8" x2="11" y2="11"/><line x1="15" y1="8" x2="15" y2="12"/><line x1="19" y1="8" x2="19" y2="11"/></svg>
             </button>
+            <button class="draw-tool-btn" data-tool="rr" onclick="setDrawTool('rr')" title="1:2 손익비 구간 작도 (클릭 1번 = 진입·손절·2R 자동 배치, 복기 보드 연동)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="9" rx="1" stroke="#089981"/><rect x="4" y="13" width="16" height="7" rx="1" stroke="#f23645"/><line x1="3" y1="13" x2="21" y2="13"/></svg>
+            </button>
             <div class="draw-sep"></div>
             <button class="draw-tool-btn" id="btnDrawColor" onclick="cycleDrawColor()" title="선 색상 변경">
               <span class="draw-color-dot" id="drawColorDot" style="background:#21b8f3;"></span>
@@ -1622,6 +1631,8 @@ __TERMINAL_CSS__
                 <div class="tv-leg-row" style="gap:4px;">
                   <button class="ind-btn active" id="btnRsi" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('rsi')">RSI(14)</button>
                   <button class="ind-btn active" id="btnMacd" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('macd')">MACD(4색)</button>
+                  <button class="ind-btn" id="btnVpvr" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('vpvr')" title="보이는 구간 거래량 매물대(VPVR) + POC 표시">매물대(VPVR)</button>
+                  <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                   <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                 </div>
                 <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
@@ -1683,6 +1694,27 @@ __TERMINAL_CSS__
       </div>
       <div class="grid3" style="margin-top:14px;">{''.join(ohlcv_cards)}</div>
       <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉·월봉 OHLCV + Supabase 클라우드 작도 동기화(RLS 본인 전용) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts}</div>
+    </div>
+
+    <div class="card" id="signalRadarCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">SR</span>관심·보유종목 멀티 시그널 스캐너</h2>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <select id="radarSortSel" class="tv-cmp-sel" onchange="setRadarSort(this.value)" title="시그널 정렬 기준">
+            <option value="signal">시그널 강도순</option>
+            <option value="score">타이밍 점수순</option>
+            <option value="ret">등락폭순</option>
+            <option value="vol">거래량 배수순</option>
+          </select>
+          <button type="button" class="tv-icon-btn" onclick="scanAllRadarSymbols(true)" title="관심·보유종목 전체 다시 스캔">↻ 전체 스캔</button>
+        </div>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 내 관심종목(KR/US)과 내 계좌 보유종목 전체를 한 번에 스캔해 <b>RSI 과매도(≤32)/과열(≥70) · Adaptive T3 추세 전환 · MACD 0선 돌파/이탈 · 거래량 급증(1.5x+)</b>이 포착된 종목만 뱃지로 모아 보여줍니다. 카드를 눌러 바로 차트나 <b>1:2 RR 팝업</b>으로 이동하세요.</div>
+      <div class="radar-filters" id="radarFilterBar"></div>
+      <div id="radarStatus" class="muted" style="font-size:12px;margin-bottom:9px;">관심·보유종목 스캔 대기 중...</div>
+      <div class="radar-grid" id="radarGrid">
+        <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 관심종목 및 내 계좌 보유종목 데이터를 모으는 중입니다...</div>
+      </div>
     </div>
 
     <div class="card">
@@ -1850,6 +1882,17 @@ __TERMINAL_CSS__
       </div>
     </div>
 
+    <div class="card" id="pfXrayCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">XR</span>포트폴리오 리스크 X-Ray — 편중 진단 &amp; 스트레스 테스트</h2>
+        <span class="pill" id="pfXrayBadge" style="font-size:11.2px;">종목 대기 중</span>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 내 보유종목의 <b>USD vs KRW 환율 노출 · 레버리지(2X/3X) vs 현물 비중 · 섹터 편중도(HHI)</b>를 한눈에 진단하고, <b>나스닥 -10% / VIX 30 급락장 / 침체 폭락장</b> 시나리오별 예상 손익(달러 환율 완충 반영)을 미리 시뮬레이션합니다.</div>
+      <div id="pfXrayBody">
+        <div class="subcard muted" style="font-size:13px;text-align:center;">위 계좌에 보유 종목을 1개 이상 추가하시면 리스크 X-Ray 진단과 스트레스 테스트 결과가 표시됩니다.</div>
+      </div>
+    </div>
+
     <div class="card" id="rrReviewCard">
       <div class="card-hdr">
         <h2><span class="sec-num">RV</span>내 1:2 손익비 타점 자동 복기</h2>
@@ -1935,6 +1978,25 @@ __TERMINAL_CSS__
           • <b>환율·변동성·크립토 (10):</b> 달러인덱스(DXY) · 유로(6E) · 엔화(6J) · 파운드(6B) · 스위스프랑(6S) · 호주달러(6A) · 캐나다달러(6C) · VIX · VIX3M · 비트코인(BTC)
         </div>
       </details>
+    </div>
+
+    <div class="card" id="macroCalCard">
+      <div class="card-hdr">
+        <h2><span class="sec-num">EC</span>거시 경제 캘린더 &amp; 이벤트 충격 카운트다운</h2>
+        <span class="pill" id="macroCalStatus" style="font-size:11.2px;">일정 로딩 중</span>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 증시 변동성을 폭발시키는 4대 핵심 일정(<b>FOMC · CPI · PCE · 고용지표 NFP</b>)의 한국 시각(KST · 서머타임 자동 반영) D-Day 카운트다운과 직전 실측치를 확인해, 빅이벤트 48시간 전 무리한 레버리지 추격을 피하세요.</div>
+      <div class="cal-filters" id="macroCalFilter">
+        <button type="button" class="radar-fbtn active" data-cal="ALL" onclick="setMacroCalFilter('ALL')">전체</button>
+        <button type="button" class="radar-fbtn" data-cal="FOMC" onclick="setMacroCalFilter('FOMC')">FOMC</button>
+        <button type="button" class="radar-fbtn" data-cal="CPI" onclick="setMacroCalFilter('CPI')">CPI</button>
+        <button type="button" class="radar-fbtn" data-cal="PCE" onclick="setMacroCalFilter('PCE')">PCE</button>
+        <button type="button" class="radar-fbtn" data-cal="NFP" onclick="setMacroCalFilter('NFP')">고용(NFP)</button>
+      </div>
+      <div class="cal-grid" id="macroCalList">
+        <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 거시 경제 일정을 불러오는 중입니다...</div>
+      </div>
+      <div class="sec-src" id="macroCalSrc">📡 출처: Fed · BLS · BEA 공식 2027 일정 + FRED 직전 실측치</div>
     </div>
 
     {polymarket_section_html}

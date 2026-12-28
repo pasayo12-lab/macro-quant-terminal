@@ -1,6 +1,6 @@
 # Macro Quant Terminal — Product & Architecture Spec (`PRD.md`)
 
-Current Version: **`v3.5.2`** (see `TERMINAL_VERSION` in `engine/config.py`)
+Current Version: **`v3.6`** (see `TERMINAL_VERSION` in `engine/config.py`)
 
 ## 1. Product Overview & Live Endpoints
 Personal macro-quant intelligence terminal ("데이터·ML·채점은 AI가, 판단은 내가") combining automated daily/hourly macro-quant ML scoring, interactive charting with cloud-synced drawings, live theme money-flow tracking, and a private AI portfolio sandbox.
@@ -12,11 +12,11 @@ Personal macro-quant intelligence terminal ("데이터·ML·채점은 AI가, 판
 
 ## 2. UX Navigation (6 Tabs + Full View)
 Tab order across desktop rail, mobile dock, and DOM `<section class="tab-panel">`:
-1. **`part1` 브리핑**: Dual-engine traffic light, US close summary, live translated breaking news (`[tag] EN (한국어) ↗` + impact badge/note), macro pulse marquee, orchestrator action card.
+1. **`part1` 브리핑**: Dual-engine traffic light, US close summary, live translated breaking news (`[tag] EN (한국어) ↗` + impact badge/note), macro event countdown strip (`#macroCalMiniStrip`), watchlist/holding signal radar strip (`#briefingRadarStrip`), macro pulse marquee, orchestrator action card.
 2. **`part6` 테마수급**: KR/US theme money-flow board (foreign/institutional/retail net flow), clickable KR hot themes opening constituent stock drawers (`GET /api/themes?themeNo=<id>`).
-3. **`part3` 차트**: TradingView-style Lightweight Charts (`1D / 1W / 1M`), volume, MA 20/60/200, RSI-Adaptive T3 `[ChartPrime]`, 4-color MACD histogram, RSI, compare overlays, magnet-snap drawing tools synced to Supabase, AI chart commentary.
-4. **`part5` 내계좌**: Private portfolio sandbox (Google login), brokerage screenshot AI auto-importer (up to 5 images, 0-byte retention), customizable investment style (dropdown + free-text), AI coach advice, **`1:2` Risk-Reward popup** & auto-graded drawing review (`#rrReviewCard`).
-5. **`part2` 거시·툴**: Macro pulse cards, Polymarket live gambler consensus, split/hedge calculators, 66-year historical twins, 40-year strategy battle link.
+3. **`part3` 차트**: TradingView-style Lightweight Charts (`1D / 1W / 1M`), volume, MA 20/60/200, RSI-Adaptive T3 `[ChartPrime]`, 4-color MACD histogram, RSI, `VPVR`+`POC` volume profile toggle, auto Pivot `S/R`, compare overlays, magnet-snap drawing tools + 1-click draggable `1:2` RR tool synced to Supabase, AI chart commentary, and Watchlist/Portfolio Multi-Signal Scanner (`#signalRadarCard`).
+4. **`part5` 내계좌**: Private portfolio sandbox (Google login), brokerage screenshot AI auto-importer (up to 5 images, 0-byte retention), customizable investment style (dropdown + free-text), AI coach advice, **Portfolio Risk X-Ray & 3-scenario stress test (`#pfXrayCard`)**, **`1:2` Risk-Reward popup** & auto-graded drawing review (`#rrReviewCard`).
+5. **`part2` 거시·툴**: Macro pulse cards, **Macro Economic Calendar & D-Day countdown (`#macroCalCard` via `/api/calendar`)**, Polymarket live gambler consensus, split/hedge calculators, 66-year historical twins, 40-year strategy battle link.
 6. **`part4` AI리그**: Dynamic N-expert daily scoring league, reflection memory, DGM weekly evolution panel, transparent AI performance & evolution proof card (`#aiProofCard`, SVG bar chart vs `50.0%` baseline).
 7. **`전체`**: Shows all 6 panels stacked.
 
@@ -60,6 +60,7 @@ macro-valley-model/
 │       ├── 04_portfolio_and_rr.js # Supabase auth, portfolio, OCR, 1:2 RR popup & review
 │       └── 05_themes_and_init.js  # Theme mode, global search, theme flows, boot
 ├── api/                       # Vercel serverless functions (zero-cost tier)
+│   ├── calendar.js            # Official 2027 FOMC/NFP/CPI/PCE schedule + FRED actuals
 │   ├── chart.js               # Live Yahoo OHLCV proxy
 │   ├── macro.js               # Live macro indicators proxy
 │   ├── news.js                # Breaking news + cached Gemini KR translation/impact
@@ -96,7 +97,8 @@ flowchart LR
 
 ## 6. Roadmap Status
 - **Stage 1 (Core Terminal, Cloud Sync, Chart/Drawings, AI Coach):** Complete (`v3.0`–`v3.3`).
-- **Stage 2 (Theme Money Flow, Brain Audit, AI Proof Card, `1:2` RR Review, News KR Translation, Modular `web/` + Verify Gate):** Complete (`v3.4`–`v3.5.2`).
+- **Stage 2 (Theme Money Flow, Brain Audit, AI Proof Card, `1:2` RR Review, News KR Translation, Modular `web/` + Verify Gate, Live UI Polish):** Complete (`v3.4`–`v3.5.3`).
+- **Stage 2.5 (Signal Radar, Chart Pro VPVR/S&R/1:2 RR, Macro Calendar API, Portfolio Risk X-Ray & Stress Test):** Complete (`v3.6`).
 - **Stage 3 (Parked in Drawer — Do NOT Start Unprompted):**
-  - `v3.6` Telegram Push Alerts
+  - `v3.7` Telegram Push Alerts
   - `v4.0` KIS Paper Trading (`engine/kis_paper_trader.py` local untracked draft)

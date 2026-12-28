@@ -184,10 +184,242 @@ async function refreshWatchlist() {
         </tr>
       `;
     }).join('');
+    rows.forEach(r => {
+      if (r && r.ticker && !r.error && r.signals) {
+        window._signalRadarCache.set(r.ticker, r);
+      }
+    });
     renderTvSidebarWatchlist(rows);
+    renderSignalRadar();
   } catch (err) {
     st.innerHTML = '<span style="color:#f87171;">⚠️ 실시간 분석 서버가 꺼져 있습니다. <b>나만의_퀀트_상황실_열기.bat</b>을 더블클릭해서 열어주세요!</span>';
   }
+}
+
+// --- 3B. PATCH v3.6 WATCHLIST & PORTFOLIO MULTI-SIGNAL RADAR ---
+window._signalRadarCache = new Map();
+let radarFilter = 'signals';
+let radarSort = 'signal';
+let radarScanning = false;
+
+function jumpToRadarCard() {
+  switchTab('part3');
+  setTimeout(() => {
+    const el = document.getElementById('signalRadarCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scanAllRadarSymbols(false);
+  }, 80);
+}
+
+function setRadarFilter(f) {
+  radarFilter = f || 'signals';
+  renderSignalRadar();
+}
+
+function setRadarSort(s) {
+  radarSort = s || 'signal';
+  renderSignalRadar();
+}
+
+async function scanAllRadarSymbols(force = false) {
+  if (radarScanning) return;
+  const wl = getWatchlist();
+  const pfHoldings = (typeof pfState !== 'undefined' && pfState && Array.isArray(pfState.holdings)) ? pfState.holdings : [];
+  const nameMap = new Map();
+  pfHoldings.forEach(h => { if (h && h.ticker && h.name_kr) nameMap.set(h.ticker, h.name_kr); });
+
+  const allSet = new Set([...wl, ...pfHoldings.map(h => h.ticker).filter(Boolean)]);
+  const targets = Array.from(allSet).slice(0, 24);
+  const needFetch = targets.filter(tk => {
+    if (force) return true;
+    const hit = window._signalRadarCache.get(tk);
+    return !hit || !hit.signals;
+  });
+
+  if (!needFetch.length || !(IS_VERCEL || LIVE_RELAY_BASE)) {
+    renderSignalRadar();
+    return;
+  }
+
+  radarScanning = true;
+  const stEl = document.getElementById('radarStatus');
+  if (stEl) stEl.textContent = `⏳ 관심·보유종목 ${needFetch.length}개 멀티 시그널 스캔 중...`;
+  try {
+    for (let i = 0; i < needFetch.length; i += 4) {
+      const batch = needFetch.slice(i, i + 4);
+      await Promise.all(batch.map(async tk => {
+        try {
+          const live = await fetchLiveYahooChart(tk, '1y', '1d');
+          if (!live) return;
+          const row = analyzeYahooForWatchlist(live.res, live.resolvedTicker);
+          if (row && !row.error) {
+            if (nameMap.has(tk)) row.name_kr = nameMap.get(tk);
+            else if (live.res.meta && (live.res.meta.shortName || live.res.meta.longName)) {
+              row.name_kr = row.name_kr || '';
+            }
+            window._signalRadarCache.set(tk, row);
+            if (row.ticker !== tk) window._signalRadarCache.set(row.ticker, row);
+          }
+        } catch (e) {}
+      }));
+      renderSignalRadar();
+    }
+  } finally {
+    radarScanning = false;
+    renderSignalRadar();
+  }
+}
+
+function renderSignalRadar() {
+  const wlList = getWatchlist();
+  const wlSet = new Set(wlList);
+  const pfHoldings = (typeof pfState !== 'undefined' && pfState && Array.isArray(pfState.holdings)) ? pfState.holdings : [];
+  const pfSet = new Set(pfHoldings.map(h => h.ticker).filter(Boolean));
+  const pfNameMap = new Map();
+  pfHoldings.forEach(h => { if (h && h.ticker && h.name_kr) pfNameMap.set(h.ticker, h.name_kr); });
+
+  // Deduplicate by resolved ticker
+  const byTicker = new Map();
+  const allRequested = new Set([...wlList, ...pfSet]);
+  allRequested.forEach(tk => {
+    const row = window._signalRadarCache.get(tk);
+    if (!row || row.error || !row.signals) return;
+    const key = row.ticker || tk;
+    const prev = byTicker.get(key);
+    const inWl = wlSet.has(tk) || wlSet.has(key);
+    const inPf = pfSet.has(tk) || pfSet.has(key);
+    const srcLabel = (inWl && inPf) ? '보유·관심' : (inPf ? '보유' : '관심');
+    if (!prev) {
+      byTicker.set(key, {
+        ...row,
+        srcLabel,
+        displayName: (row.name_kr || pfNameMap.get(tk) || pfNameMap.get(key) || (TICKER_LABELS[key] || key)).replace(/\s*\([^)]+\)$/, '').trim(),
+      });
+    } else if (prev.srcLabel !== srcLabel) {
+      prev.srcLabel = '보유·관심';
+    }
+  });
+
+  const rows = Array.from(byTicker.values());
+  const sigRows = rows.filter(r => r.signals.badges.length > 0);
+  const osCnt = rows.filter(r => r.signals.rsi_os).length;
+  const obCnt = rows.filter(r => r.signals.rsi_ob).length;
+  const t3Cnt = rows.filter(r => r.signals.t3_flip).length;
+  const macdCnt = rows.filter(r => r.signals.macd_cross).length;
+  const volCnt = rows.filter(r => r.signals.vol_surge).length;
+
+  // 1) Compact Briefing Strip (PART 1)
+  const bStrip = document.getElementById('briefingRadarStrip');
+  if (bStrip) {
+    if (!rows.length) {
+      bStrip.innerHTML = `<span class="muted">📡 내 관심·보유종목 시그널 레이더 확인 중...</span>`;
+    } else if (sigRows.length > 0) {
+      const topSig = [...sigRows].sort((a, b) => (b.signals.score - a.signals.score) || (Math.abs(b.daily.ret_pct) - Math.abs(a.daily.ret_pct))).slice(0, 4);
+      const chips = topSig.map(r => {
+        const topB = [...r.signals.badges].sort((a, b) => b.prio - a.prio)[0];
+        const safeTk = String(r.ticker || '').replace(/'/g, '');
+        return `<button type="button" class="theme-chip" onclick="switchTab('part3'); loadChart('${safeTk}', null, false);"><b>${escapeHtml(r.displayName)}</b> <span class="${topB.cls}" style="font-size:10.3px;padding:1px 5px;">${escapeHtml(topB.label)}</span></button>`;
+      }).join('');
+      bStrip.innerHTML = `<div class="mini-strip-chips"><span style="font-weight:700;color:var(--text);">📡 내 종목 시그널 레이더 (${sigRows.length}건):</span>${chips}<button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToRadarCard()">전체 스캐너 →</button></div>`;
+    } else {
+      bStrip.innerHTML = `<div class="mini-strip-chips"><span class="muted">📡 내 종목 시그널 레이더: 스캔된 <b>${rows.length}</b>개 종목 모두 특이 과열/전환 없음 (안정)</span><button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToRadarCard()">스캐너 열기 →</button></div>`;
+    }
+  }
+
+  // 2) Full Scanner Card (PART 3)
+  const barEl = document.getElementById('radarFilterBar');
+  const gridEl = document.getElementById('radarGrid');
+  const stEl = document.getElementById('radarStatus');
+  if (!gridEl) return;
+
+  if (barEl) {
+    const fItems = [
+      ['signals', `⚡ 시그널 발생 (${sigRows.length})`],
+      ['all', `전체 (${rows.length})`],
+      ['rsi_os', `RSI 과매도 (${osCnt})`],
+      ['rsi_ob', `RSI 과열 (${obCnt})`],
+      ['t3_flip', `T3 추세전환 (${t3Cnt})`],
+      ['macd_cross', `MACD 0선 (${macdCnt})`],
+      ['vol_surge', `거래량 1.5x+ (${volCnt})`],
+    ];
+    barEl.innerHTML = fItems.map(([k, lbl]) =>
+      `<button type="button" class="radar-fbtn ${radarFilter === k ? 'active' : ''}" onclick="setRadarFilter('${k}')">${lbl}</button>`
+    ).join('');
+  }
+
+  const sortSel = document.getElementById('radarSortSel');
+  if (sortSel && sortSel.value !== radarSort) sortSel.value = radarSort;
+
+  if (stEl && !radarScanning) {
+    stEl.textContent = rows.length
+      ? `✅ 총 ${rows.length}개 종목 스캔 완료 (시그널 감지 ${sigRows.length}개 · 관심 ${wlList.length} + 보유 ${pfHoldings.length})`
+      : '스캔할 종목을 불러오는 중입니다...';
+  }
+
+  let filtered = rows;
+  if (radarFilter === 'signals') filtered = sigRows;
+  else if (radarFilter === 'rsi_os') filtered = rows.filter(r => r.signals.rsi_os);
+  else if (radarFilter === 'rsi_ob') filtered = rows.filter(r => r.signals.rsi_ob);
+  else if (radarFilter === 't3_flip') filtered = rows.filter(r => r.signals.t3_flip);
+  else if (radarFilter === 'macd_cross') filtered = rows.filter(r => r.signals.macd_cross);
+  else if (radarFilter === 'vol_surge') filtered = rows.filter(r => r.signals.vol_surge);
+
+  filtered = [...filtered].sort((a, b) => {
+    if (radarSort === 'score') return (b.timing_score - a.timing_score) || (b.signals.score - a.signals.score);
+    if (radarSort === 'ret') return (Math.abs(b.daily.ret_pct) - Math.abs(a.daily.ret_pct));
+    if (radarSort === 'vol') return (b.daily.vol_ratio - a.daily.vol_ratio);
+    return (b.signals.score - a.signals.score) || (b.timing_score - a.timing_score);
+  });
+
+  if (!rows.length) {
+    gridEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 관심종목 및 내 계좌 보유종목 데이터를 모으는 중입니다...</div>`;
+    return;
+  }
+
+  if (!filtered.length) {
+    gridEl.innerHTML = `<div class="subcard" style="grid-column:1/-1;text-align:center;font-size:13px;">
+      <span class="muted">현재 스캔된 <b>${rows.length}</b>개 종목 중 해당 조건의 시그널 발생 종목이 없습니다.</span>
+      ${radarFilter === 'signals' ? `<div style="margin-top:8px;"><button type="button" class="btn dark" style="padding:5px 12px;font-size:12px;" onclick="setRadarFilter('all')">전체 ${rows.length}종목 상태 보기</button></div>` : ''}
+    </div>`;
+    return;
+  }
+
+  gridEl.innerHTML = filtered.map(r => {
+    const tk = String(r.ticker || '');
+    const safeTk = tk.replace(/'/g, '');
+    const isKr = tk.endsWith('.KS') || tk.endsWith('.KQ');
+    const cleanTk = tk.replace(/\.(KS|KQ)$/, '');
+    const pxTxt = isKr ? `${Math.round(r.close).toLocaleString('ko-KR')}원` : `$${Number(r.close).toFixed(Math.abs(r.close) < 2 ? 4 : 2)}`;
+    const rCls = r.daily.ret_pct >= 0 ? 'up' : 'dn';
+    const scCls = r.timing_score >= 65 ? 'up' : (r.timing_score <= 45 ? 'dn' : 'neu');
+    const badgesHtml = r.signals.badges.length
+      ? r.signals.badges.map(b => `<span class="${b.cls}" style="font-size:10.8px;padding:2px 7px;">${escapeHtml(b.label)}</span>`).join('')
+      : `<span class="muted" style="font-size:11.6px;">특이 시그널 없음 · RSI ${r.daily.rsi14} · Vol ${r.daily.vol_ratio}x · T3 ${r.signals.t3_trend === 'up' ? '상승' : '하락'}</span>`;
+    return `
+      <div class="radar-item">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <b style="font-size:13.5px;color:var(--text);">${escapeHtml(r.displayName)}</b>
+              <span class="pill" style="font-size:10px;padding:1px 5px;">${r.srcLabel}</span>
+            </div>
+            <div class="muted" style="font-size:11px;font-family:'JetBrains Mono',monospace;">${escapeHtml(cleanTk)}</div>
+          </div>
+          <div style="text-align:right;white-space:nowrap;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--text);">${pxTxt}</div>
+            <div class="${rCls}" style="font-size:11.5px;">${r.daily.ret_pct >= 0 ? '▲ +' : '▼ '}${r.daily.ret_pct}%</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin:9px 0;">${badgesHtml}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--border);">
+          <span class="pill" style="font-size:10.8px;padding:2px 7px;">타이밍 <b class="${scCls}">${r.timing_score}점</b></span>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="tv-icon-btn" style="height:26px;font-size:11px;padding:0 8px;" onclick="switchTab('part3'); loadChart('${safeTk}', null, false);">📈 차트</button>
+            <button type="button" class="tv-icon-btn" style="height:26px;font-size:11px;padding:0 8px;" onclick="openRrPopup('${safeTk}', true);">📐 1:2 RR</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
 }
 
 // --- 4. PATCH v1.2 LIVE 5-MINUTE EDGE-CACHED AUTO-REFRESH (MACRO + POLYMARKET) ---
@@ -544,6 +776,7 @@ function switchTab(tabId) {
       if (rsiChart) rsiChart.timeScale().fitContent();
       if (macdChart) macdChart.timeScale().fitContent();
     }, 60);
+    if (typeof scanAllRadarSymbols === 'function') scanAllRadarSymbols(false);
   }
   if (tabId === 'part6' || tabId === 'all') {
     if (!themeFlowData) loadThemeMoneyFlow(false);
@@ -710,5 +943,178 @@ function initTickerMarquee() {
     requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
+}
+
+// --- 8. PATCH v3.6 MACRO ECONOMIC CALENDAR & EVENT RISK COUNTDOWN ---
+const CAL_FALLBACK_RAW = [
+  ['FOMC', '2027-01-27', 14, 0, 3, 'FOMC 금리 결정', false],
+  ['FOMC', '2027-03-17', 14, 0, 3, 'FOMC 금리 결정 · 점도표', true],
+  ['FOMC', '2027-04-28', 14, 0, 3, 'FOMC 금리 결정', false],
+  ['FOMC', '2027-06-09', 14, 0, 3, 'FOMC 금리 결정 · 점도표', true],
+  ['FOMC', '2027-07-28', 14, 0, 3, 'FOMC 금리 결정', false],
+  ['FOMC', '2027-09-15', 14, 0, 3, 'FOMC 금리 결정 · 점도표', true],
+  ['FOMC', '2027-10-27', 14, 0, 2, 'FOMC 전략회의 (금리결정 없음)', false],
+  ['FOMC', '2027-11-17', 14, 0, 3, 'FOMC 금리 결정 · 점도표', true],
+  ['FOMC', '2028-01-26', 14, 0, 3, 'FOMC 금리 결정', false],
+  ['NFP', '2027-01-08', 8, 30, 3, '미국 고용지표 (NFP · 12월분)', false],
+  ['NFP', '2027-02-05', 8, 30, 3, '미국 고용지표 (NFP · 1월분)', false],
+  ['NFP', '2027-03-05', 8, 30, 3, '미국 고용지표 (NFP · 2월분)', false],
+  ['NFP', '2027-04-02', 8, 30, 3, '미국 고용지표 (NFP · 3월분)', false],
+  ['NFP', '2027-05-07', 8, 30, 3, '미국 고용지표 (NFP · 4월분)', false],
+  ['NFP', '2027-06-04', 8, 30, 3, '미국 고용지표 (NFP · 5월분)', false],
+  ['CPI', '2027-01-13', 8, 30, 3, '미국 소비자물가 (CPI · 12월분)', false],
+  ['CPI', '2027-02-11', 8, 30, 3, '미국 소비자물가 (CPI · 1월분)', false],
+  ['CPI', '2027-03-10', 8, 30, 3, '미국 소비자물가 (CPI · 2월분)', false],
+  ['CPI', '2027-04-13', 8, 30, 3, '미국 소비자물가 (CPI · 3월분)', false],
+  ['CPI', '2027-05-12', 8, 30, 3, '미국 소비자물가 (CPI · 4월분)', false],
+  ['CPI', '2027-06-10', 8, 30, 3, '미국 소비자물가 (CPI · 5월분)', false],
+  ['PCE', '2027-01-28', 8, 30, 3, '연준 선호 물가 (PCE · 12월분)', false],
+  ['PCE', '2027-02-25', 8, 30, 3, '연준 선호 물가 (PCE · 1월분)', false],
+  ['PCE', '2027-03-31', 8, 30, 3, '연준 선호 물가 (PCE · 2월분)', false],
+  ['PCE', '2027-04-29', 8, 30, 3, '연준 선호 물가 (PCE · 3월분)', false],
+  ['PCE', '2027-05-27', 8, 30, 3, '연준 선호 물가 (PCE · 4월분)', false],
+  ['PCE', '2027-06-25', 8, 30, 3, '연준 선호 물가 (PCE · 5월분)', false],
+];
+const CAL_GUIDES_LOCAL = {
+  FOMC: '금리 인하·비둘기파 발언 시 나스닥·반도체 호재 / 매파·동결 강화 시 단기 변동성 급등',
+  CPI: '예상치 하회 시 금리 인하 기대↑(증시 호재) / 상회 시 국채금리 급등·기술주 부담',
+  PCE: '연준이 가장 중시하는 근원 물가 지표 — 예상 하회 시 안도 랠리, 상회 시 긴축 경계',
+  NFP: '적당한 고용(골디락스)이 최선 — 과열은 금리 부담, 급냉(실업률↑)은 침체 공포 유발',
+};
+
+let macroCalData = null;
+let macroCalFilter = 'ALL';
+
+function buildLocalFallbackCalendar() {
+  const nthSun = (y, m0, n) => 1 + ((7 - new Date(Date.UTC(y, m0, 1)).getUTCDay()) % 7) + (n - 1) * 7;
+  const isDst = (y, m1, d) => {
+    const md = m1 * 100 + d;
+    return md >= 300 + nthSun(y, 2, 2) && md < 1100 + nthSun(y, 10, 1);
+  };
+  const cutoff = Date.now() - 12 * 3600 * 1000;
+  const events = CAL_FALLBACK_RAW.map(([type, dt, h, m, impact, title, has_sep]) => {
+    const [y, mo, d] = dt.split('-').map(Number);
+    const utcMs = Date.UTC(y, mo - 1, d, h + (isDst(y, mo, d) ? 4 : 5), m, 0);
+    const kd = new Date(utcMs + 9 * 3600 * 1000);
+    const dow = ['일', '월', '화', '수', '목', '금', '토'][kd.getUTCDay()];
+    const kstLabel = `${String(kd.getUTCMonth() + 1).padStart(2, '0')}/${String(kd.getUTCDate()).padStart(2, '0')}(${dow}) ${String(kd.getUTCHours()).padStart(2, '0')}:${String(kd.getUTCMinutes()).padStart(2, '0')} KST`;
+    return { id: `${type}_${dt}`, type, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: null, guide_kr: CAL_GUIDES_LOCAL[type] };
+  }).filter(e => e.utc_ms >= cutoff).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 16);
+  return { status: 'OK', source: 'Fed · BLS · BEA 공식 2027 일정 (로컬 내장)', fetched_at: '', events };
+}
+
+function calcKstDDay(utcMs) {
+  const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
+  const kstEvt = new Date(utcMs + 9 * 3600 * 1000);
+  const dayNow = Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate());
+  const dayEvt = Date.UTC(kstEvt.getUTCFullYear(), kstEvt.getUTCMonth(), kstEvt.getUTCDate());
+  return Math.round((dayEvt - dayNow) / 86400000);
+}
+
+function jumpToCalendarCard() {
+  switchTab('part2');
+  setTimeout(() => {
+    const el = document.getElementById('macroCalCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 80);
+}
+
+function setMacroCalFilter(type) {
+  macroCalFilter = type || 'ALL';
+  document.querySelectorAll('#macroCalFilter .radar-fbtn').forEach(b => b.classList.toggle('active', b.dataset.cal === macroCalFilter));
+  if (macroCalData) renderMacroCalendar();
+}
+
+async function loadMacroCalendar(force = false) {
+  if (macroCalData && !force) { renderMacroCalendar(); return; }
+  const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+  try {
+    if (base || IS_VERCEL) {
+      const r = await fetch(`${base}/api/calendar`);
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.status === 'OK' && Array.isArray(j.events) && j.events.length) {
+          macroCalData = j;
+          renderMacroCalendar();
+          return;
+        }
+      }
+    }
+  } catch (e) {}
+  macroCalData = buildLocalFallbackCalendar();
+  renderMacroCalendar();
+}
+
+function renderMacroCalendar() {
+  if (!macroCalData || !Array.isArray(macroCalData.events)) return;
+  const allEv = macroCalData.events;
+  const highSoon = allEv.find(e => e.impact === 3 && calcKstDDay(e.utc_ms) >= 0);
+  const nearD = highSoon ? calcKstDDay(highSoon.utc_ms) : 99;
+
+  // 1) Compact Briefing Strip (PART 1)
+  const miniEl = document.getElementById('macroCalMiniStrip');
+  if (miniEl) {
+    const top3 = allEv.slice(0, 3);
+    const chips = top3.map(e => {
+      const dd = calcKstDDay(e.utc_ms);
+      const dTxt = dd <= 0 ? 'D-Day!' : `D-${dd}`;
+      const dCls = dd <= 2 ? 'tag-dn' : (dd <= 7 ? 'tag-neu' : 'pill');
+      const shortDate = String(e.kst_label || '').slice(0, 5);
+      return `<button type="button" class="theme-chip" onclick="jumpToCalendarCard()"><b>${escapeHtml(e.type)}</b> <span class="${dCls}" style="font-size:10.2px;padding:1px 5px;">${dTxt}</span> <span class="muted" style="font-size:10.8px;">${shortDate}</span></button>`;
+    }).join('');
+    miniEl.innerHTML = `<div class="mini-strip-chips"><span style="font-weight:700;color:var(--text);">📅 다가오는 거시 이벤트:</span>${chips}<button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToCalendarCard()">캘린더 보기 →</button></div>`;
+  }
+
+  // 2) Full Calendar Card (PART 2)
+  const stEl = document.getElementById('macroCalStatus');
+  if (stEl) {
+    if (nearD <= 2) {
+      stEl.className = 'tag-dn';
+      stEl.textContent = `🚨 초고충격 임박 (${highSoon.type} ${nearD <= 0 ? 'D-Day' : 'D-' + nearD})`;
+    } else if (nearD <= 7) {
+      stEl.className = 'tag-neu';
+      stEl.textContent = `🟡 이벤트 경계 (${highSoon.type} D-${nearD})`;
+    } else {
+      stEl.className = 'tag-up';
+      stEl.textContent = `🟢 이벤트 여유 (다음 ${highSoon ? highSoon.type : ''} D-${nearD})`;
+    }
+  }
+
+  const listEl = document.getElementById('macroCalList');
+  if (!listEl) return;
+  const filtered = macroCalFilter === 'ALL' ? allEv : allEv.filter(e => e.type === macroCalFilter);
+  const shown = filtered.slice(0, 6);
+  if (!shown.length) {
+    listEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">선택한 유형의 예정된 일정이 없습니다.</div>`;
+  } else {
+    listEl.innerHTML = shown.map(e => {
+      const dd = calcKstDDay(e.utc_ms);
+      const dTxt = dd < 0 ? '발표 완료' : (dd === 0 ? '🔥 오늘 발표' : `D-${dd}`);
+      const dCls = (dd >= 0 && dd <= 2) ? 'tag-dn' : ((dd > 2 && dd <= 7) ? 'tag-neu' : 'tag-up');
+      const stars = '★'.repeat(e.impact || 2) + '☆'.repeat(Math.max(0, 3 - (e.impact || 2)));
+      const prevHtml = e.prev_actual ? `<div style="font-size:11.8px;color:var(--text-2);margin-top:5px;">직전 실측: <b style="color:var(--text);font-family:'JetBrains Mono',monospace;">${escapeHtml(e.prev_actual)}</b></div>` : '';
+      return `
+        <div class="cal-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="pill" style="font-size:10.5px;padding:1px 6px;font-weight:700;color:var(--primary);border-color:var(--primary);">${escapeHtml(e.type)}</span>
+              <b style="font-size:13.5px;color:var(--text);">${escapeHtml(e.title)}</b>
+            </div>
+            <span class="${dCls}" style="font-size:10.8px;padding:2px 7px;">${dTxt}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);font-family:'JetBrains Mono',monospace;">
+            <span>🕒 ${escapeHtml(e.kst_label)}</span>
+            <span style="color:#f59e0b;letter-spacing:1px;">${stars}</span>
+          </div>
+          ${prevHtml}
+          <div class="muted" style="font-size:11.6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);line-height:1.45;">${escapeHtml(e.guide_kr || '')}</div>
+        </div>`;
+    }).join('');
+  }
+
+  const srcEl = document.getElementById('macroCalSrc');
+  if (srcEl) {
+    srcEl.innerHTML = `📡 출처: ${escapeHtml(macroCalData.source || 'Fed · BLS · BEA 공식 일정')}${macroCalData.fetched_at ? ` &nbsp;|&nbsp; 🕒 ${escapeHtml(macroCalData.fetched_at)}` : ''}`;
+  }
 }
 

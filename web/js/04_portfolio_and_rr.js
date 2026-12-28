@@ -437,6 +437,7 @@ async function refreshPortfolioSandbox() {
     tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">아직 등록된 종목이 없습니다. 위 입력창에서 내 보유 종목을 추가해 보세요!</td></tr>';
     if (goalEl) goalEl.innerHTML = '';
     advEl.innerHTML = '<span class="muted">🤖 종목을 1개 이상 추가하시면 오늘 시장 상황과 내 보유 종목 차트를 결합해 맞춤 AI 조언을 만들어 드립니다.</span>';
+    renderPortfolioXray([], 0, window._lastUsdKrw || 1340);
     return;
   }
 
@@ -497,6 +498,17 @@ async function refreshPortfolioSandbox() {
       if (nowP < ma20) risk += 10; else risk -= 8;
       if (rsi14 <= 32) risk -= 22; else if (rsi14 >= 70) risk += 12;
       risk = Math.max(15, Math.min(85, Math.round(risk)));
+      // Reuse fetched live OHLCV for Watchlist Signal Radar (zero duplicate fetches!)
+      try {
+        const radarRow = analyzeYahooForWatchlist(live.res, live.resolvedTicker);
+        if (radarRow && !radarRow.error) {
+          radarRow.name_kr = h.name_kr || yhName || '';
+          if (window._signalRadarCache) {
+            window._signalRadarCache.set(h.ticker, radarRow);
+            if (radarRow.ticker && radarRow.ticker !== h.ticker) window._signalRadarCache.set(radarRow.ticker, radarRow);
+          }
+        }
+      } catch (_re) {}
       return { ...h, resolved: cd.ticker || h.ticker, yhName, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, atr14, supportPrice, isLev, pnlPct, valKrw, costKrw, pnlKrw, risk };
     } catch (e) {
       return { ...h, error: '조회 오류' };
@@ -506,6 +518,7 @@ async function refreshPortfolioSandbox() {
   pfLastAnalyzed = analyzed;
   renderPortfolioTableAndAdvice();
   renderRrReviewBoard(false);
+  if (typeof renderSignalRadar === 'function') renderSignalRadar();
 }
 
 function renderPortfolioTableAndAdvice() {
@@ -701,6 +714,247 @@ function renderPortfolioTableAndAdvice() {
       ${detailHtml}
     </div>
     <div id="pfDeepAiOut" style="margin-top:10px;">${keepDeepHtml}</div>
+  `;
+  renderPortfolioXray(sorted.filter(it => !it.error), totalValKrw, usdKrw);
+}
+
+// --- 8A-2. PATCH v3.6 PORTFOLIO RISK X-RAY & STRESS TEST ---
+const XRAY_SECTORS = {
+  'AI·반도체': '#6365ff',
+  '빅테크·지수': '#21b8f3',
+  '배당·가치': '#089981',
+  '모빌리티·2차전지': '#f59e0b',
+  '방산·전력·산업': '#ec4899',
+  '채권·금·크립토': '#a855f7',
+  '성장·개별주': '#94a3b8',
+};
+
+function getHoldingLeverageMult(it) {
+  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  if (/(TQQQ|SOXL|UPRO|SPXL|SQQQ|SOXS|TMF|LABU|BULZ|FNGU|\b3X\b|3배)/.test(s)) return 3;
+  if (/(QLD|QID|NVDL|TSLL|CONL|SNXX|SSO|\b2X\b|2배|레버리지|인버스2X)/.test(s)) return 2;
+  if (/\bUSD\b/.test(String(it.ticker || '').toUpperCase())) return 2;
+  return 1;
+}
+
+function isInverseHolding(it) {
+  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  return /(SQQQ|SOXS|QID|SH\b|PSQ|인버스|INVERSE)/.test(s);
+}
+
+function classifyHoldingSector(it) {
+  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  if (/(NVDA|NVDL|AMD|AVGO|TSM|ASML|MU|INTC|QCOM|ARM|SOXX|SOXL|SOXS|SMH|SNXX|GSIT|005930|000660|반도체|SEMI|하이닉스|삼성전자|MICRON|NVIDIA)/.test(s)) return 'AI·반도체';
+  if (/(TSLA|TSLL|RIVN|LCID|005380|000270|204320|006400|373220|현대차|기아|만도|삼성SDI|LG에너지|2차전지|BATTERY|EV)/.test(s)) return '모빌리티·2차전지';
+  if (/(TLT|IEF|SHY|TMF|SGOV|BIL|GLD|IAU|SLV|IBIT|FBTC|BTC|ETH|BITO|MSTR|COIN|CONL|BTQ|채권|국채|금|비트코인|CRYPTO|BITCOIN)/.test(s)) return '채권·금·크립토';
+  if (/(SCHD|VYM|JEPI|JEPQ|DGRO|HDV|KO|PEP|JNJ|PG|ABBV|O\b|BRK|배당|가치|DIVIDEND|VALUE|금융|은행|KB|신한)/.test(s)) return '배당·가치';
+  if (/(LMT|RTX|NOC|GE\b|CAT|DE\b|ETN|VST|CEG|GEV|NRG|NEE|PWR|XLE|CVX|XOM|012450|034020|267260|329180|방산|전력|원전|중공업|산업|에너지)/.test(s)) return '방산·전력·산업';
+  if (/(QQQ|QLD|TQQQ|SQQQ|QID|PSQ|SPY|VOO|IVV|UPRO|SPXL|SH\b|VTI|AAPL|MSFT|GOOG|GOOGL|AMZN|META|NFLX|035420|035720|네이버|카카오|S&P|NASDAQ)/.test(s)) return '빅테크·지수';
+  return '성장·개별주';
+}
+
+function estimateHoldingBeta(it, sector, mult) {
+  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  let base = 1.15;
+  if (sector === 'AI·반도체') base = 1.30;
+  else if (sector === '빅테크·지수') base = 1.05;
+  else if (sector === '모빌리티·2차전지') base = 1.35;
+  else if (sector === '방산·전력·산업') base = 0.95;
+  else if (sector === '배당·가치') base = 0.68;
+  else if (sector === '성장·개별주') base = 1.40;
+  else if (sector === '채권·금·크립토') {
+    base = /(IBIT|FBTC|BTC|ETH|BITO|MSTR|COIN|CONL|BTQ|CRYPTO)/.test(s) ? 1.65 : -0.18;
+  }
+  const sign = isInverseHolding(it) ? -1 : 1;
+  return base * mult * sign;
+}
+
+function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
+  const body = document.getElementById('pfXrayBody');
+  const badge = document.getElementById('pfXrayBadge');
+  if (!body || !badge) return;
+  if (!Array.isArray(validItems) || !validItems.length || !(totalValKrw > 0)) {
+    badge.className = 'pill';
+    badge.textContent = '종목 대기 중';
+    body.innerHTML = `<div class="subcard muted" style="font-size:13px;text-align:center;">위 계좌에 보유 종목을 1개 이상 추가하시면 <b>USD vs KRW 환율 노출 · 레버리지 비중 · 섹터 도넛 · 나스닥 -10% / VIX 30 스트레스 테스트</b> 결과를 자동으로 계산해 드립니다.</div>`;
+    return;
+  }
+
+  const fmtAmt = (krwVal) => {
+    const abs = Math.abs(krwVal);
+    if (pfDisplayCurrency === 'USD') {
+      return '$' + Math.round(abs / Math.max(usdKrw, 1)).toLocaleString('en-US');
+    }
+    return Math.round(abs).toLocaleString('ko-KR') + '원';
+  };
+
+  let usdVal = 0, krwVal = 0;
+  let spotVal = 0, lev2Val = 0, lev3Val = 0;
+  let effLevSum = 0;
+  const sectorMap = new Map();
+  let topStock = { name: '', pct: 0 };
+
+  const enriched = validItems.map(it => {
+    const val = Number(it.valKrw) || 0;
+    const w = val / totalValKrw;
+    const mult = getHoldingLeverageMult(it);
+    const sector = classifyHoldingSector(it);
+    const beta = estimateHoldingBeta(it, sector, mult);
+    if (it.isKR) krwVal += val; else usdVal += val;
+    if (mult === 3) lev3Val += val;
+    else if (mult === 2) lev2Val += val;
+    else spotVal += val;
+    effLevSum += w * mult;
+    sectorMap.set(sector, (sectorMap.get(sector) || 0) + val);
+    const nm = (it.name_kr || TICKER_LABELS[it.ticker] || it.yhName || it.ticker).replace(/\s*\([^)]+\)$/, '').trim();
+    if (w * 100 > topStock.pct) topStock = { name: nm, pct: w * 100 };
+    return { it, val, w, mult, sector, beta };
+  });
+
+  const usdPct = (usdVal / totalValKrw) * 100;
+  const krwPct = (krwVal / totalValKrw) * 100;
+  const spotPct = (spotVal / totalValKrw) * 100;
+  const lev2Pct = (lev2Val / totalValKrw) * 100;
+  const lev3Pct = (lev3Val / totalValKrw) * 100;
+  const levTotPct = lev2Pct + lev3Pct;
+  const fx5ImpactPct = (usdPct / 100) * 5;
+
+  // Sector list & HHI concentration
+  const sectors = Array.from(sectorMap.entries())
+    .map(([name, val]) => ({ name, val, pct: (val / totalValKrw) * 100, color: XRAY_SECTORS[name] || '#94a3b8' }))
+    .sort((a, b) => b.val - a.val);
+  const hhi = Math.round(sectors.reduce((acc, s) => acc + s.pct * s.pct, 0));
+  const hhiLabel = hhi >= 4500 ? '초집중 주의' : (hhi >= 2500 ? '중간 집중' : '분산 양호');
+  const hhiCls = hhi >= 4500 ? 'dn' : (hhi >= 2500 ? 'neu' : 'up');
+  const topSec = sectors[0] || { name: '-', pct: 0 };
+
+  // Inline SVG Donut (r=52, circumference ~326.73)
+  const r = 52;
+  const circ = 2 * Math.PI * r;
+  let offsetAcc = 0;
+  const donutSegs = sectors.map(s => {
+    const len = (s.pct / 100) * circ;
+    const seg = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${s.color}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offsetAcc).toFixed(2)}" transform="rotate(-90 75 75)" />`;
+    offsetAcc += len;
+    return seg;
+  }).join('');
+  const donutSvg = `
+    <svg viewBox="0 0 150 150" style="width:148px;height:148px;display:block;margin:0 auto;">
+      <circle cx="75" cy="75" r="${r}" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="20" />
+      ${donutSegs}
+      <text x="75" y="70" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="18" font-weight="800">${topSec.pct.toFixed(0)}%</text>
+      <text x="75" y="88" text-anchor="middle" fill="var(--text-2)" font-size="10.5">${escapeHtml(topSec.name.slice(0, 7))}</text>
+    </svg>`;
+
+  const secLegend = sectors.map(s => `
+    <div style="display:grid;grid-template-columns:10px minmax(0,1fr) 44px auto;align-items:center;gap:7px;font-size:12px;margin-bottom:5px;">
+      <span style="width:9px;height:9px;border-radius:3px;background:${s.color};display:inline-block;"></span>
+      <span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</span>
+      <b style="text-align:right;font-family:'JetBrains Mono',monospace;">${s.pct.toFixed(1)}%</b>
+      <span class="muted" style="text-align:right;font-size:11px;white-space:nowrap;">${fmtAmt(s.val)}</span>
+    </div>`).join('');
+
+  // 3 Stress Test Scenarios (with USD/KRW safe-haven cushion in KRW terms)
+  const scenarios = [
+    { id: 's1', name: '나스닥 -10% 일반 조정', desc: '단기 숨고르기 · 환율 +2.5% 완충', mktDrop: -0.10, fxShift: 0.025 },
+    { id: 's2', name: 'VIX 30 돌파 급락장', desc: '나스닥 -18% · 환율 +6.0% 완충', mktDrop: -0.18, fxShift: 0.06 },
+    { id: 's3', name: '침체·폭락장 (VIX 40+)', desc: '나스닥 -30% · 환율 +8.0% 완충', mktDrop: -0.30, fxShift: 0.08 },
+  ];
+  const stressCards = scenarios.map(sc => {
+    let shockVal = 0;
+    for (const e of enriched) {
+      const rawDrop = Math.max(-0.95, Math.min(0.45, sc.mktDrop * e.beta));
+      const mult = (e.it.isKR || pfDisplayCurrency === 'USD')
+        ? (1 + rawDrop)
+        : (1 + rawDrop) * (1 + sc.fxShift);
+      shockVal += e.val * mult;
+    }
+    const delta = shockVal - totalValKrw;
+    const pct = (delta / totalValKrw) * 100;
+    const dCls = pct >= 0 ? 'up' : (pct <= -22 ? 'dn' : 'neu');
+    const bdCol = pct <= -22 ? 'var(--down-bd)' : (pct <= -10 ? 'var(--warn-bd)' : 'var(--border)');
+    const sgn = delta >= 0 ? '+' : '-';
+    const cushionNote = (pfDisplayCurrency === 'KRW' && usdPct >= 10)
+      ? `<div class="muted" style="font-size:10.6px;margin-top:4px;">💱 달러 비중(${usdPct.toFixed(0)}%) 환율 완충 반영</div>`
+      : '';
+    return `
+      <div class="subcard" style="padding:12px 13px;border-color:${bdCol};">
+        <div style="font-size:12.5px;font-weight:700;color:var(--text);">${sc.name}</div>
+        <div class="muted" style="font-size:10.8px;margin:2px 0 7px 0;">${sc.desc}</div>
+        <div class="${dCls}" style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:800;">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px;">예상 손익 <b class="${dCls}">${sgn}${fmtAmt(delta)}</b></div>
+        <div class="muted" style="font-size:11.2px;margin-top:2px;">예상 잔고 ${fmtAmt(shockVal)}</div>
+        ${cushionNote}
+      </div>`;
+  }).join('');
+
+  // Overall Risk Grade Badge
+  if (levTotPct >= 40 || effLevSum >= 1.7 || (hhi >= 5000 && topStock.pct >= 45)) {
+    badge.className = 'tag-dn';
+    badge.textContent = '🔴 고위험 집중';
+  } else if (levTotPct >= 20 || effLevSum >= 1.35 || hhi >= 4000 || topStock.pct >= 35) {
+    badge.className = 'tag-neu';
+    badge.textContent = '🟠 편중·레버리지 주의';
+  } else if (hhi < 2500 && levTotPct < 10) {
+    badge.className = 'tag-up';
+    badge.textContent = '🛡️ 안정 분산';
+  } else {
+    badge.className = 'pill';
+    badge.textContent = '⚖️ 적정 리스크';
+  }
+
+  const singleWarn = topStock.pct >= 35
+    ? `<div style="margin-top:9px;padding:7px 10px;border-radius:7px;background:var(--warn-bg);border:1px solid var(--warn-bd);font-size:11.8px;color:var(--warn);">⚠️ 단일 종목 편중 주의: <b>${escapeHtml(topStock.name)}</b> 비중이 <b>${topStock.pct.toFixed(1)}%</b>입니다. (권장 상한 30~35%)</div>`
+    : '';
+
+  body.innerHTML = `
+    <div class="xray-top-grid" style="margin-bottom:12px;">
+      <div class="subcard" style="padding:13px 14px;display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:5px;">
+            <b style="color:var(--text);">💱 통화 노출 (USD vs KRW)</b>
+            <span class="muted" style="font-size:11.2px;">USD <b style="color:#21b8f3;">${usdPct.toFixed(1)}%</b> · KRW <b style="color:#f59e0b;">${krwPct.toFixed(1)}%</b></span>
+          </div>
+          <div class="xray-stack-bar">
+            <div style="width:${usdPct.toFixed(1)}%;background:#21b8f3;" title="USD ${usdPct.toFixed(1)}%"></div>
+            <div style="width:${krwPct.toFixed(1)}%;background:#f59e0b;" title="KRW ${krwPct.toFixed(1)}%"></div>
+          </div>
+          <div class="muted" style="font-size:11.2px;margin-top:4px;">원/달러 ±5% 변동 시 계좌 평가액 <b>±${fx5ImpactPct.toFixed(1)}%</b> 영향</div>
+        </div>
+        <div style="padding-top:10px;border-top:1px dashed var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:5px;">
+            <b style="color:var(--text);">⚡ 레버리지 vs 현물</b>
+            <span class="muted" style="font-size:11.2px;">실효 <b class="${effLevSum >= 1.5 ? 'dn' : (effLevSum >= 1.25 ? 'neu' : 'up')}">${effLevSum.toFixed(2)}x</b></span>
+          </div>
+          <div class="xray-stack-bar">
+            <div style="width:${spotPct.toFixed(1)}%;background:#089981;" title="현물 ${spotPct.toFixed(1)}%"></div>
+            <div style="width:${lev2Pct.toFixed(1)}%;background:#f59e0b;" title="2배 ${lev2Pct.toFixed(1)}%"></div>
+            <div style="width:${lev3Pct.toFixed(1)}%;background:#f23645;" title="3배 ${lev3Pct.toFixed(1)}%"></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11.2px;margin-top:5px;" class="muted">
+            <span><span style="color:#089981;">■</span> 현물 ${spotPct.toFixed(1)}%</span>
+            <span><span style="color:#f59e0b;">■</span> 2X ${lev2Pct.toFixed(1)}%</span>
+            <span><span style="color:#f23645;">■</span> 3X ${lev3Pct.toFixed(1)}%</span>
+          </div>
+        </div>
+        ${singleWarn}
+      </div>
+
+      <div class="subcard" style="padding:13px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <b style="font-size:12.5px;color:var(--text);">🧩 섹터 편중도</b>
+          <span class="pill" style="font-size:10.8px;padding:2px 7px;">HHI ${hhi.toLocaleString()} · <b class="${hhiCls}">${hhiLabel}</b></span>
+        </div>
+        <div class="xray-donut-wrap">
+          ${donutSvg}
+          <div>${secLegend}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:12.5px;font-weight:700;color:var(--text);margin:4px 0 7px 0;">🌪️ 하락장 스트레스 테스트 (예상 계좌 손익 시뮬레이션)</div>
+    <div class="xray-stress-grid">${stressCards}</div>
+    <div class="muted" style="font-size:11px;margin-top:8px;">※ 섹터별 추정 베타(AI·반도체 1.30 · 빅테크 1.05 · 배당 0.68 · 채권/금 -0.18) × 상품 레버리지 배수 기준 단순 시뮬레이션입니다. 실제 폭락장 상관계수는 달라질 수 있습니다.</div>
   `;
 }
 
@@ -1086,7 +1340,6 @@ function transferRrToMainChart() {
   const tf = rrCurrent.tf;
   const key = getDrawKey(sym, tf);
   const lastBar = rrCurrent.candles[rrCurrent.candles.length - 1];
-  const basePt = { time: lastBar.time, futureBars: 0, price: rrCurrent.targetPrice };
   const setupId = 'rr_' + Date.now();
   const rrMeta = {
     setupId,
@@ -1101,8 +1354,15 @@ function transferRrToMainChart() {
   };
   const list = getDrawingsForKey(key);
   pushUndoSnapshot(key);
-  list.push({ id: setupId + '_tgt', type: 'hline', color: '#089981', p1: basePt, rrMeta });
-  list.push({ id: setupId + '_stp', type: 'hline', color: '#f23645', p1: { time: lastBar.time, futureBars: 0, price: rrCurrent.stopPrice }, rrPairId: setupId });
+  list.push({
+    id: setupId,
+    type: 'rr',
+    color: '#089981',
+    p1: { time: lastBar.time, futureBars: 0, price: Number(rrCurrent.nowP) },
+    p2: { time: lastBar.time, futureBars: 14, price: Number(rrCurrent.stopPrice) },
+    p3: { time: lastBar.time, futureBars: 14, price: Number(rrCurrent.targetPrice) },
+    rrMeta,
+  });
   saveDrawingsForKey(key);
   renderRrReviewBoard(false);
   closeRrPopup();

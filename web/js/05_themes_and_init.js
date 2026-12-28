@@ -287,6 +287,7 @@ calcAction();
 loadHedgeSaved();
 loadVisitCounter();
 loadLiveBreakingNews();
+loadMacroCalendar(false);
 switchTab(sessionStorage.getItem('qcc_active_tab') || 'part1');
 loadChart('QQQ');
 refreshWatchlist();

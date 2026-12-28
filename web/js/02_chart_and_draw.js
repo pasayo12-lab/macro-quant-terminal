@@ -3,13 +3,16 @@ let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60
 let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
-let lastLoadedCandles = [], lastLoadedT3Map = new Map();
+let lastLoadedCandles = [], lastLoadedVolumes = [], lastLoadedT3Map = new Map();
+let cachedAutoSR = [];
 let currentChartTicker = 'QQQ';
 let currentTimeframe = '1d';
 let showMaLines = localStorage.getItem('qcc_ind_ma') !== '0';
 let showT3Lines = localStorage.getItem('qcc_ind_t3') !== '0';
 let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
 let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
+let showVpvr = localStorage.getItem('qcc_ind_vpvr') === '1';
+let showAutoSR = localStorage.getItem('qcc_ind_sr') === '1';
 let isSyncingCharts = false;
 
 function initChart() {
@@ -117,6 +120,8 @@ function initChart() {
   const syncBtnState = (id, on) => { const b = document.getElementById(id); if (b) b.classList.toggle('active', on); };
   syncBtnState('btnRsi', showRsiPane);
   syncBtnState('btnMacd', showMacdPane);
+  syncBtnState('btnVpvr', showVpvr);
+  syncBtnState('btnAutoSR', showAutoSR);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
   const maLr = document.getElementById('maLegRow'); if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
   const eyeT3 = document.getElementById('eyeT3'); if (eyeT3) eyeT3.classList.toggle('off', !showT3Lines);
@@ -199,6 +204,20 @@ function toggleIndicator(which) {
     if (w) w.style.display = showMacdPane ? 'block' : 'none';
     if (b) b.classList.toggle('active', showMacdPane);
     syncTimeAxisVisibility();
+  } else if (which === 'vpvr') {
+    showVpvr = !showVpvr;
+    try { localStorage.setItem('qcc_ind_vpvr', showVpvr ? '1' : '0'); } catch (e) {}
+    const b = document.getElementById('btnVpvr');
+    if (b) b.classList.toggle('active', showVpvr);
+    requestDrawRender();
+    return;
+  } else if (which === 'sr') {
+    showAutoSR = !showAutoSR;
+    try { localStorage.setItem('qcc_ind_sr', showAutoSR ? '1' : '0'); } catch (e) {}
+    const b = document.getElementById('btnAutoSR');
+    if (b) b.classList.toggle('active', showAutoSR);
+    requestDrawRender();
+    return;
   }
   setTimeout(resizeAllCharts, 40);
 }
@@ -356,6 +375,8 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     const t3Data = calcRSIAdaptiveT3(candles, 14, 5, 50, 0.7, 100);
 
     lastLoadedCandles = candles;
+    lastLoadedVolumes = volumes || [];
+    cachedAutoSR = computeAutoSRLevels(candles);
     lastLoadedT3Map = new Map(t3Data.main.map(x => [x.time, x.value]));
     candleTimeToIdx = new Map(candles.map((c, i) => [c.time, i]));
     candleSeries.setData(candles);
@@ -434,7 +455,7 @@ const FIB_LEVELS = [
 ];
 const DRAW_TOOL_NAMES = {
   select: '선택', trend: '추세선', ray: '연장선', hline: '수평선',
-  fib: '피보나치', rect: '박스', text: '메모', measure: '측정자'
+  fib: '피보나치', rect: '박스', text: '메모', measure: '측정자', rr: '1:2 손익비'
 };
 
 let candleTimeToIdx = new Map();
@@ -673,12 +694,14 @@ function recolorSelectedDrawing(hex) {
 function deleteSelectedDrawing() {
   if (!selectedDrawingId) return;
   const key = getDrawKey();
+  const prev = getDrawingsForKey(key).find(x => x.id === selectedDrawingId);
   pushUndoSnapshot(key);
   allDrawingsMap[key] = getDrawingsForKey(key).filter(x => x.id !== selectedDrawingId);
   selectedDrawingId = null;
   updateDrawSelectionBar();
   saveDrawingsForKey(key);
   requestDrawRender();
+  if (prev && prev.rrMeta && typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
 }
 
 function resolvePointLogical(pt) {
@@ -786,6 +809,17 @@ function hitTestHandle(px, py) {
   const d = getDrawingsForKey().find(x => x.id === selectedDrawingId);
   if (!d) return null;
   const c1 = pointToCoord(d.p1);
+  if (d.type === 'rr' && c1 && d.p2 && d.p3) {
+    const c2 = pointToCoord(d.p2);
+    const c3 = pointToCoord(d.p3);
+    if (!c2 || !c3) return null;
+    const xL = Math.min(c1.x, c2.x);
+    const xR = Math.max(c1.x, c2.x, xL + 95);
+    if (Math.hypot(px - xL, py - c1.y) <= 10) return { id: d.id, part: 'p1' };
+    if (Math.hypot(px - xR, py - c2.y) <= 10) return { id: d.id, part: 'p2' };
+    if (Math.hypot(px - xR, py - c3.y) <= 10) return { id: d.id, part: 'p3' };
+    return null;
+  }
   if (c1 && Math.hypot(px - c1.x, py - c1.y) <= 10 && d.type !== 'hline') return { id: d.id, part: 'p1' };
   if (d.p2 && d.type !== 'hline' && d.type !== 'text') {
     const c2 = pointToCoord(d.p2);
@@ -808,6 +842,15 @@ function hitTestDrawing(px, py) {
       if (px <= plotW && Math.abs(py - c1.y) <= 8) return d.id;
     } else if (d.type === 'text') {
       if (Math.abs(px - c1.x) <= 75 && Math.abs(py - c1.y) <= 18) return d.id;
+    } else if (d.type === 'rr' && d.p2 && d.p3) {
+      const c2 = pointToCoord(d.p2);
+      const c3 = pointToCoord(d.p3);
+      if (!c2 || !c3) continue;
+      const xL = Math.min(c1.x, c2.x) - 6;
+      const xR = Math.max(c1.x, c2.x, xL + 101) + 6;
+      const minY = Math.min(c1.y, c2.y, c3.y) - 6;
+      const maxY = Math.max(c1.y, c2.y, c3.y) + 6;
+      if (px >= xL && px <= xR && py >= minY && py <= maxY) return d.id;
     } else if (d.p2) {
       const c2 = pointToCoord(d.p2);
       if (!c2) continue;
@@ -837,6 +880,261 @@ function drawHandleDot(ctx, x, y, color) {
   ctx.strokeStyle = color;
   ctx.stroke();
   ctx.restore();
+}
+
+// --- 1C. PATCH v3.6 VPVR (VISIBLE RANGE VOLUME PROFILE) + AUTO PIVOT S/R + 1:2 RR TOOL ---
+function computeAutoSRLevels(candles) {
+  if (!Array.isArray(candles) || candles.length < 20) return [];
+  const win = candles.slice(-Math.min(180, candles.length));
+  const lastClose = win[win.length - 1].close;
+  const swings = [];
+  const lb = 5;
+  for (let i = lb; i < win.length - lb; i++) {
+    const hi = win[i].high, lo = win[i].low;
+    let isHi = true, isLo = true;
+    for (let j = i - lb; j <= i + lb; j++) {
+      if (j === i) continue;
+      if (win[j].high > hi) isHi = false;
+      if (win[j].low < lo) isLo = false;
+      if (!isHi && !isLo) break;
+    }
+    if (isHi) swings.push({ price: hi, idx: i });
+    if (isLo) swings.push({ price: lo, idx: i });
+  }
+  const clusters = [];
+  for (const s of swings) {
+    let matched = null;
+    for (const c of clusters) {
+      if (Math.abs(s.price - c.price) / Math.max(c.price, 1e-9) <= 0.012) {
+        matched = c;
+        break;
+      }
+    }
+    if (matched) {
+      matched.price = (matched.price * matched.touches + s.price) / (matched.touches + 1);
+      matched.touches += 1;
+      matched.lastIdx = Math.max(matched.lastIdx, s.idx);
+    } else {
+      clusters.push({ price: s.price, touches: 1, lastIdx: s.idx });
+    }
+  }
+  clusters.forEach(c => { c.score = c.touches * 2.2 + (c.lastIdx / win.length) * 1.5; });
+  const res = clusters
+    .filter(c => c.price > lastClose * 1.004)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .sort((a, b) => a.price - b.price)
+    .map((c, i) => ({ kind: 'R', label: `R${i + 1}`, price: Number(c.price), touches: c.touches }));
+  const sup = clusters
+    .filter(c => c.price < lastClose * 0.996)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .sort((a, b) => b.price - a.price)
+    .map((c, i) => ({ kind: 'S', label: `S${i + 1}`, price: Number(c.price), touches: c.touches }));
+  return [...res, ...sup];
+}
+
+function renderVpvrOverlay(ctx, plotW, plotH) {
+  if (!showVpvr || !chart || !candleSeries || lastLoadedCandles.length < 6 || !lastLoadedVolumes.length) return;
+  const vr = chart.timeScale().getVisibleLogicalRange();
+  const from = Math.max(0, Math.floor(vr && vr.from != null ? vr.from : 0));
+  const to = Math.min(lastLoadedCandles.length - 1, Math.ceil(vr && vr.to != null ? vr.to : lastLoadedCandles.length - 1));
+  if (to <= from) return;
+  let minP = Infinity, maxP = -Infinity;
+  for (let i = from; i <= to; i++) {
+    const c = lastLoadedCandles[i];
+    if (c.low < minP) minP = c.low;
+    if (c.high > maxP) maxP = c.high;
+  }
+  if (!(maxP > minP) || !isFinite(minP) || !isFinite(maxP)) return;
+
+  const BINS = 28;
+  const step = (maxP - minP) / BINS;
+  const upVol = new Array(BINS).fill(0);
+  const dnVol = new Array(BINS).fill(0);
+  let totalVol = 0;
+
+  for (let i = from; i <= to; i++) {
+    const c = lastLoadedCandles[i];
+    const v = (lastLoadedVolumes[i] && lastLoadedVolumes[i].value) ? Number(lastLoadedVolumes[i].value) : 0;
+    if (!(v > 0)) continue;
+    const loBin = Math.max(0, Math.min(BINS - 1, Math.floor((c.low - minP) / step)));
+    const hiBin = Math.max(0, Math.min(BINS - 1, Math.floor((c.high - minP) / step)));
+    const span = Math.max(1, hiBin - loBin + 1);
+    const share = v / span;
+    const isUp = c.close >= c.open;
+    for (let b = loBin; b <= hiBin; b++) {
+      if (isUp) upVol[b] += share;
+      else dnVol[b] += share;
+    }
+    totalVol += v;
+  }
+  if (!(totalVol > 0)) return;
+
+  const totBin = upVol.map((u, i) => u + dnVol[i]);
+  let pocIdx = 0, maxBinVol = 0;
+  for (let b = 0; b < BINS; b++) {
+    if (totBin[b] > maxBinVol) { maxBinVol = totBin[b]; pocIdx = b; }
+  }
+  if (!(maxBinVol > 0)) return;
+
+  // Value Area (70% volume expanding outward from POC)
+  let vaLow = pocIdx, vaHigh = pocIdx, vaSum = totBin[pocIdx];
+  const vaTarget = totalVol * 0.70;
+  while (vaSum < vaTarget && (vaLow > 0 || vaHigh < BINS - 1)) {
+    const nextLo = vaLow > 0 ? totBin[vaLow - 1] : -1;
+    const nextHi = vaHigh < BINS - 1 ? totBin[vaHigh + 1] : -1;
+    if (nextHi >= nextLo && vaHigh < BINS - 1) { vaHigh++; vaSum += totBin[vaHigh]; }
+    else if (vaLow > 0) { vaLow--; vaSum += totBin[vaLow]; }
+    else break;
+  }
+
+  const maxBarW = Math.min(130, plotW * 0.22);
+  const isKr = document.body.classList.contains('kr-colors');
+  const upRgb = isKr ? '240,68,82' : '8,153,129';
+  const dnRgb = isKr ? '49,130,246' : '242,54,69';
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, plotW, plotH);
+  ctx.clip();
+  for (let b = 0; b < BINS; b++) {
+    if (!(totBin[b] > 0)) continue;
+    const yTop = candleSeries.priceToCoordinate(minP + (b + 1) * step);
+    const yBot = candleSeries.priceToCoordinate(minP + b * step);
+    if (yTop == null || yBot == null) continue;
+    const barH = Math.max(1.5, Math.abs(yBot - yTop) - 1);
+    const yDraw = Math.min(yTop, yBot) + 0.5;
+    const totalW = (totBin[b] / maxBinVol) * maxBarW;
+    const uW = (upVol[b] / totBin[b]) * totalW;
+    const dW = totalW - uW;
+    const alpha = (b >= vaLow && b <= vaHigh) ? 0.30 : 0.15;
+    const xStart = plotW - totalW;
+    if (dW > 0) {
+      ctx.fillStyle = `rgba(${dnRgb},${alpha})`;
+      ctx.fillRect(xStart, yDraw, dW, barH);
+    }
+    if (uW > 0) {
+      ctx.fillStyle = `rgba(${upRgb},${alpha})`;
+      ctx.fillRect(xStart + dW, yDraw, uW, barH);
+    }
+  }
+  const pocPrice = minP + (pocIdx + 0.5) * step;
+  const pocY = candleSeries.priceToCoordinate(pocPrice);
+  if (pocY != null && pocY >= 4 && pocY <= plotH - 4) {
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(0, pocY);
+    ctx.lineTo(plotW, pocY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    const lbl = `POC ${formatChartPrice(pocPrice)}`;
+    const tw = ctx.measureText(lbl).width;
+    ctx.fillStyle = 'rgba(19,22,25,0.88)';
+    ctx.fillRect(Math.max(6, plotW - tw - 16), Math.max(4, pocY - 17), tw + 10, 15);
+    ctx.fillStyle = '#facc15';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(lbl, Math.max(11, plotW - tw - 11), Math.max(11.5, pocY - 9.5));
+  }
+  ctx.restore();
+  if (pocY != null && pocY >= 4 && pocY <= plotH - 4) {
+    ctx.save();
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(plotW + 1, pocY - 9, 70, 18);
+    ctx.fillStyle = '#0c1017';
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(formatChartPrice(pocPrice), plotW + 36, pocY);
+    ctx.restore();
+  }
+}
+
+function renderAutoSROverlay(ctx, plotW, plotH) {
+  if (!showAutoSR || !cachedAutoSR.length || !candleSeries) return;
+  for (const lv of cachedAutoSR) {
+    const y = candleSeries.priceToCoordinate(lv.price);
+    if (y == null || y < 6 || y > plotH - 6) continue;
+    const isRes = lv.kind === 'R';
+    const col = isRes ? '#ef5350' : '#089981';
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, plotW, plotH);
+    ctx.clip();
+    ctx.fillStyle = isRes ? 'rgba(239,83,80,0.09)' : 'rgba(8,153,129,0.09)';
+    ctx.fillRect(0, y - 3, plotW, 6);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(plotW, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const tag = `${isRes ? '저항' : '지지'} ${lv.label} · ${lv.touches}회`;
+    ctx.font = 'bold 10px "Pretendard Variable", sans-serif';
+    const tw = ctx.measureText(tag).width + 10;
+    const ty = isRes ? Math.max(4, y - 18) : Math.min(plotH - 18, y + 3);
+    ctx.fillStyle = 'rgba(19,22,25,0.88)';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1;
+    ctx.fillRect(8, ty, tw, 15);
+    ctx.strokeRect(8, ty, tw, 15);
+    ctx.fillStyle = col;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, 13, ty + 7.5);
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = col;
+    ctx.fillRect(plotW + 1, y - 8, 70, 16);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 9.8px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(formatChartPrice(lv.price), plotW + 36, y);
+    ctx.restore();
+  }
+}
+
+function buildRrDrawingAtPoint(entryPt) {
+  let atrSum = 0, atrCnt = 0;
+  const startAtr = Math.max(1, lastLoadedCandles.length - 14);
+  for (let i = startAtr; i < lastLoadedCandles.length; i++) {
+    const c = lastLoadedCandles[i], p = lastLoadedCandles[i - 1];
+    const tr = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
+    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
+  }
+  const atr = atrCnt > 0 ? atrSum / atrCnt : entryPt.price * 0.04;
+  const riskDist = Math.max(entryPt.price * 0.02, Math.min(entryPt.price * 0.25, atr * 1.5));
+  const stopPrice = Math.max(entryPt.price * 0.05, entryPt.price - riskDist);
+  const targetPrice = entryPt.price + riskDist * 2.0;
+  const setupId = 'rr_' + Date.now();
+  const isKR = String(currentChartTicker).endsWith('.KS') || String(currentChartTicker).endsWith('.KQ');
+  const cleanTk = String(currentChartTicker).replace(/\.(KS|KQ)$/, '');
+  const nm = (TICKER_LABELS[currentChartTicker] || cleanTk).replace(/\s*\([^)]+\)$/, '').trim() || cleanTk;
+  return {
+    id: setupId,
+    type: 'rr',
+    color: '#089981',
+    p1: { time: entryPt.time, futureBars: entryPt.futureBars || 0, price: Number(entryPt.price) },
+    p2: { time: entryPt.time, futureBars: (entryPt.futureBars || 0) + 14, price: Number(stopPrice) },
+    p3: { time: entryPt.time, futureBars: (entryPt.futureBars || 0) + 14, price: Number(targetPrice) },
+    rrMeta: {
+      setupId,
+      symbol: currentChartTicker,
+      name: nm,
+      tf: currentTimeframe,
+      entryPrice: Number(entryPt.price),
+      targetPrice: Number(targetPrice),
+      stopPrice: Number(stopPrice),
+      createdAt: new Date().toISOString().slice(0, 10),
+      isKR,
+    },
+  };
 }
 
 function renderSingleDrawing(ctx, d, plotW, plotH, isSel, isDark) {
@@ -894,6 +1192,76 @@ function renderSingleDrawing(ctx, d, plotW, plotH, isSel, isDark) {
     ctx.textBaseline = 'middle';
     ctx.fillText(txt, c1.x + 1, c1.y);
     ctx.restore();
+    return;
+  }
+
+  if (d.type === 'rr' && d.p2 && d.p3) {
+    const c2 = pointToCoord(d.p2);
+    const c3 = pointToCoord(d.p3);
+    if (!c2 || !c3) { ctx.restore(); return; }
+    const xL = Math.min(c1.x, c2.x);
+    const xR = Math.max(c1.x, c2.x, xL + 95);
+    const bw = Math.max(40, xR - xL);
+    const risk = Math.abs(d.p1.price - d.p2.price);
+    const reward = Math.abs(d.p3.price - d.p1.price);
+    const ratio = risk > 0 ? (reward / risk) : 2.0;
+    const rewPct = d.p1.price ? ((d.p3.price / d.p1.price) - 1) * 100 : 0;
+    const riskPct = d.p1.price ? ((d.p2.price / d.p1.price) - 1) * 100 : 0;
+
+    // Reward (+2R) zone
+    const topY = Math.min(c3.y, c1.y), rewH = Math.abs(c1.y - c3.y);
+    ctx.fillStyle = 'rgba(8, 153, 129, 0.20)';
+    ctx.fillRect(xL, topY, bw, rewH);
+    ctx.strokeStyle = '#089981';
+    ctx.lineWidth = isSel ? 2.2 : 1.5;
+    ctx.beginPath(); ctx.moveTo(xL, c3.y); ctx.lineTo(xR, c3.y); ctx.stroke();
+
+    // Risk (-1R) zone
+    const botY = Math.min(c1.y, c2.y), riskH = Math.abs(c2.y - c1.y);
+    ctx.fillStyle = 'rgba(242, 54, 69, 0.20)';
+    ctx.fillRect(xL, botY, bw, riskH);
+    ctx.strokeStyle = '#f23645';
+    ctx.lineWidth = isSel ? 2.2 : 1.5;
+    ctx.beginPath(); ctx.moveTo(xL, c2.y); ctx.lineTo(xR, c2.y); ctx.stroke();
+
+    // Entry dashed line
+    ctx.strokeStyle = isDark ? 'rgba(245,247,250,0.90)' : 'rgba(31,36,40,0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(xL, c1.y); ctx.lineTo(xR, c1.y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = 'bold 10.2px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'middle';
+    const lx = Math.max(4, Math.min(plotW - 140, xL + 6));
+    ctx.fillStyle = '#089981';
+    ctx.fillText(`목표 +${rewPct.toFixed(1)}% (${formatChartPrice(d.p3.price)})`, lx, Math.max(10, Math.min(plotH - 10, c3.y + 11)));
+    ctx.fillStyle = isDark ? '#f5f7fa' : '#1f2428';
+    ctx.fillText(`진입 ${formatChartPrice(d.p1.price)} · 1:${ratio.toFixed(1)}`, lx, Math.max(12, Math.min(plotH - 12, c1.y - 10)));
+    ctx.fillStyle = '#f23645';
+    ctx.fillText(`손절 ${riskPct.toFixed(1)}% (${formatChartPrice(d.p2.price)})`, lx, Math.max(10, Math.min(plotH - 10, c2.y - 11)));
+
+    if (isSel) {
+      drawHandleDot(ctx, xL, c1.y, '#f5f7fa');
+      drawHandleDot(ctx, xR, c2.y, '#f23645');
+      drawHandleDot(ctx, xR, c3.y, '#089981');
+    }
+    ctx.restore();
+    // Right-axis pills for Target and Stop
+    const drawRrPill = (pyRaw, txt, bg) => {
+      if (pyRaw < 4 || pyRaw > plotH - 4) return;
+      ctx.save();
+      ctx.fillStyle = bg;
+      ctx.fillRect(plotW + 1, pyRaw - 9, 70, 18);
+      ctx.fillStyle = '#f5f7fa';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, plotW + 36, pyRaw);
+      ctx.restore();
+    };
+    drawRrPill(c3.y, formatChartPrice(d.p3.price), '#089981');
+    drawRrPill(c2.y, formatChartPrice(d.p2.price), '#f23645');
     return;
   }
 
@@ -1015,13 +1383,21 @@ function renderDrawings() {
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  if (!drawingsVisible || !lastLoadedCandles.length) return;
+  if (!lastLoadedCandles.length) return;
   const plotW = Math.max(10, w - 72);
   const plotH = Math.max(10, h - 26);
   const isDark = document.body.classList.contains('dark-theme');
 
-  getDrawingsForKey().forEach(d => renderSingleDrawing(ctx, d, plotW, plotH, d.id === selectedDrawingId, isDark));
-  if (activeDrawDraft) renderSingleDrawing(ctx, activeDrawDraft, plotW, plotH, true, isDark);
+  renderVpvrOverlay(ctx, plotW, plotH);
+  renderAutoSROverlay(ctx, plotW, plotH);
+
+  if (drawingsVisible) {
+    getDrawingsForKey().forEach(d => renderSingleDrawing(ctx, d, plotW, plotH, d.id === selectedDrawingId, isDark));
+    if (activeDrawDraft) renderSingleDrawing(ctx, activeDrawDraft, plotW, plotH, true, isDark);
+    if (drawTool === 'rr' && drawHoverPoint && !activeDrawDraft) {
+      renderSingleDrawing(ctx, buildRrDrawingAtPoint(drawHoverPoint), plotW, plotH, false, isDark);
+    }
+  }
 
   // Live TradingView dashed crosshair + axis pills + candle-peak snap lock indicator
   if (drawHoverCoord && drawTool !== 'select') {
@@ -1134,6 +1510,17 @@ function initDrawingEngine() {
     ev.preventDefault();
     const pt = coordToPoint(x, y, true);
     if (!pt) return;
+    if (drawTool === 'rr') {
+      const rrObj = buildRrDrawingAtPoint(pt);
+      pushUndoSnapshot(key);
+      getDrawingsForKey(key).push(rrObj);
+      saveDrawingsForKey(key);
+      selectedDrawingId = rrObj.id;
+      setDrawTool('select');
+      updateDrawSelectionBar();
+      if (typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
+      return;
+    }
     if (drawTool === 'hline') {
       pushUndoSnapshot(key);
       getDrawingsForKey(key).push({ id: 'd_' + Date.now(), type: 'hline', color: drawColor, p1: pt });
@@ -1171,7 +1558,33 @@ function initDrawingEngine() {
       if (pt) {
         const d = getDrawingsForKey().find(it => it.id === draggingHandle.id);
         if (d) {
-          d[draggingHandle.part] = pt;
+          if (d.type === 'rr') {
+            if (draggingHandle.part === 'p1') {
+              d.p1.price = Math.max(0.01, Number(pt.price));
+              if (d.p2.price >= d.p1.price * 0.995) d.p2.price = d.p1.price * 0.96;
+              d.p3.price = d.p1.price + Math.max(0.01, d.p1.price - d.p2.price) * 2.0;
+            } else if (draggingHandle.part === 'p2') {
+              d.p2.price = Math.min(d.p1.price * 0.995, Math.max(0.01, Number(pt.price)));
+              d.p2.futureBars = (pt.futureBars || 0);
+              d.p2.time = pt.time;
+              d.p3.futureBars = d.p2.futureBars;
+              d.p3.time = d.p2.time;
+              d.p3.price = d.p1.price + (d.p1.price - d.p2.price) * 2.0;
+            } else if (draggingHandle.part === 'p3') {
+              d.p3.price = Math.max(d.p1.price * 1.005, Number(pt.price));
+              d.p3.futureBars = (pt.futureBars || 0);
+              d.p3.time = pt.time;
+              d.p2.futureBars = d.p3.futureBars;
+              d.p2.time = d.p3.time;
+            }
+            if (d.rrMeta) {
+              d.rrMeta.entryPrice = Number(d.p1.price);
+              d.rrMeta.stopPrice = Number(d.p2.price);
+              d.rrMeta.targetPrice = Number(d.p3.price);
+            }
+          } else {
+            d[draggingHandle.part] = pt;
+          }
           requestDrawRender();
         }
       }
@@ -1199,9 +1612,12 @@ function initDrawingEngine() {
 
   const onUp = () => {
     if (draggingHandle) {
+      const draggedId = draggingHandle.id;
       draggingHandle = null;
       saveDrawingsForKey(getDrawKey());
       requestDrawRender();
+      const dd = getDrawingsForKey().find(it => it.id === draggedId);
+      if (dd && dd.rrMeta && typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
     }
   };
 
