@@ -35,7 +35,7 @@ Always-on project rules for AI coding agents working in this repository. Keep co
 - **Zero-byte retention**: Sensitive user uploads (e.g., brokerage screenshots) are parsed in memory and discarded immediately.
 - **Token & cost discipline**: Keep LLM prompts/outputs ultra-compact and cache public endpoints on Vercel Edge CDN (`s-maxage`).
 - **UI philosophy**: Understated SaveTicker Charcoal + TradingView Obsidian aesthetic. Never add self-congratulatory "AI 연동됨!" bragging banners.
-- **Roadmap scope guard**: Stage 3 (`v3.6` Telegram push alerts & `v4.0` KIS paper trading / `engine/kis_paper_trader.py`) is **parked in the drawer** until the user explicitly requests it.
+- **Roadmap scope guard**: Stage 3 (`v3.7` Telegram push alerts & `v4.0` KIS paper trading / `engine/kis_paper_trader.py`) is **parked in the drawer** until the user explicitly requests it.
 
 ## 5. Mandatory Pre-Commit Verification
 Before committing any change, rebuild HTML if `engine/`, `web/`, or `state/` changed and run:

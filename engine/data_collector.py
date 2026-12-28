@@ -33,6 +33,43 @@ def _fetch_fred_series(series_id: str, start_date: str) -> pd.Series:
     return s[s.index.notna()]
 
 
+def _fetch_treasury_yield_curve(year: int) -> pd.DataFrame:
+    """Official US Treasury daily yield curve CSV fallback (zero API key, fast)."""
+    url = (
+        f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+        f"daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv"
+    )
+    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept": "text/csv,*/*"}
+    resp = requests.get(url, headers=hdrs, timeout=8)
+    resp.raise_for_status()
+    df = pd.read_csv(io.StringIO(resp.text))
+    df["Date"] = pd.to_datetime(df["Date"], errors="coerce").dt.normalize()
+    df = df[df["Date"].notna()].drop_duplicates(subset=["Date"], keep="last").set_index("Date").sort_index()
+    for col in ("3 Mo", "2 Yr", "10 Yr"):
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    return df
+
+
+def _fetch_nyfed_effr(limit: int = 60) -> pd.Series:
+    """Official NY Fed Effective Federal Funds Rate (EFFR) JSON fallback (zero API key, fast)."""
+    url = f"https://markets.newyorkfed.org/api/rates/unsecured/effr/last/{limit}.json"
+    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept": "application/json"}
+    resp = requests.get(url, headers=hdrs, timeout=6)
+    resp.raise_for_status()
+    refs = (resp.json() or {}).get("refRates") or []
+    rows = []
+    for r in refs:
+        dt = pd.to_datetime(r.get("effectiveDate"), errors="coerce")
+        val = pd.to_numeric(r.get("percentRate"), errors="coerce")
+        if pd.notna(dt) and pd.notna(val):
+            rows.append((dt.normalize(), float(val)))
+    if not rows:
+        return pd.Series(dtype=float)
+    s = pd.Series([v for _, v in rows], index=[d for d, _ in rows], name="FRED_FEDFUNDS")
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
 def _download_yf_batch(tickers: List[str], start_date: str) -> Dict[str, pd.Series]:
     """Download adjusted close prices for a batch of Yahoo Finance tickers."""
     unique_tickers = sorted(set(tickers))
@@ -197,6 +234,51 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
             idx = pd.to_datetime(s.index).tz_localize(None).normalize()
             return pd.Series(s.values, index=idx)[~idx.duplicated(keep="last")].sort_index()
         return None
+
+    # Official US Treasury & NY Fed fallbacks when FRED times out (before Yahoo proxy fallback!)
+    if any(k in fred_failed for k in ("FRED_DGS10", "FRED_DGS2", "FRED_DGS3MO")):
+        try:
+            now_yr = datetime.now().year
+            yc_df = _fetch_treasury_yield_curve(now_yr)
+            if len(yc_df) < 30:
+                yc_prev = _fetch_treasury_yield_curve(now_yr - 1)
+                yc_df = pd.concat([yc_prev, yc_df])
+                yc_df = yc_df[~yc_df.index.duplicated(keep="last")].sort_index()
+            for fred_key, t_col in (("FRED_DGS10", "10 Yr"), ("FRED_DGS2", "2 Yr"), ("FRED_DGS3MO", "3 Mo")):
+                if fred_key in fred_failed and t_col in yc_df.columns:
+                    ts_s = yc_df[t_col].dropna()
+                    if len(ts_s) > 0:
+                        series_dict[fred_key] = ts_s
+                        coverage[fred_key] = {
+                            "sector": "fred_macro",
+                            "ticker": f"treasury.gov:{t_col}",
+                            "rows": int(len(ts_s)),
+                            "start": str(ts_s.index.min().date()),
+                            "end": str(ts_s.index.max().date()),
+                            "status": "OK_FALLBACK",
+                        }
+                        fred_failed.remove(fred_key)
+                        proxy_notes.append(f"{fred_key} -> 미국 재무부 공식 일일 수익률곡선(treasury.gov {t_col})으로 대체")
+        except Exception as exc:
+            print(f"[WARN] Treasury yield curve fallback failed: {exc}", flush=True)
+
+    if "FRED_FEDFUNDS" in fred_failed:
+        try:
+            effr_s = _fetch_nyfed_effr(60)
+            if len(effr_s) > 0:
+                series_dict["FRED_FEDFUNDS"] = effr_s
+                coverage["FRED_FEDFUNDS"] = {
+                    "sector": "fred_macro",
+                    "ticker": "newyorkfed.org:EFFR",
+                    "rows": int(len(effr_s)),
+                    "start": str(effr_s.index.min().date()),
+                    "end": str(effr_s.index.max().date()),
+                    "status": "OK_FALLBACK",
+                }
+                fred_failed.remove("FRED_FEDFUNDS")
+                proxy_notes.append("FRED_FEDFUNDS -> 뉴욕연은 공식 EFFR(newyorkfed.org)로 대체")
+        except Exception as exc:
+            print(f"[WARN] NY Fed EFFR fallback failed: {exc}", flush=True)
 
     if "FRED_DGS10" in fred_failed:
         tnx = _clean_yf("^TNX")

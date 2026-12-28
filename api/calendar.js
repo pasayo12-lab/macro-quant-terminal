@@ -1,8 +1,12 @@
 /**
- * Patch v3.6 — Macro Economic Calendar & Event Risk Countdown (/api/calendar)
- * - Official 2027 (plus early 2028) US Fed FOMC, BLS NFP, BLS CPI, and BEA Core PCE release dates.
- * - Converts Eastern Time (08:30 / 14:00 ET) accurately to KST accounting for US Daylight Saving Time.
- * - Fetches latest actual prints in parallel from free public FRED CSV endpoints (fail-soft to null).
+ * Patch v3.6.2 — Macro Economic & Big-Tech Earnings Calendar (/api/calendar)
+ * - Official 2027 (plus early 2028) US Fed FOMC, BLS NFP, BLS CPI, BEA Core PCE dates
+ *   plus M7 Big-Tech Q4 Earnings release dates (post-close 16:05 ET).
+ * - Converts Eastern Time (08:30 / 14:00 / 16:05 ET) accurately to KST accounting for US DST.
+ * - Fetches live official actuals in parallel from fast zero-key APIs (replaced timed-out FRED):
+ *     * FOMC: NY Fed EFFR API (markets.newyorkfed.org)
+ *     * CPI / Core CPI / UNRATE / PAYEMS: BLS Public API v1 (api.bls.gov)
+ *     * Core PCE: BEA NIPA via DBnomics API (api.db.nomics.world)
  * - Protected by 1-hour Edge CDN shared cache (s-maxage=3600): zero secrets, zero LLM tokens.
  */
 
@@ -24,9 +28,8 @@ function nthSundayOfMonth(year, month0, n) {
 }
 
 function isUsDst(year, month1, day) {
-  // US DST: 2nd Sunday in March through 1st Sunday in November
-  const dstStartDay = nthSundayOfMonth(year, 2, 2); // March
-  const dstEndDay = nthSundayOfMonth(year, 10, 1);  // November
+  const dstStartDay = nthSundayOfMonth(year, 2, 2); // 2nd Sunday of March
+  const dstEndDay = nthSundayOfMonth(year, 10, 1);  // 1st Sunday of November
   const md = month1 * 100 + day;
   if (md > 300 + dstStartDay && md < 1100 + dstEndDay) return true;
   if (md === 300 + dstStartDay) return true;
@@ -96,6 +99,14 @@ const RAW_SCHEDULE = [
   { type: "PCE", date: "2027-10-28", h: 8, m: 30, impact: 3, title: "연준 선호 물가 (PCE · 9월분)" },
   { type: "PCE", date: "2027-11-24", h: 8, m: 30, impact: 3, title: "연준 선호 물가 (PCE · 10월분)" },
   { type: "PCE", date: "2027-12-22", h: 8, m: 30, impact: 3, title: "연준 선호 물가 (PCE · 11월분)" },
+  // --- M7 Big-Tech Q4 Earnings (Post-Close ~16:05 ET, Yahoo consensus baseline) ---
+  { type: "EARN", ticker: "MSFT", date: "2027-01-28", h: 16, m: 5, impact: 3, title: "마이크로소프트 (MSFT) 실적발표", est: "EPS 예상 $4.85 · 매출 $96.7B" },
+  { type: "EARN", ticker: "META", date: "2027-01-28", h: 16, m: 5, impact: 3, title: "메타 (META) 실적발표", est: "EPS 예상 $8.72 · 매출 $75.2B" },
+  { type: "EARN", ticker: "TSLA", date: "2027-01-28", h: 16, m: 5, impact: 2, title: "테슬라 (TSLA) 실적발표", est: "EPS 예상 $0.50 · 매출 $29.1B" },
+  { type: "EARN", ticker: "AAPL", date: "2027-01-29", h: 16, m: 5, impact: 3, title: "애플 (AAPL) 실적발표", est: "EPS 예상 $2.92 · 매출 $156.6B" },
+  { type: "EARN", ticker: "GOOGL", date: "2027-02-04", h: 16, m: 5, impact: 3, title: "알파벳/구글 (GOOGL) 실적발표", est: "EPS 예상 $3.25 · 매출 $142.3B" },
+  { type: "EARN", ticker: "AMZN", date: "2027-02-05", h: 16, m: 5, impact: 3, title: "아마존 (AMZN) 실적발표", est: "EPS 예상 $2.49 · 매출 $245.0B" },
+  { type: "EARN", ticker: "NVDA", date: "2027-02-25", h: 16, m: 5, impact: 3, title: "엔비디아 (NVDA) 실적발표", est: "EPS 예상 $2.87 · 매출 $130.4B" },
 ];
 
 const GUIDES_KR = {
@@ -103,31 +114,36 @@ const GUIDES_KR = {
   CPI: "예상치 하회 시 금리 인하 기대↑(증시 호재) / 상회 시 국채금리 급등·기술주 부담",
   PCE: "연준이 가장 중시하는 근원 물가 지표 — 예상 하회 시 안도 랠리, 상회 시 긴축 경계",
   NFP: "적당한 고용(골디락스)이 최선 — 과열은 금리 부담, 급냉(실업률↑)은 침체 공포 유발",
+  EARN: "실적·가이던스 동시 상회 시 나스닥·섹터 동반 강세 / 장 마감 직후 갭 변동성 주의",
 };
 
-async function fetchFredSeriesTail(seriesId, count = 16) {
+async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 3200);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${encodeURIComponent(seriesId)}`;
-    const r = await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": "Mozilla/5.0" } });
+    const r = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
+    });
     if (!r.ok) return null;
-    const text = await r.text();
-    const lines = text.trim().split(/\r?\n/);
-    const rows = [];
-    for (let i = lines.length - 1; i >= 1 && rows.length < count; i--) {
-      const parts = lines[i].split(",");
-      if (parts.length < 2) continue;
-      const v = Number(parts[1]);
-      if (!parts[0] || !Number.isFinite(v)) continue;
-      rows.push({ date: parts[0], value: v });
-    }
-    return rows.length ? rows : null;
+    return await r.json();
   } catch (_) {
     return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+function calcBlsYoY(seriesJson) {
+  const data = seriesJson?.Results?.series?.[0]?.data;
+  if (!Array.isArray(data) || !data.length) return null;
+  const latest = data.find((d) => /^M(0[1-9]|1[0-2])$/.test(d.period) && Number.isFinite(Number(d.value)));
+  if (!latest) return null;
+  const prevYear = String(Number(latest.year) - 1);
+  const yearAgo = data.find((d) => d.year === prevYear && d.period === latest.period && Number.isFinite(Number(d.value)));
+  if (!yearAgo) return null;
+  const yoy = ((Number(latest.value) / Number(yearAgo.value)) - 1) * 100;
+  return { yoy, label: `${latest.year}-${latest.period.slice(1)}` };
 }
 
 export default async function handler(req, res) {
@@ -137,32 +153,62 @@ export default async function handler(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method === "OPTIONS") return res.status(204).end();
 
-  const [fedRows, cpiRows, pceRows, unrateRows, payemsRows] = await Promise.all([
-    fetchFredSeriesTail("DFEDTARU", 4),
-    fetchFredSeriesTail("CPIAUCSL", 16),
-    fetchFredSeriesTail("PCEPILFE", 16),
-    fetchFredSeriesTail("UNRATE", 4),
-    fetchFredSeriesTail("PAYEMS", 4),
+  const [effrJson, cpiJson, coreCpiJson, unrateJson, payemsJson, pceJson] = await Promise.all([
+    fetchJsonWithTimeout("https://markets.newyorkfed.org/api/rates/unsecured/effr/last/2.json", 4000),
+    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0", 4500),
+    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0L1E", 4500),
+    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/LNS14000000", 4500),
+    fetchJsonWithTimeout("https://api.bls.gov/publicAPI/v1/timeseries/data/CES0000000001", 4500),
+    fetchJsonWithTimeout("https://api.db.nomics.world/v22/series/BEA/NIPA-T20804/DPCCRG-M?observations=1&limit=1", 5000),
   ]);
 
   const actuals = { FOMC: null, CPI: null, PCE: null, NFP: null };
-  if (fedRows && fedRows[0]) {
-    actuals.FOMC = `상단 ${fedRows[0].value.toFixed(2)}% (${fedRows[0].date.slice(0, 7)})`;
+
+  // 1) NY Fed EFFR
+  const ref = effrJson?.refRates?.[0];
+  if (ref && Number.isFinite(Number(ref.percentRate))) {
+    const lo = Number(ref.targetRateFrom);
+    const hi = Number(ref.targetRateTo);
+    const rangeTxt = Number.isFinite(lo) && Number.isFinite(hi) ? `목표 ${lo.toFixed(2)}~${hi.toFixed(2)}% · ` : "";
+    actuals.FOMC = `${rangeTxt}실효 ${Number(ref.percentRate).toFixed(2)}% (${String(ref.effectiveDate || "").slice(0, 10)})`;
   }
-  if (cpiRows && cpiRows.length >= 13) {
-    const yoy = ((cpiRows[0].value / cpiRows[12].value) - 1) * 100;
-    actuals.CPI = `YoY ${yoy.toFixed(2)}% (${cpiRows[0].date.slice(0, 7)})`;
+
+  // 2) BLS CPI & Core CPI YoY
+  const hCpi = calcBlsYoY(cpiJson);
+  const cCpi = calcBlsYoY(coreCpiJson);
+  if (hCpi) {
+    actuals.CPI = cCpi
+      ? `YoY ${hCpi.yoy.toFixed(2)}% · 근원 ${cCpi.yoy.toFixed(2)}% (${hCpi.label})`
+      : `YoY ${hCpi.yoy.toFixed(2)}% (${hCpi.label})`;
   }
-  if (pceRows && pceRows.length >= 13) {
-    const yoy = ((pceRows[0].value / pceRows[12].value) - 1) * 100;
-    actuals.PCE = `근원 YoY ${yoy.toFixed(2)}% (${pceRows[0].date.slice(0, 7)})`;
-  }
-  if (unrateRows && unrateRows[0] && payemsRows && payemsRows.length >= 2) {
-    const diffK = Math.round(payemsRows[0].value - payemsRows[1].value);
+
+  // 3) BLS Unemployment Rate + Non-Farm Payroll MoM change
+  const urList = unrateJson?.Results?.series?.[0]?.data;
+  const payList = payemsJson?.Results?.series?.[0]?.data;
+  const urLatest = Array.isArray(urList) ? urList.find((d) => /^M(0[1-9]|1[0-2])$/.test(d.period) && Number.isFinite(Number(d.value))) : null;
+  const payValid = Array.isArray(payList) ? payList.filter((d) => /^M(0[1-9]|1[0-2])$/.test(d.period) && Number.isFinite(Number(d.value))) : [];
+  if (urLatest && payValid.length >= 2) {
+    const diffK = Math.round(Number(payValid[0].value) - Number(payValid[1].value));
     const sgn = diffK >= 0 ? "+" : "";
-    actuals.NFP = `${sgn}${diffK}K · 실업률 ${unrateRows[0].value.toFixed(1)}% (${payemsRows[0].date.slice(0, 7)})`;
-  } else if (unrateRows && unrateRows[0]) {
-    actuals.NFP = `실업률 ${unrateRows[0].value.toFixed(1)}% (${unrateRows[0].date.slice(0, 7)})`;
+    actuals.NFP = `${sgn}${diffK}K · 실업률 ${Number(urLatest.value).toFixed(1)}% (${urLatest.year}-${urLatest.period.slice(1)})`;
+  } else if (urLatest) {
+    actuals.NFP = `실업률 ${Number(urLatest.value).toFixed(1)}% (${urLatest.year}-${urLatest.period.slice(1)})`;
+  }
+
+  // 4) DBnomics BEA Core PCE YoY
+  const pceDoc = pceJson?.series?.docs?.[0];
+  if (pceDoc && Array.isArray(pceDoc.period) && Array.isArray(pceDoc.value)) {
+    const pts = [];
+    for (let i = 0; i < Math.min(pceDoc.period.length, pceDoc.value.length); i++) {
+      const v = Number(pceDoc.value[i]);
+      if (pceDoc.period[i] && Number.isFinite(v)) pts.push({ p: pceDoc.period[i], v });
+    }
+    if (pts.length >= 13) {
+      const cur = pts[pts.length - 1];
+      const ago = pts[pts.length - 13];
+      const yoy = ((cur.v / ago.v) - 1) * 100;
+      actuals.PCE = `근원 YoY ${yoy.toFixed(2)}% (${cur.p})`;
+    }
   }
 
   const cutoffMs = Date.now() - 12 * 60 * 60 * 1000;
@@ -170,15 +216,16 @@ export default async function handler(req, res) {
     .map((ev) => {
       const { utcMs, kstLabel } = etToUtcMsAndKstLabel(ev.date, ev.h, ev.m);
       return {
-        id: `${ev.type}_${ev.date}`,
+        id: `${ev.type}_${ev.ticker || "MACRO"}_${ev.date}`,
         type: ev.type,
+        ticker: ev.ticker || null,
         title: ev.title,
         date_et: ev.date,
         kst_label: kstLabel,
         utc_ms: utcMs,
         impact: ev.impact,
         has_sep: Boolean(ev.has_sep),
-        prev_actual: actuals[ev.type] || null,
+        prev_actual: ev.type === "EARN" ? (ev.est || null) : (actuals[ev.type] || null),
         guide_kr: ev.type === "FOMC" && ev.impact === 2
           ? "금리 결정 없는 중장기 통화정책 전략 회의 — 발언 뉘앙스 위주로 참고"
           : GUIDES_KR[ev.type],
@@ -186,14 +233,14 @@ export default async function handler(req, res) {
     })
     .filter((ev) => ev.utc_ms >= cutoffMs)
     .sort((a, b) => a.utc_ms - b.utc_ms)
-    .slice(0, 16);
+    .slice(0, 24);
 
   res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=7200");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   return res.status(200).json({
     status: "OK",
     fetched_at: kstNowString(),
-    source: "Fed · BLS · BEA 공식 2027 일정" + (Object.values(actuals).some(Boolean) ? " + FRED 직전 실측치" : ""),
+    source: "NY Fed · BLS · BEA(DBnomics) · Yahoo 컨센서스",
     actuals,
     events,
   });

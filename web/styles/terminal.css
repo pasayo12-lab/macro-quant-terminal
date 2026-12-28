@@ -1026,6 +1026,18 @@
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
+  .pf-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    gap: 10px;
+  }
+  @media (max-width: 960px) {
+    .pf-meta-grid { grid-template-columns: 1fr; }
+  }
+  #xrayShockSlider {
+    height: 6px;
+    min-height: auto !important;
+  }
   .xray-donut-wrap {
     display: grid;
     grid-template-columns: 154px minmax(0, 1fr);

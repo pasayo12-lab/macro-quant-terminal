@@ -1,6 +1,6 @@
 # Macro Quant Terminal — Product & Architecture Spec (`PRD.md`)
 
-Current Version: **`v3.6.1`** (see `TERMINAL_VERSION` in `engine/config.py`)
+Current Version: **`v3.6.2`** (see `TERMINAL_VERSION` in `engine/config.py`)
 
 ## 1. Product Overview & Live Endpoints
 Personal macro-quant intelligence terminal ("데이터·ML·채점은 AI가, 판단은 내가") combining automated daily/hourly macro-quant ML scoring, interactive charting with cloud-synced drawings, live theme money-flow tracking, and a private AI portfolio sandbox.
@@ -92,13 +92,13 @@ flowchart LR
 ```
 
 ## 5. Supabase Schema (Owner-Only RLS)
-- `public.user_portfolios`: `user_id`, `target_amount`, `currency`, `hedge_style`, `custom_strategy`, `holdings` (jsonb), `watchlist` (jsonb), `updated_at`.
+- `public.user_portfolios`: `user_id`, `target_amount`, `cash_krw`, `currency`, `hedge_style`, `custom_strategy`, `holdings` (jsonb), `watchlist` (jsonb), `updated_at`.
 - `public.user_chart_drawings`: `user_id`, `symbol`, `timeframe`, `drawings` (jsonb; includes optional `rrMeta` for `1:2` auto-review), `updated_at`.
 
 ## 6. Roadmap Status
 - **Stage 1 (Core Terminal, Cloud Sync, Chart/Drawings, AI Coach):** Complete (`v3.0`–`v3.3`).
 - **Stage 2 (Theme Money Flow, Brain Audit, AI Proof Card, `1:2` RR Review, News KR Translation, Modular `web/` + Verify Gate, Live UI Polish):** Complete (`v3.4`–`v3.5.3`).
-- **Stage 2.5 (Signal Radar, Chart Pro VPVR/S&R/1:2 RR, Macro Calendar API, Portfolio Risk X-Ray & Stress Test):** Complete (`v3.6`).
+- **Stage 2.5 (Signal Radar + Macro Guard, Chart Pro VPVR/S&R/1:2 RR, Macro & M7 Earnings Calendar with Live Official Actuals, Portfolio Risk X-Ray with Cash & Shock Slider, Pipeline Conflict Fixes):** Complete (`v3.6`–`v3.6.2`).
 - **Stage 3 (Parked in Drawer — Do NOT Start Unprompted):**
   - `v3.7` Telegram Push Alerts
   - `v4.0` KIS Paper Trading (`engine/kis_paper_trader.py` local untracked draft)

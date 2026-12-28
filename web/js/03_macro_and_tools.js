@@ -185,8 +185,9 @@ async function refreshWatchlist() {
       `;
     }).join('');
     rows.forEach(r => {
-      if (r && r.ticker && !r.error && r.signals) {
-        window._signalRadarCache.set(r.ticker, r);
+      if (r && r.ticker && !r.error) {
+        ensureRowSignals(r);
+        if (r.signals) window._signalRadarCache.set(r.ticker, r);
       }
     });
     renderTvSidebarWatchlist(rows);
@@ -270,6 +271,23 @@ async function scanAllRadarSymbols(force = false) {
   }
 }
 
+function ensureRowSignals(r) {
+  if (!r || r.error) return r;
+  if (r.signals && Array.isArray(r.signals.badges)) return r;
+  const d = r.daily || {};
+  const rsi = Number(d.rsi14);
+  const vr = Number(d.vol_ratio);
+  const badges = [];
+  const rsi_os = Number.isFinite(rsi) && rsi <= 32;
+  const rsi_ob = Number.isFinite(rsi) && rsi >= 70;
+  const vol_surge = Number.isFinite(vr) && vr >= 1.5;
+  if (rsi_os) badges.push({ id: 'rsi_os', label: `RSI ${rsi} 과매도`, cls: 'tag-up', prio: 3 });
+  if (rsi_ob) badges.push({ id: 'rsi_ob', label: `RSI ${rsi} 과열`, cls: 'tag-dn', prio: 3 });
+  if (vol_surge) badges.push({ id: 'vol_surge', label: `🔥 거래량 ${vr.toFixed(1)}x`, cls: 'tag-neu', prio: 2 });
+  r.signals = { rsi_os, rsi_ob, t3_flip: false, t3_flip_dir: null, t3_trend: (Number(d.vs_ma20_pct) || 0) >= 0 ? 'up' : 'dn', macd_cross: false, macd_cross_dir: null, vol_surge, badges, score: badges.reduce((s, b) => s + b.prio, 0) };
+  return r;
+}
+
 function renderSignalRadar() {
   const wlList = getWatchlist();
   const wlSet = new Set(wlList);
@@ -283,7 +301,9 @@ function renderSignalRadar() {
   const allRequested = new Set([...wlList, ...pfSet]);
   allRequested.forEach(tk => {
     const row = window._signalRadarCache.get(tk);
-    if (!row || row.error || !row.signals) return;
+    if (!row || row.error) return;
+    ensureRowSignals(row);
+    if (!row.signals) return;
     const key = row.ticker || tk;
     const prev = byTicker.get(key);
     const inWl = wlSet.has(tk) || wlSet.has(key);
@@ -351,9 +371,20 @@ function renderSignalRadar() {
   if (sortSel && sortSel.value !== radarSort) sortSel.value = radarSort;
 
   if (stEl && !radarScanning) {
-    stEl.textContent = rows.length
+    let baseMsg = rows.length
       ? `✅ 총 ${rows.length}개 종목 스캔 완료 (시그널 감지 ${sigRows.length}개 · 관심 ${wlList.length} + 보유 ${pfHoldings.length})`
       : '스캔할 종목을 불러오는 중입니다...';
+    if (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX) {
+      if (BRAIN_CTX.cb_count >= 2) {
+        stEl.innerHTML = `${escapeHtml(baseMsg)} &nbsp;·&nbsp; <span class="dn">🚨 거시 서킷브레이커 ${BRAIN_CTX.cb_count}개 발동 — 돌파·상승 시그널 추격 매수 주의</span>`;
+      } else if (BRAIN_CTX.cb_count === 1 || BRAIN_CTX.trap_prob >= 40) {
+        stEl.innerHTML = `${escapeHtml(baseMsg)} &nbsp;·&nbsp; <span class="neu">⚠️ 거시 주의 구간(함정 ${BRAIN_CTX.trap_prob}%) — 분할 접근 권장</span>`;
+      } else {
+        stEl.textContent = baseMsg;
+      }
+    } else {
+      stEl.textContent = baseMsg;
+    }
   }
 
   let filtered = rows;
@@ -974,12 +1005,20 @@ const CAL_FALLBACK_RAW = [
   ['PCE', '2027-04-29', 8, 30, 3, '연준 선호 물가 (PCE · 3월분)', false],
   ['PCE', '2027-05-27', 8, 30, 3, '연준 선호 물가 (PCE · 4월분)', false],
   ['PCE', '2027-06-25', 8, 30, 3, '연준 선호 물가 (PCE · 5월분)', false],
+  ['EARN', '2027-01-28', 16, 5, 3, '마이크로소프트 (MSFT) 실적발표', false, 'MSFT', 'EPS 예상 $4.85 · 매출 $96.7B'],
+  ['EARN', '2027-01-28', 16, 5, 3, '메타 (META) 실적발표', false, 'META', 'EPS 예상 $8.72 · 매출 $75.2B'],
+  ['EARN', '2027-01-28', 16, 5, 2, '테슬라 (TSLA) 실적발표', false, 'TSLA', 'EPS 예상 $0.50 · 매출 $29.1B'],
+  ['EARN', '2027-01-29', 16, 5, 3, '애플 (AAPL) 실적발표', false, 'AAPL', 'EPS 예상 $2.92 · 매출 $156.6B'],
+  ['EARN', '2027-02-04', 16, 5, 3, '알파벳/구글 (GOOGL) 실적발표', false, 'GOOGL', 'EPS 예상 $3.25 · 매출 $142.3B'],
+  ['EARN', '2027-02-05', 16, 5, 3, '아마존 (AMZN) 실적발표', false, 'AMZN', 'EPS 예상 $2.49 · 매출 $245.0B'],
+  ['EARN', '2027-02-25', 16, 5, 3, '엔비디아 (NVDA) 실적발표', false, 'NVDA', 'EPS 예상 $2.87 · 매출 $130.4B'],
 ];
 const CAL_GUIDES_LOCAL = {
   FOMC: '금리 인하·비둘기파 발언 시 나스닥·반도체 호재 / 매파·동결 강화 시 단기 변동성 급등',
   CPI: '예상치 하회 시 금리 인하 기대↑(증시 호재) / 상회 시 국채금리 급등·기술주 부담',
   PCE: '연준이 가장 중시하는 근원 물가 지표 — 예상 하회 시 안도 랠리, 상회 시 긴축 경계',
   NFP: '적당한 고용(골디락스)이 최선 — 과열은 금리 부담, 급냉(실업률↑)은 침체 공포 유발',
+  EARN: '실적·가이던스 동시 상회 시 나스닥·섹터 동반 강세 / 장 마감 직후 갭 변동성 주의',
 };
 
 let macroCalData = null;
@@ -992,14 +1031,14 @@ function buildLocalFallbackCalendar() {
     return md >= 300 + nthSun(y, 2, 2) && md < 1100 + nthSun(y, 10, 1);
   };
   const cutoff = Date.now() - 12 * 3600 * 1000;
-  const events = CAL_FALLBACK_RAW.map(([type, dt, h, m, impact, title, has_sep]) => {
+  const events = CAL_FALLBACK_RAW.map(([type, dt, h, m, impact, title, has_sep, ticker, est]) => {
     const [y, mo, d] = dt.split('-').map(Number);
     const utcMs = Date.UTC(y, mo - 1, d, h + (isDst(y, mo, d) ? 4 : 5), m, 0);
     const kd = new Date(utcMs + 9 * 3600 * 1000);
     const dow = ['일', '월', '화', '수', '목', '금', '토'][kd.getUTCDay()];
     const kstLabel = `${String(kd.getUTCMonth() + 1).padStart(2, '0')}/${String(kd.getUTCDate()).padStart(2, '0')}(${dow}) ${String(kd.getUTCHours()).padStart(2, '0')}:${String(kd.getUTCMinutes()).padStart(2, '0')} KST`;
-    return { id: `${type}_${dt}`, type, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: null, guide_kr: CAL_GUIDES_LOCAL[type] };
-  }).filter(e => e.utc_ms >= cutoff).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 16);
+    return { id: `${type}_${ticker || 'MACRO'}_${dt}`, type, ticker: ticker || null, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: est || null, guide_kr: CAL_GUIDES_LOCAL[type] };
+  }).filter(e => e.utc_ms >= cutoff).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 24);
   return { status: 'OK', source: 'Fed · BLS · BEA 공식 2027 일정 (로컬 내장)', fetched_at: '', events };
 }
 
@@ -1083,7 +1122,7 @@ function renderMacroCalendar() {
   const listEl = document.getElementById('macroCalList');
   if (!listEl) return;
   const filtered = macroCalFilter === 'ALL' ? allEv : allEv.filter(e => e.type === macroCalFilter);
-  const shown = filtered.slice(0, 6);
+  const shown = filtered.slice(0, macroCalFilter === 'ALL' ? 8 : 6);
   if (!shown.length) {
     listEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">선택한 유형의 예정된 일정이 없습니다.</div>`;
   } else {
@@ -1092,15 +1131,24 @@ function renderMacroCalendar() {
       const dTxt = dd < 0 ? '발표 완료' : (dd === 0 ? '🔥 오늘 발표' : `D-${dd}`);
       const dCls = (dd >= 0 && dd <= 2) ? 'tag-dn' : ((dd > 2 && dd <= 7) ? 'tag-neu' : 'tag-up');
       const stars = '★'.repeat(e.impact || 2) + '☆'.repeat(Math.max(0, 3 - (e.impact || 2)));
-      const prevHtml = e.prev_actual ? `<div style="font-size:11.8px;color:var(--text-2);margin-top:5px;">직전 실측: <b style="color:var(--text);font-family:'JetBrains Mono',monospace;">${escapeHtml(e.prev_actual)}</b></div>` : '';
+      const isEarn = e.type === 'EARN';
+      const typeLbl = isEarn ? '실적' : e.type;
+      const actualLbl = isEarn ? '컨센서스' : '직전 실측';
+      const prevHtml = e.prev_actual ? `<div style="font-size:11.8px;color:var(--text-2);margin-top:5px;">${actualLbl}: <b style="color:var(--text);font-family:'JetBrains Mono',monospace;">${escapeHtml(e.prev_actual)}</b></div>` : '';
+      const chartBtnHtml = (isEarn && e.ticker)
+        ? `<button type="button" class="tv-icon-btn" style="height:24px;font-size:10.8px;padding:0 7px;" onclick="switchTab('part3'); loadChart('${String(e.ticker).replace(/'/g, '')}', null, false);">📈 차트</button>`
+        : '';
       return `
         <div class="cal-item">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="pill" style="font-size:10.5px;padding:1px 6px;font-weight:700;color:var(--primary);border-color:var(--primary);">${escapeHtml(e.type)}</span>
+              <span class="pill" style="font-size:10.5px;padding:1px 6px;font-weight:700;color:${isEarn ? '#f59e0b' : 'var(--primary)'};border-color:${isEarn ? '#f59e0b' : 'var(--primary)'};">${escapeHtml(typeLbl)}</span>
               <b style="font-size:13.5px;color:var(--text);">${escapeHtml(e.title)}</b>
             </div>
-            <span class="${dCls}" style="font-size:10.8px;padding:2px 7px;">${dTxt}</span>
+            <div style="display:flex;align-items:center;gap:5px;">
+              ${chartBtnHtml}
+              <span class="${dCls}" style="font-size:10.8px;padding:2px 7px;">${dTxt}</span>
+            </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);font-family:'JetBrains Mono',monospace;">
             <span>🕒 ${escapeHtml(e.kst_label)}</span>

@@ -1789,10 +1789,14 @@ __TERMINAL_CSS__
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 이름·전화번호 같은 개인정보 없이, 오직 <b>보유 종목(티커·수량·평단가)·목표금액·선호하는 투자 방식(드롭다운 선택 + 주관식 메모)</b>만 적어두는 나만의 투자 샌드박스입니다. <b>구글 로그인</b>을 하면 본인 계정만 볼 수 있게 저장되어 PC·폰 어디서나 그대로 불러오며, AI가 오늘 시장 상황과 내 투자 원칙을 합쳐 맞춤 전략을 제안합니다.</div>
 
-      <div class="grid2" style="margin-bottom:10px;gap:10px;">
+      <div class="pf-meta-grid" style="margin-bottom:10px;">
         <div class="subcard" style="padding:12px 14px;">
           <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">🎯 내 계좌 목표 금액 (만 원)</label>
           <input id="pfTarget" type="number" step="100" value="5000" placeholder="예: 5000" oninput="savePortfolioMeta(false)" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:14px;">
+        </div>
+        <div class="subcard" style="padding:12px 14px;">
+          <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">💵 보유 대기현금 (만 원 · X-Ray 반영)</label>
+          <input id="pfCashMan" type="number" min="0" step="50" value="0" placeholder="예: 1000" oninput="savePortfolioMetaDebounced()" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:14px;">
         </div>
         <div class="subcard" style="padding:12px 14px;">
           <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">🧭 선호하는 투자 방식 (드롭다운 선택)</label>
@@ -1992,11 +1996,12 @@ __TERMINAL_CSS__
         <button type="button" class="radar-fbtn" data-cal="CPI" onclick="setMacroCalFilter('CPI')">CPI</button>
         <button type="button" class="radar-fbtn" data-cal="PCE" onclick="setMacroCalFilter('PCE')">PCE</button>
         <button type="button" class="radar-fbtn" data-cal="NFP" onclick="setMacroCalFilter('NFP')">고용(NFP)</button>
+        <button type="button" class="radar-fbtn" data-cal="EARN" onclick="setMacroCalFilter('EARN')">빅테크 실적</button>
       </div>
       <div class="cal-grid" id="macroCalList">
         <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 거시 경제 일정을 불러오는 중입니다...</div>
       </div>
-      <div class="sec-src" id="macroCalSrc">📡 출처: Fed · BLS · BEA 공식 2027 일정 + FRED 직전 실측치</div>
+      <div class="sec-src" id="macroCalSrc">📡 출처: NY Fed · BLS · BEA(DBnomics) · Yahoo 컨센서스</div>
     </div>
 
     {polymarket_section_html}

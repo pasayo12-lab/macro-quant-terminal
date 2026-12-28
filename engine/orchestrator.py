@@ -100,9 +100,10 @@ def run_orchestrator() -> Dict:
     h4_score = round(float(np.clip(ai_6m + cop_adj, 15.0, 85.0)), 1)
     h4_lbl, h4_clr = _label_from_score(h4_score)
 
+    n_exp = max(len(league.get("leaderboard", [])), 9)
     horizons = [
         {"key": "ultra_short", "name": "초단기 (실시간)", "score": h1_score, "label": h1_lbl, "color": h1_clr, "basis": f"폴리마켓 {poly_p}% · 베이시스 {es_pt:+.1f}"},
-        {"key": "short", "name": "단기 (1~5일)", "score": h2_score, "label": h2_lbl, "color": h2_clr, "basis": f"9인 에이스 {ace_5d}% · 함정경고 {trap_p}%"},
+        {"key": "short", "name": "단기 (1~5일)", "score": h2_score, "label": h2_lbl, "color": h2_clr, "basis": f"{n_exp}인 에이스 {ace_5d}% · 함정경고 {trap_p}%"},
         {"key": "medium", "name": "중기 (20~60일)", "score": h3_score, "label": h3_lbl, "color": h3_clr, "basis": f"56선물 {qqq_20_up:.1f}% · 공포탐욕 {fgi_sc}점"},
         {"key": "long", "name": "장기 (6개월~1년)", "score": h4_score, "label": h4_lbl, "color": h4_clr, "basis": f"66년 AI {ai_6m}% · 코폭 {cop_v:+.1f}"},
     ]
@@ -174,7 +175,7 @@ def run_orchestrator() -> Dict:
     if conv_score >= 75.0:
         conv_factor = 1.0
         conv_badge = f"🟢 높은 합의 ({conv_score}%)"
-        conv_msg = "9인 AI 전문가들의 의견이 한 방향으로 수렴했습니다 (켈리 비중 100% 신뢰)."
+        conv_msg = f"{n_exp}인 AI 전문가들의 의견이 한 방향으로 수렴했습니다 (켈리 비중 100% 신뢰)."
     elif conv_score >= 55.0:
         conv_factor = 0.70
         conv_badge = f"🟡 보통 합의 ({conv_score}%)"

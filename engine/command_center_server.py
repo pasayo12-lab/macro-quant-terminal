@@ -88,6 +88,34 @@ def analyze_single_ticker(raw_ticker: str) -> dict:
         score -= 10.0
     score = int(np.clip(round(score), 5, 95))
 
+    # Lightweight v3.6.2 static signal radar parity (matches web/js/01_core_indicators.js)
+    ema12 = df["Close"].ewm(span=12, adjust=False).mean()
+    ema26 = df["Close"].ewm(span=26, adjust=False).mean()
+    macd_line = ema12 - ema26
+    macd_sig = macd_line.ewm(span=9, adjust=False).mean()
+    macd_hist = (macd_line - macd_sig).dropna()
+    macd_cross_dir = None
+    if len(macd_hist) >= 3:
+        h1, h2, h3 = float(macd_hist.iloc[-3]), float(macd_hist.iloc[-2]), float(macd_hist.iloc[-1])
+        if (h2 <= 0 and h3 > 0) or (h1 <= 0 and h2 > 0 and h3 > 0):
+            macd_cross_dir = "up"
+        elif (h2 >= 0 and h3 < 0) or (h1 >= 0 and h2 < 0 and h3 < 0):
+            macd_cross_dir = "dn"
+    rsi_os = bool(d_rsi <= 32.0)
+    rsi_ob = bool(d_rsi >= 70.0)
+    vol_surge = bool(d_vol_ratio >= 1.5)
+    sig_badges = []
+    if rsi_os:
+        sig_badges.append({"id": "rsi_os", "label": f"RSI {d_rsi} 과매도", "cls": "tag-up", "prio": 3})
+    if rsi_ob:
+        sig_badges.append({"id": "rsi_ob", "label": f"RSI {d_rsi} 과열", "cls": "tag-dn", "prio": 3})
+    if macd_cross_dir == "up":
+        sig_badges.append({"id": "macd_cross", "label": "🟢 MACD 0선돌파", "cls": "tag-up", "prio": 4})
+    elif macd_cross_dir == "dn":
+        sig_badges.append({"id": "macd_cross", "label": "🔴 MACD 0선이탈", "cls": "tag-dn", "prio": 3})
+    if vol_surge:
+        sig_badges.append({"id": "vol_surge", "label": f"🔥 거래량 {d_vol_ratio:.1f}x", "cls": "tag-neu", "prio": 2})
+
     return {
         "ticker": tk,
         "last_date": str(df.index[-1].date()),
@@ -115,6 +143,18 @@ def analyze_single_ticker(raw_ticker: str) -> dict:
             "pattern": _describe_candle(
                 float(w_last["Open"]), float(w_last["High"]), float(w_last["Low"]), float(w_last["Close"]), w_vol_ratio
             ),
+        },
+        "signals": {
+            "rsi_os": rsi_os,
+            "rsi_ob": rsi_ob,
+            "t3_flip": False,
+            "t3_flip_dir": None,
+            "t3_trend": "up" if d_last["Close"] >= ma20 else "dn",
+            "macd_cross": bool(macd_cross_dir),
+            "macd_cross_dir": macd_cross_dir,
+            "vol_surge": vol_surge,
+            "badges": sig_badges,
+            "score": int(sum(b["prio"] for b in sig_badges)),
         },
     }
 

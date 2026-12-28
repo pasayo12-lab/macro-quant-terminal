@@ -60,12 +60,20 @@ def run_macro_economist_debate() -> Dict:
     s_gold = df["GOLD"].dropna() if "GOLD" in df.columns else pd.Series(dtype=float)
     s_oil = df["WTI_OIL"].dropna() if "WTI_OIL" in df.columns else pd.Series(dtype=float)
     s_corn = df["CORN"].dropna() if "CORN" in df.columns else pd.Series(dtype=float)
-    s_soy = df["SOYBEAN"].dropna() if "SOYBEAN" in df.columns else pd.Series(dtype=float)
+    s_soy = df["SOYBEANS"].dropna() if "SOYBEANS" in df.columns else (df["SOYBEAN"].dropna() if "SOYBEAN" in df.columns else pd.Series(dtype=float))
     s_dgs10 = df["FRED_DGS10"].dropna() if "FRED_DGS10" in df.columns else pd.Series(dtype=float)
     s_dgs2 = df["FRED_DGS2"].dropna() if "FRED_DGS2" in df.columns else pd.Series(dtype=float)
     s_hy = df["FRED_HY_OAS"].dropna() if "FRED_HY_OAS" in df.columns else pd.Series(dtype=float)
-    # Long-term Treasury price proxy (TLT/IEF or inverse yield)
-    s_bond = df["US_10Y_BOND"].dropna() if "US_10Y_BOND" in df.columns else (df["TLT"].dropna() if "TLT" in df.columns else (100.0 / s_dgs10.replace(0, np.nan)).dropna())
+    # Long-term Treasury price proxy (match ASSET_UNIVERSE column names: US_10Y_NOTE / US_30Y_BOND)
+    s_bond = (
+        df["US_10Y_NOTE"].dropna() if "US_10Y_NOTE" in df.columns else (
+            df["US_30Y_BOND"].dropna() if "US_30Y_BOND" in df.columns else (
+                df["US_10Y_BOND"].dropna() if "US_10Y_BOND" in df.columns else (
+                    df["TLT"].dropna() if "TLT" in df.columns else (100.0 / s_dgs10.replace(0, np.nan)).dropna()
+                )
+            )
+        )
+    )
 
     # --- 1. CORE CROSS-ASSET METRICS (20D) ---
     oil_20d = _ret(s_oil, 20)
