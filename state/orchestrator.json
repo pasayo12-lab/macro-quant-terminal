@@ -2,66 +2,66 @@
   "patch_version": "v3.8",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2026-12-29 01:58 KST",
+  "computed_at": "2026-12-29 08:27 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 54.0,
+      "score": 53.8,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 46.0% · 베이시스 +36.3"
+      "basis": "폴리마켓 45.8% · 베이시스 +62.8"
     },
     {
       "key": "short",
       "name": "단기 (1~5일)",
-      "score": 55.6,
+      "score": 56.8,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "10인 에이스 55.6% · 함정경고 26.0%"
+      "basis": "10인 에이스 56.8% · 함정경고 26.0%"
     },
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 54.3,
+      "score": 53.9,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 54.3% · 공포탐욕 65.6점"
+      "basis": "56선물 53.9% · 공포탐욕 62.9점"
     },
     {
       "key": "long",
       "name": "장기 (6개월~1년)",
-      "score": 52.5,
+      "score": 48.0,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "66년 AI 53.5% · 코폭 +31.0"
+      "basis": "66년 AI 49.0% · 코폭 +30.9"
     }
   ],
   "alignment_kr": "🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제",
   "vrp": {
-    "vix": 14.82,
-    "rv20_pct": 26.6,
+    "vix": 15.43,
+    "rv20_pct": 20.4,
     "rv_basis": "S&P500 20일 실현변동성",
-    "rv_as_of": "2026-12-21",
-    "spread_pct": -11.8,
+    "rv_as_of": "2026-12-28",
+    "spread_pct": -5.0,
     "tone": "dn",
-    "label_kr": "🔴 실제 변동성 폭발 (VRP -11.8%p · 위험)"
+    "label_kr": "🔴 실제 변동성 폭발 (VRP -5.0%p · 위험)"
   },
   "zbt_summary": {
     "status": "OK",
-    "as_of_date": "2026-12-24",
+    "as_of_date": "2026-12-28",
     "state": "BUILDING_HISTORY",
-    "ema10": 0.788,
-    "days_collected": 1,
-    "label_kr": "공식 NYSE 일봉 누적 중 (1/10일) · 대용 추정 없음",
-    "nyse_adv": 2074,
-    "nyse_dec": 558
+    "ema10": 0.7279,
+    "days_collected": 2,
+    "label_kr": "공식 NYSE 일봉 누적 중 (2/10일) · 대용 추정 없음",
+    "nyse_adv": 1221,
+    "nyse_dec": 1449
   },
   "skip_audit_log": [
-    "서킷브레이커 경보: 나스닥 연변동성 ≥ 28% (37.9%)",
-    "AI 의견 합의도 부족 (72%) → 비중 70%로 축소",
-    "직전 오답 반성 제동 → 확신도 96%로 감쇠",
-    "VRP 역전(-11.8%p): 실제 변동성이 공포지수(VIX)를 초과"
+    "서킷브레이커 경보: 나스닥 연변동성 ≥ 28% (28.1%)",
+    "AI 의견 합의도 부족 (66%) → 비중 70%로 축소",
+    "직전 오답 반성 제동 → 확신도 88%로 감쇠",
+    "VRP 역전(-5.0%p): 실제 변동성이 공포지수(VIX)를 초과"
   ],
   "circuit_breaker": {
     "level": "CAUTION",
@@ -73,46 +73,46 @@
       {
         "name": "나스닥 연변동성 ≥ 28%",
         "triggered": true,
-        "val": "37.9%"
+        "val": "28.1%"
       },
       {
         "name": "하이일드 신용경색 ≥ 5.5%",
         "triggered": false,
-        "val": "3.45%"
+        "val": "3.50%"
       },
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+36.3pt"
+        "val": "+62.8pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",
         "triggered": false,
-        "val": "0.792"
+        "val": "0.845"
       },
       {
         "name": "주식·국채·금 하락 동반 붕괴",
         "triggered": false,
-        "val": "상관 -0.19"
+        "val": "상관 -0.21"
       }
     ],
     "factor": 0.65
   },
   "convergence": {
-    "score_pct": 71.8,
-    "std_dev": 7.45,
-    "badge": "🟡 보통 합의 (71.8%)",
+    "score_pct": 66.3,
+    "std_dev": 7.08,
+    "badge": "🟡 보통 합의 (66.3%)",
     "message_kr": "전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.",
     "factor": 0.7
   },
   "final_allocation": {
-    "raw_kelly_pct": 25,
-    "reflection_factor": 0.96,
+    "raw_kelly_pct": 29,
+    "reflection_factor": 0.88,
     "atr_factor": 1.0,
-    "atr_ratio": 1.22,
+    "atr_ratio": 1.15,
     "bottleneck_name": "서킷브레이커",
     "bottleneck_factor": 0.65,
-    "adjusted_deploy_pct": 16,
-    "formula_kr": "켈리 25% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 16% (중복 감속 제거)"
+    "adjusted_deploy_pct": 19,
+    "formula_kr": "켈리 29% × 최강 브레이크 [서킷브레이커 65%] = 최종 추천 19% (중복 감속 제거)"
   }
 }

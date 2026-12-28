@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-29 08:27:35 KST",
+  "ok_count": 14,
+  "total_steps": 14,
+  "steps": [
+    {
+      "step": "data_collector_56",
+      "status": "OK",
+      "elapsed_s": 20.34,
+      "error": null
+    },
+    {
+      "step": "build_macro_features",
+      "status": "OK",
+      "elapsed_s": 0.09,
+      "error": null
+    },
+    {
+      "step": "engine1_56asset_ml",
+      "status": "OK",
+      "elapsed_s": 30.48,
+      "error": null
+    },
+    {
+      "step": "engine4_polymarket",
+      "status": "OK",
+      "elapsed_s": 0.22,
+      "error": null
+    },
+    {
+      "step": "engine5_expert_league",
+      "status": "OK",
+      "elapsed_s": 39.97,
+      "error": null
+    },
+    {
+      "step": "engine6_market_breadth",
+      "status": "OK",
+      "elapsed_s": 0.13,
+      "error": null
+    },
+    {
+      "step": "engine2_66yr_macro_ai",
+      "status": "OK",
+      "elapsed_s": 59.58,
+      "error": null
+    },
+    {
+      "step": "engine3_40yr_battle_v2",
+      "status": "OK",
+      "elapsed_s": 1.29,
+      "error": null
+    },
+    {
+      "step": "ohlcv_scanner",
+      "status": "OK",
+      "elapsed_s": 0.59,
+      "error": null
+    },
+    {
+      "step": "quant_tools",
+      "status": "OK",
+      "elapsed_s": 0.4,
+      "error": null
+    },
+    {
+      "step": "macro_economist_debate",
+      "status": "OK",
+      "elapsed_s": 0.01,
+      "error": null
+    },
+    {
+      "step": "reflection_memory",
+      "status": "OK",
+      "elapsed_s": 0.0,
+      "error": null
+    },
+    {
+      "step": "orchestrator",
+      "status": "OK",
+      "elapsed_s": 0.01,
+      "error": null
+    },
+    {
+      "step": "build_command_center",
+      "status": "OK",
+      "elapsed_s": 0.03,
+      "error": null
+    }
+  ]
+}
