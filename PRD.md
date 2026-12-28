@@ -1,6 +1,6 @@
 # Macro Quant Terminal — Product & Architecture Spec (`PRD.md`)
 
-Current Version: **`v3.6`** (see `TERMINAL_VERSION` in `engine/config.py`)
+Current Version: **`v3.6.1`** (see `TERMINAL_VERSION` in `engine/config.py`)
 
 ## 1. Product Overview & Live Endpoints
 Personal macro-quant intelligence terminal ("데이터·ML·채점은 AI가, 판단은 내가") combining automated daily/hourly macro-quant ML scoring, interactive charting with cloud-synced drawings, live theme money-flow tracking, and a private AI portfolio sandbox.

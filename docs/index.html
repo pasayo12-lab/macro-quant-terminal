@@ -1082,7 +1082,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.6</span>
+      <span class="ver-tag">v3.6.1</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -6720,31 +6720,69 @@ const XRAY_SECTORS = {
 };
 
 function getHoldingLeverageMult(it) {
-  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
-  if (/(TQQQ|SOXL|UPRO|SPXL|SQQQ|SOXS|TMF|LABU|BULZ|FNGU|\b3X\b|3배)/.test(s)) return 3;
-  if (/(QLD|QID|NVDL|TSLL|CONL|SNXX|SSO|\b2X\b|2배|레버리지|인버스2X)/.test(s)) return 2;
-  if (/\bUSD\b/.test(String(it.ticker || '').toUpperCase())) return 2;
+  const cleanTk = String(it.ticker || '').toUpperCase().replace(/\.(KS|KQ)$/, '');
+  const s = `${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  if (new Set(['TQQQ','SOXL','UPRO','SPXL','SQQQ','SOXS','TMF','LABU','BULZ','FNGU']).has(cleanTk) || /(\b3X\b|3배)/.test(s)) return 3;
+  if (new Set(['QLD','QID','NVDL','TSLL','CONL','SNXX','SSO','USD']).has(cleanTk) || /(\b2X\b|2배|레버리지|인버스2X)/.test(s)) return 2;
   return 1;
 }
 
 function isInverseHolding(it) {
-  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
-  return /(SQQQ|SOXS|QID|SH\b|PSQ|인버스|INVERSE)/.test(s);
+  const cleanTk = String(it.ticker || '').toUpperCase().replace(/\.(KS|KQ)$/, '');
+  const s = `${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  return new Set(['SQQQ','SOXS','QID','SH','PSQ','114800','252670']).has(cleanTk) || /(인버스|\bINVERSE\b)/.test(s);
 }
 
+const XRAY_TICKER_SECTOR = {
+  // AI·반도체
+  NVDA:'AI·반도체', NVDL:'AI·반도체', AMD:'AI·반도체', AVGO:'AI·반도체', TSM:'AI·반도체',
+  ASML:'AI·반도체', MU:'AI·반도체', INTC:'AI·반도체', QCOM:'AI·반도체', ARM:'AI·반도체',
+  SOXX:'AI·반도체', SOXL:'AI·반도체', SOXS:'AI·반도체', SMH:'AI·반도체', SNXX:'AI·반도체',
+  USD:'AI·반도체', GSIT:'AI·반도체', '005930':'AI·반도체', '000660':'AI·반도체', '042700':'AI·반도체',
+  // 모빌리티·2차전지
+  TSLA:'모빌리티·2차전지', TSLL:'모빌리티·2차전지', RIVN:'모빌리티·2차전지', LCID:'모빌리티·2차전지',
+  '005380':'모빌리티·2차전지', '000270':'모빌리티·2차전지', '204320':'모빌리티·2차전지', '006400':'모빌리티·2차전지', '373220':'모빌리티·2차전지',
+  // 채권·금·크립토
+  TLT:'채권·금·크립토', IEF:'채권·금·크립토', SHY:'채권·금·크립토', TMF:'채권·금·크립토',
+  SGOV:'채권·금·크립토', BIL:'채권·금·크립토', GLD:'채권·금·크립토', IAU:'채권·금·크립토',
+  SLV:'채권·금·크립토', IBIT:'채권·금·크립토', FBTC:'채권·금·크립토', 'BTC-USD':'채권·금·크립토',
+  'ETH-USD':'채권·금·크립토', BITO:'채권·금·크립토', MSTR:'채권·금·크립토', COIN:'채권·금·크립토',
+  CONL:'채권·금·크립토', BTQ:'채권·금·크립토',
+  // 배당·가치
+  SCHD:'배당·가치', VYM:'배당·가치', JEPI:'배당·가치', JEPQ:'배당·가치', DGRO:'배당·가치',
+  HDV:'배당·가치', KO:'배당·가치', PEP:'배당·가치', JNJ:'배당·가치', PG:'배당·가치',
+  ABBV:'배당·가치', O:'배당·가치', 'BRK-B':'배당·가치', 'BRK.B':'배당·가치',
+  '105560':'배당·가치', '055550':'배당·가치',
+  // 방산·전력·산업
+  LMT:'방산·전력·산업', RTX:'방산·전력·산업', NOC:'방산·전력·산업', GE:'방산·전력·산업',
+  CAT:'방산·전력·산업', DE:'방산·전력·산업', ETN:'방산·전력·산업', VST:'방산·전력·산업',
+  CEG:'방산·전력·산업', GEV:'방산·전력·산업', NRG:'방산·전력·산업', NEE:'방산·전력·산업',
+  PWR:'방산·전력·산업', XLE:'방산·전력·산업', CVX:'방산·전력·산업', XOM:'방산·전력·산업',
+  '012450':'방산·전력·산업', '034020':'방산·전력·산업', '267260':'방산·전력·산업', '329180':'방산·전력·산업',
+  // 빅테크·지수
+  QQQ:'빅테크·지수', QLD:'빅테크·지수', TQQQ:'빅테크·지수', SQQQ:'빅테크·지수', QID:'빅테크·지수',
+  PSQ:'빅테크·지수', SPY:'빅테크·지수', VOO:'빅테크·지수', IVV:'빅테크·지수', UPRO:'빅테크·지수',
+  SPXL:'빅테크·지수', SH:'빅테크·지수', VTI:'빅테크·지수', AAPL:'빅테크·지수', MSFT:'빅테크·지수',
+  GOOG:'빅테크·지수', GOOGL:'빅테크·지수', AMZN:'빅테크·지수', META:'빅테크·지수', NFLX:'빅테크·지수',
+  '035420':'빅테크·지수', '035720':'빅테크·지수', '069500':'빅테크·지수', '114800':'빅테크·지수', '252670':'빅테크·지수',
+};
+
 function classifyHoldingSector(it) {
-  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
-  if (/(NVDA|NVDL|AMD|AVGO|TSM|ASML|MU|INTC|QCOM|ARM|SOXX|SOXL|SOXS|SMH|SNXX|GSIT|005930|000660|반도체|SEMI|하이닉스|삼성전자|MICRON|NVIDIA)/.test(s)) return 'AI·반도체';
-  if (/(TSLA|TSLL|RIVN|LCID|005380|000270|204320|006400|373220|현대차|기아|만도|삼성SDI|LG에너지|2차전지|BATTERY|EV)/.test(s)) return '모빌리티·2차전지';
-  if (/(TLT|IEF|SHY|TMF|SGOV|BIL|GLD|IAU|SLV|IBIT|FBTC|BTC|ETH|BITO|MSTR|COIN|CONL|BTQ|채권|국채|금|비트코인|CRYPTO|BITCOIN)/.test(s)) return '채권·금·크립토';
-  if (/(SCHD|VYM|JEPI|JEPQ|DGRO|HDV|KO|PEP|JNJ|PG|ABBV|O\b|BRK|배당|가치|DIVIDEND|VALUE|금융|은행|KB|신한)/.test(s)) return '배당·가치';
-  if (/(LMT|RTX|NOC|GE\b|CAT|DE\b|ETN|VST|CEG|GEV|NRG|NEE|PWR|XLE|CVX|XOM|012450|034020|267260|329180|방산|전력|원전|중공업|산업|에너지)/.test(s)) return '방산·전력·산업';
-  if (/(QQQ|QLD|TQQQ|SQQQ|QID|PSQ|SPY|VOO|IVV|UPRO|SPXL|SH\b|VTI|AAPL|MSFT|GOOG|GOOGL|AMZN|META|NFLX|035420|035720|네이버|카카오|S&P|NASDAQ)/.test(s)) return '빅테크·지수';
+  const cleanTk = String(it.ticker || '').toUpperCase().replace(/\.(KS|KQ)$/, '');
+  if (XRAY_TICKER_SECTOR[cleanTk]) return XRAY_TICKER_SECTOR[cleanTk];
+  const s = `${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  if (/(반도체|\bSEMICONDUCTOR|NVIDIA|MICRON)/.test(s)) return 'AI·반도체';
+  if (/(2차전지|BATTERY|현대차|기아|만도|삼성SDI|LG에너지)/.test(s)) return '모빌리티·2차전지';
+  if (/(채권|국채|TREASURY|GOLD\b|SILVER\b|BITCOIN|CRYPTO|비트코인)/.test(s)) return '채권·금·크립토';
+  if (/(배당|DIVIDEND|고배당|은행|금융)/.test(s)) return '배당·가치';
+  if (/(방산|전력|원전|중공업|산업|에너지|AEROSPACE|DEFENSE)/.test(s)) return '방산·전력·산업';
+  if (/(NASDAQ|S&P\s*500|나스닥|코스피|KOSPI|네이버|카카오)/.test(s)) return '빅테크·지수';
   return '성장·개별주';
 }
 
 function estimateHoldingBeta(it, sector, mult) {
-  const s = `${it.ticker || ''} ${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
+  const cleanTk = String(it.ticker || '').toUpperCase().replace(/\.(KS|KQ)$/, '');
+  const s = `${it.name_kr || ''} ${it.yhName || ''}`.toUpperCase();
   let base = 1.15;
   if (sector === 'AI·반도체') base = 1.30;
   else if (sector === '빅테크·지수') base = 1.05;
@@ -6753,7 +6791,7 @@ function estimateHoldingBeta(it, sector, mult) {
   else if (sector === '배당·가치') base = 0.68;
   else if (sector === '성장·개별주') base = 1.40;
   else if (sector === '채권·금·크립토') {
-    base = /(IBIT|FBTC|BTC|ETH|BITO|MSTR|COIN|CONL|BTQ|CRYPTO)/.test(s) ? 1.65 : -0.18;
+    base = (new Set(['IBIT','FBTC','BTC-USD','ETH-USD','BITO','MSTR','COIN','CONL','BTQ']).has(cleanTk) || /(BITCOIN|CRYPTO|비트코인)/.test(s)) ? 1.65 : -0.18;
   }
   const sign = isInverseHolding(it) ? -1 : 1;
   return base * mult * sign;

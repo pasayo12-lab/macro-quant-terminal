@@ -3,8 +3,8 @@
 > New session quick-start: **`@HANDOFF.md 보고 이어서 작업하자`** (open `C:\Users\park\.gemini\antigravity\scratch\macro-valley-model` as the active workspace so `AGENTS.md` and `.agents/skills/` load automatically).
 
 ## Current Snapshot
-- **Version:** `v3.6` (single source of truth: `TERMINAL_VERSION` in `engine/config.py`)
-- **Branch / Tag:** `main` / rollback tag `v3.6` (previous: `v3.5.3`)
+- **Version:** `v3.6.1` (single source of truth: `TERMINAL_VERSION` in `engine/config.py`)
+- **Branch / Tag:** `main` / rollback tag `v3.6.1` (previous: `v3.6`, `v3.5.3`)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app
 - **GitHub Pages:** https://pasayo12-lab.github.io/macro-quant-terminal/
 - **Supabase Project:** `macro-quant-terminal` (ref `yugmefcgtawwtgfxvmpj`, region `ap-northeast-2`, RLS enabled; no secrets in repo)
@@ -12,6 +12,7 @@
 - **Workspace Skill:** `.agents/skills/release-terminal/SKILL.md`
 
 ## Recent Milestones
+- **`v3.6.1`**: Fixed Portfolio X-Ray sector classification (`QQQ` `Invesco` no longer false-matches `O\b` ticker) by separating exact ticker `Set`/map matching from Korean/English name keywords in `04_portfolio_and_rr.js`.
 - **`v3.6`**: Shipped all 4 Stage 2.5 Pro modules — ① Watchlist & Portfolio Multi-Signal Radar (`#signalRadarCard` + `#briefingRadarStrip`), ② Chart Pro Upgrade (`VPVR`+`POC` toggle, auto Pivot `S/R`, 1-click draggable `1:2` RR drawing synced with `#rrReviewCard`), ③ Macro Economic Calendar (`/api/calendar`, official 2027 FOMC/NFP/CPI/PCE dates + DST-safe KST + FRED actuals + D-Day strip & `#macroCalCard`), and ④ Portfolio Risk X-Ray (`#pfXrayCard`, USD/KRW, leverage vs spot, sector SVG donut/HHI, 3-scenario stress test).
 - **`v3.5.3`**: Fixed all findings from the live `v3.5.2` desktop/mobile browser audit — responsive topbar (no clipping at 390px/1440px), `#aiProofCard` SVG chart labels/colors/axis/mobile fit & KPI tile 4 synced with Card `09`, swipe hints on DGM & Card `12`, low-sample Polymarket display (`신규누적`), MACD right-axis de-overlap, AI commentary middot wrap, theme `YYYY-MM-DD` bizdate / `SCHD→ABBV` / `💎` glyph, and Korean particle fix (`reflection_memory.py`).
 - **`v3.5.2`**: Modularized `engine/build_quant_command_center.py` (`7,030 → 2,022 lines`) by extracting `web/styles/terminal.css` and `web/js/01..05_*.js` with verified HTML equivalence, centralized `TERMINAL_VERSION` + `US_MARKET_CLOSE_DATE`, added `scripts/verify_terminal.py` integrity gate, and created `AGENTS.md`, `PRD.md`, `HANDOFF.md`, and `.agents/skills/release-terminal/`.
