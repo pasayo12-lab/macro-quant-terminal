@@ -58,6 +58,62 @@ QUANT_EXPERTS = [
     "E8_VixVolReversal",
 ]
 
+EVO_FEATURE_GROUPS = {
+    "vix_vol": ("vix_", "tgt_vol", "tgt_dd_", "tgt_rsi"),
+    "credit_macro": ("hy_oas", "yc_10y2y", "copper", "dxy", "rate", "gold", "oil"),
+    "momentum_rsi": ("tgt_ret_", "tgt_dist_ma", "tgt_rsi", "tgt_dd_"),
+    "hybrid_core": ("vix_", "hy_oas", "copper", "dxy", "tgt_dist_ma", "tgt_rsi", "tgt_vol", "macro_growth"),
+}
+
+
+def _load_evolved_champion() -> dict:
+    """v3.3 Neural Link #1: Load weekly evolution Gen N champion genome into live league."""
+    p = STATE_DIR / "evolution_genome.json"
+    if not p.exists():
+        return None
+    try:
+        j = json.loads(p.read_text(encoding="utf-8"))
+        g = j.get("champion_genome")
+        if j.get("status") == "OK" and isinstance(g, dict) and all(k in g for k in ("feature_group", "model_family", "lookback_days", "reg")):
+            return {
+                "generation": int(j.get("generation") or 1),
+                "label": str((j.get("champion_summary") or {}).get("label") or "진화 챔피언"),
+                "genome": g,
+            }
+    except Exception:
+        pass
+    return None
+
+
+def _build_evolved_model(genome: dict, X: pd.DataFrame) -> Tuple[object, List[str], int]:
+    grp = str(genome.get("feature_group", "hybrid_core"))
+    pats = EVO_FEATURE_GROUPS.get(grp, EVO_FEATURE_GROUPS["hybrid_core"])
+    cols = [c for c in X.columns if any(p in c for p in pats)]
+    if len(cols) < 4:
+        cols = list(X.columns[: min(20, X.shape[1])])
+    fam = str(genome.get("model_family", "logreg"))
+    reg = float(genome.get("reg", 0.35))
+    lb = max(250, int(genome.get("lookback_days", 1200)))
+    if fam == "lgbm":
+        depth = 2 if reg <= 0.2 else 3
+        model = lgb.LGBMClassifier(
+            n_estimators=55,
+            learning_rate=0.04,
+            max_depth=depth,
+            num_leaves=5 if depth == 2 else 7,
+            min_child_samples=35,
+            subsample=0.8,
+            colsample_bytree=0.75,
+            reg_alpha=1.0,
+            reg_lambda=max(2.0, reg * 10.0),
+            random_state=42,
+            verbose=-1,
+            n_jobs=4,
+        )
+    else:
+        model = Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler()), ("clf", LogisticRegression(C=reg, max_iter=300))])
+    return model, cols, lb
+
 
 def _pick_cols(X: pd.DataFrame, patterns: Tuple[str, ...]) -> List[str]:
     cols = [c for c in X.columns if any(p in c for p in patterns)]
@@ -139,12 +195,24 @@ def _fit_predict_block(
     X_train: pd.DataFrame,
     y_train: np.ndarray,
     X_eval: pd.DataFrame,
+    active_experts: List[str] = None,
+    evo_champ: dict = None,
 ) -> Dict[str, np.ndarray]:
     preds: Dict[str, np.ndarray] = {}
-    for name in QUANT_EXPERTS:
-        model, cols = _build_expert_model(name, X_train)
+    exp_list = active_experts if active_experts is not None else QUANT_EXPERTS
+    for name in exp_list:
+        if name == "E10_EvolvedChampion" and evo_champ:
+            model, cols, lb = _build_evolved_model(evo_champ["genome"], X_train)
+            X_tr = X_train[cols].iloc[-lb:] if len(X_train) > lb else X_train[cols]
+            y_tr = y_train[-lb:] if len(y_train) > lb else y_train
+            if len(y_tr) < 120:
+                preds[name] = np.full(len(X_eval), 0.5, dtype=float)
+                continue
+        else:
+            model, cols = _build_expert_model(name, X_train)
+            X_tr, y_tr = X_train[cols], y_train
         try:
-            model.fit(X_train[cols], y_train)
+            model.fit(X_tr, y_tr)
             p = model.predict_proba(X_eval[cols])[:, 1]
             preds[name] = np.clip(p, 0.12, 0.88)
         except Exception:
@@ -194,9 +262,21 @@ def run_daily_expert_league(
     eval_end_5d = n_total - 5  # last index with known 5D outcome
     eval_end_1d = n_total - 1  # last index with known 1D outcome (yesterday)
 
+    # v3.3 Neural Link #1: dynamically promote weekly evolution Gen N champion into live league
+    evo_champ = _load_evolved_champion()
+    active_quant_experts = list(QUANT_EXPERTS)
+    local_meta = dict(EXPERT_META)
+    if evo_champ:
+        active_quant_experts.append("E10_EvolvedChampion")
+        local_meta["E10_EvolvedChampion"] = {
+            "kr": f"진화 챔피언 Gen {evo_champ['generation']} ({evo_champ['label']})",
+            "tag": f"🧬 진화 Gen{evo_champ['generation']}",
+            "desc": "주간 자동 진화 토너먼트 1등 승격 유전자 — 매주 자동 교체·자가채점",
+        }
+
     # Walk-forward containers
-    wf_probs_5d = {name: np.full(n_total, np.nan) for name in QUANT_EXPERTS}
-    wf_probs_1d = {name: np.full(n_total, np.nan) for name in QUANT_EXPERTS}
+    wf_probs_5d = {name: np.full(n_total, np.nan) for name in active_quant_experts}
+    wf_probs_1d = {name: np.full(n_total, np.nan) for name in active_quant_experts}
 
     # Strict causal expanding-window walk-forward (retrain every 25 trading days)
     for blk_start in range(eval_start, n_total, retrain_step):
@@ -208,8 +288,14 @@ def run_daily_expert_league(
         tr_mask_5d = (~y_5d.iloc[:tr_end_5d].isna()).to_numpy(copy=True)
         tr_mask_5d[:200] = False
         if tr_mask_5d.sum() >= 150:
-            p5 = _fit_predict_block(X_qqq.iloc[:tr_end_5d].iloc[tr_mask_5d], y_5d.iloc[:tr_end_5d].values[tr_mask_5d].astype(int), X_eval)
-            for name in QUANT_EXPERTS:
+            p5 = _fit_predict_block(
+                X_qqq.iloc[:tr_end_5d].iloc[tr_mask_5d],
+                y_5d.iloc[:tr_end_5d].values[tr_mask_5d].astype(int),
+                X_eval,
+                active_quant_experts,
+                evo_champ,
+            )
+            for name in active_quant_experts:
                 wf_probs_5d[name][blk_start:blk_end] = p5[name]
 
         # 1D model trained strictly on t <= blk_start - 2
@@ -217,18 +303,24 @@ def run_daily_expert_league(
         tr_mask_1d = (~y_1d.iloc[:tr_end_1d].isna()).to_numpy(copy=True)
         tr_mask_1d[:200] = False
         if tr_mask_1d.sum() >= 150:
-            p1 = _fit_predict_block(X_qqq.iloc[:tr_end_1d].iloc[tr_mask_1d], y_1d.iloc[:tr_end_1d].values[tr_mask_1d].astype(int), X_eval)
-            for name in QUANT_EXPERTS:
+            p1 = _fit_predict_block(
+                X_qqq.iloc[:tr_end_1d].iloc[tr_mask_1d],
+                y_1d.iloc[:tr_end_1d].values[tr_mask_1d].astype(int),
+                X_eval,
+                active_quant_experts,
+                evo_champ,
+            )
+            for name in active_quant_experts:
                 wf_probs_1d[name][blk_start:blk_end] = p1[name]
 
     # Today's live predictions (fitted on all known past data)
     valid_5d = (~y_5d.isna()).to_numpy(copy=True)
     valid_5d[:200] = False
-    today_p5 = _fit_predict_block(X_qqq.iloc[valid_5d], y_5d.values[valid_5d].astype(int), X_qqq.iloc[-1:])
+    today_p5 = _fit_predict_block(X_qqq.iloc[valid_5d], y_5d.values[valid_5d].astype(int), X_qqq.iloc[-1:], active_quant_experts, evo_champ)
 
     valid_1d = (~y_1d.isna()).to_numpy(copy=True)
     valid_1d[:200] = False
-    today_p1 = _fit_predict_block(X_qqq.iloc[valid_1d], y_1d.values[valid_1d].astype(int), X_qqq.iloc[-1:])
+    today_p1 = _fit_predict_block(X_qqq.iloc[valid_1d], y_1d.values[valid_1d].astype(int), X_qqq.iloc[-1:], active_quant_experts, evo_champ)
 
     # Evaluate each quant expert over the 1-year walk-forward window + recent 30D + current regime
     eval_slice_5d = slice(eval_start, eval_end_5d)
@@ -240,7 +332,7 @@ def run_daily_expert_league(
     raw_scores = {}
     leaderboard = []
 
-    for name in QUANT_EXPERTS:
+    for name in active_quant_experts:
         p5_all = wf_probs_5d[name][eval_slice_5d]
         m5 = ~np.isnan(p5_all) & ~np.isnan(y5_eval)
         p5_v, y5_v, r5_v = p5_all[m5], y5_eval[m5], reg_5d[m5]
@@ -276,9 +368,9 @@ def run_daily_expert_league(
         leaderboard.append(
             {
                 "id": name,
-                "name_kr": EXPERT_META[name]["kr"],
-                "tag": EXPERT_META[name]["tag"],
-                "desc": EXPERT_META[name]["desc"],
+                "name_kr": local_meta[name]["kr"],
+                "tag": local_meta[name]["tag"],
+                "desc": local_meta[name]["desc"],
                 "scored_days": int(len(y5_v)),
                 "hit_5d_1y_pct": hit_5d_1y,
                 "hit_5d_30d_pct": hit_5d_30d,
@@ -296,7 +388,7 @@ def run_daily_expert_league(
         )
 
     # Softmax skill weights (temperature calibrated so top aces get ~18-24%, weakest get ~4-7%)
-    score_arr = np.array([raw_scores[n] for n in QUANT_EXPERTS], dtype=float)
+    score_arr = np.array([raw_scores[n] for n in active_quant_experts], dtype=float)
     temp = max(4.0, float(np.std(score_arr)) * 1.1)
     exps = np.exp((score_arr - np.max(score_arr)) / temp)
     quant_weights = exps / np.sum(exps)
@@ -415,7 +507,7 @@ def run_daily_expert_league(
     yest_ret_spy = round(float((df["SPY"].iloc[-1] / df["SPY"].iloc[-2] - 1.0) * 100.0), 2) if ("SPY" in df.columns and len(df) >= 2) else 0.0
     yest_ret_soxx = round(float((df["SOXX"].iloc[-1] / df["SOXX"].iloc[-2] - 1.0) * 100.0), 2) if ("SOXX" in df.columns and len(df) >= 2) else 0.0
 
-    quant_only = [x for x in leaderboard if x["id"] in QUANT_EXPERTS]
+    quant_only = [x for x in leaderboard if x["id"] in active_quant_experts]
     yest_hits = sum(1 for x in quant_only if x["yesterday_correct"])
 
     # Quarter-Kelly Criterion Cash Sizing (Gambler Bankroll Management)
@@ -441,9 +533,17 @@ def run_daily_expert_league(
         one_line_verdict = f"🟡 중립 탐색 (향후 5일 상승 확률 {ace_5d_up}%) — 확실한 우위 없음, 현금 지키며 대기"
         verdict_color = "#eab308"
 
+    league_src_str = (
+        f"{len(active_quant_experts) + 1}인 AI 전문가 리그 (최근 1년 250일 매일 채점 + 진화 Gen {evo_champ['generation']} + Polymarket)"
+        if evo_champ
+        else "9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)"
+    )
+
     result = {
         "status": "OK",
-        "source": "9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)",
+        "source": league_src_str,
+        "evolved_champion_linked": bool(evo_champ),
+        "evolved_champion_gen": int(evo_champ["generation"]) if evo_champ else 0,
         "fetched_at": fetched_ts,
         "as_of_date": str(df.index[-1].date()),
         "today_regime": today_regime,

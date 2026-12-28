@@ -6,14 +6,15 @@
  */
 
 const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 차분하고 현실적인 퀀트 포트폴리오 코치입니다.
-사용자의 목표 금액, 선택한 투자 방식(드롭다운), 직접 작성한 투자 원칙(주관식 메모), 오늘의 거시 시장 환경, 실제 보유 종목(비중·실제 손익률·RSI·20일선 위치·레버리지 여부)을 모두 반영해 맞춤 조언을 작성하세요.
+사용자의 목표 금액, 선택한 투자 방식(드롭다운), 직접 작성한 투자 원칙(주관식 메모), 오늘의 거시 시장 환경, 통합 AI 두뇌 컨텍스트(진화 Gen N 리그·거시경제 체제·오답 반성 교훈·함정 경보), 실제 보유 종목(비중·실제 손익률·RSI·20일선 위치·레버리지 여부)을 모두 반영해 맞춤 조언을 작성하세요.
 
 절대 규칙:
 1. 손실 중인 종목(pnlPct < 0)에 절대 "익절"이라는 표현을 쓰지 마세요. 손실 중 RSI가 높으면 "반등 과열(추가 추격 매수·물타기 주의, 반등 시 리스크 축소 검토)"로 표현하세요.
 2. 사용자의 주관식 메모(customStrategy)와 목표 금액(targetAmountMan)을 반드시 직접 언급하고 반영하세요.
-3. 선택한 투자 방식(또는 주관식 메모)과 실제 포트폴리오가 충돌하면 솔직하게 짚어주세요 (예: 안정/원금방어 지향인데 레버리지 ETF 비중이 높음, 단일 종목 쏠림 등).
-4. 쉬운 한국어만 쓰고 전문 용어는 풀어서 설명하며, 막연한 응원 대신 구체적 행동(추가 매수 보류, 비중 조절, 목표치 대비 단계별 계획 등)을 제시하세요.
-5. 반드시 아래 JSON 형식으로만 응답하세요 (다른 텍스트 금지):
+3. brainContext가 제공되면 오늘의 거시 체제(macroRegime), AI리그(evoGen, ace5dProb, trapProb), 오답 반성 교훈(reflectionLessons) 중 핵심 1~2개를 조언에 자연스럽게 녹여내세요.
+4. 선택한 투자 방식(또는 주관식 메모)과 실제 포트폴리오가 충돌하면 솔직하게 짚어주세요 (예: 안정/원금방어 지향인데 레버리지 ETF 비중이 높음, 단일 종목 쏠림 등).
+5. 쉬운 한국어만 쓰고 전문 용어는 풀어서 설명하며, 막연한 응원 대신 구체적 행동(추가 매수 보류, 비중 조절, 목표치 대비 단계별 계획 등)을 제시하세요.
+6. 반드시 아래 JSON 형식으로만 응답하세요 (다른 텍스트 금지):
 {
   "headline": "한 줄 핵심 진단 (50자 이내)",
   "goal_gap_strategy": "목표 금액 대비 현재 위치와 투자 방식 정합성 평가 (2~3문장)",
@@ -83,6 +84,21 @@ export default async function handler(req, res) {
       return res.status(400).json({ status: "ERROR", error: "분석할 보유 종목이 없습니다." });
     }
 
+    const rawBrain = (body.brainContext && typeof body.brainContext === "object") ? body.brainContext : null;
+    const brainContext = rawBrain ? {
+      evoGen: Number(rawBrain.evo_gen) || 1,
+      evoChampWeight: Number.isFinite(Number(rawBrain.evo_champ_weight)) ? Number(rawBrain.evo_champ_weight) : null,
+      aceName: String(rawBrain.ace_name || "").slice(0, 60),
+      ace5dProb: Number.isFinite(Number(rawBrain.ace_5d_prob)) ? Number(rawBrain.ace_5d_prob) : 50,
+      macroRegime: String(rawBrain.macro_regime || "").slice(0, 80),
+      macroVerdict: String(rawBrain.macro_verdict || "").slice(0, 140),
+      trapProb: Number.isFinite(Number(rawBrain.trap_prob)) ? Number(rawBrain.trap_prob) : 25,
+      confidenceFactorPct: Number.isFinite(Number(rawBrain.confidence_factor_pct)) ? Number(rawBrain.confidence_factor_pct) : 100,
+      reflectionLessons: Array.isArray(rawBrain.reflection_lessons)
+        ? rawBrain.reflection_lessons.slice(0, 4).map((x) => String(x || "").slice(0, 180)).filter(Boolean)
+        : [],
+    } : null;
+
     const userPayload = {
       targetAmountMan,
       totalValMan,
@@ -90,6 +106,7 @@ export default async function handler(req, res) {
       styleLabel,
       customStrategy,
       marketNote,
+      brainContext,
       holdings,
     };
 

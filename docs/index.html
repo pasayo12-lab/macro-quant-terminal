@@ -824,7 +824,7 @@
     padding-top: 9px;
     border-top: 1px dashed var(--border-strong);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     font-size: 12.2px;
   }
@@ -922,7 +922,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.2.4</span>
+      <span class="ver-tag">v3.3</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -976,6 +976,7 @@
 
   <div class="wrap">
     <details class='health warn'><summary style='cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;'><span>⚠️ 데이터 상태 알림: Yahoo 60개 최신 · FRED 7개 대체 적용</span><span style='font-size:11.5px;opacity:0.85;'>상세 내역 보기 ▾</span></summary><div style='margin-top:9px;padding-top:8px;border-top:1px dashed rgba(248,113,113,0.3);font-size:12px;line-height:1.6;'>⚠️ <b>FRED 응답 지연 (7개):</b> FRED_DGS2, FRED_DGS10, FRED_DGS3MO, FRED_HY_OAS, FRED_IG_OAS, FRED_T10YIE, FRED_FEDFUNDS<br>↳ FRED_DGS10 -> Yahoo ^TNX(실시간 10년물 금리)로 대체<br>↳ FRED_DGS3MO -> Yahoo ^IRX(실시간 3개월 금리)로 대체<br>↳ FRED_DGS2 -> Yahoo ^FVX/^IRX 보간으로 대체<br>↳ FRED_HY_OAS -> Yahoo IEF/HYG 채권비율 신용스트레스로 대체<br>↳ 병렬 실시간 검증 완료 (11/11 핵심 지표 fast_info 최신가 반영)</div></details>
+    <div style='display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 13px;border-radius:9px;margin-bottom:12px;background:var(--primary-bg);border:1px solid rgba(133,134,255,0.28);font-size:12px;color:var(--text-2);'><span>🧠 <b style='color:var(--text);'>통합 AI 두뇌 실시간 연동</b> &nbsp;·&nbsp; 🧬 진화 <b>Gen 2</b> (다음 회차 정식 편입) &nbsp;·&nbsp; 🌍 <b>🟡 긴축·전환기 혼조 (방향성 탐색)</b> &nbsp;·&nbsp; 📝 오답교훈 <b>4건</b> (확신보정 96%)</span><span style='color:var(--primary);font-weight:600;font-size:11.2px;'>브리핑 ↔ 차트 ↔ 1:2팝업 ↔ 계좌코치 연결됨</span></div>
 
     <!-- PART 1: EXECUTIVE VERDICT -->
     <section class="tab-panel active" data-tab="part1">
@@ -1033,12 +1034,12 @@
       <div class="card" style="margin-bottom:0; border-left: 4px solid #f97316;">
         <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
         <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div></details>
-        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 29.2%) — 대기현금은 현금 유지</div>
-        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 29.2%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요.</div>
+        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 37.9%) — 대기현금은 현금 유지</div>
+        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 37.9%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
-          <span class="pill">나스닥 연변동성 <b>29.2%</b> (기준 18%/28%)</span>
-          <span class="pill">VIX 공포지수 <b>14.8</b> (특급찬스 40+)</span>
-          <span class="pill">고점 대비 <span class='dn'>▼ -10.3%</span></span>
+          <span class="pill">나스닥 연변동성 <b>37.9%</b> (기준 18%/28%)</span>
+          <span class="pill">VIX 공포지수 <b>17.0</b> (특급찬스 40+)</span>
+          <span class="pill">고점 대비 <span class='dn'>▼ -10.7%</span></span>
         </div>
         <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: 2026-12-28 08:51 KST &nbsp;|&nbsp; 기준일: 2026-12-24</div>
       </div>
@@ -2225,6 +2226,7 @@
 const DEPLOY_PCT = 0;
 const ORCH_CB_CNT = 1;
 const ORCH_ADJ_PCT = 14;
+const BRAIN_CTX = {"evo_gen": 2, "evo_champ_label": "추세·RSI 모멘텀·AI트리 (4.8년기억)", "evo_linked": false, "evo_champ_weight": null, "ace_name": "VIX 공포·변동성 반등", "ace_5d_prob": 54.5, "today_regime": "횡보장", "macro_regime": "🟡 긴축·전환기 혼조 (방향성 탐색)", "macro_verdict": "🦅 매파 경계(67.1점)가 비둘기파(42.0점)를 앞섬 → 낙관 편향 교정(보수적 분할 대응 권장)", "cb_count": 1, "adj_deploy_pct": 14, "confidence_factor_pct": 96, "trap_prob": 26.0, "reflection_lessons": ["🟡 직전 거래일 혼조 채점 (3/8명 적중): QQQ(+0.53%) 방향성 혼재 → 추격 매수보다 분할 대응 유지.", "🛡️ 과신 모델 자동 제동: [선형 거시경제 모델]가 브라이어 점수 -26.15로 과신 오답 누적 → 발언권 0.8%로 강등, [VIX 공포·변동성 반등](15.8%) 중심 운영.", "🏦 고금리 압박 기억: 미국 10년물 금리(5.03%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.", "🧬 SEC 약점 과외 & DGM 아카이브: 하락·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (명예의 전당 4개 유전자 교배 풀 가동 중)."]};
 const SUPABASE_URL = 'https://yugmefcgtawwtgfxvmpj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_UYxl1e7JZVgKl60EBEqrDQ_iXL-ZZhU';
 const IS_LOCAL_SERVER = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
@@ -2861,7 +2863,18 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
   const volDesc = vRatio >= 1.4 ? `<span class="up">${vRatio.toFixed(2)}배 (활발한 수급)</span>` : (vRatio <= 0.75 ? `<span class="neu">${vRatio.toFixed(2)}배 (거래 한산·힘 약함)</span>` : `<b>${vRatio.toFixed(2)}배 (평소 수준)</b>`);
   const rsiDesc = rsiVal >= 70 ? `<span class="dn">${rsiVal.toFixed(1)} (과열 주의)</span>` : (rsiVal <= 32 ? `<span class="up">${rsiVal.toFixed(1)} (과매도 바닥권)</span>` : `<b>${rsiVal.toFixed(1)} (보통)</b>`);
 
-  sumEl.innerHTML = `<span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine}</span>`;
+  let brainCrossNote = '';
+  if (BRAIN_CTX.cb_count >= 2) {
+    brainCrossNote = `<span class="dn">🚨 거시 경보 ${BRAIN_CTX.cb_count}개 — 돌파 추격 금지!</span>`;
+  } else if (BRAIN_CTX.cb_count === 1 || BRAIN_CTX.trap_prob >= 40) {
+    brainCrossNote = `<span class="neu">⚠️ 통합 두뇌 주의(함정 ${BRAIN_CTX.trap_prob}%) — 눌림 지지 확인 우선.</span>`;
+  } else if (BRAIN_CTX.ace_5d_prob >= 56) {
+    brainCrossNote = `<span class="up">🟢 통합 두뇌 우호(5일상승 ${BRAIN_CTX.ace_5d_prob}%)</span>`;
+  } else {
+    brainCrossNote = `<span class="muted">🧠 통합 두뇌 참고(5일상승 ${BRAIN_CTX.ace_5d_prob}%)</span>`;
+  }
+
+  sumEl.innerHTML = `<span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine} &nbsp;·&nbsp; ${brainCrossNote}</span>`;
   detEl.innerHTML = `
     <div class="chart-ai-item">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들 · Adaptive T3 추세</div>
@@ -2877,6 +2890,11 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">③ RSI · MACD 타이밍</div>
       <div>RSI ${rsiDesc} · MACD <span class="${macdCls}">${macdState}</span></div>
       <div class="muted" style="font-size:11.5px;margin-top:2px;">${macdHint} (Adaptive Len ${t3Data.lastLen || '-'})</div>
+    </div>
+    <div class="chart-ai-item" style="border-color:rgba(133,134,255,0.28);">
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">④ 통합 AI 두뇌 교차 검증 (Gen ${BRAIN_CTX.evo_gen})</div>
+      <div>${brainCrossNote}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">거시: <b>${escapeHtml(BRAIN_CTX.macro_regime)}</b> · 오답보정 ${BRAIN_CTX.confidence_factor_pct}%</div>
     </div>
   `;
 }
@@ -5271,6 +5289,7 @@ function renderPortfolioTableAndAdvice() {
   const styleLabel = STYLE_LABELS[style] || STYLE_LABELS.split;
   const customMemo = String(pfState.custom_strategy || '').trim();
 
+  const highRatePressure = /(고금리|긴축|매파)/.test(String(BRAIN_CTX.macro_regime || '') + ' ' + String(BRAIN_CTX.macro_verdict || '') + ' ' + (BRAIN_CTX.reflection_lessons || []).join(' '));
   tbody.innerHTML = sorted.map(it => {
     const cleanTk = it.ticker.replace(/\.(KS|KQ)$/, '');
     const rawBaseName = (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk)
@@ -5326,7 +5345,7 @@ function renderPortfolioTableAndAdvice() {
         adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 단기 과열권에서 본전 부근 도달 → 단기 숨고르기 대비 <b>${trim15}주</b> 소량 비중 축소 또는 20일선(<b>${ma20Txt}</b>) 이탈 방어선 설정.`);
       } else {
         stTag = '<span class="tag-neu">🔥 반등 과열(추격금지)</span>';
-        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 손실 중이나 최근 단기 급반등으로 RSI <b>${it.rsi14}</b> 과열권 → 지금 추가 물타기(추격 매수) 금지! 단기 되밀림이 나올 수 있으니 20일선(<b>${ma20Txt}</b>) 지지 확인을 기다리거나, 비중이 부담스럽다면 반등 틈타 <b>${trim15}주</b>만 리스크 축소 고려.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 손실 중이나 최근 단기 급반등으로 RSI <b>${it.rsi14}</b> 과열권${highRatePressure && it.isLev ? ' (고금리·매파 경계 구간)' : ''} → 지금 추가 물타기(추격 매수) 금지! 단기 되밀림이 나올 수 있으니 20일선(<b>${ma20Txt}</b>) 지지 확인을 기다리거나, 비중이 부담스럽다면 반등 틈타 <b>${trim15}주</b>만 리스크 축소 고려.`);
       }
     } else if (it.rsi14 <= 33) {
       stTag = '<span class="tag-up">🛡️ 과매도(투매금지)</span>';
@@ -5418,6 +5437,11 @@ function renderPortfolioTableAndAdvice() {
   const prevDeepOut = document.getElementById('pfDeepAiOut');
   const keepDeepHtml = prevDeepOut ? prevDeepOut.innerHTML : '';
 
+  const brainLessons = Array.isArray(BRAIN_CTX.reflection_lessons) ? BRAIN_CTX.reflection_lessons : [];
+  const topLesson = brainLessons.find(x => /(고금리|금리|긴축|매파)/.test(x)) || brainLessons[0] || '';
+  const evoWText = BRAIN_CTX.evo_champ_weight != null ? ` (발언권 ${BRAIN_CTX.evo_champ_weight}%)` : '';
+  const brainLinkLine = `🧬 진화 <b>Gen ${BRAIN_CTX.evo_gen}</b>${evoWText} · 거시 <b>${escapeHtml(BRAIN_CTX.macro_regime)}</b> · AI리그 5일상승 <b>${BRAIN_CTX.ace_5d_prob}%</b> · 오답보정 <b>${BRAIN_CTX.confidence_factor_pct}%</b>${topLesson ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">📝 반영 중인 오답 교훈: ${escapeHtml(topLesson)}</div>` : ''}`;
+
   advEl.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
       <b style="color:var(--text);">🤖 AI 오늘의 내 계좌 종합 처방</b>
@@ -5425,6 +5449,7 @@ function renderPortfolioTableAndAdvice() {
     </div>
     <div style="margin-bottom:8px;">• <b>내 투자 방식:</b> <span class="pill" style="font-size:11.5px;padding:2px 8px;">${styleLabel}</span> &nbsp;${styleAlignHtml}${memoDispHtml}</div>
     <div style="margin-bottom:8px;">• <b>시장 환경:</b> ${mktSummary}</div>
+    <div style="margin-bottom:8px;">• <b>🧠 통합 AI 두뇌 연동:</b> ${brainLinkLine}</div>
     <div style="padding-top:8px;border-top:1px dashed var(--border);">
       <div class="muted" style="font-size:11.5px;margin-bottom:6px;">💡 종목 이름에 마우스를 올리거나 터치하면 <b>AI 추천 봉(일·주·월) + 1:2 손익비 작도 팝업</b>이 열립니다.</div>
       ${detailHtml}
@@ -5458,6 +5483,7 @@ async function requestDeepPortfolioCoach() {
     styleLabel,
     customStrategy: String(pfState.custom_strategy || '').trim(),
     marketNote,
+    brainContext: BRAIN_CTX,
     holdings: valid.map(it => {
       const cleanTk = String(it.ticker || '').replace(/\.(KS|KQ)$/, '');
       const nm = (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk) ? it.name_kr : (TICKER_LABELS[it.ticker] || it.yhName || cleanTk);
@@ -5690,9 +5716,10 @@ async function openRrPopup(symbol, pinned = true, forcedTf = null) {
 
   document.getElementById('rrTitle').textContent = `${name} · 1:2 손익비 작도`;
   document.getElementById('rrAiBadge').textContent = `🤖 AI 추천: ${aiPick.lbl}`;
-  document.getElementById('rrReason').textContent = forcedTf && forcedTf !== aiPick.tf
+  const baseReason = forcedTf && forcedTf !== aiPick.tf
     ? `직접 선택: ${tfNames[tf]} (AI 기본 추천은 ${aiPick.lbl} — ${aiPick.reason})`
     : aiPick.reason;
+  document.getElementById('rrReason').textContent = `${baseReason} · 🧠 거시: ${BRAIN_CTX.macro_regime} (경고 ${BRAIN_CTX.cb_count}개 · AI리그 5일상승 ${BRAIN_CTX.ace_5d_prob}%)`;
   document.querySelectorAll('#rrTfBtns .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
   document.getElementById('rrStats').innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;">⏳ 차트 불러오는 중...</div>';
 

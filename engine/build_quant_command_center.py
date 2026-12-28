@@ -285,7 +285,7 @@ def build_command_center() -> Path:
         l_reg = eng5_league.get("today_regime", "횡보장")
         l_rows = []
         for ex in eng5_league["leaderboard"]:
-            tag_bg = "#0284c7" if "실시간" in ex["tag"] else ("#7c3aed" if ex["tag"] == "신입" else "#334155")
+            tag_bg = "#059669" if "진화" in ex["tag"] else ("#0284c7" if "실시간" in ex["tag"] else ("#7c3aed" if ex["tag"] == "신입" else "#334155"))
             hit1y = f"{ex['hit_5d_1y_pct']}%" if ex.get("hit_5d_1y_pct") is not None else "신규누적"
             hitreg = f"{ex['hit_regime_pct']}%" if ex.get("hit_regime_pct") is not None else "-"
             p5_val = ex.get("today_p5_up_pct")
@@ -1083,6 +1083,43 @@ def build_command_center() -> Path:
         """
     else:
         macro_debate_html = ""
+
+    # v3.3 Unified Living Brain Context (links Evolution -> League -> Briefing -> Chart -> 1:2 Popup -> Portfolio)
+    evo_champ_row = next((x for x in eng5_league.get("leaderboard", []) if x.get("id") == "E10_EvolvedChampion"), None)
+    clean_lessons = [
+        re.sub(r"<[^>]+>", "", str(ls)).strip()
+        for ls in (eng9_ref.get("lessons") or [])[:4]
+        if str(ls).strip()
+    ]
+    brain_ctx = {
+        "evo_gen": int(eng6_evo.get("generation") or 1),
+        "evo_champ_label": str((eng6_evo.get("champion_summary") or {}).get("label") or ""),
+        "evo_linked": bool(eng5_league.get("evolved_champion_linked", False)),
+        "evo_champ_weight": evo_champ_row.get("weight_pct") if evo_champ_row else None,
+        "ace_name": str((eng5_league.get("top_ace") or {}).get("name_kr") or ""),
+        "ace_5d_prob": float((eng5_league.get("ace_verdict") or {}).get("ace_5d_up_prob_pct") or 50.0),
+        "today_regime": str(eng5_league.get("today_regime") or "횡보장"),
+        "macro_regime": str((eng10_deb.get("regime") or {}).get("name") or "거시 탐색"),
+        "macro_verdict": str((eng10_deb.get("debate") or {}).get("verdict_kr") or ""),
+        "cb_count": int((eng8_orch.get("circuit_breaker") or {}).get("triggered_count") or 0),
+        "adj_deploy_pct": int((eng8_orch.get("final_allocation") or {}).get("adjusted_deploy_pct") or deploy_pct),
+        "confidence_factor_pct": int(round(float(eng9_ref.get("confidence_factor") or 1.0) * 100)),
+        "trap_prob": float((eng6_evo.get("adversarial_pair") or {}).get("trap_detector_prob_pct") or 25.0),
+        "reflection_lessons": clean_lessons,
+    }
+    brain_ctx_json = json.dumps(brain_ctx, ensure_ascii=False)
+    evo_w_txt = f"발언권 {brain_ctx['evo_champ_weight']}%" if brain_ctx["evo_champ_weight"] is not None else "다음 회차 정식 편입"
+    brain_banner_html = (
+        f"<div style='display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;"
+        f"padding:8px 13px;border-radius:9px;margin-bottom:12px;"
+        f"background:var(--primary-bg);border:1px solid rgba(133,134,255,0.28);font-size:12px;color:var(--text-2);'>"
+        f"<span>🧠 <b style='color:var(--text);'>통합 AI 두뇌 실시간 연동</b> &nbsp;·&nbsp; "
+        f"🧬 진화 <b>Gen {brain_ctx['evo_gen']}</b> ({evo_w_txt}) &nbsp;·&nbsp; "
+        f"🌍 <b>{brain_ctx['macro_regime']}</b> &nbsp;·&nbsp; "
+        f"📝 오답교훈 <b>{len(clean_lessons)}건</b> (확신보정 {brain_ctx['confidence_factor_pct']}%)</span>"
+        f"<span style='color:var(--primary);font-weight:600;font-size:11.2px;'>브리핑 ↔ 차트 ↔ 1:2팝업 ↔ 계좌코치 연결됨</span>"
+        f"</div>"
+    )
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -1910,7 +1947,7 @@ def build_command_center() -> Path:
     padding-top: 9px;
     border-top: 1px dashed var(--border-strong);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     font-size: 12.2px;
   }}
@@ -2008,7 +2045,7 @@ def build_command_center() -> Path:
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.2.4</span>
+      <span class="ver-tag">v3.3</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']}</span>
     </div>
@@ -2062,6 +2099,7 @@ def build_command_center() -> Path:
 
   <div class="wrap">
     {health_html}
+    {brain_banner_html}
 
     <!-- PART 1: EXECUTIVE VERDICT -->
     <section class="tab-panel active" data-tab="part1">
@@ -2617,6 +2655,7 @@ def build_command_center() -> Path:
 const DEPLOY_PCT = {deploy_pct};
 const ORCH_CB_CNT = {int(eng8_orch.get('circuit_breaker', {}).get('triggered_count', 0)) if eng8_orch.get('status') == 'OK' else 0};
 const ORCH_ADJ_PCT = {int(eng8_orch.get('final_allocation', {}).get('adjusted_deploy_pct', deploy_pct)) if eng8_orch.get('status') == 'OK' else deploy_pct};
+const BRAIN_CTX = {brain_ctx_json};
 const SUPABASE_URL = 'https://yugmefcgtawwtgfxvmpj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_UYxl1e7JZVgKl60EBEqrDQ_iXL-ZZhU';
 const IS_LOCAL_SERVER = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
@@ -3253,7 +3292,18 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
   const volDesc = vRatio >= 1.4 ? `<span class="up">${{vRatio.toFixed(2)}}배 (활발한 수급)</span>` : (vRatio <= 0.75 ? `<span class="neu">${{vRatio.toFixed(2)}}배 (거래 한산·힘 약함)</span>` : `<b>${{vRatio.toFixed(2)}}배 (평소 수준)</b>`);
   const rsiDesc = rsiVal >= 70 ? `<span class="dn">${{rsiVal.toFixed(1)}} (과열 주의)</span>` : (rsiVal <= 32 ? `<span class="up">${{rsiVal.toFixed(1)}} (과매도 바닥권)</span>` : `<b>${{rsiVal.toFixed(1)}} (보통)</b>`);
 
-  sumEl.innerHTML = `<span>🤖 <b>AI ${{tfInfo.name}}(${{tfInfo.horizon}}) 해설:</b> ${{oneLine}}</span>`;
+  let brainCrossNote = '';
+  if (BRAIN_CTX.cb_count >= 2) {{
+    brainCrossNote = `<span class="dn">🚨 거시 경보 ${{BRAIN_CTX.cb_count}}개 — 돌파 추격 금지!</span>`;
+  }} else if (BRAIN_CTX.cb_count === 1 || BRAIN_CTX.trap_prob >= 40) {{
+    brainCrossNote = `<span class="neu">⚠️ 통합 두뇌 주의(함정 ${{BRAIN_CTX.trap_prob}}%) — 눌림 지지 확인 우선.</span>`;
+  }} else if (BRAIN_CTX.ace_5d_prob >= 56) {{
+    brainCrossNote = `<span class="up">🟢 통합 두뇌 우호(5일상승 ${{BRAIN_CTX.ace_5d_prob}}%)</span>`;
+  }} else {{
+    brainCrossNote = `<span class="muted">🧠 통합 두뇌 참고(5일상승 ${{BRAIN_CTX.ace_5d_prob}}%)</span>`;
+  }}
+
+  sumEl.innerHTML = `<span>🤖 <b>AI ${{tfInfo.name}}(${{tfInfo.horizon}}) 해설:</b> ${{oneLine}} &nbsp;·&nbsp; ${{brainCrossNote}}</span>`;
   detEl.innerHTML = `
     <div class="chart-ai-item">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들 · Adaptive T3 추세</div>
@@ -3269,6 +3319,11 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">③ RSI · MACD 타이밍</div>
       <div>RSI ${{rsiDesc}} · MACD <span class="${{macdCls}}">${{macdState}}</span></div>
       <div class="muted" style="font-size:11.5px;margin-top:2px;">${{macdHint}} (Adaptive Len ${{t3Data.lastLen || '-'}})</div>
+    </div>
+    <div class="chart-ai-item" style="border-color:rgba(133,134,255,0.28);">
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">④ 통합 AI 두뇌 교차 검증 (Gen ${{BRAIN_CTX.evo_gen}})</div>
+      <div>${{brainCrossNote}}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">거시: <b>${{escapeHtml(BRAIN_CTX.macro_regime)}}</b> · 오답보정 ${{BRAIN_CTX.confidence_factor_pct}}%</div>
     </div>
   `;
 }}
@@ -5663,6 +5718,7 @@ function renderPortfolioTableAndAdvice() {{
   const styleLabel = STYLE_LABELS[style] || STYLE_LABELS.split;
   const customMemo = String(pfState.custom_strategy || '').trim();
 
+  const highRatePressure = /(고금리|긴축|매파)/.test(String(BRAIN_CTX.macro_regime || '') + ' ' + String(BRAIN_CTX.macro_verdict || '') + ' ' + (BRAIN_CTX.reflection_lessons || []).join(' '));
   tbody.innerHTML = sorted.map(it => {{
     const cleanTk = it.ticker.replace(/\\.(KS|KQ)$/, '');
     const rawBaseName = (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk)
@@ -5718,7 +5774,7 @@ function renderPortfolioTableAndAdvice() {{
         adviceLines.push(`• ${{chip}} (손익 <span class="${{pnlCls}}">${{pnlStr}}</span>): RSI <b>${{it.rsi14}}</b> 단기 과열권에서 본전 부근 도달 → 단기 숨고르기 대비 <b>${{trim15}}주</b> 소량 비중 축소 또는 20일선(<b>${{ma20Txt}}</b>) 이탈 방어선 설정.`);
       }} else {{
         stTag = '<span class="tag-neu">🔥 반등 과열(추격금지)</span>';
-        adviceLines.push(`• ${{chip}} (손익 <span class="${{pnlCls}}">${{pnlStr}}</span>): 손실 중이나 최근 단기 급반등으로 RSI <b>${{it.rsi14}}</b> 과열권 → 지금 추가 물타기(추격 매수) 금지! 단기 되밀림이 나올 수 있으니 20일선(<b>${{ma20Txt}}</b>) 지지 확인을 기다리거나, 비중이 부담스럽다면 반등 틈타 <b>${{trim15}}주</b>만 리스크 축소 고려.`);
+        adviceLines.push(`• ${{chip}} (손익 <span class="${{pnlCls}}">${{pnlStr}}</span>): 손실 중이나 최근 단기 급반등으로 RSI <b>${{it.rsi14}}</b> 과열권${{highRatePressure && it.isLev ? ' (고금리·매파 경계 구간)' : ''}} → 지금 추가 물타기(추격 매수) 금지! 단기 되밀림이 나올 수 있으니 20일선(<b>${{ma20Txt}}</b>) 지지 확인을 기다리거나, 비중이 부담스럽다면 반등 틈타 <b>${{trim15}}주</b>만 리스크 축소 고려.`);
       }}
     }} else if (it.rsi14 <= 33) {{
       stTag = '<span class="tag-up">🛡️ 과매도(투매금지)</span>';
@@ -5810,6 +5866,11 @@ function renderPortfolioTableAndAdvice() {{
   const prevDeepOut = document.getElementById('pfDeepAiOut');
   const keepDeepHtml = prevDeepOut ? prevDeepOut.innerHTML : '';
 
+  const brainLessons = Array.isArray(BRAIN_CTX.reflection_lessons) ? BRAIN_CTX.reflection_lessons : [];
+  const topLesson = brainLessons.find(x => /(고금리|금리|긴축|매파)/.test(x)) || brainLessons[0] || '';
+  const evoWText = BRAIN_CTX.evo_champ_weight != null ? ` (발언권 ${{BRAIN_CTX.evo_champ_weight}}%)` : '';
+  const brainLinkLine = `🧬 진화 <b>Gen ${{BRAIN_CTX.evo_gen}}</b>${{evoWText}} · 거시 <b>${{escapeHtml(BRAIN_CTX.macro_regime)}}</b> · AI리그 5일상승 <b>${{BRAIN_CTX.ace_5d_prob}}%</b> · 오답보정 <b>${{BRAIN_CTX.confidence_factor_pct}}%</b>${{topLesson ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">📝 반영 중인 오답 교훈: ${{escapeHtml(topLesson)}}</div>` : ''}}`;
+
   advEl.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
       <b style="color:var(--text);">🤖 AI 오늘의 내 계좌 종합 처방</b>
@@ -5817,6 +5878,7 @@ function renderPortfolioTableAndAdvice() {{
     </div>
     <div style="margin-bottom:8px;">• <b>내 투자 방식:</b> <span class="pill" style="font-size:11.5px;padding:2px 8px;">${{styleLabel}}</span> &nbsp;${{styleAlignHtml}}${{memoDispHtml}}</div>
     <div style="margin-bottom:8px;">• <b>시장 환경:</b> ${{mktSummary}}</div>
+    <div style="margin-bottom:8px;">• <b>🧠 통합 AI 두뇌 연동:</b> ${{brainLinkLine}}</div>
     <div style="padding-top:8px;border-top:1px dashed var(--border);">
       <div class="muted" style="font-size:11.5px;margin-bottom:6px;">💡 종목 이름에 마우스를 올리거나 터치하면 <b>AI 추천 봉(일·주·월) + 1:2 손익비 작도 팝업</b>이 열립니다.</div>
       ${{detailHtml}}
@@ -5850,6 +5912,7 @@ async function requestDeepPortfolioCoach() {{
     styleLabel,
     customStrategy: String(pfState.custom_strategy || '').trim(),
     marketNote,
+    brainContext: BRAIN_CTX,
     holdings: valid.map(it => {{
       const cleanTk = String(it.ticker || '').replace(/\\.(KS|KQ)$/, '');
       const nm = (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk) ? it.name_kr : (TICKER_LABELS[it.ticker] || it.yhName || cleanTk);
@@ -6082,9 +6145,10 @@ async function openRrPopup(symbol, pinned = true, forcedTf = null) {{
 
   document.getElementById('rrTitle').textContent = `${{name}} · 1:2 손익비 작도`;
   document.getElementById('rrAiBadge').textContent = `🤖 AI 추천: ${{aiPick.lbl}}`;
-  document.getElementById('rrReason').textContent = forcedTf && forcedTf !== aiPick.tf
+  const baseReason = forcedTf && forcedTf !== aiPick.tf
     ? `직접 선택: ${{tfNames[tf]}} (AI 기본 추천은 ${{aiPick.lbl}} — ${{aiPick.reason}})`
     : aiPick.reason;
+  document.getElementById('rrReason').textContent = `${{baseReason}} · 🧠 거시: ${{BRAIN_CTX.macro_regime}} (경고 ${{BRAIN_CTX.cb_count}}개 · AI리그 5일상승 ${{BRAIN_CTX.ace_5d_prob}}%)`;
   document.querySelectorAll('#rrTfBtns .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
   document.getElementById('rrStats').innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;">⏳ 차트 불러오는 중...</div>';
 
