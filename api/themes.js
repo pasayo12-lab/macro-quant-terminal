@@ -123,8 +123,8 @@ const US_THEMES_SPEC = [
   { name: "방산·우주항공", icon: "🚀", etf: "ITA", stocks: [{ ticker: "LMT", name: "록히드마틴" }, { ticker: "RTX", name: "RTX" }, { ticker: "RKLB", name: "로켓랩" }, { ticker: "NOC", name: "노스롭" }] },
   { name: "로봇·자율주행", icon: "🤖", etf: "BOTZ", stocks: [{ ticker: "TSLA", name: "테슬라" }, { ticker: "ISRG", name: "인튜이티브" }, { ticker: "SYM", name: "심보틱" }, { ticker: "TER", name: "테라다인" }] },
   { name: "바이오·비만신약", icon: "💊", etf: "XBI", stocks: [{ ticker: "LLY", name: "일라이릴리" }, { ticker: "NVO", name: "노보노디스크" }, { ticker: "VRTX", name: "버텍스" }, { ticker: "AMGN", name: "암젠" }] },
-  { name: "크립토·디지털자산", icon: "🪙", etf: "IBIT", stocks: [{ ticker: "COIN", name: "코인베이스" }, { ticker: "MSTR", name: "스트래티지" }, { ticker: "MARA", name: "마라홀딩스" }, { ticker: "CLSK", name: "클린스파크" }] },
-  { name: "배당·가치 방어", icon: "🛡️", etf: "SCHD", stocks: [{ ticker: "SCHD", name: "SCHD" }, { ticker: "JNJ", name: "존슨앤존슨" }, { ticker: "PG", name: "P&G" }, { ticker: "KO", name: "코카콜라" }] },
+  { name: "크립토·디지털자산", icon: "💎", etf: "IBIT", stocks: [{ ticker: "COIN", name: "코인베이스" }, { ticker: "MSTR", name: "스트래티지" }, { ticker: "MARA", name: "마라홀딩스" }, { ticker: "CLSK", name: "클린스파크" }] },
+  { name: "배당·가치 방어", icon: "🛡️", etf: "SCHD", stocks: [{ ticker: "ABBV", name: "애브비" }, { ticker: "JNJ", name: "존슨앤존슨" }, { ticker: "PG", name: "P&G" }, { ticker: "KO", name: "코카콜라" }] },
 ];
 
 async function fetchKrIndexTrend(code) {

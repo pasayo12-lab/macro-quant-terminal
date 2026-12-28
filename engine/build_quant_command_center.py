@@ -247,7 +247,7 @@ def build_command_center() -> Path:
                   <div class="kv"><b>일봉:</b> {_fmt_signed(d['ret_pct'], '%', 2)} · 거래량 <b>{d['vol_ratio_20d']}배</b> · RSI <b>{d['rsi14']}</b></div>
                   <div class="muted" style="margin-bottom:6px;">{_colorize_kr(d['pattern'])}</div>
                   <div class="kv"><b>주봉:</b> {_fmt_signed(w['ret_pct'], '%', 2)} · 거래량 <b>{w['vol_ratio_10w']}배</b> · RSI <b>{w['rsi14']}</b></div>
-                  <div class="muted">20일선 {_fmt_signed(d['vs_ma20_pct'], '%', 1, False)} · 200일선 {_fmt_signed(d['vs_ma200_pct'], '%', 1, False)} (클릭 시 위 차트 열기)</div>
+                  <div class="muted">20일선 {_fmt_signed(d['vs_ma20_pct'], '%', 1, False)} · 200일선 {_fmt_signed(d['vs_ma200_pct'], '%', 1, False)} <span class="nw">(클릭 시 위 차트 열기)</span></div>
                 </div>
                 """)
         except Exception:
@@ -332,12 +332,17 @@ def build_command_center() -> Path:
                 )
             )
             prune_badge = " <span class='tag-dn' style='font-size:10px;margin-left:3px;'>✂️ 가지치기 후보</span>" if prune_flag else ""
+            scored_d = int(ex.get("scored_days", 0) or 0)
+            if scored_d < 10 or ex.get("hit_5d_1y_pct") is None:
+                hit_td = f"<b>신규누적</b> <span class='muted'>({scored_d}일 표본)</span>"
+            else:
+                hit_td = f"<b>{ex['hit_5d_1y_pct']}%</b> <span class='muted'>({l_reg} {hitreg})</span>"
             l_rows.append(
                 f"<tr>"
                 f"<td><b>#{ex['rank']}</b></td>"
                 f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>{prune_badge}"
                 f"<div class='muted' style='font-size:11px;'>{ex['desc']}</div></td>"
-                f"<td><b>{hit1y}</b> <span class='muted'>({l_reg} {hitreg})</span></td>"
+                f"<td>{hit_td}</td>"
                 f"<td>{p5_html}</td>"
                 f"<td class='{arr_cls}'>{arr}</td>"
                 f"<td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:{bar_w}%;'></div></div>"
@@ -607,7 +612,12 @@ def build_command_center() -> Path:
             f"<span class='pill'>🧬 <b>{a['group']}</b>: {a['hit_5d_1y_pct']}% (GRPO {_fmt_signed(a['grpo_adv'], 'σ', 2, False)})</span>"
             for a in dgm_list
         )
-        ref_lessons = "".join(f"<li style='margin-bottom:4px;'>{_colorize_kr(ls)}</li>" for ls in eng9_ref.get("lessons", []))
+        def _fix_lesson_josa(txt: str) -> str:
+            t = str(txt)
+            for _k in ("모델]가 ", "모멘텀]가 ", "반등]가 ", "선행]가 "):
+                t = t.replace(_k, _k.replace("]가 ", "]이 "))
+            return t
+        ref_lessons = "".join(f"<li style='margin-bottom:4px;'>{_colorize_kr(_fix_lesson_josa(ls))}</li>" for ls in eng9_ref.get("lessons", []))
         ref_box_html = f"""
         <div class="subcard" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
@@ -665,22 +675,41 @@ def build_command_center() -> Path:
     sec_days_v35 = int(eng6_evo.get("sec_weakness_days", 0)) if evo_ok_v35 else 0
 
     # Inline SVG bar chart comparing top 6 scored AI experts vs 50.0% coin-flip baseline
+    proof_short_map = {
+        "E8_VixVolReversal": "VIX 변동성 반등",
+        "E2_LightGBM": "LightGBM 트리",
+        "E5_DynamicFactorPCA": "동적 거시 PCA",
+        "E10_EvolvedChampion": f"진화 챔피언 Gen{evo_gen_v35}",
+        "E4_CapitulationOU": "공포 평균회귀",
+        "E6_VolumeMomentum": "거래량·추세 모멘텀",
+        "E7_CreditCopperLead": "금리·신용·구리",
+        "E3_HMM_Regime": "경기 국면 HMM",
+        "E1_MacroLinear": "선형 거시 모델",
+    }
     svg_rows = []
     bar_experts = scored_experts[:6]
-    svg_h = max(120, 32 + len(bar_experts) * 38)
-    x0, chart_w = 138, 225
+    svg_h = max(136, 46 + len(bar_experts) * 38)
+    x0, chart_w = 136, 224
     def _xp(pct_v):
         v = max(35.0, min(65.0, float(pct_v)))
         return round(x0 + ((v - 35.0) / 30.0) * chart_w, 1)
     x_50 = _xp(50.0)
+    axis_y = svg_h - 18
     for idx_b, ex in enumerate(bar_experts):
         y_b = 22 + idx_b * 38
-        nm_short = str(ex.get("name_kr", ""))[:10]
+        eid = str(ex.get("id", ""))
+        if eid in proof_short_map:
+            nm_short = proof_short_map[eid]
+        else:
+            raw_nm = str(ex.get("name_kr", "")).split("(")[0].strip()
+            nm_short = raw_nm if len(raw_nm) <= 12 else raw_nm[:11] + "…"
         h1y = float(ex.get("hit_5d_1y_pct") or 0.0)
         hreg = float(ex.get("hit_regime_pct") or 0.0)
         wt = float(ex.get("weight_pct") or 0.0)
-        col1 = "#089981" if h1y >= 50.0 else "#64748b"
-        col2 = "#6365ff" if hreg >= 50.0 else "#94a3b8"
+        col1 = "#089981" if h1y >= 50.0 else "rgba(8,153,129,0.45)"
+        txt1 = "#089981" if h1y >= 50.0 else "var(--text-2)"
+        col2 = "#6365ff" if hreg >= 50.0 else "rgba(99,101,255,0.48)"
+        txt2 = "#818cf8" if hreg >= 50.0 else "var(--text-3)"
         w1 = max(2.0, _xp(h1y) - x0)
         w2 = max(2.0, _xp(hreg) - x0)
         svg_rows.append(
@@ -688,18 +717,32 @@ def build_command_center() -> Path:
             f'<text x="4" y="{y_b + 24}" fill="var(--text-3)" font-size="9.5">발언권 {wt:.1f}%</text>'
             f'<rect x="{x0}" y="{y_b + 2}" width="{chart_w}" height="8" rx="3" fill="rgba(148,163,184,0.12)"/>'
             f'<rect x="{x0}" y="{y_b + 2}" width="{w1:.1f}" height="8" rx="3" fill="{col1}"/>'
-            f'<text x="{x0 + chart_w + 6}" y="{y_b + 9}" fill="{col1}" font-size="10" font-weight="700">{h1y:.1f}%</text>'
+            f'<text x="{x0 + chart_w + 6}" y="{y_b + 9}" fill="{txt1}" font-size="10" font-weight="700">{h1y:.1f}%</text>'
             f'<rect x="{x0}" y="{y_b + 14}" width="{chart_w}" height="7" rx="3" fill="rgba(148,163,184,0.10)"/>'
             f'<rect x="{x0}" y="{y_b + 14}" width="{w2:.1f}" height="7" rx="3" fill="{col2}"/>'
-            f'<text x="{x0 + chart_w + 6}" y="{y_b + 21}" fill="var(--text-2)" font-size="9.5">{hreg:.1f}%</text>'
+            f'<text x="{x0 + chart_w + 6}" y="{y_b + 21}" fill="{txt2}" font-size="9.5">{hreg:.1f}%</text>'
         )
     proof_svg = (
-        f'<svg viewBox="0 0 412 {svg_h}" style="width:100%;height:auto;display:block;" role="img" aria-label="AI 모델별 1년 적중률 비교">'
-        f'<line x1="{x_50}" y1="14" x2="{x_50}" y2="{svg_h - 10}" stroke="rgba(250,204,21,0.7)" stroke-width="1.2" stroke-dasharray="3 3"/>'
+        f'<svg viewBox="0 0 420 {svg_h}" style="width:100%;height:auto;display:block;" role="img" aria-label="AI 모델별 1년 적중률 비교">'
+        f'<line x1="{x0}" y1="{axis_y}" x2="{x0 + chart_w}" y2="{axis_y}" stroke="rgba(148,163,184,0.28)" stroke-width="1"/>'
+        f'<line x1="{x_50}" y1="14" x2="{x_50}" y2="{axis_y}" stroke="rgba(250,204,21,0.7)" stroke-width="1.2" stroke-dasharray="3 3"/>'
         f'<text x="{x_50}" y="11" text-anchor="middle" fill="#eab308" font-size="9.5" font-weight="700">동전던지기 50%</text>'
+        f'<text x="{x0}" y="{svg_h - 5}" text-anchor="start" fill="var(--text-3)" font-size="9">35%</text>'
+        f'<text x="{x_50}" y="{svg_h - 5}" text-anchor="middle" fill="#eab308" font-size="9">50%</text>'
+        f'<text x="{x0 + chart_w}" y="{svg_h - 5}" text-anchor="end" fill="var(--text-3)" font-size="9">65%</text>'
         f'{"".join(svg_rows)}'
         f'</svg>'
     ) if bar_experts else '<div class="muted" style="font-size:12px;">채점 누적 대기 중입니다.</div>'
+
+    yest_sc = eng5_league.get("yesterday_scorecard", {}) if league_ok else {}
+    if yest_sc and yest_sc.get("total"):
+        kpi4_title = f"직전 1일 채점 ({yest_sc.get('date', '')[5:]})"
+        kpi4_val = f"{yest_sc.get('hits', 0)}/{yest_sc.get('total', 0)}명"
+        kpi4_sub = f"만기채점 {total_scored}/{total_logged}건 · 폴리마켓 {live_days_cnt}일"
+    else:
+        kpi4_title = "실전 누적 채점 현황"
+        kpi4_val = f"{total_scored}/{total_logged}건"
+        kpi4_sub = f"라이브 {live_days_cnt}일차 (즉시채점 {live_hit_cnt}/{live_scored_cnt})"
 
     # Deduplicated Evolution Generation History (keep latest entry per (date, generation))
     hist_raw = eng6_evo.get("history", []) if evo_ok_v35 else []
@@ -753,9 +796,9 @@ def build_command_center() -> Path:
           <div class="muted" style="font-size:11px;">DGM {len(dgm_list_v35)}종 · 약점시험 {sec_days_v35}일</div>
         </div>
         <div class="subcard" style="padding:11px 13px;">
-          <div class="muted" style="font-size:11.5px;">실전 누적 채점 현황</div>
-          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);">{total_scored}/{total_logged}건</div>
-          <div class="muted" style="font-size:11px;">라이브 {live_days_cnt}일차 (즉시채점 {live_hit_cnt}/{live_scored_cnt})</div>
+          <div class="muted" style="font-size:11.5px;">{kpi4_title}</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);">{kpi4_val}</div>
+          <div class="muted" style="font-size:11px;">{kpi4_sub}</div>
         </div>
       </div>
       <div class="grid2" style="gap:12px;margin-bottom:0;">
@@ -768,6 +811,7 @@ def build_command_center() -> Path:
         </div>
         <div class="subcard" style="padding:12px 14px;">
           <b style="font-size:13px;color:var(--text);display:block;margin-bottom:6px;">DGM 4대 유전자 아카이브 &amp; 세대 기록</b>
+          <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
           <div class="tbl-wrap" style="margin-bottom:8px;">
             <table style="font-size:11.8px;">
               <tr><th>전략군</th><th>1년 적중</th><th>GRPO</th><th>종합점수</th></tr>
@@ -1308,7 +1352,7 @@ __TERMINAL_CSS__
     <div class="nav-pills">
       <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">☀️</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
-      <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)">새로고침</button>
+      <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)"><span class="btn-lbl-long">새로고침</span><span class="btn-lbl-short">🔄</span></button>
       <button class="nav-pill" onclick="toggleLinksModal(true)">링크</button>
       <a class="nav-pill" href="40yr_strategy_battle.html" target="_blank">40년 배틀</a>
       <button class="btn-primary-save" id="authBtn" onclick="handleAuthClick()">구글 로그인</button>
@@ -1943,6 +1987,7 @@ __TERMINAL_CSS__
     <div class="card">
       <h2><span class="sec-num">12</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
+      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
         <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
         {strat_rows}

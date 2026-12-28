@@ -65,8 +65,11 @@ def run_reflection_memory() -> Dict:
         worst = min(lb, key=lambda x: x["brier_skill_5d"])
         best = max(lb, key=lambda x: x["weight_pct"])
         if worst["brier_skill_5d"] < -15.0:
+            _wname = str(worst["name_kr"]).strip()
+            _last_ch = _wname[-1] if _wname else ""
+            _josa = "이" if (_last_ch and "가" <= _last_ch <= "힣" and (ord(_last_ch) - 0xAC00) % 28 != 0) else ("가" if (_last_ch and "가" <= _last_ch <= "힣") else "이")
             lessons.append(
-                f"🛡️ <b>과신 모델 자동 제동:</b> [{worst['name_kr']}]가 브라이어 점수 {worst['brier_skill_5d']}로 과신 오답 누적 → 발언권 {worst['weight_pct']}%로 강등, [{best['name_kr']}]({best['weight_pct']}%) 중심 운영."
+                f"🛡️ <b>과신 모델 자동 제동:</b> [{worst['name_kr']}]{_josa} 브라이어 점수 {worst['brier_skill_5d']}로 과신 오답 누적 → 발언권 {worst['weight_pct']}%로 강등, [{best['name_kr']}]({best['weight_pct']}%) 중심 운영."
             )
 
     # 3. Semiconductor shock / rate stress edge-case lesson

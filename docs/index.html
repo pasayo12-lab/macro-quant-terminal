@@ -128,7 +128,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
     position: sticky;
     top: 0;
     z-index: 40;
@@ -158,9 +158,18 @@
     font-weight: 600;
     font-family: 'JetBrains Mono', monospace;
   }
+  #liveSyncMeta {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .btn-lbl-long { display: inline; }
+  .btn-lbl-short { display: none; }
   .top-search {
-    flex: 1;
-    max-width: 440px;
+    flex: 1 1 200px;
+    min-width: 160px;
+    max-width: 420px;
     position: relative;
     display: flex;
     align-items: center;
@@ -515,11 +524,14 @@
   .swipe-hint { display: none; font-size: 12px; color: var(--text-3); text-align: right; margin-bottom: 6px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
   .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid2 > *, .grid3 > *, .pgrid > * { min-width: 0; }
   .subcard {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 11px;
     padding: 15px 16px;
+    min-width: 0;
+    max-width: 100%;
   }
   .clickable { cursor: pointer; }
   .clickable:hover { border-color: var(--primary); background: var(--surface-hover); }
@@ -561,6 +573,7 @@
   .sec-src { font-size: 11.5px; color: var(--text-3); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
   .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tbl-wrap table { min-width: 520px; }
+  #aiProofCard .tbl-wrap table { min-width: 320px; }
   .chart-shell { border-radius: 10px; overflow: hidden; background: var(--chart-bg); border: 1px solid var(--border-strong); }
   .tv-workspace { padding: 14px 16px; }
   .tv-workspace .card-hdr { margin-bottom: 8px; }
@@ -885,12 +898,16 @@
   .tf-btn.active { background: var(--text); color: var(--surface); }
   .ind-btn { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .ind-btn.active { color: var(--primary); border-color: var(--primary); background: var(--primary-bg); }
+  @media (max-width: 1200px) { #liveSyncMeta { display: none; } }
   @media (max-width: 960px) { .grid2, .grid3, .calc-grid { grid-template-columns: 1fr; } .top-search { display: none; } }
   @media (max-width: 768px) {
+    .btn-lbl-long { display: none !important; }
+    .btn-lbl-short { display: inline !important; }
     body { font-size: 15px; line-height: 1.6; }
     .left-rail { display: none; }
     .topbar { padding: 8px 10px; height: 52px; gap: 6px; flex-wrap: nowrap; overflow: hidden; }
     .brand { font-size: 13.5px; flex: 0 1 auto; gap: 5px; min-width: 0; white-space: nowrap; }
+    .brand .ver-tag { flex-shrink: 0; }
     .modal-backdrop { align-items: flex-end; padding: 0; }
     .modal-card { border-radius: 18px 18px 0 0; max-height: 86vh; padding: 18px 16px 26px 16px; }
     .brand #visitBadge, .brand #liveSyncMeta { display: none !important; }
@@ -966,7 +983,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.5.2</span>
+      <span class="ver-tag">v3.5.3</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -977,7 +994,7 @@
     <div class="nav-pills">
       <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">☀️</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
-      <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)">새로고침</button>
+      <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)"><span class="btn-lbl-long">새로고침</span><span class="btn-lbl-short">🔄</span></button>
       <button class="nav-pill" onclick="toggleLinksModal(true)">링크</button>
       <a class="nav-pill" href="40yr_strategy_battle.html" target="_blank">40년 배틀</a>
       <button class="btn-primary-save" id="authBtn" onclick="handleAuthClick()">구글 로그인</button>
@@ -1369,7 +1386,7 @@
                   <div class="kv"><b>일봉:</b> <span class='up'>▲ +0.79%</span> · 거래량 <b>0.54배</b> · RSI <b>56.6</b></div>
                   <div class="muted" style="margin-bottom:6px;">강한 장대양봉 · 거래량 급감(0.54배)</div>
                   <div class="kv"><b>주봉:</b> <span class='up'>▲ +1.77%</span> · 거래량 <b>0.59배</b> · RSI <b>46.1</b></div>
-                  <div class="muted">20일선 <span class='up'>+2.7%</span> · 200일선 <span class='up'>+1.0%</span> (클릭 시 위 차트 열기)</div>
+                  <div class="muted">20일선 <span class='up'>+2.7%</span> · 200일선 <span class='up'>+1.0%</span> <span class="nw">(클릭 시 위 차트 열기)</span></div>
                 </div>
                 
                 <div class="subcard clickable" onclick="loadChart('QQQ')" style="border-top:3px solid #f97316;">
@@ -1381,7 +1398,7 @@
                   <div class="kv"><b>일봉:</b> <span class='up'>▲ +0.53%</span> · 거래량 <b>0.42배</b> · RSI <b>60.2</b></div>
                   <div class="muted" style="margin-bottom:6px;">일반 양봉 · 거래량 급감(0.42배)</div>
                   <div class="kv"><b>주봉:</b> <span class='up'>▲ +0.61%</span> · 거래량 <b>0.53배</b> · RSI <b>44.0</b></div>
-                  <div class="muted">20일선 <span class='up'>+3.8%</span> · 200일선 <span class='dn'>-0.8%</span> (클릭 시 위 차트 열기)</div>
+                  <div class="muted">20일선 <span class='up'>+3.8%</span> · 200일선 <span class='dn'>-0.8%</span> <span class="nw">(클릭 시 위 차트 열기)</span></div>
                 </div>
                 
                 <div class="subcard clickable" onclick="loadChart('SOXX')" style="border-top:3px solid #64748b;">
@@ -1393,7 +1410,7 @@
                   <div class="kv"><b>일봉:</b> <span class='dn'>▼ -0.96%</span> · 거래량 <b>0.3배</b> · RSI <b>53.6</b></div>
                   <div class="muted" style="margin-bottom:6px;">일반 음봉 · 거래량 급감(0.30배)</div>
                   <div class="kv"><b>주봉:</b> <span class='dn'>▼ -4.69%</span> · 거래량 <b>0.63배</b> · RSI <b>38.6</b></div>
-                  <div class="muted">20일선 <span class='up'>+2.5%</span> · 200일선 <span class='dn'>-13.1%</span> (클릭 시 위 차트 열기)</div>
+                  <div class="muted">20일선 <span class='up'>+2.5%</span> · 200일선 <span class='dn'>-13.1%</span> <span class="nw">(클릭 시 위 차트 열기)</span></div>
                 </div>
                 </div>
       <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉·월봉 OHLCV + Supabase 클라우드 작도 동기화(RLS 본인 전용) &nbsp;|&nbsp; 🕒 수집시각: 2026-12-28 15:20 KST</div>
@@ -2050,7 +2067,7 @@
         <div class="tbl-wrap">
           <table>
             <tr><th>순위</th><th>전문가 모델</th><th>1년 적중률 (현 장세)</th><th>오늘 5일 상승</th><th>어제</th><th>발언권</th></tr>
-            <tr><td><b>#1</b></td><td><b>VIX 공포·변동성 반등</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>VIX 꺾임과 20일 변동성 구간별 반등 확률</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 55.1%</span></td><td class='up'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:52.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.9%</div></td></tr><tr><td><b>#2</b></td><td><b>비선형 AI 트리 (LightGBM)</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>복잡한 지표 조합 패턴을 학습해 방향 계산</div></td><td><b>50.8%</b> <span class='muted'>(횡보장 46.8%)</span></td><td><span class='neu'>52.6%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:49.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.1%</div></td></tr><tr><td><b>#3</b></td><td><b>동적 거시요인 (PCA) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>10개 핵심 거시 축으로 압축해 방향 계산</div></td><td><b>49.2%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 53.1%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:47.1%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>12.4%</div></td></tr><tr><td><b>#4</b></td><td><b>진화 챔피언 Gen 2 (추세·RSI 모멘텀·AI트리 (4.8년기억))</b> <span style='background:#059669;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>🧬 진화 Gen2</span><div class='muted' style='font-size:11px;'>주간 자동 진화 토너먼트 1등 승격 유전자 — 매주 자동 교체·자가채점</div></td><td><b>52.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 61.9%</span></td><td class='up'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:44.1%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>11.6%</div></td></tr><tr><td><b>#5</b></td><td><b>공포 평균회귀 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>과매도·신용경색 바닥 반등 확률 계산</div></td><td><b>48.4%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 59.7%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:42.2%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>11.1%</div></td></tr><tr><td><b>#6</b></td><td><b>거래량·추세 모멘텀</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>이평선 이격·추세 기울기·RSI 모멘텀 확률</div></td><td><b>49.2%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 58.8%</span></td><td class='up'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:40.7%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>10.7%</div></td></tr><tr><td><b>#7</b></td><td><b>폴리마켓 도박사 컨센서스</b> <span style='background:#0284c7;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입·실시간</span><div class='muted' style='font-size:11px;'>실제 현금이 걸린 연준·거시 베팅 오즈 확률</div></td><td><b>0.0%</b> <span class='muted'>(횡보장 0.0%)</span></td><td><span class='dn'>▼ 46.0%</span></td><td class='neu'>실시간</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:38.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>10.0%</div></td></tr><tr><td><b>#8</b></td><td><b>금리·신용·구리 선행</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>10년물 금리·하이일드·구리/금 선행 신호 확률</div></td><td><b>50.4%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='neu'>52.1%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:32.7%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>8.6%</div></td></tr><tr><td><b>#9</b></td><td><b>경기 국면 (HMM) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>성장·물가·공포 4개 경기 국면별 확률 계산</div></td><td><b>49.2%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 59.9%</span></td><td class='up'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:30.4%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>8.0%</div></td></tr><tr><td><b>#10</b></td><td><b>선형 거시경제 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span> <span class='tag-dn' style='font-size:10px;margin-left:3px;'>✂️ 가지치기 후보</span><div class='muted' style='font-size:11px;'>56개 거시 선물의 선형 추세로 방향 계산</div></td><td><b>42.0%</b> <span class='muted'>(횡보장 43.0%)</span></td><td><span class='up'>▲ 75.2%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:2.3%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>0.6%</div></td></tr>
+            <tr><td><b>#1</b></td><td><b>VIX 공포·변동성 반등</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>VIX 꺾임과 20일 변동성 구간별 반등 확률</div></td><td><b>48.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 55.1%</span></td><td class='up'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:52.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.9%</div></td></tr><tr><td><b>#2</b></td><td><b>비선형 AI 트리 (LightGBM)</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>복잡한 지표 조합 패턴을 학습해 방향 계산</div></td><td><b>50.8%</b> <span class='muted'>(횡보장 46.8%)</span></td><td><span class='neu'>52.6%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:49.8%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>13.1%</div></td></tr><tr><td><b>#3</b></td><td><b>동적 거시요인 (PCA) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>10개 핵심 거시 축으로 압축해 방향 계산</div></td><td><b>49.2%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 53.1%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:47.1%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>12.4%</div></td></tr><tr><td><b>#4</b></td><td><b>진화 챔피언 Gen 2 (추세·RSI 모멘텀·AI트리 (4.8년기억))</b> <span style='background:#059669;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>🧬 진화 Gen2</span><div class='muted' style='font-size:11px;'>주간 자동 진화 토너먼트 1등 승격 유전자 — 매주 자동 교체·자가채점</div></td><td><b>52.8%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 61.9%</span></td><td class='up'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:44.1%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>11.6%</div></td></tr><tr><td><b>#5</b></td><td><b>공포 평균회귀 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>과매도·신용경색 바닥 반등 확률 계산</div></td><td><b>48.4%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 59.7%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:42.2%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>11.1%</div></td></tr><tr><td><b>#6</b></td><td><b>거래량·추세 모멘텀</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>이평선 이격·추세 기울기·RSI 모멘텀 확률</div></td><td><b>49.2%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 58.8%</span></td><td class='up'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:40.7%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>10.7%</div></td></tr><tr><td><b>#7</b></td><td><b>폴리마켓 도박사 컨센서스</b> <span style='background:#0284c7;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입·실시간</span><div class='muted' style='font-size:11px;'>실제 현금이 걸린 연준·거시 베팅 오즈 확률</div></td><td><b>신규누적</b> <span class='muted'>(1일 표본)</span></td><td><span class='dn'>▼ 46.0%</span></td><td class='neu'>실시간</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:38.0%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>10.0%</div></td></tr><tr><td><b>#8</b></td><td><b>금리·신용·구리 선행</b> <span style='background:#7c3aed;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>신입</span><div class='muted' style='font-size:11px;'>10년물 금리·하이일드·구리/금 선행 신호 확률</div></td><td><b>50.4%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='neu'>52.1%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:32.7%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>8.6%</div></td></tr><tr><td><b>#9</b></td><td><b>경기 국면 (HMM) 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span><div class='muted' style='font-size:11px;'>성장·물가·공포 4개 경기 국면별 확률 계산</div></td><td><b>49.2%</b> <span class='muted'>(횡보장 48.1%)</span></td><td><span class='up'>▲ 59.9%</span></td><td class='up'>▲</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:30.4%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>8.0%</div></td></tr><tr><td><b>#10</b></td><td><b>선형 거시경제 모델</b> <span style='background:#334155;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>기존</span> <span class='tag-dn' style='font-size:10px;margin-left:3px;'>✂️ 가지치기 후보</span><div class='muted' style='font-size:11px;'>56개 거시 선물의 선형 추세로 방향 계산</div></td><td><b>42.0%</b> <span class='muted'>(횡보장 43.0%)</span></td><td><span class='up'>▲ 75.2%</span></td><td class='dn'>▼</td><td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:2.3%;'></div></div><div style='font-size:11px;font-weight:bold;margin-top:2px;'>0.6%</div></td></tr>
           </table>
         </div>
         
@@ -2087,7 +2104,7 @@
             <b style="font-size:13.5px;color:var(--text);">📝 AI 오답 교훈 메모리 (FinCon Verbal RL) &amp; DGM 4인 명예의 전당</b>
             <span class="pill">오답 반성 확신 보정: <b>96%</b></span>
           </div>
-          <ul style="margin:0 0 10px 0;padding-left:18px;font-size:12.5px;color:var(--text-2);line-height:1.55;"><li style='margin-bottom:4px;'>🟡 <b>직전 거래일 혼조 채점 (4/9명 적중):</b> QQQ(<span class='up'>+0.53%</span>) 방향성 혼재 → 추격 매수보다 분할 대응 유지.</li><li style='margin-bottom:4px;'>🛡️ <b>과신 모델 자동 제동:</b> [선형 거시경제 모델]가 브라이어 점수 <span class='dn'>-26.15</span>로 과신 오답 누적 → 발언권 0.6%로 강등, [VIX 공포·변동성 <span class='up'>반등</span>](13.9%) 중심 운영.</li><li style='margin-bottom:4px;'>🏦 <b>고금리 <span class='dn'>압박</span> 기억:</b> 미국 10년물 금리(5.03%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.</li><li style='margin-bottom:4px;'>🧬 <b>SEC 약점 과외 & DGM 아카이브:</b> <span class='dn'>하락</span>·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (명예의 전당 4개 유전자 교배 풀 가동 중).</li></ul>
+          <ul style="margin:0 0 10px 0;padding-left:18px;font-size:12.5px;color:var(--text-2);line-height:1.55;"><li style='margin-bottom:4px;'>🟡 <b>직전 거래일 혼조 채점 (4/9명 적중):</b> QQQ(<span class='up'>+0.53%</span>) 방향성 혼재 → 추격 매수보다 분할 대응 유지.</li><li style='margin-bottom:4px;'>🛡️ <b>과신 모델 자동 제동:</b> [선형 거시경제 모델]이 브라이어 점수 <span class='dn'>-26.15</span>로 과신 오답 누적 → 발언권 0.6%로 강등, [VIX 공포·변동성 <span class='up'>반등</span>](13.9%) 중심 운영.</li><li style='margin-bottom:4px;'>🏦 <b>고금리 <span class='dn'>압박</span> 기억:</b> 미국 10년물 금리(5.03%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.</li><li style='margin-bottom:4px;'>🧬 <b>SEC 약점 과외 & DGM 아카이브:</b> <span class='dn'>하락</span>·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (명예의 전당 4개 유전자 교배 풀 가동 중).</li></ul>
           <div style="display:flex;gap:6px;flex-wrap:wrap;"><span class='pill'>🧬 <b>추세·RSI 모멘텀</b>: 52.8% (GRPO <span class='up'>+0.96σ</span>)</span><span class='pill'>🧬 <b>VIX·변동성 특화</b>: 49.2% (GRPO <span class='up'>+0.61σ</span>)</span><span class='pill'>🧬 <b>금리·신용·구리 거시</b>: 47.2% (GRPO <span class='up'>+0.07σ</span>)</span><span class='pill'>🧬 <b>거시+변동성 융합</b>: 45.6% (GRPO <span class='dn'>-0.31σ</span>)</span></div>
           <div class="src-tag">📡 출처: v2.0 SEC(약점 1.8배) · DGM(4인 아카이브 교배) · FinCon 오답 복기 &nbsp;|&nbsp; 🕒 2026-12-28 15:20 KST</div>
         </div>
@@ -2120,9 +2137,9 @@
           <div class="muted" style="font-size:11px;">DGM 4종 · 약점시험 115일</div>
         </div>
         <div class="subcard" style="padding:11px 13px;">
-          <div class="muted" style="font-size:11.5px;">실전 누적 채점 현황</div>
-          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);">0/27건</div>
-          <div class="muted" style="font-size:11px;">라이브 2일차 (즉시채점 0/1)</div>
+          <div class="muted" style="font-size:11.5px;">직전 1일 채점 (12-23)</div>
+          <div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);">4/9명</div>
+          <div class="muted" style="font-size:11px;">만기채점 0/27건 · 폴리마켓 2일</div>
         </div>
       </div>
       <div class="grid2" style="gap:12px;margin-bottom:0;">
@@ -2131,10 +2148,11 @@
             <b style="font-size:13px;color:var(--text);">상위 6개 모델 적중률 (vs 50% 기준)</b>
             <span style="font-size:10.5px;" class="muted"><span style="color:#089981;">■</span> 1년 5일 &nbsp;<span style="color:#6365ff;">■</span> 현 장세(횡보장)</span>
           </div>
-          <svg viewBox="0 0 412 260" style="width:100%;height:auto;display:block;" role="img" aria-label="AI 모델별 1년 적중률 비교"><line x1="250.5" y1="14" x2="250.5" y2="250" stroke="rgba(250,204,21,0.7)" stroke-width="1.2" stroke-dasharray="3 3"/><text x="250.5" y="11" text-anchor="middle" fill="#eab308" font-size="9.5" font-weight="700">동전던지기 50%</text><text x="4" y="33" fill="var(--text)" font-size="11" font-weight="600">VIX 공포·변동성</text><text x="4" y="46" fill="var(--text-3)" font-size="9.5">발언권 13.9%</text><rect x="138" y="24" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="24" width="103.5" height="8" rx="3" fill="#64748b"/><text x="369" y="31" fill="#64748b" font-size="10" font-weight="700">48.8%</text><rect x="138" y="36" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="36" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="43" fill="var(--text-2)" font-size="9.5">48.1%</text><text x="4" y="71" fill="var(--text)" font-size="11" font-weight="600">비선형 AI 트리 </text><text x="4" y="84" fill="var(--text-3)" font-size="9.5">발언권 13.1%</text><rect x="138" y="62" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="62" width="118.5" height="8" rx="3" fill="#089981"/><text x="369" y="69" fill="#089981" font-size="10" font-weight="700">50.8%</text><rect x="138" y="74" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="74" width="88.5" height="7" rx="3" fill="#94a3b8"/><text x="369" y="81" fill="var(--text-2)" font-size="9.5">46.8%</text><text x="4" y="109" fill="var(--text)" font-size="11" font-weight="600">동적 거시요인 (P</text><text x="4" y="122" fill="var(--text-3)" font-size="9.5">발언권 12.4%</text><rect x="138" y="100" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="100" width="106.5" height="8" rx="3" fill="#64748b"/><text x="369" y="107" fill="#64748b" font-size="10" font-weight="700">49.2%</text><rect x="138" y="112" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="112" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="119" fill="var(--text-2)" font-size="9.5">48.1%</text><text x="4" y="147" fill="var(--text)" font-size="11" font-weight="600">진화 챔피언 Gen</text><text x="4" y="160" fill="var(--text-3)" font-size="9.5">발언권 11.6%</text><rect x="138" y="138" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="138" width="133.5" height="8" rx="3" fill="#089981"/><text x="369" y="145" fill="#089981" font-size="10" font-weight="700">52.8%</text><rect x="138" y="150" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="150" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="157" fill="var(--text-2)" font-size="9.5">48.1%</text><text x="4" y="185" fill="var(--text)" font-size="11" font-weight="600">공포 평균회귀 모델</text><text x="4" y="198" fill="var(--text-3)" font-size="9.5">발언권 11.1%</text><rect x="138" y="176" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="176" width="100.5" height="8" rx="3" fill="#64748b"/><text x="369" y="183" fill="#64748b" font-size="10" font-weight="700">48.4%</text><rect x="138" y="188" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="188" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="195" fill="var(--text-2)" font-size="9.5">48.1%</text><text x="4" y="223" fill="var(--text)" font-size="11" font-weight="600">거래량·추세 모멘텀</text><text x="4" y="236" fill="var(--text-3)" font-size="9.5">발언권 10.7%</text><rect x="138" y="214" width="225" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="138" y="214" width="106.5" height="8" rx="3" fill="#64748b"/><text x="369" y="221" fill="#64748b" font-size="10" font-weight="700">49.2%</text><rect x="138" y="226" width="225" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="138" y="226" width="98.2" height="7" rx="3" fill="#94a3b8"/><text x="369" y="233" fill="var(--text-2)" font-size="9.5">48.1%</text></svg>
+          <svg viewBox="0 0 420 274" style="width:100%;height:auto;display:block;" role="img" aria-label="AI 모델별 1년 적중률 비교"><line x1="136" y1="256" x2="360" y2="256" stroke="rgba(148,163,184,0.28)" stroke-width="1"/><line x1="248.0" y1="14" x2="248.0" y2="256" stroke="rgba(250,204,21,0.7)" stroke-width="1.2" stroke-dasharray="3 3"/><text x="248.0" y="11" text-anchor="middle" fill="#eab308" font-size="9.5" font-weight="700">동전던지기 50%</text><text x="136" y="269" text-anchor="start" fill="var(--text-3)" font-size="9">35%</text><text x="248.0" y="269" text-anchor="middle" fill="#eab308" font-size="9">50%</text><text x="360" y="269" text-anchor="end" fill="var(--text-3)" font-size="9">65%</text><text x="4" y="33" fill="var(--text)" font-size="11" font-weight="600">VIX 변동성 반등</text><text x="4" y="46" fill="var(--text-3)" font-size="9.5">발언권 13.9%</text><rect x="136" y="24" width="224" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="136" y="24" width="103.0" height="8" rx="3" fill="rgba(8,153,129,0.45)"/><text x="366" y="31" fill="var(--text-2)" font-size="10" font-weight="700">48.8%</text><rect x="136" y="36" width="224" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="136" y="36" width="97.8" height="7" rx="3" fill="rgba(99,101,255,0.48)"/><text x="366" y="43" fill="var(--text-3)" font-size="9.5">48.1%</text><text x="4" y="71" fill="var(--text)" font-size="11" font-weight="600">LightGBM 트리</text><text x="4" y="84" fill="var(--text-3)" font-size="9.5">발언권 13.1%</text><rect x="136" y="62" width="224" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="136" y="62" width="118.0" height="8" rx="3" fill="#089981"/><text x="366" y="69" fill="#089981" font-size="10" font-weight="700">50.8%</text><rect x="136" y="74" width="224" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="136" y="74" width="88.1" height="7" rx="3" fill="rgba(99,101,255,0.48)"/><text x="366" y="81" fill="var(--text-3)" font-size="9.5">46.8%</text><text x="4" y="109" fill="var(--text)" font-size="11" font-weight="600">동적 거시 PCA</text><text x="4" y="122" fill="var(--text-3)" font-size="9.5">발언권 12.4%</text><rect x="136" y="100" width="224" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="136" y="100" width="106.0" height="8" rx="3" fill="rgba(8,153,129,0.45)"/><text x="366" y="107" fill="var(--text-2)" font-size="10" font-weight="700">49.2%</text><rect x="136" y="112" width="224" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="136" y="112" width="97.8" height="7" rx="3" fill="rgba(99,101,255,0.48)"/><text x="366" y="119" fill="var(--text-3)" font-size="9.5">48.1%</text><text x="4" y="147" fill="var(--text)" font-size="11" font-weight="600">진화 챔피언 Gen2</text><text x="4" y="160" fill="var(--text-3)" font-size="9.5">발언권 11.6%</text><rect x="136" y="138" width="224" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="136" y="138" width="132.9" height="8" rx="3" fill="#089981"/><text x="366" y="145" fill="#089981" font-size="10" font-weight="700">52.8%</text><rect x="136" y="150" width="224" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="136" y="150" width="97.8" height="7" rx="3" fill="rgba(99,101,255,0.48)"/><text x="366" y="157" fill="var(--text-3)" font-size="9.5">48.1%</text><text x="4" y="185" fill="var(--text)" font-size="11" font-weight="600">공포 평균회귀</text><text x="4" y="198" fill="var(--text-3)" font-size="9.5">발언권 11.1%</text><rect x="136" y="176" width="224" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="136" y="176" width="100.1" height="8" rx="3" fill="rgba(8,153,129,0.45)"/><text x="366" y="183" fill="var(--text-2)" font-size="10" font-weight="700">48.4%</text><rect x="136" y="188" width="224" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="136" y="188" width="97.8" height="7" rx="3" fill="rgba(99,101,255,0.48)"/><text x="366" y="195" fill="var(--text-3)" font-size="9.5">48.1%</text><text x="4" y="223" fill="var(--text)" font-size="11" font-weight="600">거래량·추세 모멘텀</text><text x="4" y="236" fill="var(--text-3)" font-size="9.5">발언권 10.7%</text><rect x="136" y="214" width="224" height="8" rx="3" fill="rgba(148,163,184,0.12)"/><rect x="136" y="214" width="106.0" height="8" rx="3" fill="rgba(8,153,129,0.45)"/><text x="366" y="221" fill="var(--text-2)" font-size="10" font-weight="700">49.2%</text><rect x="136" y="226" width="224" height="7" rx="3" fill="rgba(148,163,184,0.10)"/><rect x="136" y="226" width="97.8" height="7" rx="3" fill="rgba(99,101,255,0.48)"/><text x="366" y="233" fill="var(--text-3)" font-size="9.5">48.1%</text></svg>
         </div>
         <div class="subcard" style="padding:12px 14px;">
           <b style="font-size:13px;color:var(--text);display:block;margin-bottom:6px;">DGM 4대 유전자 아카이브 &amp; 세대 기록</b>
+          <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
           <div class="tbl-wrap" style="margin-bottom:8px;">
             <table style="font-size:11.8px;">
               <tr><th>전략군</th><th>1년 적중</th><th>GRPO</th><th>종합점수</th></tr>
@@ -2178,6 +2196,7 @@
     <div class="card">
       <h2><span class="sec-num">12</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div></details>
+      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
         <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
         <tr><td>#1</td><td><b>변동성 2선 타겟팅 (TQQQ/QLD/현금)</b></td><td>0.599</td><td><span class='tag-dn'>▼ 현금 대피 (고변동성) (연변동성 29%)</span></td></tr><tr><td>#2</td><td><b>★ 바벨(SCHD40+QLD20) + 변동성2선(40%)</b></td><td>0.588</td><td><span class='tag-dn'>▼ 바벨 유지 + 대기현금 현금</span></td></tr><tr><td>#3</td><td><b>★ 궁극 바벨(30/20) + 변동성·VIX40(50%)</b></td><td>0.553</td><td><span class='tag-dn'>▼ 바벨 유지 + 대기현금 현금 대피</span></td></tr><tr><td>#4</td><td><b>거시 신용+추세 방패 (QLD)</b></td><td>0.464</td><td><span class='tag-dn'>▼ 현금 대피 (신용/추세 경계)</span></td></tr><tr><td>#5</td><td><b>QQQ (1배) 단순 적립</b></td><td>0.41</td><td><span class='tag-up'>▲ 항상 매수 (기준선)</span></td></tr><tr><td>#6</td><td><b>바벨 (SCHD 50% + QLD 50%)</b></td><td>0.409</td><td><span class='tag-neu'>● 비중 리밸런싱 유지</span></td></tr>
@@ -2856,9 +2875,9 @@ function initChart() {
       width: macdEl.clientWidth || container.clientWidth,
       height: macdEl.clientHeight || 142,
     });
-    macdHistSeries = macdChart.addHistogramSeries({ priceLineVisible: false });
+    macdHistSeries = macdChart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
     macdLineSeries = macdChart.addLineSeries({ color: '#2962ff', lineWidth: 1.6, priceLineVisible: false });
-    macdSigSeries = macdChart.addLineSeries({ color: '#ff6d00', lineWidth: 1.4, priceLineVisible: false });
+    macdSigSeries = macdChart.addLineSeries({ color: '#ff6d00', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false });
     macdLineSeries.createPriceLine({ price: 0, color: 'rgba(120,123,134,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'Zero' });
   }
 
@@ -3048,7 +3067,7 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     brainCrossNote = `<span class="muted">🧠 통합 두뇌 참고(5일상승 ${BRAIN_CTX.ace_5d_prob}%)</span>`;
   }
 
-  sumEl.innerHTML = `<span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine} &nbsp;·&nbsp; ${brainCrossNote}</span>`;
+  sumEl.innerHTML = `<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;"><span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine}</span><span style="white-space:nowrap;">${brainCrossNote}</span></span>`;
   detEl.innerHTML = `
     <div class="chart-ai-item">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들 · Adaptive T3 추세</div>
@@ -4467,7 +4486,7 @@ async function refreshLiveMacroAndPoly(manual = false) {
   const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
   if (!base && !IS_VERCEL) return;
   const btn = document.getElementById('liveRefreshBtn');
-  if (btn && manual) btn.textContent = '⏳ 갱신 중...';
+  if (btn && manual) btn.innerHTML = '<span class="btn-lbl-long">⏳ 갱신 중...</span><span class="btn-lbl-short">⏳</span>';
   try {
     const [mResp, pResp] = await Promise.all([
       fetch(`${base}/api/macro`).catch(() => null),
@@ -4515,7 +4534,11 @@ async function refreshLiveMacroAndPoly(manual = false) {
           tapeEl.innerHTML = tapeArr.join('');
         }
         if (gridEl) gridEl.innerHTML = cardArr.join('');
-        if (metaEl) metaEl.innerHTML = `🟢 실시간 시세: <b>${md.fetched_at}</b> · AI 기준: ${US_MARKET_CLOSE_DATE}`;
+        if (metaEl) {
+          const shortTs = String(md.fetched_at || '').replace(/^\d{4}-/, '');
+          metaEl.innerHTML = `🟢 <b>${shortTs}</b>`;
+          metaEl.title = `실시간 시세: ${md.fetched_at} · AI 기준: ${US_MARKET_CLOSE_DATE}`;
+        }
       }
     }
 
@@ -4556,7 +4579,7 @@ async function refreshLiveMacroAndPoly(manual = false) {
       }
     }
   } catch (e) {}
-  if (btn) btn.textContent = '🔄 실시간 갱신';
+  if (btn) btn.innerHTML = '<span class="btn-lbl-long">🔄 실시간 갱신</span><span class="btn-lbl-short">🔄</span>';
 }
 
 // --- 5. PATCH v1.7 VISITOR COUNTER & AI LOSS-RECOVERY SPLIT-HEDGE COACH ---
@@ -4836,8 +4859,8 @@ function applyColorScheme(mode) {
   const btn = document.getElementById('colorModeBtn');
   if (btn) {
     btn.innerHTML = isKr
-      ? '🎨 <span class="up">빨강↑</span>/<span class="dn">파랑↓</span>'
-      : '🎨 <span class="up">초록↑</span>/<span class="dn">빨강↓</span>';
+      ? '<span class="btn-lbl-long">🎨 <span class="up">빨강↑</span>/<span class="dn">파랑↓</span></span><span class="btn-lbl-short"><span class="up">▲</span><span class="dn">▼</span></span>'
+      : '<span class="btn-lbl-long">🎨 <span class="up">초록↑</span>/<span class="dn">빨강↓</span></span><span class="btn-lbl-short"><span class="up">▲</span><span class="dn">▼</span></span>';
   }
   if (candleSeries) {
     const u = isKr ? '#f04452' : '#089981';
@@ -6307,6 +6330,7 @@ async function loadThemeMoneyFlow(force = false) {
 }
 
 function renderThemeMoneyFlow(d) {
+  const fmtBizDate = (s) => /^\d{8}$/.test(String(s || '')) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : String(s || '');
   // KR Market KOSPI / KOSDAQ Investor Cards
   const mBox = document.getElementById('krMarketFlowBox');
   if (mBox && d.kr_market) {
@@ -6316,7 +6340,7 @@ function renderThemeMoneyFlow(d) {
         <div class="subcard" style="padding:12px 14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <b style="font-size:13.5px;color:var(--text);">${title}</b>
-            <span class="muted" style="font-size:11px;">${escapeHtml(obj.bizdate || '')} 기준</span>
+            <span class="muted" style="font-size:11px;">${escapeHtml(fmtBizDate(obj.bizdate))} 기준</span>
           </div>
           <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;">
             <span>외국인 ${fmtEok(obj.foreign)}</span>
@@ -6392,7 +6416,10 @@ function renderThemeMoneyFlow(d) {
     usGrid.innerHTML = d.us_themes.map(t => {
       if (t.status !== 'OK') return `<div class="theme-card"><b>${t.icon} ${escapeHtml(t.name)} (${t.etf})</b><div class="dn" style="font-size:12px;margin-top:6px;">조회 실패</div></div>`;
       const fCol = t.flow_score >= 60 ? 'var(--up)' : (t.flow_score <= 42 ? 'var(--down)' : 'var(--warn)');
-      const chips = (t.stocks || []).map(s => `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${s.ticker}</span></button>`).join('');
+      const chips = (t.stocks || []).map(s => {
+        const lblHtml = s.name === s.ticker ? escapeHtml(s.ticker) : `${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${s.ticker}</span>`;
+        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${lblHtml}</button>`;
+      }).join('');
       const r5Cls = t.ret_5d_pct >= 0 ? 'up' : 'dn';
       const r20Cls = t.ret_20d_pct >= 0 ? 'up' : 'dn';
       const rsCls = t.rs_vs_spy_5d >= 0 ? 'up' : 'dn';

@@ -245,7 +245,7 @@ async function refreshLiveMacroAndPoly(manual = false) {
   const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
   if (!base && !IS_VERCEL) return;
   const btn = document.getElementById('liveRefreshBtn');
-  if (btn && manual) btn.textContent = '⏳ 갱신 중...';
+  if (btn && manual) btn.innerHTML = '<span class="btn-lbl-long">⏳ 갱신 중...</span><span class="btn-lbl-short">⏳</span>';
   try {
     const [mResp, pResp] = await Promise.all([
       fetch(`${base}/api/macro`).catch(() => null),
@@ -293,7 +293,11 @@ async function refreshLiveMacroAndPoly(manual = false) {
           tapeEl.innerHTML = tapeArr.join('');
         }
         if (gridEl) gridEl.innerHTML = cardArr.join('');
-        if (metaEl) metaEl.innerHTML = `🟢 실시간 시세: <b>${md.fetched_at}</b> · AI 기준: ${US_MARKET_CLOSE_DATE}`;
+        if (metaEl) {
+          const shortTs = String(md.fetched_at || '').replace(/^\d{4}-/, '');
+          metaEl.innerHTML = `🟢 <b>${shortTs}</b>`;
+          metaEl.title = `실시간 시세: ${md.fetched_at} · AI 기준: ${US_MARKET_CLOSE_DATE}`;
+        }
       }
     }
 
@@ -334,7 +338,7 @@ async function refreshLiveMacroAndPoly(manual = false) {
       }
     }
   } catch (e) {}
-  if (btn) btn.textContent = '🔄 실시간 갱신';
+  if (btn) btn.innerHTML = '<span class="btn-lbl-long">🔄 실시간 갱신</span><span class="btn-lbl-short">🔄</span>';
 }
 
 // --- 5. PATCH v1.7 VISITOR COUNTER & AI LOSS-RECOVERY SPLIT-HEDGE COACH ---
@@ -614,8 +618,8 @@ function applyColorScheme(mode) {
   const btn = document.getElementById('colorModeBtn');
   if (btn) {
     btn.innerHTML = isKr
-      ? '🎨 <span class="up">빨강↑</span>/<span class="dn">파랑↓</span>'
-      : '🎨 <span class="up">초록↑</span>/<span class="dn">빨강↓</span>';
+      ? '<span class="btn-lbl-long">🎨 <span class="up">빨강↑</span>/<span class="dn">파랑↓</span></span><span class="btn-lbl-short"><span class="up">▲</span><span class="dn">▼</span></span>'
+      : '<span class="btn-lbl-long">🎨 <span class="up">초록↑</span>/<span class="dn">빨강↓</span></span><span class="btn-lbl-short"><span class="up">▲</span><span class="dn">▼</span></span>';
   }
   if (candleSeries) {
     const u = isKr ? '#f04452' : '#089981';

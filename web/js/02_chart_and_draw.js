@@ -90,9 +90,9 @@ function initChart() {
       width: macdEl.clientWidth || container.clientWidth,
       height: macdEl.clientHeight || 142,
     });
-    macdHistSeries = macdChart.addHistogramSeries({ priceLineVisible: false });
+    macdHistSeries = macdChart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
     macdLineSeries = macdChart.addLineSeries({ color: '#2962ff', lineWidth: 1.6, priceLineVisible: false });
-    macdSigSeries = macdChart.addLineSeries({ color: '#ff6d00', lineWidth: 1.4, priceLineVisible: false });
+    macdSigSeries = macdChart.addLineSeries({ color: '#ff6d00', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false });
     macdLineSeries.createPriceLine({ price: 0, color: 'rgba(120,123,134,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'Zero' });
   }
 
@@ -282,7 +282,7 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     brainCrossNote = `<span class="muted">🧠 통합 두뇌 참고(5일상승 ${BRAIN_CTX.ace_5d_prob}%)</span>`;
   }
 
-  sumEl.innerHTML = `<span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine} &nbsp;·&nbsp; ${brainCrossNote}</span>`;
+  sumEl.innerHTML = `<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;"><span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine}</span><span style="white-space:nowrap;">${brainCrossNote}</span></span>`;
   detEl.innerHTML = `
     <div class="chart-ai-item">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들 · Adaptive T3 추세</div>

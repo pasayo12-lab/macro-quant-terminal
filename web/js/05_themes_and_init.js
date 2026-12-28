@@ -108,6 +108,7 @@ async function loadThemeMoneyFlow(force = false) {
 }
 
 function renderThemeMoneyFlow(d) {
+  const fmtBizDate = (s) => /^\d{8}$/.test(String(s || '')) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : String(s || '');
   // KR Market KOSPI / KOSDAQ Investor Cards
   const mBox = document.getElementById('krMarketFlowBox');
   if (mBox && d.kr_market) {
@@ -117,7 +118,7 @@ function renderThemeMoneyFlow(d) {
         <div class="subcard" style="padding:12px 14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <b style="font-size:13.5px;color:var(--text);">${title}</b>
-            <span class="muted" style="font-size:11px;">${escapeHtml(obj.bizdate || '')} 기준</span>
+            <span class="muted" style="font-size:11px;">${escapeHtml(fmtBizDate(obj.bizdate))} 기준</span>
           </div>
           <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;">
             <span>외국인 ${fmtEok(obj.foreign)}</span>
@@ -193,7 +194,10 @@ function renderThemeMoneyFlow(d) {
     usGrid.innerHTML = d.us_themes.map(t => {
       if (t.status !== 'OK') return `<div class="theme-card"><b>${t.icon} ${escapeHtml(t.name)} (${t.etf})</b><div class="dn" style="font-size:12px;margin-top:6px;">조회 실패</div></div>`;
       const fCol = t.flow_score >= 60 ? 'var(--up)' : (t.flow_score <= 42 ? 'var(--down)' : 'var(--warn)');
-      const chips = (t.stocks || []).map(s => `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${s.ticker}</span></button>`).join('');
+      const chips = (t.stocks || []).map(s => {
+        const lblHtml = s.name === s.ticker ? escapeHtml(s.ticker) : `${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${s.ticker}</span>`;
+        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${lblHtml}</button>`;
+      }).join('');
       const r5Cls = t.ret_5d_pct >= 0 ? 'up' : 'dn';
       const r20Cls = t.ret_20d_pct >= 0 ? 'up' : 'dn';
       const rsCls = t.rs_vs_spy_5d >= 0 ? 'up' : 'dn';
