@@ -212,6 +212,7 @@ function addPortfolioHolding() {
   const item = { ticker: normTk, name_kr: rawName !== normTk ? rawName : '', qty, avg_price: avg, avg_currency: avgCur };
   const idx = pfState.holdings.findIndex(h => h.ticker === normTk);
   if (idx >= 0) {
+    if (pfState.holdings[idx].thesis) item.thesis = String(pfState.holdings[idx].thesis).slice(0, 140);
     pfState.holdings[idx] = item;
   } else if (pfState.holdings.length < 30) {
     pfState.holdings.push(item);
@@ -348,8 +349,10 @@ function applyScannedHoldings() {
     if (!tk || !(qty > 0) || !(avg > 0)) continue;
     const item = { ticker: tk, name_kr: nameKr, qty, avg_price: avg, avg_currency: avgCur };
     const idx = pfState.holdings.findIndex(h => h.ticker === tk);
-    if (idx >= 0) pfState.holdings[idx] = item;
-    else if (pfState.holdings.length < 25) pfState.holdings.push(item);
+    if (idx >= 0) {
+      if (pfState.holdings[idx].thesis) item.thesis = String(pfState.holdings[idx].thesis).slice(0, 140);
+      pfState.holdings[idx] = item;
+    } else if (pfState.holdings.length < 25) pfState.holdings.push(item);
     added++;
   }
   const box = document.getElementById('pfScanPreview');
@@ -501,6 +504,17 @@ async function refreshPortfolioSandbox() {
       }
       const atr14 = atrCnt > 0 ? atrSum / atrCnt : nowP * 0.04;
       const supportPrice = Math.max(nowP * 0.05, nowP - 1.5 * atr14);
+      // v3.7 (#74): 20-day annualized realized volatility for Itô volatility drag calculation
+      const logRets = [];
+      for (let i = Math.max(1, closes.length - 20); i < closes.length; i++) {
+        if (closes[i] > 0 && closes[i - 1] > 0) logRets.push(Math.log(closes[i] / closes[i - 1]));
+      }
+      let rv20 = 0;
+      if (logRets.length >= 5) {
+        const meanR = logRets.reduce((a, b) => a + b, 0) / logRets.length;
+        const varR = logRets.reduce((a, b) => a + (b - meanR) * (b - meanR), 0) / Math.max(1, logRets.length - 1);
+        rv20 = Math.sqrt(Math.max(0, varR) * 252);
+      }
       const isLev = /(2X|3X|TQQQ|SQQQ|SOXL|SOXS|QLD|QID|SNXX|NVDL|TSLL|CONL|UPRO|SPXL|레버리지|인버스)/i.test((h.ticker || '') + ' ' + (h.name_kr || '') + ' ' + yhName);
       let risk = 50;
       if (nowP < ma200) risk += 15; else risk -= 12;
@@ -518,7 +532,7 @@ async function refreshPortfolioSandbox() {
           }
         }
       } catch (_re) {}
-      return { ...h, resolved: cd.ticker || h.ticker, yhName, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, atr14, supportPrice, isLev, pnlPct, valKrw, costKrw, pnlKrw, risk };
+      return { ...h, resolved: cd.ticker || h.ticker, yhName, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, atr14, rv20, supportPrice, isLev, pnlPct, valKrw, costKrw, pnlKrw, risk };
     } catch (e) {
       return { ...h, error: '조회 오류' };
     }
@@ -648,13 +662,18 @@ function renderPortfolioTableAndAdvice() {
     } else if (it.nowP >= it.ma20 && it.nowP >= it.ma200) {
       stTag = '<span class="tag-up">▲ 추세 건강</span>';
     }
+    const safeRawTk = String(it.ticker || '').replace(/'/g, '');
+    const savedThesis = String(it.thesis || '').trim();
+    const thesisPillHtml = savedThesis
+      ? `<div class="pf-thesis-tag" title="${escapeHtml(savedThesis)}">📝 ${escapeHtml(savedThesis)}</div>`
+      : '';
     return `
       <tr class="w-row">
         <td style="cursor:pointer;" onclick="switchTab('part3'); loadChart('${it.resolved}')"><b style="color:#38bdf8;text-decoration:underline;">${disp}</b></td>
         <td class="nw">${it.qty}주<br><span class="muted">평단 ${avgDisp}</span></td>
         <td class="nw"><b>${nowMainDisp}</b>${nowSubDisp ? `<br><span class="muted" style="font-size:11px;">${nowSubDisp}</span>` : ''}</td>
         <td class="nw"><span class="${pnlCls}">${it.pnlPct >= 0 ? '▲ +' : '▼ '}${it.pnlPct.toFixed(2)}%</span> <span class="muted" style="font-size:11px;">(${exactPnlStr})</span><br><b>${exactValStr}</b></td>
-        <td>${stTag}<br><span class="muted">RSI ${it.rsi14} · 20일선 ${it.nowP >= it.ma20 ? '위' : '아래'}</span></td>
+        <td>${stTag}<br><span class="muted">RSI ${it.rsi14} · 20일선 ${it.nowP >= it.ma20 ? '위' : '아래'}</span>${thesisPillHtml}<div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;"><button type="button" class="pf-mini-btn" onclick="editHoldingThesis('${safeRawTk}')">📝 근거</button><button type="button" class="pf-mini-btn" onclick="openHoldingMentor('${safeSym}')">🤖 멘토</button></div></td>
         <td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${it.ticker}')">✕</button></td>
       </tr>
     `;
@@ -965,6 +984,21 @@ function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
     ? `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:var(--warn-bg);border:1px solid var(--warn-bd);font-size:11.8px;color:var(--warn);">⚠️ 단일 종목 편중 주의: <b>${escapeHtml(topStock.name)}</b> 비중이 <b>${topStock.pct.toFixed(1)}%</b>입니다. (권장 상한 30~35%)</div>`
     : '';
 
+  // v3.7 (#74): Itô leveraged ETF volatility drag estimate: ((m-1)/(2m)) * sigma^2 * 100 (annualized sideways decay)
+  const dragItems = enriched
+    .filter(e => e.mult >= 2 && Number.isFinite(e.it.rv20) && e.it.rv20 > 0)
+    .map(e => {
+      const m = e.mult;
+      const sigma = Number(e.it.rv20);
+      const dragPct = Math.min(85, ((m - 1) / (2 * m)) * sigma * sigma * 100);
+      const cleanTk = String(e.it.ticker || '').replace(/\.(KS|KQ)$/, '');
+      return { tk: cleanTk, m, dragPct, rvPct: Math.min(200, sigma * 100) };
+    })
+    .sort((a, b) => b.dragPct - a.dragPct);
+  const dragHtml = dragItems.length
+    ? `<div class="xray-drag-box">⚡ <b>이토 변동성 잠식 (횡보 시 연 추정, −½σ²):</b> ${dragItems.slice(0, 4).map(d => `<b>${escapeHtml(d.tk)}(${d.m}X)</b> <span class="dn">-${d.dragPct.toFixed(1)}%/년</span>`).join(' · ')}<div class="muted" style="font-size:10.5px;margin-top:2px;">최근 20일 연환산 변동성 기준 — 제자리 횡보장에서도 레버리지 상품은 매일 복리 재조정으로 가치가 녹습니다.</div></div>`
+    : '';
+
   body.innerHTML = `
     <div class="xray-top-grid" style="margin-bottom:12px;">
       <div class="subcard" style="padding:13px 14px;display:flex;flex-direction:column;gap:12px;">
@@ -997,6 +1031,7 @@ function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
             <span><span style="color:#f23645;">■</span> 3X ${lev3Pct.toFixed(1)}%</span>
             ${cashKrw > 0 ? `<span><span style="color:#38bdf8;">■</span> 현금 ${cashPct.toFixed(1)}%</span>` : ''}
           </div>
+          ${dragHtml}
         </div>
         ${singleWarn}
       </div>
@@ -1090,6 +1125,7 @@ async function requestDeepPortfolioCoach() {
         rsi14: Number((it.rsi14 || 50).toFixed(1)),
         vsMa20: it.nowP >= it.ma20 ? '위' : '아래',
         isLev: Boolean(it.isLev),
+        thesis: String(it.thesis || '').trim().slice(0, 140),
       };
     }),
   };
@@ -1109,6 +1145,13 @@ async function requestDeepPortfolioCoach() {
     }
     const a = j.advice;
     const items = (a.action_items || []).map(x => `<li style="margin-bottom:4px;">${escapeHtml(x)}</li>`).join('');
+    const thChecks = Array.isArray(a.thesis_checks) ? a.thesis_checks : [];
+    const thHtml = thChecks.length
+      ? `<div style="margin:8px 0;padding-top:7px;border-top:1px dashed var(--border-strong);"><div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px;">📋 보유종목 매수 근거(Thesis) 재검증</div>${thChecks.map(t => {
+          const cls = t.status === '유지' ? 'tag-up' : (t.status === '훼손' ? 'tag-dn' : 'tag-neu');
+          return `<div style="font-size:12px;margin-bottom:4px;line-height:1.45;"><span class="${cls}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(t.status)}</span> <b>${escapeHtml(t.name)}</b> — ${escapeHtml(t.note)}</div>`;
+        }).join('')}</div>`
+      : '';
     out.innerHTML = `
       <div class="subcard" style="padding:13px 15px;border-color:var(--primary);background:var(--primary-bg);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
@@ -1117,6 +1160,7 @@ async function requestDeepPortfolioCoach() {
         </div>
         <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:8px;">${escapeHtml(a.goal_gap_strategy || '')}</div>
         ${items ? `<ul style="margin:0 0 8px 0;padding-left:18px;font-size:12.8px;color:var(--text);line-height:1.6;">${items}</ul>` : ''}
+        ${thHtml}
         ${a.caution ? `<div style="font-size:12.2px;padding-top:7px;border-top:1px dashed var(--border-strong);" class="dn">⚠️ 주의: ${escapeHtml(a.caution)}</div>` : ''}
       </div>
     `;
@@ -1125,6 +1169,29 @@ async function requestDeepPortfolioCoach() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '✨ 내 투자방식 반영 AI 심층 처방'; }
   }
+}
+
+function editHoldingThesis(tk) {
+  const idx = pfState.holdings.findIndex(h => h && h.ticker === tk);
+  if (idx < 0) return;
+  const cur = String(pfState.holdings[idx].thesis || '');
+  const next = prompt(`[${tk}] 매수 근거 1줄 메모 (빈 칸 저장 시 삭제 · 최대 140자)\n예: AI 서버 수요 성장 + 20일선 눌림 지지`, cur);
+  if (next === null) return;
+  const cleaned = String(next).trim().slice(0, 140);
+  if (cleaned) pfState.holdings[idx].thesis = cleaned;
+  else delete pfState.holdings[idx].thesis;
+  const hit = pfLastAnalyzed.find(x => x && x.ticker === tk);
+  if (hit) hit.thesis = cleaned;
+  persistPortfolio();
+  renderPortfolioTableAndAdvice();
+}
+
+function openHoldingMentor(symbol) {
+  const sym = String(symbol || '').trim();
+  if (!sym) return;
+  pendingOpenMentorTicker = sym;
+  switchTab('part3');
+  loadChart(sym, null, true);
 }
 
 // --- 8C. PATCH v3.2.4 AI OPTIMAL TIMEFRAME + 1:2 RISK-REWARD POPUP ---

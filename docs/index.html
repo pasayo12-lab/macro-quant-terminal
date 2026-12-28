@@ -1088,13 +1088,144 @@
     .xray-donut-wrap { grid-template-columns: 1fr; justify-items: center; }
     .xray-donut-wrap > div { width: 100%; }
   }
+  /* --- v3.7 Stock AI Mentor, Clean Swing Strip, Radar Stepper, Thesis & Dual-Lens --- */
+  .radar-nav-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 1px 3px;
+  }
+  .swing-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 11.8px;
+  }
+  .swing-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mentor-bar {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 10px 14px;
+  }
+  .mentor-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mentor-ctrl input {
+    flex: 1;
+    min-width: 200px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12.5px;
+    min-height: 32px;
+  }
+  .mentor-card {
+    background: var(--surface-2);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .mentor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .mentor-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 12.2px;
+    line-height: 1.5;
+    min-width: 0;
+  }
+  .cal-dual-lens {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .cal-lens-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 11.4px;
+    line-height: 1.45;
+  }
+  .pf-thesis-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 3px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 10.6px;
+    color: var(--text-2);
+    max-width: 195px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pf-mini-btn {
+    background: var(--surface-2);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 10.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pf-mini-btn:hover { color: var(--text); border-color: var(--primary); }
+  .xray-drag-box {
+    margin-top: 7px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    font-size: 11.4px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  @media (max-width: 768px) {
+    .mentor-grid, .cal-dual-lens { grid-template-columns: 1fr; }
+    .mentor-ctrl input { width: 100%; min-width: 0; font-size: 14px !important; min-height: 38px; }
+    .mentor-ctrl .btn { width: 100%; }
+  }
 </style>
 </head>
 <body class="dark-theme">
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.6.3</span>
+      <span class="ver-tag">v3.7</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -1361,6 +1492,11 @@
               <option value="000660.KS">SK하이닉스</option>
             </select>
             <button class="tv-icon-btn" onclick="addCompareSymbol()" title="선택한 비교 종목 겹치기">+ 겹치기</button>
+            <div class="radar-nav-wrap" id="radarNavWrap" title="시그널 레이더 · 관심종목 빠른 순회">
+              <button type="button" class="tv-icon-btn" style="height:26px;min-width:24px;padding:0 5px;" onclick="stepRadarChart(-1)" title="이전 종목">‹</button>
+              <span id="radarNavPos" class="muted" style="font-size:11px;font-family:'JetBrains Mono',monospace;min-width:30px;text-align:center;">1/6</span>
+              <button type="button" class="tv-icon-btn" style="height:26px;min-width:24px;padding:0 5px;" onclick="stepRadarChart(1)" title="다음 종목">›</button>
+            </div>
             <span id="chartTitle" style="font-size:12.5px;font-weight:700;color:var(--text-2);display:none;">QQQ 일봉</span>
           </div>
           <div class="tv-tb-group">
@@ -1423,10 +1559,7 @@
                   <div class="chart-hud" id="chartHud">QQQ · 마우스를 올리면 시·고·저·종·T3가 실시간 표시됩니다</div>
                 </div>
                 <div class="tv-leg-row" id="maLegRow">
-                  <span style="font-weight:700;">MA</span>
-                  <span style="color:#e2b93b;">20</span>
-                  <span style="color:#5b9bd5;">60</span>
-                  <span style="color:#d96b83;">200</span>
+                  <span id="maLegLabel" style="display:inline-flex;align-items:center;gap:5px;"><span style="font-weight:700;">MA</span> <span style="color:#e2b93b;">20</span> <span style="color:#5b9bd5;">60</span> <span style="color:#d96b83;">200</span></span>
                   <button class="tv-eye-btn" id="eyeMa" onclick="toggleIndicator('ma')" title="이평선 표시/숨기기">👁</button>
                 </div>
                 <div class="tv-leg-row" id="t3LegRow">
@@ -1439,6 +1572,7 @@
                   <button class="ind-btn active" id="btnMacd" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('macd')">MACD(4색)</button>
                   <button class="ind-btn" id="btnVpvr" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('vpvr')" title="보이는 구간 거래량 매물대(VPVR) + POC 표시">매물대(VPVR)</button>
                   <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
+                  <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
                   <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                 </div>
                 <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
@@ -1469,6 +1603,9 @@
               <div class="subchart-lbl" id="macdLbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
               <div id="macdContainer"></div>
             </div>
+            <div class="swing-strip" id="chartSwingStrip">
+              <span class="muted" style="font-size:11.5px;">BIAS · SETUP · ACTION 계산 대기 중...</span>
+            </div>
             <details class="chart-ai-bar" id="chartAiBar">
               <summary>
                 <span id="chartAiSummary">🤖 <b>AI 차트 해설:</b> 차트를 불러오면 일봉·주봉·월봉에 맞춰 자동으로 해석해 드립니다.</span>
@@ -1476,6 +1613,14 @@
               </summary>
               <div class="chart-ai-detail" id="chartAiDetail"></div>
             </details>
+            <div class="mentor-bar" id="chartMentorBox">
+              <div class="mentor-ctrl">
+                <span style="font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;">🎯 Stock AI Mentor</span>
+                <input id="mentorThesisInp" type="text" maxlength="140" placeholder="매수·매도 이유 1줄 메모 (선택 · 예: 20일선 눌림 지지, AI 실적 기대)" onkeydown="if(event.key==='Enter') requestChartSwingMentor(false)" />
+                <button type="button" class="btn" id="btnChartMentor" onclick="requestChartSwingMentor(false)" style="white-space:nowrap;padding:6px 12px;font-size:12px;">✨ AI 스윙 멘토링</button>
+              </div>
+              <div id="chartMentorOut" style="display:none;margin-top:9px;"></div>
+            </div>
           </div>
           <aside class="tv-sidebar" id="tvSidebar">
             <div class="tv-wl-hdr">
@@ -2035,7 +2180,7 @@
       <div class="cal-grid" id="macroCalList">
         <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 거시 경제 일정을 불러오는 중입니다...</div>
       </div>
-      <div class="sec-src" id="macroCalSrc">📡 출처: NY Fed · BLS · BEA(DBnomics) · Yahoo 컨센서스</div>
+      <div class="sec-src" id="macroCalSrc">📡 출처: NY Fed · BLS · BEA(DBnomics) · Yahoo 컨센서스 &nbsp;|&nbsp; <a href="https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765" target="_blank" style="color:var(--primary);text-decoration:none;">한은 국외사무소(워싱턴·뉴욕) ↗</a> · <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--primary);text-decoration:none;">한은 스냅샷 ↗</a></div>
     </div>
 
     
@@ -2408,12 +2553,14 @@
               <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" style="color:var(--text-2);text-decoration:none;">• CNN 공포·탐욕 지수 (원본) ↗</a>
               <a href="https://www.chicagofed.org/research/data/nfci/current-data" target="_blank" style="color:var(--text-2);text-decoration:none;">• 시카고 연은 금융환경지수 (NFCI) ↗</a>
               <a href="https://fred.stlouisfed.org/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 미국 연준 FRED 경제 데이터베이스 ↗</a>
+              <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 한국은행 금융·경제 스냅샷 ↗</a>
             </div>
           </div>
           <div class="subcard">
             <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--text);">📰 리서치 · 뉴스 · 국내</div>
             <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
               <a href="https://www.kcif.or.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 국제금융센터 (KCIF 글로벌 리포트) ↗</a>
+              <a href="https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765" target="_blank" style="color:var(--text-2);text-decoration:none;">• 한국은행 국외사무소자료 (워싱턴·뉴욕) ↗</a>
               <a href="https://www.marketwatch.com/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 마켓와치 (미국 증시 속보) ↗</a>
               <a href="https://data.krx.co.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• KRX 정보데이터시스템 (공매도·수급) ↗</a>
               <a href="https://www.google.com/search?q=site%3Ayardeni.com+filetype%3Apdf" target="_blank" style="color:var(--text-2);text-decoration:none;">• 야데니 리서치 PDF 자료 검색 ↗</a>
@@ -3015,12 +3162,16 @@ function analyzeYahooForWatchlist(res, ticker) {
   };
 }
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
-let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60Series = null, ma200Series = null;
+let chart = null, candleSeries = null, volSeries = null, ma5Series = null, ma20Series = null, ma60Series = null, ma200Series = null;
 let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
-let lastLoadedCandles = [], lastLoadedVolumes = [], lastLoadedT3Map = new Map();
+let lastLoadedCandles = [], lastLoadedVolumes = [], lastLoadedT3Map = new Map(), lastLoadedT3Markers = [];
 let cachedAutoSR = [];
+let lastMaSnapshot = { ma5: null, ma20: null, ma60: null, ma200: null };
+let lastChartSnapshot = null;
+let lastMentorTicker = '';
+let pendingOpenMentorTicker = '';
 let currentChartTicker = 'QQQ';
 let currentTimeframe = '1d';
 let showMaLines = localStorage.getItem('qcc_ind_ma') !== '0';
@@ -3029,6 +3180,7 @@ let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
 let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
 let showVpvr = localStorage.getItem('qcc_ind_vpvr') === '1';
 let showAutoSR = localStorage.getItem('qcc_ind_sr') === '1';
+let cleanSwingMode = localStorage.getItem('qcc_ind_clean_swing') === '1';
 let isSyncingCharts = false;
 
 function initChart() {
@@ -3063,9 +3215,10 @@ function initChart() {
     priceScaleId: '',
   });
   volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.79, bottom: 0.0 } });
-  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
-  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
-  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
+  ma5Series = chart.addLineSeries({ color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
+  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({
@@ -3138,6 +3291,7 @@ function initChart() {
   syncBtnState('btnMacd', showMacdPane);
   syncBtnState('btnVpvr', showVpvr);
   syncBtnState('btnAutoSR', showAutoSR);
+  syncBtnState('btnCleanSwing', cleanSwingMode);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
   const maLr = document.getElementById('maLegRow'); if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
   const eyeT3 = document.getElementById('eyeT3'); if (eyeT3) eyeT3.classList.toggle('off', !showT3Lines);
@@ -3146,6 +3300,7 @@ function initChart() {
   const rw = document.getElementById('rsiWrap'); if (rw) rw.style.display = showRsiPane ? 'block' : 'none';
   const mw = document.getElementById('macdWrap'); if (mw) mw.style.display = showMacdPane ? 'block' : 'none';
   syncTimeAxisVisibility();
+  applyCleanSwingVisuals(false);
 
   // Sync zoom & pan from main chart -> RSI & MACD + redraw drawing canvas
   chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
@@ -3188,22 +3343,71 @@ function setTimeframe(tf, btnEl) {
   loadChart(currentChartTicker, null, true);
 }
 
+function applyCleanSwingVisuals(triggerResize = true) {
+  const bCs = document.getElementById('btnCleanSwing');
+  if (bCs) bCs.classList.toggle('active', cleanSwingMode);
+  const fmtV = (v) => (v != null && isFinite(v)) ? ` ${formatChartPrice(v)}` : '';
+  const maLbl = document.getElementById('maLegLabel');
+  const t3Lr = document.getElementById('t3LegRow');
+  const t3Fb = document.getElementById('t3FloatBox');
+  const t3Lb = document.getElementById('t3LenBadge');
+  const eyeMa = document.getElementById('eyeMa');
+  const maLr = document.getElementById('maLegRow');
+  if (cleanSwingMode) {
+    if (ma5Series) ma5Series.applyOptions({ visible: true, lineWidth: 1, lastValueVisible: true });
+    if (ma20Series) ma20Series.applyOptions({ visible: true, lineWidth: 2, lastValueVisible: true });
+    if (ma60Series) ma60Series.applyOptions({ visible: true, lineWidth: 3, lastValueVisible: true });
+    if (ma200Series) ma200Series.applyOptions({ visible: false, lastValueVisible: false });
+    [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => { if (s) s.applyOptions({ visible: false }); });
+    if (t3MainSeries) t3MainSeries.setMarkers([]);
+    if (t3Lr) t3Lr.classList.add('tv-leg-off');
+    if (t3Fb) t3Fb.style.display = 'none';
+    if (t3Lb) t3Lb.style.display = 'none';
+    if (eyeMa) eyeMa.classList.remove('off');
+    if (maLr) maLr.classList.remove('tv-leg-off');
+    if (maLbl) {
+      maLbl.innerHTML = `<span style="font-weight:700;color:var(--primary);">클린 스윙</span> <span style="color:#e2e8f0;">5${fmtV(lastMaSnapshot.ma5)}</span> <span style="color:#e2b93b;">20${fmtV(lastMaSnapshot.ma20)}</span> <span style="color:#5b9bd5;">60${fmtV(lastMaSnapshot.ma60)}</span>`;
+    }
+  } else {
+    if (ma5Series) ma5Series.applyOptions({ visible: false, lastValueVisible: false });
+    if (ma20Series) ma20Series.applyOptions({ visible: showMaLines, lineWidth: 1.4, lastValueVisible: showMaLines });
+    if (ma60Series) ma60Series.applyOptions({ visible: showMaLines, lineWidth: 1.4, lastValueVisible: showMaLines });
+    if (ma200Series) ma200Series.applyOptions({ visible: showMaLines, lineWidth: 1.8, lastValueVisible: showMaLines });
+    [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showT3Lines }); });
+    if (t3MainSeries) t3MainSeries.setMarkers(showT3Lines ? lastLoadedT3Markers : []);
+    if (t3Lr) t3Lr.classList.toggle('tv-leg-off', !showT3Lines);
+    if (t3Fb) t3Fb.style.display = showT3Lines ? 'block' : 'none';
+    if (t3Lb) t3Lb.style.display = showT3Lines ? 'inline-block' : 'none';
+    if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
+    if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
+    if (maLbl) {
+      maLbl.innerHTML = `<span style="font-weight:700;">MA</span> <span style="color:#e2b93b;">20${fmtV(lastMaSnapshot.ma20)}</span> <span style="color:#5b9bd5;">60${fmtV(lastMaSnapshot.ma60)}</span> <span style="color:#d96b83;">200${fmtV(lastMaSnapshot.ma200)}</span>`;
+    }
+  }
+  if (triggerResize) setTimeout(resizeAllCharts, 30);
+}
+
+function toggleCleanSwingMode() {
+  cleanSwingMode = !cleanSwingMode;
+  try { localStorage.setItem('qcc_ind_clean_swing', cleanSwingMode ? '1' : '0'); } catch (e) {}
+  applyCleanSwingVisuals(true);
+  requestDrawRender();
+}
+
 function toggleIndicator(which) {
   if (which === 'ma') {
+    if (cleanSwingMode) { cleanSwingMode = false; try { localStorage.setItem('qcc_ind_clean_swing', '0'); } catch (e) {} }
     showMaLines = !showMaLines;
     try { localStorage.setItem('qcc_ind_ma', showMaLines ? '1' : '0'); } catch (e) {}
-    [ma20Series, ma60Series, ma200Series].forEach(s => { if (s) s.applyOptions({ visible: showMaLines }); });
-    const em = document.getElementById('eyeMa'); if (em) em.classList.toggle('off', !showMaLines);
-    const lr = document.getElementById('maLegRow'); if (lr) lr.classList.toggle('tv-leg-off', !showMaLines);
+    applyCleanSwingVisuals(true);
+    return;
   } else if (which === 't3') {
+    if (cleanSwingMode) { cleanSwingMode = false; try { localStorage.setItem('qcc_ind_clean_swing', '0'); } catch (e) {} }
     showT3Lines = !showT3Lines;
     try { localStorage.setItem('qcc_ind_t3', showT3Lines ? '1' : '0'); } catch (e) {}
-    [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showT3Lines }); });
-    if (t3MainSeries && !showT3Lines) t3MainSeries.setMarkers([]);
-    const lb = document.getElementById('t3LenBadge'); if (lb) lb.style.display = showT3Lines ? 'inline-block' : 'none';
     const et = document.getElementById('eyeT3'); if (et) et.classList.toggle('off', !showT3Lines);
-    const tr = document.getElementById('t3LegRow'); if (tr) tr.classList.toggle('tv-leg-off', !showT3Lines);
-    const fb = document.getElementById('t3FloatBox'); if (fb) fb.style.display = showT3Lines ? 'block' : 'none';
+    applyCleanSwingVisuals(true);
+    return;
   } else if (which === 'rsi') {
     showRsiPane = !showRsiPane;
     try { localStorage.setItem('qcc_ind_rsi', showRsiPane ? '1' : '0'); } catch (e) {}
@@ -3318,6 +3522,74 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
   }
 
   sumEl.innerHTML = `<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;"><span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine}</span><span style="white-space:nowrap;">${brainCrossNote}</span></span>`;
+  // v3.7 Deterministic 3-step swing strip: BIAS -> SETUP -> ACTION (#70)
+  const stripEl = document.getElementById('chartSwingStrip');
+  if (stripEl) {
+    const m5 = lastMaSnapshot.ma5, m20 = lastMaSnapshot.ma20, m60 = lastMaSnapshot.ma60;
+    const isBullAlign = (m5 != null && m20 != null && m60 != null) ? (m5 >= m20 && m20 >= m60) : (t3Bull && aboveT3);
+    const isBearAlign = (m5 != null && m20 != null && m60 != null) ? (m5 < m20 && m20 < m60) : (!t3Bull && !aboveT3);
+    const biasTxt = isBullAlign ? '상승 우위' : (isBearAlign ? '하락 경계' : '혼조·중립');
+    const biasCls = isBullAlign ? 'tag-up' : (isBearAlign ? 'tag-dn' : 'tag-neu');
+    let setupTxt = '방향 탐색';
+    if (rsiVal <= 32) setupTxt = '과매도 반등 탐색';
+    else if (rsiVal >= 70) setupTxt = '단기 과열·이격 확대';
+    else if (isBullAlign && m20 != null && Math.abs((last.close / m20) - 1) <= 0.03) setupTxt = '5·20 정배열 눌림목';
+    else if (vRatio >= 1.5 && retPct > 0) setupTxt = `거래량 ${vRatio.toFixed(1)}x 동반 돌파`;
+    else if (isBearAlign) setupTxt = '이평 역배열 약세';
+    else if (hPrev <= 0 && hNow > 0) setupTxt = 'MACD 0선 상향 전환';
+    let actionTxt = '분할·관찰', actionCls = 'pill';
+    if (BRAIN_CTX.cb_count >= 2) { actionTxt = '거시경보 · 추격 금지'; actionCls = 'tag-dn'; }
+    else if (rsiVal >= 70) { actionTxt = '추격 금지 · 눌림 대기'; actionCls = 'tag-neu'; }
+    else if (rsiVal <= 32) { actionTxt = '투매 금지 · 반등 확인'; actionCls = 'tag-up'; }
+    else if (isBullAlign && hNow >= 0) { actionTxt = '분할 진입·보유 유리'; actionCls = 'tag-up'; }
+    else if (isBearAlign) { actionTxt = '보수적 관망 · 지지 대기'; actionCls = 'tag-dn'; }
+    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>`;
+  }
+  // Store deterministic quant snapshot for Stock AI Mentor (/api/stock-mentor)
+  let atrSum = 0, atrCnt = 0;
+  for (let i = Math.max(1, candles.length - 14); i < candles.length; i++) {
+    const c0 = candles[i], p0 = candles[i - 1];
+    const tr = Math.max(c0.high - c0.low, Math.abs(c0.high - p0.close), Math.abs(c0.low - p0.close));
+    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
+  }
+  const atr14Val = atrCnt > 0 ? atrSum / atrCnt : last.close * 0.04;
+  let vpvrPocVal = null;
+  if (candles.length >= 10 && volumes && volumes.length) {
+    const vSlice = candles.slice(-Math.min(120, candles.length));
+    const volSlice = volumes.slice(-vSlice.length);
+    let minP = Infinity, maxP = -Infinity;
+    vSlice.forEach(b => { if (b.low < minP) minP = b.low; if (b.high > maxP) maxP = b.high; });
+    if (maxP > minP) {
+      const bins = new Array(28).fill(0);
+      const step = (maxP - minP) / 28;
+      for (let i = 0; i < vSlice.length; i++) {
+        const b = vSlice[i], v = (volSlice[i] && volSlice[i].value) || 0;
+        const idx = Math.max(0, Math.min(27, Math.floor((((b.high + b.low + b.close) / 3) - minP) / step)));
+        bins[idx] += v;
+      }
+      let pocI = 0;
+      for (let i = 1; i < 28; i++) if (bins[i] > bins[pocI]) pocI = i;
+      vpvrPocVal = Number((minP + (pocI + 0.5) * step).toFixed(4));
+    }
+  }
+  lastChartSnapshot = {
+    ticker,
+    tf,
+    price: Number(last.close),
+    retPct: Number(retPct.toFixed(2)),
+    ma5: lastMaSnapshot.ma5 != null ? Number(lastMaSnapshot.ma5.toFixed(4)) : null,
+    ma20: lastMaSnapshot.ma20 != null ? Number(lastMaSnapshot.ma20.toFixed(4)) : null,
+    ma60: lastMaSnapshot.ma60 != null ? Number(lastMaSnapshot.ma60.toFixed(4)) : null,
+    ma200: lastMaSnapshot.ma200 != null ? Number(lastMaSnapshot.ma200.toFixed(4)) : null,
+    rsi14: Number(rsiVal.toFixed(1)),
+    macdState,
+    t3Trend: t3Bull ? '상승(시안)' : '하락(주황)',
+    aboveT3: Boolean(aboveT3),
+    volRatio: Number(vRatio.toFixed(2)),
+    atr14: Number(atr14Val.toFixed(4)),
+    vpvrPoc: vpvrPocVal,
+    srLevels: (cachedAutoSR || []).map(s => ({ kind: s.label || s.kind || '', price: Number(s.price) })).slice(0, 6),
+  };
   detEl.innerHTML = `
     <div class="chart-ai-item">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들 · Adaptive T3 추세</div>
@@ -3383,9 +3655,12 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
         volumes = agg.volumes;
       }
     }
+    const ma5 = calcMA(candles, 5);
     const ma20 = calcMA(candles, 20);
     const ma60 = calcMA(candles, 60);
     const ma200 = calcMA(candles, 200);
+    const lastMa = (arr) => (arr && arr.length && arr[arr.length - 1].value != null) ? Number(arr[arr.length - 1].value) : null;
+    lastMaSnapshot = { ma5: lastMa(ma5), ma20: lastMa(ma20), ma60: lastMa(ma60), ma200: lastMa(ma200) };
     const rsiData = calcRSISeries(candles, 14);
     const macdData = calcMACDSeries(candles, 12, 26, 9);
     const t3Data = calcRSIAdaptiveT3(candles, 14, 5, 50, 0.7, 100);
@@ -3394,19 +3669,22 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     lastLoadedVolumes = volumes || [];
     cachedAutoSR = computeAutoSRLevels(candles);
     lastLoadedT3Map = new Map(t3Data.main.map(x => [x.time, x.value]));
+    lastLoadedT3Markers = t3Data.markers || [];
     candleTimeToIdx = new Map(candles.map((c, i) => [c.time, i]));
     candleSeries.setData(candles);
     volSeries.setData(volumes);
+    if (ma5Series) ma5Series.setData(ma5);
     ma20Series.setData(ma20);
     ma60Series.setData(ma60);
     ma200Series.setData(ma200);
     if (t3MainSeries) {
       t3MainSeries.setData(t3Data.main);
-      t3MainSeries.setMarkers(showT3Lines ? t3Data.markers : []);
+      t3MainSeries.setMarkers((showT3Lines && !cleanSwingMode) ? lastLoadedT3Markers : []);
       t3SigSeries.setData(t3Data.sig);
       if (t3CloudSeries) t3CloudSeries.setData(t3Data.upper);
       t3LowerSeries.setData(t3Data.lower);
     }
+    applyCleanSwingVisuals(false);
     const symInp = document.getElementById('tvSymInput');
     if (symInp) symInp.value = d.ticker || ticker;
     document.querySelectorAll('.tv-wl-item').forEach(el => el.classList.toggle('active', el.dataset.ticker === (d.ticker || ticker)));
@@ -3448,6 +3726,26 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     requestDrawRender();
     refreshAllCompareOverlays();
     document.getElementById('chartStatus').textContent = `✅ ${d.ticker} ${tfMeta.label} (${candles.length}봉)`;
+    updateRadarStepperUI();
+    const resolvedSym = d.ticker || ticker;
+    if (lastMentorTicker !== resolvedSym) {
+      lastMentorTicker = resolvedSym;
+      const mOut = document.getElementById('chartMentorOut');
+      if (mOut) { mOut.style.display = 'none'; mOut.innerHTML = ''; }
+      const mInp = document.getElementById('mentorThesisInp');
+      if (mInp && typeof pfState !== 'undefined' && Array.isArray(pfState.holdings)) {
+        const pfHit = pfState.holdings.find(h => h && (h.ticker === resolvedSym || h.ticker === ticker));
+        mInp.value = pfHit && pfHit.thesis ? String(pfHit.thesis) : '';
+      }
+    }
+    if (pendingOpenMentorTicker && (pendingOpenMentorTicker === resolvedSym || pendingOpenMentorTicker === ticker)) {
+      pendingOpenMentorTicker = '';
+      setTimeout(() => {
+        const box = document.getElementById('chartMentorBox');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        requestChartSwingMentor(true);
+      }, 120);
+    }
     if (!btnEl && !keepScroll) document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (err) {
     document.getElementById('chartStatus').innerHTML = IS_LOCAL_SERVER || IS_VERCEL || LIVE_RELAY_BASE
@@ -4886,6 +5184,191 @@ function removeCompareSymbol(tk) {
 function refreshAllCompareOverlays() {
   compareSeriesMap.forEach((_info, tk) => fetchAndPlotCompare(tk));
 }
+
+// --- 1D. PATCH v3.7 SIGNAL RADAR QUEUE STEPPER + STOCK AI SWING MENTOR ---
+function getRadarQueueTickers() {
+  const sigTickers = [];
+  if (window._signalRadarCache && window._signalRadarCache.size > 0) {
+    window._signalRadarCache.forEach((r, k) => {
+      if (r && !r.error && r.signals && Array.isArray(r.signals.badges) && r.signals.badges.length > 0) {
+        const tk = r.ticker || k;
+        if (tk && !sigTickers.includes(tk)) sigTickers.push(tk);
+      }
+    });
+  }
+  const baseList = sigTickers.length >= 2 ? sigTickers : getWatchlist();
+  const seen = new Set();
+  const out = [];
+  baseList.forEach(tk => { if (tk && !seen.has(tk)) { seen.add(tk); out.push(tk); } });
+  return out.length ? out : ['QQQ'];
+}
+
+function updateRadarStepperUI() {
+  const posEl = document.getElementById('radarNavPos');
+  if (!posEl) return;
+  const q = getRadarQueueTickers();
+  const idx = q.indexOf(currentChartTicker);
+  posEl.textContent = idx >= 0 ? `${idx + 1}/${q.length}` : `-/${q.length}`;
+}
+
+function stepRadarChart(delta) {
+  const q = getRadarQueueTickers();
+  if (!q.length) return;
+  const curIdx = q.indexOf(currentChartTicker);
+  const nextIdx = curIdx >= 0 ? ((curIdx + delta + q.length) % q.length) : 0;
+  loadChart(q[nextIdx], null, true);
+}
+
+function applyMentorRrToChart(entry, stop, target) {
+  const eP = Number(entry), sP = Number(stop), tP = Number(target);
+  if (!(eP > 0 && sP > 0 && tP > eP && sP < eP) || !lastLoadedCandles.length) return;
+  const key = getDrawKey(currentChartTicker, currentTimeframe);
+  const lastBar = lastLoadedCandles[lastLoadedCandles.length - 1];
+  const setupId = 'rr_m_' + Date.now();
+  const isKR = String(currentChartTicker).endsWith('.KS') || String(currentChartTicker).endsWith('.KQ');
+  const rrMeta = {
+    setupId,
+    symbol: currentChartTicker,
+    name: (TICKER_LABELS[currentChartTicker] || currentChartTicker).replace(/\s*\([^)]+\)$/, '').trim(),
+    tf: currentTimeframe,
+    entryPrice: eP,
+    stopPrice: sP,
+    targetPrice: tP,
+    createdAt: new Date().toISOString().slice(0, 10),
+    isKR,
+  };
+  const list = getDrawingsForKey(key);
+  pushUndoSnapshot(key);
+  list.push({
+    id: setupId,
+    type: 'rr',
+    color: '#089981',
+    p1: { time: lastBar.time, futureBars: 0, price: eP },
+    p2: { time: lastBar.time, futureBars: 14, price: sP },
+    p3: { time: lastBar.time, futureBars: 14, price: tP },
+    rrMeta,
+  });
+  saveDrawingsForKey(key);
+  requestDrawRender();
+  if (typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
+  const stEl = document.getElementById('chartStatus');
+  if (stEl) stEl.innerHTML = `<span class="up">✅ AI 멘토링 타점이 차트 1:2 RR 작도선에 적용되었습니다!</span>`;
+}
+
+async function requestChartSwingMentor(forceHoldingMode = false) {
+  const out = document.getElementById('chartMentorOut');
+  const btn = document.getElementById('btnChartMentor');
+  const inp = document.getElementById('mentorThesisInp');
+  if (!out || !lastChartSnapshot) {
+    if (out) { out.style.display = 'block'; out.innerHTML = '<div class="muted" style="font-size:12px;">차트 데이터가 로드된 뒤 다시 눌러주세요.</div>'; }
+    return;
+  }
+  const snap = lastChartSnapshot;
+  const userThesis = String(inp ? inp.value : '').trim().slice(0, 140);
+  let holdingMeta = null;
+  if (typeof pfLastAnalyzed !== 'undefined' && Array.isArray(pfLastAnalyzed)) {
+    const valid = pfLastAnalyzed.filter(x => x && !x.error);
+    const totalVal = valid.reduce((a, b) => a + (b.valKrw || 0), 0);
+    const hit = valid.find(x => x.resolved === snap.ticker || x.ticker === snap.ticker);
+    if (hit) {
+      holdingMeta = {
+        pnlPct: Number((hit.pnlPct || 0).toFixed(1)),
+        weightPct: totalVal > 0 ? Number(((hit.valKrw / totalVal) * 100).toFixed(1)) : 0,
+        isLev: Boolean(hit.isLev),
+        nameKr: hit.name_kr || '',
+      };
+    }
+  }
+  const mode = (forceHoldingMode || holdingMeta) && holdingMeta ? 'holding' : 'chart';
+
+  const upcomingEvents = [];
+  if (typeof macroCalData !== 'undefined' && macroCalData && Array.isArray(macroCalData.events)) {
+    const macroNext = macroCalData.events
+      .filter(e => e.type !== 'EARN' && e.impact === 3 && calcKstDDay(e.utc_ms) >= 0)
+      .slice(0, 2);
+    const earnHit = macroCalData.events.find(e => e.type === 'EARN' && e.ticker === snap.ticker && calcKstDDay(e.utc_ms) >= 0);
+    [...macroNext, ...(earnHit ? [earnHit] : [])].forEach(e => {
+      upcomingEvents.push({ type: e.type, title: e.title, dDay: calcKstDDay(e.utc_ms), est: e.prev_actual || null });
+    });
+  }
+
+  out.style.display = 'block';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 분석 중...'; }
+  out.innerHTML = `<div class="mentor-card"><span class="muted" style="font-size:12.2px;">✨ Gemini AI가 <b>${escapeHtml(snap.ticker)}</b> 차트·지지/저항·최근 뉴스·임박 거시 일정·통합 두뇌를 교차 점검 중입니다... (2~5초)</span></div>`;
+  try {
+    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    const r = await fetch(`${base}/api/stock-mentor`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...snap,
+        mode,
+        userThesis,
+        holdingMeta,
+        upcomingEvents,
+        brainContext: typeof BRAIN_CTX !== 'undefined' ? BRAIN_CTX : {},
+      }),
+    });
+    const j = await r.json();
+    if (!j || j.status !== 'OK' || !j.mentor) {
+      throw new Error((j && j.error) ? j.error : '응답 오류');
+    }
+    const m = j.mentor;
+    const sp = m.swing_plan || {};
+    const toneCls = m.verdict_tone === 'up' ? 'tag-up' : (m.verdict_tone === 'dn' ? 'tag-dn' : 'tag-neu');
+    const thMap = { '유지': 'tag-up', '주의': 'tag-neu', '훼손': 'tag-dn' };
+    const thBadge = (m.thesis_status && m.thesis_status !== '미입력')
+      ? `<span class="${thMap[m.thesis_status] || 'pill'}" style="font-size:10.8px;">근거 ${escapeHtml(m.thesis_status)}</span>`
+      : '';
+    const isKR = String(snap.ticker).endsWith('.KS') || String(snap.ticker).endsWith('.KQ');
+    const fmtPx = (v) => isKR ? `${Math.round(Number(v)).toLocaleString('ko-KR')}원` : `$${Number(v).toFixed(Math.abs(Number(v)) < 2 ? 4 : 2)}`;
+    const eP = Number(snap.price);
+    const sP = Number(sp.stop_price || 0);
+    const t1 = Number(sp.target_1 || 0);
+    const t2 = Number(sp.target_2 || 0);
+    const rrBtn = (eP > 0 && sP > 0 && t2 > eP && sP < eP)
+      ? `<button type="button" class="tv-icon-btn" style="height:24px;font-size:10.8px;padding:0 8px;margin-top:6px;border-color:var(--up);color:var(--up);" onclick="applyMentorRrToChart(${eP}, ${sP}, ${t2})">📐 차트 1:2 RR 작도선에 적용</button>`
+      : '';
+    const modeTag = mode === 'holding' ? `보유 진단 (${holdingMeta.pnlPct >= 0 ? '+' : ''}${holdingMeta.pnlPct}%)` : '신규·스윙 진입 점검';
+    const cacheTag = j.cached ? ' · 캐시' : '';
+
+    out.innerHTML = `
+      <div class="mentor-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="${toneCls}" style="font-size:11.2px;font-weight:700;">${escapeHtml(m.verdict_badge)}</span>
+            ${thBadge}
+            <b style="font-size:13.2px;color:var(--text);">${escapeHtml(m.headline)}</b>
+          </div>
+          <span class="pill" style="font-size:10.4px;">${modeTag} · ${escapeHtml(j.model || 'Gemini')}${cacheTag}</span>
+        </div>
+        <div class="mentor-grid">
+          <div class="mentor-block">
+            <b style="color:var(--text);display:block;margin-bottom:3px;">① 단기·중기 스윙 시나리오</b>
+            <div style="font-size:11.6px;margin-bottom:4px;font-family:'JetBrains Mono',monospace;">
+              진입: <b>${escapeHtml(sp.entry_zone || fmtPx(eP))}</b><br>
+              <span class="dn">손절 ${fmtPx(sP)}</span> · <span class="up">1차 ${fmtPx(t1)}</span> · <span class="up">2차 ${fmtPx(t2)}</span>
+            </div>
+            <div class="muted" style="font-size:11.7px;">${escapeHtml(sp.summary || '')}</div>
+            ${rrBtn}
+          </div>
+          <div class="mentor-block">
+            <b style="color:var(--text);display:block;margin-bottom:3px;">② 거시·이벤트 &amp; 뉴스 체크</b>
+            <div style="font-size:11.7px;color:var(--text-2);margin-bottom:4px;">🌐 ${escapeHtml(m.macro_event_note || '')}</div>
+            <div style="font-size:11.6px;" class="muted">📰 ${escapeHtml(m.news_summary || '')}</div>
+          </div>
+        </div>
+        <div style="margin-top:8px;padding:7px 10px;border-radius:7px;background:rgba(242,54,69,0.08);border:1px solid rgba(242,54,69,0.28);font-size:11.8px;color:var(--text);">
+          <b class="dn">🛡️ 반대 논리 · 무효화 조건:</b> ${escapeHtml(m.devil_advocate || '')}
+        </div>
+        <div class="muted" style="font-size:10.4px;margin-top:6px;">※ 정량 데이터 기반 의사결정 보조이며 투자 자문·수익 보장이 아닙니다. (입력 메모 저장 안 함)</div>
+      </div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="mentor-card" style="border-color:var(--down-bd);"><span class="dn" style="font-size:12.2px;">⚠️ AI 스윙 멘토링 실패: ${escapeHtml(e.message || '잠시 후 다시 시도해 주세요')}</span></div>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI 스윙 멘토링'; }
+  }
+}
 // --- 2. ACCOUNT CALCULATOR ---
 function loadSaved() {
   ['preset','curSchd','curQld','curCash'].forEach(id => {
@@ -5339,6 +5822,7 @@ function renderSignalRadar() {
         </div>
       </div>`;
   }).join('');
+  if (typeof updateRadarStepperUI === 'function') updateRadarStepperUI();
 }
 
 // --- 4. PATCH v1.2 LIVE 5-MINUTE EDGE-CACHED AUTO-REFRESH (MACRO + POLYMARKET) ---
@@ -5908,6 +6392,24 @@ const CAL_GUIDES_LOCAL = {
   NFP: '적당한 고용(골디락스)이 최선 — 과열은 금리 부담, 급냉(실업률↑)은 침체 공포 유발',
   EARN: '실적·가이던스 동시 상회 시 나스닥·섹터 동반 강세 / 장 마감 직후 갭 변동성 주의',
 };
+const CAL_DUAL_LENS_LOCAL = {
+  FOMC: {
+    policy_lens: '성명서 문구 변화 · 점도표 중위값 · 파월 기자회견 매파/비둘기파 톤 (한은 워싱턴주재원 요약 참고)',
+    market_lens: '미 2년·10년물 국채금리 반응 · 달러(DXY) · 월가 IB 컨센서스 평가 (한은 뉴욕사무소 리포트 참고)',
+  },
+  CPI: {
+    policy_lens: '근원 서비스·주거비 둔화 여부와 연준 물가 목표(2%) 복귀 경로 재확인',
+    market_lens: '헤드라인 vs 컨센서스 서프라이즈 폭 · 금리 선물(FedWatch) 인하 확률 변화',
+  },
+  PCE: {
+    policy_lens: '연준 선호 근원 PCE가 정책금리 인하/동결 근거로 쓰이는 뉘앙스 점검',
+    market_lens: '발표 직후 국채금리·나스닥 선물 반응 및 다음 FOMC 경로 반영 변화',
+  },
+  NFP: {
+    policy_lens: '실업률(Sahm Rule)·임금 상승률이 연준 이중책무(물가/고용) 균형에 주는 신호',
+    market_lens: '고용 과열 vs 급냉 해석 — 주식·채권 동조/역조 움직임과 침체 우려 변화',
+  },
+};
 
 let macroCalData = null;
 let macroCalFilter = 'ALL';
@@ -5925,7 +6427,7 @@ function buildLocalFallbackCalendar() {
     const kd = new Date(utcMs + 9 * 3600 * 1000);
     const dow = ['일', '월', '화', '수', '목', '금', '토'][kd.getUTCDay()];
     const kstLabel = `${String(kd.getUTCMonth() + 1).padStart(2, '0')}/${String(kd.getUTCDate()).padStart(2, '0')}(${dow}) ${String(kd.getUTCHours()).padStart(2, '0')}:${String(kd.getUTCMinutes()).padStart(2, '0')} KST`;
-    return { id: `${type}_${ticker || 'MACRO'}_${dt}`, type, ticker: ticker || null, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: est || null, guide_kr: CAL_GUIDES_LOCAL[type] };
+    return { id: `${type}_${ticker || 'MACRO'}_${dt}`, type, ticker: ticker || null, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: est || null, guide_kr: CAL_GUIDES_LOCAL[type], policy_lens: (CAL_DUAL_LENS_LOCAL[type] || {}).policy_lens || null, market_lens: (CAL_DUAL_LENS_LOCAL[type] || {}).market_lens || null };
   }).filter(e => e.utc_ms >= cutoff).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 24);
   return { status: 'OK', source: 'Fed · BLS · BEA 공식 2027 일정 (로컬 내장)', fetched_at: '', events };
 }
@@ -6026,6 +6528,11 @@ function renderMacroCalendar() {
       const chartBtnHtml = (isEarn && e.ticker)
         ? `<button type="button" class="tv-icon-btn" style="height:24px;font-size:10.8px;padding:0 7px;" onclick="switchTab('part3'); loadChart('${String(e.ticker).replace(/'/g, '')}', null, false);">📈 차트</button>`
         : '';
+      const pLens = e.policy_lens || (CAL_DUAL_LENS_LOCAL[e.type] || {}).policy_lens || '';
+      const mLens = e.market_lens || (CAL_DUAL_LENS_LOCAL[e.type] || {}).market_lens || '';
+      const dualLensHtml = (!isEarn && (pLens || mLens))
+        ? `<details class="mini-help" style="margin-top:6px;"><summary>🏛️ 정책 뉘앙스 vs 🏦 시장·IB 반응 보기 ▾</summary><div class="cal-dual-lens"><div class="cal-lens-box"><b>🏛️ 정책 원문·뉘앙스 (워싱턴)</b><div class="muted" style="margin-top:2px;">${escapeHtml(pLens)}</div></div><div class="cal-lens-box"><b>🏦 시장·IB 반응 (뉴욕)</b><div class="muted" style="margin-top:2px;">${escapeHtml(mLens)}</div></div></div></details>`
+        : '';
       return `
         <div class="cal-item">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
@@ -6044,13 +6551,14 @@ function renderMacroCalendar() {
           </div>
           ${prevHtml}
           <div class="muted" style="font-size:11.6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);line-height:1.45;">${escapeHtml(e.guide_kr || '')}</div>
+          ${dualLensHtml}
         </div>`;
     }).join('');
   }
 
   const srcEl = document.getElementById('macroCalSrc');
   if (srcEl) {
-    srcEl.innerHTML = `📡 출처: ${escapeHtml(macroCalData.source || 'Fed · BLS · BEA 공식 일정')}${macroCalData.fetched_at ? ` &nbsp;|&nbsp; 🕒 ${escapeHtml(macroCalData.fetched_at)}` : ''}`;
+    srcEl.innerHTML = `📡 출처: ${escapeHtml(macroCalData.source || 'Fed · BLS · BEA 공식 일정')}${macroCalData.fetched_at ? ` &nbsp;|&nbsp; 🕒 ${escapeHtml(macroCalData.fetched_at)}` : ''} &nbsp;|&nbsp; <a href="https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765" target="_blank" style="color:var(--primary);text-decoration:none;">한은 국외사무소(워싱턴·뉴욕) ↗</a> · <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--primary);text-decoration:none;">한은 스냅샷 ↗</a>`;
   }
 }
 // --- 8. PATCH v3.0 SUPABASE GOOGLE AUTH + PRIVATE PORTFOLIO SANDBOX & AI COACH ---
@@ -6267,6 +6775,7 @@ function addPortfolioHolding() {
   const item = { ticker: normTk, name_kr: rawName !== normTk ? rawName : '', qty, avg_price: avg, avg_currency: avgCur };
   const idx = pfState.holdings.findIndex(h => h.ticker === normTk);
   if (idx >= 0) {
+    if (pfState.holdings[idx].thesis) item.thesis = String(pfState.holdings[idx].thesis).slice(0, 140);
     pfState.holdings[idx] = item;
   } else if (pfState.holdings.length < 30) {
     pfState.holdings.push(item);
@@ -6403,8 +6912,10 @@ function applyScannedHoldings() {
     if (!tk || !(qty > 0) || !(avg > 0)) continue;
     const item = { ticker: tk, name_kr: nameKr, qty, avg_price: avg, avg_currency: avgCur };
     const idx = pfState.holdings.findIndex(h => h.ticker === tk);
-    if (idx >= 0) pfState.holdings[idx] = item;
-    else if (pfState.holdings.length < 25) pfState.holdings.push(item);
+    if (idx >= 0) {
+      if (pfState.holdings[idx].thesis) item.thesis = String(pfState.holdings[idx].thesis).slice(0, 140);
+      pfState.holdings[idx] = item;
+    } else if (pfState.holdings.length < 25) pfState.holdings.push(item);
     added++;
   }
   const box = document.getElementById('pfScanPreview');
@@ -6556,6 +7067,17 @@ async function refreshPortfolioSandbox() {
       }
       const atr14 = atrCnt > 0 ? atrSum / atrCnt : nowP * 0.04;
       const supportPrice = Math.max(nowP * 0.05, nowP - 1.5 * atr14);
+      // v3.7 (#74): 20-day annualized realized volatility for Itô volatility drag calculation
+      const logRets = [];
+      for (let i = Math.max(1, closes.length - 20); i < closes.length; i++) {
+        if (closes[i] > 0 && closes[i - 1] > 0) logRets.push(Math.log(closes[i] / closes[i - 1]));
+      }
+      let rv20 = 0;
+      if (logRets.length >= 5) {
+        const meanR = logRets.reduce((a, b) => a + b, 0) / logRets.length;
+        const varR = logRets.reduce((a, b) => a + (b - meanR) * (b - meanR), 0) / Math.max(1, logRets.length - 1);
+        rv20 = Math.sqrt(Math.max(0, varR) * 252);
+      }
       const isLev = /(2X|3X|TQQQ|SQQQ|SOXL|SOXS|QLD|QID|SNXX|NVDL|TSLL|CONL|UPRO|SPXL|레버리지|인버스)/i.test((h.ticker || '') + ' ' + (h.name_kr || '') + ' ' + yhName);
       let risk = 50;
       if (nowP < ma200) risk += 15; else risk -= 12;
@@ -6573,7 +7095,7 @@ async function refreshPortfolioSandbox() {
           }
         }
       } catch (_re) {}
-      return { ...h, resolved: cd.ticker || h.ticker, yhName, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, atr14, supportPrice, isLev, pnlPct, valKrw, costKrw, pnlKrw, risk };
+      return { ...h, resolved: cd.ticker || h.ticker, yhName, isKR, avgIsKrw, nowP, nowP_krw, rsi14, ma20, ma200, atr14, rv20, supportPrice, isLev, pnlPct, valKrw, costKrw, pnlKrw, risk };
     } catch (e) {
       return { ...h, error: '조회 오류' };
     }
@@ -6703,13 +7225,18 @@ function renderPortfolioTableAndAdvice() {
     } else if (it.nowP >= it.ma20 && it.nowP >= it.ma200) {
       stTag = '<span class="tag-up">▲ 추세 건강</span>';
     }
+    const safeRawTk = String(it.ticker || '').replace(/'/g, '');
+    const savedThesis = String(it.thesis || '').trim();
+    const thesisPillHtml = savedThesis
+      ? `<div class="pf-thesis-tag" title="${escapeHtml(savedThesis)}">📝 ${escapeHtml(savedThesis)}</div>`
+      : '';
     return `
       <tr class="w-row">
         <td style="cursor:pointer;" onclick="switchTab('part3'); loadChart('${it.resolved}')"><b style="color:#38bdf8;text-decoration:underline;">${disp}</b></td>
         <td class="nw">${it.qty}주<br><span class="muted">평단 ${avgDisp}</span></td>
         <td class="nw"><b>${nowMainDisp}</b>${nowSubDisp ? `<br><span class="muted" style="font-size:11px;">${nowSubDisp}</span>` : ''}</td>
         <td class="nw"><span class="${pnlCls}">${it.pnlPct >= 0 ? '▲ +' : '▼ '}${it.pnlPct.toFixed(2)}%</span> <span class="muted" style="font-size:11px;">(${exactPnlStr})</span><br><b>${exactValStr}</b></td>
-        <td>${stTag}<br><span class="muted">RSI ${it.rsi14} · 20일선 ${it.nowP >= it.ma20 ? '위' : '아래'}</span></td>
+        <td>${stTag}<br><span class="muted">RSI ${it.rsi14} · 20일선 ${it.nowP >= it.ma20 ? '위' : '아래'}</span>${thesisPillHtml}<div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;"><button type="button" class="pf-mini-btn" onclick="editHoldingThesis('${safeRawTk}')">📝 근거</button><button type="button" class="pf-mini-btn" onclick="openHoldingMentor('${safeSym}')">🤖 멘토</button></div></td>
         <td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${it.ticker}')">✕</button></td>
       </tr>
     `;
@@ -7020,6 +7547,21 @@ function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
     ? `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:var(--warn-bg);border:1px solid var(--warn-bd);font-size:11.8px;color:var(--warn);">⚠️ 단일 종목 편중 주의: <b>${escapeHtml(topStock.name)}</b> 비중이 <b>${topStock.pct.toFixed(1)}%</b>입니다. (권장 상한 30~35%)</div>`
     : '';
 
+  // v3.7 (#74): Itô leveraged ETF volatility drag estimate: ((m-1)/(2m)) * sigma^2 * 100 (annualized sideways decay)
+  const dragItems = enriched
+    .filter(e => e.mult >= 2 && Number.isFinite(e.it.rv20) && e.it.rv20 > 0)
+    .map(e => {
+      const m = e.mult;
+      const sigma = Number(e.it.rv20);
+      const dragPct = Math.min(85, ((m - 1) / (2 * m)) * sigma * sigma * 100);
+      const cleanTk = String(e.it.ticker || '').replace(/\.(KS|KQ)$/, '');
+      return { tk: cleanTk, m, dragPct, rvPct: Math.min(200, sigma * 100) };
+    })
+    .sort((a, b) => b.dragPct - a.dragPct);
+  const dragHtml = dragItems.length
+    ? `<div class="xray-drag-box">⚡ <b>이토 변동성 잠식 (횡보 시 연 추정, −½σ²):</b> ${dragItems.slice(0, 4).map(d => `<b>${escapeHtml(d.tk)}(${d.m}X)</b> <span class="dn">-${d.dragPct.toFixed(1)}%/년</span>`).join(' · ')}<div class="muted" style="font-size:10.5px;margin-top:2px;">최근 20일 연환산 변동성 기준 — 제자리 횡보장에서도 레버리지 상품은 매일 복리 재조정으로 가치가 녹습니다.</div></div>`
+    : '';
+
   body.innerHTML = `
     <div class="xray-top-grid" style="margin-bottom:12px;">
       <div class="subcard" style="padding:13px 14px;display:flex;flex-direction:column;gap:12px;">
@@ -7052,6 +7594,7 @@ function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
             <span><span style="color:#f23645;">■</span> 3X ${lev3Pct.toFixed(1)}%</span>
             ${cashKrw > 0 ? `<span><span style="color:#38bdf8;">■</span> 현금 ${cashPct.toFixed(1)}%</span>` : ''}
           </div>
+          ${dragHtml}
         </div>
         ${singleWarn}
       </div>
@@ -7145,6 +7688,7 @@ async function requestDeepPortfolioCoach() {
         rsi14: Number((it.rsi14 || 50).toFixed(1)),
         vsMa20: it.nowP >= it.ma20 ? '위' : '아래',
         isLev: Boolean(it.isLev),
+        thesis: String(it.thesis || '').trim().slice(0, 140),
       };
     }),
   };
@@ -7164,6 +7708,13 @@ async function requestDeepPortfolioCoach() {
     }
     const a = j.advice;
     const items = (a.action_items || []).map(x => `<li style="margin-bottom:4px;">${escapeHtml(x)}</li>`).join('');
+    const thChecks = Array.isArray(a.thesis_checks) ? a.thesis_checks : [];
+    const thHtml = thChecks.length
+      ? `<div style="margin:8px 0;padding-top:7px;border-top:1px dashed var(--border-strong);"><div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px;">📋 보유종목 매수 근거(Thesis) 재검증</div>${thChecks.map(t => {
+          const cls = t.status === '유지' ? 'tag-up' : (t.status === '훼손' ? 'tag-dn' : 'tag-neu');
+          return `<div style="font-size:12px;margin-bottom:4px;line-height:1.45;"><span class="${cls}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(t.status)}</span> <b>${escapeHtml(t.name)}</b> — ${escapeHtml(t.note)}</div>`;
+        }).join('')}</div>`
+      : '';
     out.innerHTML = `
       <div class="subcard" style="padding:13px 15px;border-color:var(--primary);background:var(--primary-bg);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
@@ -7172,6 +7723,7 @@ async function requestDeepPortfolioCoach() {
         </div>
         <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:8px;">${escapeHtml(a.goal_gap_strategy || '')}</div>
         ${items ? `<ul style="margin:0 0 8px 0;padding-left:18px;font-size:12.8px;color:var(--text);line-height:1.6;">${items}</ul>` : ''}
+        ${thHtml}
         ${a.caution ? `<div style="font-size:12.2px;padding-top:7px;border-top:1px dashed var(--border-strong);" class="dn">⚠️ 주의: ${escapeHtml(a.caution)}</div>` : ''}
       </div>
     `;
@@ -7180,6 +7732,29 @@ async function requestDeepPortfolioCoach() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '✨ 내 투자방식 반영 AI 심층 처방'; }
   }
+}
+
+function editHoldingThesis(tk) {
+  const idx = pfState.holdings.findIndex(h => h && h.ticker === tk);
+  if (idx < 0) return;
+  const cur = String(pfState.holdings[idx].thesis || '');
+  const next = prompt(`[${tk}] 매수 근거 1줄 메모 (빈 칸 저장 시 삭제 · 최대 140자)\n예: AI 서버 수요 성장 + 20일선 눌림 지지`, cur);
+  if (next === null) return;
+  const cleaned = String(next).trim().slice(0, 140);
+  if (cleaned) pfState.holdings[idx].thesis = cleaned;
+  else delete pfState.holdings[idx].thesis;
+  const hit = pfLastAnalyzed.find(x => x && x.ticker === tk);
+  if (hit) hit.thesis = cleaned;
+  persistPortfolio();
+  renderPortfolioTableAndAdvice();
+}
+
+function openHoldingMentor(symbol) {
+  const sym = String(symbol || '').trim();
+  if (!sym) return;
+  pendingOpenMentorTicker = sym;
+  switchTab('part3');
+  loadChart(sym, null, true);
 }
 
 // --- 8C. PATCH v3.2.4 AI OPTIMAL TIMEFRAME + 1:2 RISK-REWARD POPUP ---

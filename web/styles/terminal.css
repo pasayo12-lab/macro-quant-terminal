@@ -1075,3 +1075,134 @@
     .xray-donut-wrap { grid-template-columns: 1fr; justify-items: center; }
     .xray-donut-wrap > div { width: 100%; }
   }
+  /* --- v3.7 Stock AI Mentor, Clean Swing Strip, Radar Stepper, Thesis & Dual-Lens --- */
+  .radar-nav-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 1px 3px;
+  }
+  .swing-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 11.8px;
+  }
+  .swing-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mentor-bar {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 10px 14px;
+  }
+  .mentor-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mentor-ctrl input {
+    flex: 1;
+    min-width: 200px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12.5px;
+    min-height: 32px;
+  }
+  .mentor-card {
+    background: var(--surface-2);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .mentor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .mentor-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 12.2px;
+    line-height: 1.5;
+    min-width: 0;
+  }
+  .cal-dual-lens {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .cal-lens-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 11.4px;
+    line-height: 1.45;
+  }
+  .pf-thesis-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 3px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 10.6px;
+    color: var(--text-2);
+    max-width: 195px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pf-mini-btn {
+    background: var(--surface-2);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 10.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pf-mini-btn:hover { color: var(--text); border-color: var(--primary); }
+  .xray-drag-box {
+    margin-top: 7px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    font-size: 11.4px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  @media (max-width: 768px) {
+    .mentor-grid, .cal-dual-lens { grid-template-columns: 1fr; }
+    .mentor-ctrl input { width: 100%; min-width: 0; font-size: 14px !important; min-height: 38px; }
+    .mentor-ctrl .btn { width: 100%; }
+  }

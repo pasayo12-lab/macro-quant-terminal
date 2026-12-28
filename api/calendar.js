@@ -117,6 +117,31 @@ const GUIDES_KR = {
   EARN: "실적·가이던스 동시 상회 시 나스닥·섹터 동반 강세 / 장 마감 직후 갭 변동성 주의",
 };
 
+// Patch v3.7 (#08~#10): Dual-lens interpretation (BOK Washington = Policy tone / BOK New York = Market & IB reaction)
+const DUAL_LENS_KR = {
+  FOMC: {
+    policy_lens: "성명서 문구 변화 · 점도표 중위값 · 파월 기자회견 매파/비둘기파 톤 (한은 워싱턴주재원 요약 참고)",
+    market_lens: "미 2년·10년물 국채금리 반응 · 달러(DXY) · 월가 IB 컨센서스 평가 (한은 뉴욕사무소 리포트 참고)",
+  },
+  CPI: {
+    policy_lens: "근원 서비스·주거비 둔화 여부와 연준 물가 목표(2%) 복귀 경로 재확인",
+    market_lens: "헤드라인 vs 컨센서스 서프라이즈 폭 · 금리 선물(FedWatch) 인하 확률 재가격화 · IB 코멘트",
+  },
+  PCE: {
+    policy_lens: "연준 선호 근원 PCE(Supercore 포함)가 정책금리 인하/동결 근거로 쓰이는 뉘앙스 점검",
+    market_lens: "발표 직후 국채금리·나스닥 선물 반응 및 다음 FOMC 경로 반영 변화",
+  },
+  NFP: {
+    policy_lens: "실업률(Sahm Rule)·임금 상승률이 연준 이중책무(물가/고용) 균형에 주는 신호",
+    market_lens: "고용 과열 vs 급냉 해석 — 주식·채권 동조/역조 움직임과 월가 침체 우려 변화",
+  },
+};
+
+const BOK_LINKS = {
+  snapshot: "https://snapshot.bok.or.kr/",
+  overseas: "https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765",
+};
+
 async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -235,6 +260,8 @@ export default async function handler(req, res) {
         guide_kr: ev.type === "FOMC" && ev.impact === 2
           ? "금리 결정 없는 중장기 통화정책 전략 회의 — 발언 뉘앙스 위주로 참고"
           : GUIDES_KR[ev.type],
+        policy_lens: DUAL_LENS_KR[ev.type]?.policy_lens || null,
+        market_lens: DUAL_LENS_KR[ev.type]?.market_lens || null,
       };
     })
     .filter((ev) => ev.utc_ms >= cutoffMs)
@@ -253,6 +280,7 @@ export default async function handler(req, res) {
     status: "OK",
     fetched_at: kstNowString(),
     source: "NY Fed · BLS · BEA(DBnomics) · Yahoo 컨센서스",
+    bok_links: BOK_LINKS,
     actuals,
     events,
   });

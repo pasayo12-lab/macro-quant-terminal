@@ -451,6 +451,7 @@ function renderSignalRadar() {
         </div>
       </div>`;
   }).join('');
+  if (typeof updateRadarStepperUI === 'function') updateRadarStepperUI();
 }
 
 // --- 4. PATCH v1.2 LIVE 5-MINUTE EDGE-CACHED AUTO-REFRESH (MACRO + POLYMARKET) ---
@@ -1020,6 +1021,24 @@ const CAL_GUIDES_LOCAL = {
   NFP: '적당한 고용(골디락스)이 최선 — 과열은 금리 부담, 급냉(실업률↑)은 침체 공포 유발',
   EARN: '실적·가이던스 동시 상회 시 나스닥·섹터 동반 강세 / 장 마감 직후 갭 변동성 주의',
 };
+const CAL_DUAL_LENS_LOCAL = {
+  FOMC: {
+    policy_lens: '성명서 문구 변화 · 점도표 중위값 · 파월 기자회견 매파/비둘기파 톤 (한은 워싱턴주재원 요약 참고)',
+    market_lens: '미 2년·10년물 국채금리 반응 · 달러(DXY) · 월가 IB 컨센서스 평가 (한은 뉴욕사무소 리포트 참고)',
+  },
+  CPI: {
+    policy_lens: '근원 서비스·주거비 둔화 여부와 연준 물가 목표(2%) 복귀 경로 재확인',
+    market_lens: '헤드라인 vs 컨센서스 서프라이즈 폭 · 금리 선물(FedWatch) 인하 확률 변화',
+  },
+  PCE: {
+    policy_lens: '연준 선호 근원 PCE가 정책금리 인하/동결 근거로 쓰이는 뉘앙스 점검',
+    market_lens: '발표 직후 국채금리·나스닥 선물 반응 및 다음 FOMC 경로 반영 변화',
+  },
+  NFP: {
+    policy_lens: '실업률(Sahm Rule)·임금 상승률이 연준 이중책무(물가/고용) 균형에 주는 신호',
+    market_lens: '고용 과열 vs 급냉 해석 — 주식·채권 동조/역조 움직임과 침체 우려 변화',
+  },
+};
 
 let macroCalData = null;
 let macroCalFilter = 'ALL';
@@ -1037,7 +1056,7 @@ function buildLocalFallbackCalendar() {
     const kd = new Date(utcMs + 9 * 3600 * 1000);
     const dow = ['일', '월', '화', '수', '목', '금', '토'][kd.getUTCDay()];
     const kstLabel = `${String(kd.getUTCMonth() + 1).padStart(2, '0')}/${String(kd.getUTCDate()).padStart(2, '0')}(${dow}) ${String(kd.getUTCHours()).padStart(2, '0')}:${String(kd.getUTCMinutes()).padStart(2, '0')} KST`;
-    return { id: `${type}_${ticker || 'MACRO'}_${dt}`, type, ticker: ticker || null, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: est || null, guide_kr: CAL_GUIDES_LOCAL[type] };
+    return { id: `${type}_${ticker || 'MACRO'}_${dt}`, type, ticker: ticker || null, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: est || null, guide_kr: CAL_GUIDES_LOCAL[type], policy_lens: (CAL_DUAL_LENS_LOCAL[type] || {}).policy_lens || null, market_lens: (CAL_DUAL_LENS_LOCAL[type] || {}).market_lens || null };
   }).filter(e => e.utc_ms >= cutoff).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 24);
   return { status: 'OK', source: 'Fed · BLS · BEA 공식 2027 일정 (로컬 내장)', fetched_at: '', events };
 }
@@ -1138,6 +1157,11 @@ function renderMacroCalendar() {
       const chartBtnHtml = (isEarn && e.ticker)
         ? `<button type="button" class="tv-icon-btn" style="height:24px;font-size:10.8px;padding:0 7px;" onclick="switchTab('part3'); loadChart('${String(e.ticker).replace(/'/g, '')}', null, false);">📈 차트</button>`
         : '';
+      const pLens = e.policy_lens || (CAL_DUAL_LENS_LOCAL[e.type] || {}).policy_lens || '';
+      const mLens = e.market_lens || (CAL_DUAL_LENS_LOCAL[e.type] || {}).market_lens || '';
+      const dualLensHtml = (!isEarn && (pLens || mLens))
+        ? `<details class="mini-help" style="margin-top:6px;"><summary>🏛️ 정책 뉘앙스 vs 🏦 시장·IB 반응 보기 ▾</summary><div class="cal-dual-lens"><div class="cal-lens-box"><b>🏛️ 정책 원문·뉘앙스 (워싱턴)</b><div class="muted" style="margin-top:2px;">${escapeHtml(pLens)}</div></div><div class="cal-lens-box"><b>🏦 시장·IB 반응 (뉴욕)</b><div class="muted" style="margin-top:2px;">${escapeHtml(mLens)}</div></div></div></details>`
+        : '';
       return `
         <div class="cal-item">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
@@ -1156,13 +1180,14 @@ function renderMacroCalendar() {
           </div>
           ${prevHtml}
           <div class="muted" style="font-size:11.6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);line-height:1.45;">${escapeHtml(e.guide_kr || '')}</div>
+          ${dualLensHtml}
         </div>`;
     }).join('');
   }
 
   const srcEl = document.getElementById('macroCalSrc');
   if (srcEl) {
-    srcEl.innerHTML = `📡 출처: ${escapeHtml(macroCalData.source || 'Fed · BLS · BEA 공식 일정')}${macroCalData.fetched_at ? ` &nbsp;|&nbsp; 🕒 ${escapeHtml(macroCalData.fetched_at)}` : ''}`;
+    srcEl.innerHTML = `📡 출처: ${escapeHtml(macroCalData.source || 'Fed · BLS · BEA 공식 일정')}${macroCalData.fetched_at ? ` &nbsp;|&nbsp; 🕒 ${escapeHtml(macroCalData.fetched_at)}` : ''} &nbsp;|&nbsp; <a href="https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765" target="_blank" style="color:var(--primary);text-decoration:none;">한은 국외사무소(워싱턴·뉴욕) ↗</a> · <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--primary);text-decoration:none;">한은 스냅샷 ↗</a>`;
   }
 }
 

@@ -3,8 +3,8 @@
 > New session quick-start: **`@HANDOFF.md 보고 이어서 작업하자`** (open `C:\Users\park\.gemini\antigravity\scratch\macro-valley-model` as the active workspace so `AGENTS.md` and `.agents/skills/` load automatically).
 
 ## Current Snapshot
-- **Version:** `v3.6.3` (single source of truth: `TERMINAL_VERSION` in `engine/config.py`)
-- **Branch / Tag:** `main` / rollback tag `v3.6.3` (previous: `v3.6.2`, `v3.6.1`, `v3.6`, `v3.5.3`)
+- **Version:** `v3.7` (single source of truth: `TERMINAL_VERSION` in `engine/config.py`)
+- **Branch / Tag:** `main` / rollback tag `v3.7` (previous: `v3.6.3`, `v3.6.2`, `v3.6.1`, `v3.6`)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app
 - **GitHub Pages:** https://pasayo12-lab.github.io/macro-quant-terminal/
 - **Supabase Project:** `macro-quant-terminal` (ref `yugmefcgtawwtgfxvmpj`, region `ap-northeast-2`, RLS enabled; no secrets in repo)
@@ -12,6 +12,7 @@
 - **Workspace Skill:** `.agents/skills/release-terminal/SKILL.md`
 
 ## Recent Milestones
+- **`v3.7`**: Implemented Phase 1 of `ROADMAP.md` (derived from full 76-item `D:\ai study\macroeconomy` audit) — added `/api/stock-mentor` & upgraded `/api/portfolio-coach` to **`gemini-3.5-flash` FIRST** with rate limiting, caching, and zero storage; added `#chartMentorBox` with 1-click `1:2 RR` transfer, Clean Swing (`MA 5/20/60` `1/2/3px`), `< 1/N >` radar stepper, `BIAS→SETUP→ACTION` strip, holding `thesis` (`유지/주의/훼손` batch checks), Itô leveraged volatility drag (`−½σ²`), FOMC dual-lens (`정책 뉘앙스 vs 시장·IB 반응`) + BOK links, and `재정경제부` news mapping.
 - **`v3.6.3`**: Showed all 7 M7 earnings (including `NVDA`) under `빅테크 실적` filter and hardened `/api/calendar` DBnomics Core PCE timeout + conditional CDN cache (`s-maxage=3600` when 4/4 ready, `120` when partial).
 - **`v3.6.2`**: Closed all Stage 2.5 polish items & pipeline audit fixes — `/api/calendar` now serves live official NY Fed/BLS/BEA(DBnomics) actuals + M7 Q4 earnings; Portfolio X-Ray gained Supabase-synced `cash_krw` reserve & live Nasdaq shock slider; Signal Radar gained static fallback + `BRAIN_CTX` macro guard; fixed `SOYBEANS`/`US_10Y_NOTE` mismatches (`macro_economist_debate.py`), dynamic `n_exp` (`orchestrator.py`), Treasury/NY Fed fallbacks (`data_collector.py`), static `signals` (`command_center_server.py`), and aligned `AGENTS.md`/`ROADMAP_v1.6.md`.
 - **`v3.6.1`**: Fixed Portfolio X-Ray sector classification (`QQQ` `Invesco` no longer false-matches `O\b` ticker) by separating exact ticker `Set`/map matching from Korean/English name keywords in `04_portfolio_and_rr.js`.
@@ -25,7 +26,7 @@
 ## Key Local-Only & Parked Items
 - **Untracked / DO NOT commit:** `data/`, `outputs/`, `secrets/`, `engine/kis_paper_trader.py`.
 - **No Node.js on this PC:** Use `.venv\Scripts\python.exe` and `scripts\verify_terminal.py`.
-- **Parked in Drawer (Stage 3):** `v3.7` Telegram push alerts & `v4.0` KIS paper trading. Do not touch unless requested.
+- **Parked in Drawer (Stage 3 / Backlog):** Telegram push alerts, KIS paper trading (`engine/kis_paper_trader.py`), Top-30 turnover + 3-day persistence scanner, 5m intraday VWAP. Do not touch unless requested.
 
 ## Quick Commands
 ```powershell
@@ -38,6 +39,6 @@ Copy-Item outputs\quant_command_center.html docs\index.html -Force
 ```
 
 ## Suggested Next Steps
-1. Use and fine-tune the new `v3.6` modules (`Signal Radar`, `VPVR / Auto S/R / 1:2 RR`, `Macro Calendar`, `Portfolio X-Ray`) based on real daily usage.
-2. Add earnings countdown or custom price-alert rules if desired (Stage 2.5 extensions).
-3. Only when explicitly requested, unpark **Stage 3** (`v3.7` Telegram push / `v4.0` KIS paper trading).
+1. Review live `v3.7` **Stock AI Mentor** output quality on `gemini-3.5-flash` vs real KR/US tickers & holdings.
+2. Start **`v3.8`** from `ROADMAP.md` (verify official free NYSE Adv/Dec source for **ZBT**, add **Martin Ratio + S/A/B/C/D** & `HAA`/multi-asset+200MA to `v7_40yr_strategy_battle.py`, and add **`failure_journal` + Skip audit log**).
+3. Follow with **`v3.9`** (`차트` standalone 2-stock comparison + AI commentary, MTF alignment, lightweight theme board enhancements, 2×2 macro snapshot).

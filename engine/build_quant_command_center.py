@@ -1019,12 +1019,14 @@ def build_command_center() -> Path:
               <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" style="color:var(--text-2);text-decoration:none;">• CNN 공포·탐욕 지수 (원본) ↗</a>
               <a href="https://www.chicagofed.org/research/data/nfci/current-data" target="_blank" style="color:var(--text-2);text-decoration:none;">• 시카고 연은 금융환경지수 (NFCI) ↗</a>
               <a href="https://fred.stlouisfed.org/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 미국 연준 FRED 경제 데이터베이스 ↗</a>
+              <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 한국은행 금융·경제 스냅샷 ↗</a>
             </div>
           </div>
           <div class="subcard">
             <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--text);">📰 리서치 · 뉴스 · 국내</div>
             <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
               <a href="https://www.kcif.or.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 국제금융센터 (KCIF 글로벌 리포트) ↗</a>
+              <a href="https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765" target="_blank" style="color:var(--text-2);text-decoration:none;">• 한국은행 국외사무소자료 (워싱턴·뉴욕) ↗</a>
               <a href="https://www.marketwatch.com/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 마켓와치 (미국 증시 속보) ↗</a>
               <a href="https://data.krx.co.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• KRX 정보데이터시스템 (공매도·수급) ↗</a>
               <a href="https://www.google.com/search?q=site%3Ayardeni.com+filetype%3Apdf" target="_blank" style="color:var(--text-2);text-decoration:none;">• 야데니 리서치 PDF 자료 검색 ↗</a>
@@ -1555,6 +1557,11 @@ __TERMINAL_CSS__
               <option value="000660.KS">SK하이닉스</option>
             </select>
             <button class="tv-icon-btn" onclick="addCompareSymbol()" title="선택한 비교 종목 겹치기">+ 겹치기</button>
+            <div class="radar-nav-wrap" id="radarNavWrap" title="시그널 레이더 · 관심종목 빠른 순회">
+              <button type="button" class="tv-icon-btn" style="height:26px;min-width:24px;padding:0 5px;" onclick="stepRadarChart(-1)" title="이전 종목">‹</button>
+              <span id="radarNavPos" class="muted" style="font-size:11px;font-family:'JetBrains Mono',monospace;min-width:30px;text-align:center;">1/6</span>
+              <button type="button" class="tv-icon-btn" style="height:26px;min-width:24px;padding:0 5px;" onclick="stepRadarChart(1)" title="다음 종목">›</button>
+            </div>
             <span id="chartTitle" style="font-size:12.5px;font-weight:700;color:var(--text-2);display:none;">QQQ 일봉</span>
           </div>
           <div class="tv-tb-group">
@@ -1617,10 +1624,7 @@ __TERMINAL_CSS__
                   <div class="chart-hud" id="chartHud">QQQ · 마우스를 올리면 시·고·저·종·T3가 실시간 표시됩니다</div>
                 </div>
                 <div class="tv-leg-row" id="maLegRow">
-                  <span style="font-weight:700;">MA</span>
-                  <span style="color:#e2b93b;">20</span>
-                  <span style="color:#5b9bd5;">60</span>
-                  <span style="color:#d96b83;">200</span>
+                  <span id="maLegLabel" style="display:inline-flex;align-items:center;gap:5px;"><span style="font-weight:700;">MA</span> <span style="color:#e2b93b;">20</span> <span style="color:#5b9bd5;">60</span> <span style="color:#d96b83;">200</span></span>
                   <button class="tv-eye-btn" id="eyeMa" onclick="toggleIndicator('ma')" title="이평선 표시/숨기기">👁</button>
                 </div>
                 <div class="tv-leg-row" id="t3LegRow">
@@ -1633,6 +1637,7 @@ __TERMINAL_CSS__
                   <button class="ind-btn active" id="btnMacd" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('macd')">MACD(4색)</button>
                   <button class="ind-btn" id="btnVpvr" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('vpvr')" title="보이는 구간 거래량 매물대(VPVR) + POC 표시">매물대(VPVR)</button>
                   <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
+                  <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
                   <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                 </div>
                 <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
@@ -1663,6 +1668,9 @@ __TERMINAL_CSS__
               <div class="subchart-lbl" id="macdLbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
               <div id="macdContainer"></div>
             </div>
+            <div class="swing-strip" id="chartSwingStrip">
+              <span class="muted" style="font-size:11.5px;">BIAS · SETUP · ACTION 계산 대기 중...</span>
+            </div>
             <details class="chart-ai-bar" id="chartAiBar">
               <summary>
                 <span id="chartAiSummary">🤖 <b>AI 차트 해설:</b> 차트를 불러오면 일봉·주봉·월봉에 맞춰 자동으로 해석해 드립니다.</span>
@@ -1670,6 +1678,14 @@ __TERMINAL_CSS__
               </summary>
               <div class="chart-ai-detail" id="chartAiDetail"></div>
             </details>
+            <div class="mentor-bar" id="chartMentorBox">
+              <div class="mentor-ctrl">
+                <span style="font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;">🎯 Stock AI Mentor</span>
+                <input id="mentorThesisInp" type="text" maxlength="140" placeholder="매수·매도 이유 1줄 메모 (선택 · 예: 20일선 눌림 지지, AI 실적 기대)" onkeydown="if(event.key==='Enter') requestChartSwingMentor(false)" />
+                <button type="button" class="btn" id="btnChartMentor" onclick="requestChartSwingMentor(false)" style="white-space:nowrap;padding:6px 12px;font-size:12px;">✨ AI 스윙 멘토링</button>
+              </div>
+              <div id="chartMentorOut" style="display:none;margin-top:9px;"></div>
+            </div>
           </div>
           <aside class="tv-sidebar" id="tvSidebar">
             <div class="tv-wl-hdr">
@@ -2001,7 +2017,7 @@ __TERMINAL_CSS__
       <div class="cal-grid" id="macroCalList">
         <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 거시 경제 일정을 불러오는 중입니다...</div>
       </div>
-      <div class="sec-src" id="macroCalSrc">📡 출처: NY Fed · BLS · BEA(DBnomics) · Yahoo 컨센서스</div>
+      <div class="sec-src" id="macroCalSrc">📡 출처: NY Fed · BLS · BEA(DBnomics) · Yahoo 컨센서스 &nbsp;|&nbsp; <a href="https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765" target="_blank" style="color:var(--primary);text-decoration:none;">한은 국외사무소(워싱턴·뉴욕) ↗</a> · <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--primary);text-decoration:none;">한은 스냅샷 ↗</a></div>
     </div>
 
     {polymarket_section_html}

@@ -1,10 +1,14 @@
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
-let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60Series = null, ma200Series = null;
+let chart = null, candleSeries = null, volSeries = null, ma5Series = null, ma20Series = null, ma60Series = null, ma200Series = null;
 let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
-let lastLoadedCandles = [], lastLoadedVolumes = [], lastLoadedT3Map = new Map();
+let lastLoadedCandles = [], lastLoadedVolumes = [], lastLoadedT3Map = new Map(), lastLoadedT3Markers = [];
 let cachedAutoSR = [];
+let lastMaSnapshot = { ma5: null, ma20: null, ma60: null, ma200: null };
+let lastChartSnapshot = null;
+let lastMentorTicker = '';
+let pendingOpenMentorTicker = '';
 let currentChartTicker = 'QQQ';
 let currentTimeframe = '1d';
 let showMaLines = localStorage.getItem('qcc_ind_ma') !== '0';
@@ -13,6 +17,7 @@ let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
 let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
 let showVpvr = localStorage.getItem('qcc_ind_vpvr') === '1';
 let showAutoSR = localStorage.getItem('qcc_ind_sr') === '1';
+let cleanSwingMode = localStorage.getItem('qcc_ind_clean_swing') === '1';
 let isSyncingCharts = false;
 
 function initChart() {
@@ -47,9 +52,10 @@ function initChart() {
     priceScaleId: '',
   });
   volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.79, bottom: 0.0 } });
-  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
-  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
-  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
+  ma5Series = chart.addLineSeries({ color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
+  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({
@@ -122,6 +128,7 @@ function initChart() {
   syncBtnState('btnMacd', showMacdPane);
   syncBtnState('btnVpvr', showVpvr);
   syncBtnState('btnAutoSR', showAutoSR);
+  syncBtnState('btnCleanSwing', cleanSwingMode);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
   const maLr = document.getElementById('maLegRow'); if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
   const eyeT3 = document.getElementById('eyeT3'); if (eyeT3) eyeT3.classList.toggle('off', !showT3Lines);
@@ -130,6 +137,7 @@ function initChart() {
   const rw = document.getElementById('rsiWrap'); if (rw) rw.style.display = showRsiPane ? 'block' : 'none';
   const mw = document.getElementById('macdWrap'); if (mw) mw.style.display = showMacdPane ? 'block' : 'none';
   syncTimeAxisVisibility();
+  applyCleanSwingVisuals(false);
 
   // Sync zoom & pan from main chart -> RSI & MACD + redraw drawing canvas
   chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
@@ -172,22 +180,71 @@ function setTimeframe(tf, btnEl) {
   loadChart(currentChartTicker, null, true);
 }
 
+function applyCleanSwingVisuals(triggerResize = true) {
+  const bCs = document.getElementById('btnCleanSwing');
+  if (bCs) bCs.classList.toggle('active', cleanSwingMode);
+  const fmtV = (v) => (v != null && isFinite(v)) ? ` ${formatChartPrice(v)}` : '';
+  const maLbl = document.getElementById('maLegLabel');
+  const t3Lr = document.getElementById('t3LegRow');
+  const t3Fb = document.getElementById('t3FloatBox');
+  const t3Lb = document.getElementById('t3LenBadge');
+  const eyeMa = document.getElementById('eyeMa');
+  const maLr = document.getElementById('maLegRow');
+  if (cleanSwingMode) {
+    if (ma5Series) ma5Series.applyOptions({ visible: true, lineWidth: 1, lastValueVisible: true });
+    if (ma20Series) ma20Series.applyOptions({ visible: true, lineWidth: 2, lastValueVisible: true });
+    if (ma60Series) ma60Series.applyOptions({ visible: true, lineWidth: 3, lastValueVisible: true });
+    if (ma200Series) ma200Series.applyOptions({ visible: false, lastValueVisible: false });
+    [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => { if (s) s.applyOptions({ visible: false }); });
+    if (t3MainSeries) t3MainSeries.setMarkers([]);
+    if (t3Lr) t3Lr.classList.add('tv-leg-off');
+    if (t3Fb) t3Fb.style.display = 'none';
+    if (t3Lb) t3Lb.style.display = 'none';
+    if (eyeMa) eyeMa.classList.remove('off');
+    if (maLr) maLr.classList.remove('tv-leg-off');
+    if (maLbl) {
+      maLbl.innerHTML = `<span style="font-weight:700;color:var(--primary);">클린 스윙</span> <span style="color:#e2e8f0;">5${fmtV(lastMaSnapshot.ma5)}</span> <span style="color:#e2b93b;">20${fmtV(lastMaSnapshot.ma20)}</span> <span style="color:#5b9bd5;">60${fmtV(lastMaSnapshot.ma60)}</span>`;
+    }
+  } else {
+    if (ma5Series) ma5Series.applyOptions({ visible: false, lastValueVisible: false });
+    if (ma20Series) ma20Series.applyOptions({ visible: showMaLines, lineWidth: 1.4, lastValueVisible: showMaLines });
+    if (ma60Series) ma60Series.applyOptions({ visible: showMaLines, lineWidth: 1.4, lastValueVisible: showMaLines });
+    if (ma200Series) ma200Series.applyOptions({ visible: showMaLines, lineWidth: 1.8, lastValueVisible: showMaLines });
+    [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showT3Lines }); });
+    if (t3MainSeries) t3MainSeries.setMarkers(showT3Lines ? lastLoadedT3Markers : []);
+    if (t3Lr) t3Lr.classList.toggle('tv-leg-off', !showT3Lines);
+    if (t3Fb) t3Fb.style.display = showT3Lines ? 'block' : 'none';
+    if (t3Lb) t3Lb.style.display = showT3Lines ? 'inline-block' : 'none';
+    if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
+    if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
+    if (maLbl) {
+      maLbl.innerHTML = `<span style="font-weight:700;">MA</span> <span style="color:#e2b93b;">20${fmtV(lastMaSnapshot.ma20)}</span> <span style="color:#5b9bd5;">60${fmtV(lastMaSnapshot.ma60)}</span> <span style="color:#d96b83;">200${fmtV(lastMaSnapshot.ma200)}</span>`;
+    }
+  }
+  if (triggerResize) setTimeout(resizeAllCharts, 30);
+}
+
+function toggleCleanSwingMode() {
+  cleanSwingMode = !cleanSwingMode;
+  try { localStorage.setItem('qcc_ind_clean_swing', cleanSwingMode ? '1' : '0'); } catch (e) {}
+  applyCleanSwingVisuals(true);
+  requestDrawRender();
+}
+
 function toggleIndicator(which) {
   if (which === 'ma') {
+    if (cleanSwingMode) { cleanSwingMode = false; try { localStorage.setItem('qcc_ind_clean_swing', '0'); } catch (e) {} }
     showMaLines = !showMaLines;
     try { localStorage.setItem('qcc_ind_ma', showMaLines ? '1' : '0'); } catch (e) {}
-    [ma20Series, ma60Series, ma200Series].forEach(s => { if (s) s.applyOptions({ visible: showMaLines }); });
-    const em = document.getElementById('eyeMa'); if (em) em.classList.toggle('off', !showMaLines);
-    const lr = document.getElementById('maLegRow'); if (lr) lr.classList.toggle('tv-leg-off', !showMaLines);
+    applyCleanSwingVisuals(true);
+    return;
   } else if (which === 't3') {
+    if (cleanSwingMode) { cleanSwingMode = false; try { localStorage.setItem('qcc_ind_clean_swing', '0'); } catch (e) {} }
     showT3Lines = !showT3Lines;
     try { localStorage.setItem('qcc_ind_t3', showT3Lines ? '1' : '0'); } catch (e) {}
-    [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showT3Lines }); });
-    if (t3MainSeries && !showT3Lines) t3MainSeries.setMarkers([]);
-    const lb = document.getElementById('t3LenBadge'); if (lb) lb.style.display = showT3Lines ? 'inline-block' : 'none';
     const et = document.getElementById('eyeT3'); if (et) et.classList.toggle('off', !showT3Lines);
-    const tr = document.getElementById('t3LegRow'); if (tr) tr.classList.toggle('tv-leg-off', !showT3Lines);
-    const fb = document.getElementById('t3FloatBox'); if (fb) fb.style.display = showT3Lines ? 'block' : 'none';
+    applyCleanSwingVisuals(true);
+    return;
   } else if (which === 'rsi') {
     showRsiPane = !showRsiPane;
     try { localStorage.setItem('qcc_ind_rsi', showRsiPane ? '1' : '0'); } catch (e) {}
@@ -302,6 +359,74 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
   }
 
   sumEl.innerHTML = `<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;"><span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine}</span><span style="white-space:nowrap;">${brainCrossNote}</span></span>`;
+  // v3.7 Deterministic 3-step swing strip: BIAS -> SETUP -> ACTION (#70)
+  const stripEl = document.getElementById('chartSwingStrip');
+  if (stripEl) {
+    const m5 = lastMaSnapshot.ma5, m20 = lastMaSnapshot.ma20, m60 = lastMaSnapshot.ma60;
+    const isBullAlign = (m5 != null && m20 != null && m60 != null) ? (m5 >= m20 && m20 >= m60) : (t3Bull && aboveT3);
+    const isBearAlign = (m5 != null && m20 != null && m60 != null) ? (m5 < m20 && m20 < m60) : (!t3Bull && !aboveT3);
+    const biasTxt = isBullAlign ? '상승 우위' : (isBearAlign ? '하락 경계' : '혼조·중립');
+    const biasCls = isBullAlign ? 'tag-up' : (isBearAlign ? 'tag-dn' : 'tag-neu');
+    let setupTxt = '방향 탐색';
+    if (rsiVal <= 32) setupTxt = '과매도 반등 탐색';
+    else if (rsiVal >= 70) setupTxt = '단기 과열·이격 확대';
+    else if (isBullAlign && m20 != null && Math.abs((last.close / m20) - 1) <= 0.03) setupTxt = '5·20 정배열 눌림목';
+    else if (vRatio >= 1.5 && retPct > 0) setupTxt = `거래량 ${vRatio.toFixed(1)}x 동반 돌파`;
+    else if (isBearAlign) setupTxt = '이평 역배열 약세';
+    else if (hPrev <= 0 && hNow > 0) setupTxt = 'MACD 0선 상향 전환';
+    let actionTxt = '분할·관찰', actionCls = 'pill';
+    if (BRAIN_CTX.cb_count >= 2) { actionTxt = '거시경보 · 추격 금지'; actionCls = 'tag-dn'; }
+    else if (rsiVal >= 70) { actionTxt = '추격 금지 · 눌림 대기'; actionCls = 'tag-neu'; }
+    else if (rsiVal <= 32) { actionTxt = '투매 금지 · 반등 확인'; actionCls = 'tag-up'; }
+    else if (isBullAlign && hNow >= 0) { actionTxt = '분할 진입·보유 유리'; actionCls = 'tag-up'; }
+    else if (isBearAlign) { actionTxt = '보수적 관망 · 지지 대기'; actionCls = 'tag-dn'; }
+    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>`;
+  }
+  // Store deterministic quant snapshot for Stock AI Mentor (/api/stock-mentor)
+  let atrSum = 0, atrCnt = 0;
+  for (let i = Math.max(1, candles.length - 14); i < candles.length; i++) {
+    const c0 = candles[i], p0 = candles[i - 1];
+    const tr = Math.max(c0.high - c0.low, Math.abs(c0.high - p0.close), Math.abs(c0.low - p0.close));
+    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
+  }
+  const atr14Val = atrCnt > 0 ? atrSum / atrCnt : last.close * 0.04;
+  let vpvrPocVal = null;
+  if (candles.length >= 10 && volumes && volumes.length) {
+    const vSlice = candles.slice(-Math.min(120, candles.length));
+    const volSlice = volumes.slice(-vSlice.length);
+    let minP = Infinity, maxP = -Infinity;
+    vSlice.forEach(b => { if (b.low < minP) minP = b.low; if (b.high > maxP) maxP = b.high; });
+    if (maxP > minP) {
+      const bins = new Array(28).fill(0);
+      const step = (maxP - minP) / 28;
+      for (let i = 0; i < vSlice.length; i++) {
+        const b = vSlice[i], v = (volSlice[i] && volSlice[i].value) || 0;
+        const idx = Math.max(0, Math.min(27, Math.floor((((b.high + b.low + b.close) / 3) - minP) / step)));
+        bins[idx] += v;
+      }
+      let pocI = 0;
+      for (let i = 1; i < 28; i++) if (bins[i] > bins[pocI]) pocI = i;
+      vpvrPocVal = Number((minP + (pocI + 0.5) * step).toFixed(4));
+    }
+  }
+  lastChartSnapshot = {
+    ticker,
+    tf,
+    price: Number(last.close),
+    retPct: Number(retPct.toFixed(2)),
+    ma5: lastMaSnapshot.ma5 != null ? Number(lastMaSnapshot.ma5.toFixed(4)) : null,
+    ma20: lastMaSnapshot.ma20 != null ? Number(lastMaSnapshot.ma20.toFixed(4)) : null,
+    ma60: lastMaSnapshot.ma60 != null ? Number(lastMaSnapshot.ma60.toFixed(4)) : null,
+    ma200: lastMaSnapshot.ma200 != null ? Number(lastMaSnapshot.ma200.toFixed(4)) : null,
+    rsi14: Number(rsiVal.toFixed(1)),
+    macdState,
+    t3Trend: t3Bull ? '상승(시안)' : '하락(주황)',
+    aboveT3: Boolean(aboveT3),
+    volRatio: Number(vRatio.toFixed(2)),
+    atr14: Number(atr14Val.toFixed(4)),
+    vpvrPoc: vpvrPocVal,
+    srLevels: (cachedAutoSR || []).map(s => ({ kind: s.label || s.kind || '', price: Number(s.price) })).slice(0, 6),
+  };
   detEl.innerHTML = `
     <div class="chart-ai-item">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들 · Adaptive T3 추세</div>
@@ -367,9 +492,12 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
         volumes = agg.volumes;
       }
     }
+    const ma5 = calcMA(candles, 5);
     const ma20 = calcMA(candles, 20);
     const ma60 = calcMA(candles, 60);
     const ma200 = calcMA(candles, 200);
+    const lastMa = (arr) => (arr && arr.length && arr[arr.length - 1].value != null) ? Number(arr[arr.length - 1].value) : null;
+    lastMaSnapshot = { ma5: lastMa(ma5), ma20: lastMa(ma20), ma60: lastMa(ma60), ma200: lastMa(ma200) };
     const rsiData = calcRSISeries(candles, 14);
     const macdData = calcMACDSeries(candles, 12, 26, 9);
     const t3Data = calcRSIAdaptiveT3(candles, 14, 5, 50, 0.7, 100);
@@ -378,19 +506,22 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     lastLoadedVolumes = volumes || [];
     cachedAutoSR = computeAutoSRLevels(candles);
     lastLoadedT3Map = new Map(t3Data.main.map(x => [x.time, x.value]));
+    lastLoadedT3Markers = t3Data.markers || [];
     candleTimeToIdx = new Map(candles.map((c, i) => [c.time, i]));
     candleSeries.setData(candles);
     volSeries.setData(volumes);
+    if (ma5Series) ma5Series.setData(ma5);
     ma20Series.setData(ma20);
     ma60Series.setData(ma60);
     ma200Series.setData(ma200);
     if (t3MainSeries) {
       t3MainSeries.setData(t3Data.main);
-      t3MainSeries.setMarkers(showT3Lines ? t3Data.markers : []);
+      t3MainSeries.setMarkers((showT3Lines && !cleanSwingMode) ? lastLoadedT3Markers : []);
       t3SigSeries.setData(t3Data.sig);
       if (t3CloudSeries) t3CloudSeries.setData(t3Data.upper);
       t3LowerSeries.setData(t3Data.lower);
     }
+    applyCleanSwingVisuals(false);
     const symInp = document.getElementById('tvSymInput');
     if (symInp) symInp.value = d.ticker || ticker;
     document.querySelectorAll('.tv-wl-item').forEach(el => el.classList.toggle('active', el.dataset.ticker === (d.ticker || ticker)));
@@ -432,6 +563,26 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     requestDrawRender();
     refreshAllCompareOverlays();
     document.getElementById('chartStatus').textContent = `✅ ${d.ticker} ${tfMeta.label} (${candles.length}봉)`;
+    updateRadarStepperUI();
+    const resolvedSym = d.ticker || ticker;
+    if (lastMentorTicker !== resolvedSym) {
+      lastMentorTicker = resolvedSym;
+      const mOut = document.getElementById('chartMentorOut');
+      if (mOut) { mOut.style.display = 'none'; mOut.innerHTML = ''; }
+      const mInp = document.getElementById('mentorThesisInp');
+      if (mInp && typeof pfState !== 'undefined' && Array.isArray(pfState.holdings)) {
+        const pfHit = pfState.holdings.find(h => h && (h.ticker === resolvedSym || h.ticker === ticker));
+        mInp.value = pfHit && pfHit.thesis ? String(pfHit.thesis) : '';
+      }
+    }
+    if (pendingOpenMentorTicker && (pendingOpenMentorTicker === resolvedSym || pendingOpenMentorTicker === ticker)) {
+      pendingOpenMentorTicker = '';
+      setTimeout(() => {
+        const box = document.getElementById('chartMentorBox');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        requestChartSwingMentor(true);
+      }, 120);
+    }
     if (!btnEl && !keepScroll) document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (err) {
     document.getElementById('chartStatus').innerHTML = IS_LOCAL_SERVER || IS_VERCEL || LIVE_RELAY_BASE
@@ -1869,5 +2020,190 @@ function removeCompareSymbol(tk) {
 
 function refreshAllCompareOverlays() {
   compareSeriesMap.forEach((_info, tk) => fetchAndPlotCompare(tk));
+}
+
+// --- 1D. PATCH v3.7 SIGNAL RADAR QUEUE STEPPER + STOCK AI SWING MENTOR ---
+function getRadarQueueTickers() {
+  const sigTickers = [];
+  if (window._signalRadarCache && window._signalRadarCache.size > 0) {
+    window._signalRadarCache.forEach((r, k) => {
+      if (r && !r.error && r.signals && Array.isArray(r.signals.badges) && r.signals.badges.length > 0) {
+        const tk = r.ticker || k;
+        if (tk && !sigTickers.includes(tk)) sigTickers.push(tk);
+      }
+    });
+  }
+  const baseList = sigTickers.length >= 2 ? sigTickers : getWatchlist();
+  const seen = new Set();
+  const out = [];
+  baseList.forEach(tk => { if (tk && !seen.has(tk)) { seen.add(tk); out.push(tk); } });
+  return out.length ? out : ['QQQ'];
+}
+
+function updateRadarStepperUI() {
+  const posEl = document.getElementById('radarNavPos');
+  if (!posEl) return;
+  const q = getRadarQueueTickers();
+  const idx = q.indexOf(currentChartTicker);
+  posEl.textContent = idx >= 0 ? `${idx + 1}/${q.length}` : `-/${q.length}`;
+}
+
+function stepRadarChart(delta) {
+  const q = getRadarQueueTickers();
+  if (!q.length) return;
+  const curIdx = q.indexOf(currentChartTicker);
+  const nextIdx = curIdx >= 0 ? ((curIdx + delta + q.length) % q.length) : 0;
+  loadChart(q[nextIdx], null, true);
+}
+
+function applyMentorRrToChart(entry, stop, target) {
+  const eP = Number(entry), sP = Number(stop), tP = Number(target);
+  if (!(eP > 0 && sP > 0 && tP > eP && sP < eP) || !lastLoadedCandles.length) return;
+  const key = getDrawKey(currentChartTicker, currentTimeframe);
+  const lastBar = lastLoadedCandles[lastLoadedCandles.length - 1];
+  const setupId = 'rr_m_' + Date.now();
+  const isKR = String(currentChartTicker).endsWith('.KS') || String(currentChartTicker).endsWith('.KQ');
+  const rrMeta = {
+    setupId,
+    symbol: currentChartTicker,
+    name: (TICKER_LABELS[currentChartTicker] || currentChartTicker).replace(/\s*\([^)]+\)$/, '').trim(),
+    tf: currentTimeframe,
+    entryPrice: eP,
+    stopPrice: sP,
+    targetPrice: tP,
+    createdAt: new Date().toISOString().slice(0, 10),
+    isKR,
+  };
+  const list = getDrawingsForKey(key);
+  pushUndoSnapshot(key);
+  list.push({
+    id: setupId,
+    type: 'rr',
+    color: '#089981',
+    p1: { time: lastBar.time, futureBars: 0, price: eP },
+    p2: { time: lastBar.time, futureBars: 14, price: sP },
+    p3: { time: lastBar.time, futureBars: 14, price: tP },
+    rrMeta,
+  });
+  saveDrawingsForKey(key);
+  requestDrawRender();
+  if (typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
+  const stEl = document.getElementById('chartStatus');
+  if (stEl) stEl.innerHTML = `<span class="up">✅ AI 멘토링 타점이 차트 1:2 RR 작도선에 적용되었습니다!</span>`;
+}
+
+async function requestChartSwingMentor(forceHoldingMode = false) {
+  const out = document.getElementById('chartMentorOut');
+  const btn = document.getElementById('btnChartMentor');
+  const inp = document.getElementById('mentorThesisInp');
+  if (!out || !lastChartSnapshot) {
+    if (out) { out.style.display = 'block'; out.innerHTML = '<div class="muted" style="font-size:12px;">차트 데이터가 로드된 뒤 다시 눌러주세요.</div>'; }
+    return;
+  }
+  const snap = lastChartSnapshot;
+  const userThesis = String(inp ? inp.value : '').trim().slice(0, 140);
+  let holdingMeta = null;
+  if (typeof pfLastAnalyzed !== 'undefined' && Array.isArray(pfLastAnalyzed)) {
+    const valid = pfLastAnalyzed.filter(x => x && !x.error);
+    const totalVal = valid.reduce((a, b) => a + (b.valKrw || 0), 0);
+    const hit = valid.find(x => x.resolved === snap.ticker || x.ticker === snap.ticker);
+    if (hit) {
+      holdingMeta = {
+        pnlPct: Number((hit.pnlPct || 0).toFixed(1)),
+        weightPct: totalVal > 0 ? Number(((hit.valKrw / totalVal) * 100).toFixed(1)) : 0,
+        isLev: Boolean(hit.isLev),
+        nameKr: hit.name_kr || '',
+      };
+    }
+  }
+  const mode = (forceHoldingMode || holdingMeta) && holdingMeta ? 'holding' : 'chart';
+
+  const upcomingEvents = [];
+  if (typeof macroCalData !== 'undefined' && macroCalData && Array.isArray(macroCalData.events)) {
+    const macroNext = macroCalData.events
+      .filter(e => e.type !== 'EARN' && e.impact === 3 && calcKstDDay(e.utc_ms) >= 0)
+      .slice(0, 2);
+    const earnHit = macroCalData.events.find(e => e.type === 'EARN' && e.ticker === snap.ticker && calcKstDDay(e.utc_ms) >= 0);
+    [...macroNext, ...(earnHit ? [earnHit] : [])].forEach(e => {
+      upcomingEvents.push({ type: e.type, title: e.title, dDay: calcKstDDay(e.utc_ms), est: e.prev_actual || null });
+    });
+  }
+
+  out.style.display = 'block';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 분석 중...'; }
+  out.innerHTML = `<div class="mentor-card"><span class="muted" style="font-size:12.2px;">✨ Gemini AI가 <b>${escapeHtml(snap.ticker)}</b> 차트·지지/저항·최근 뉴스·임박 거시 일정·통합 두뇌를 교차 점검 중입니다... (2~5초)</span></div>`;
+  try {
+    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    const r = await fetch(`${base}/api/stock-mentor`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...snap,
+        mode,
+        userThesis,
+        holdingMeta,
+        upcomingEvents,
+        brainContext: typeof BRAIN_CTX !== 'undefined' ? BRAIN_CTX : {},
+      }),
+    });
+    const j = await r.json();
+    if (!j || j.status !== 'OK' || !j.mentor) {
+      throw new Error((j && j.error) ? j.error : '응답 오류');
+    }
+    const m = j.mentor;
+    const sp = m.swing_plan || {};
+    const toneCls = m.verdict_tone === 'up' ? 'tag-up' : (m.verdict_tone === 'dn' ? 'tag-dn' : 'tag-neu');
+    const thMap = { '유지': 'tag-up', '주의': 'tag-neu', '훼손': 'tag-dn' };
+    const thBadge = (m.thesis_status && m.thesis_status !== '미입력')
+      ? `<span class="${thMap[m.thesis_status] || 'pill'}" style="font-size:10.8px;">근거 ${escapeHtml(m.thesis_status)}</span>`
+      : '';
+    const isKR = String(snap.ticker).endsWith('.KS') || String(snap.ticker).endsWith('.KQ');
+    const fmtPx = (v) => isKR ? `${Math.round(Number(v)).toLocaleString('ko-KR')}원` : `$${Number(v).toFixed(Math.abs(Number(v)) < 2 ? 4 : 2)}`;
+    const eP = Number(snap.price);
+    const sP = Number(sp.stop_price || 0);
+    const t1 = Number(sp.target_1 || 0);
+    const t2 = Number(sp.target_2 || 0);
+    const rrBtn = (eP > 0 && sP > 0 && t2 > eP && sP < eP)
+      ? `<button type="button" class="tv-icon-btn" style="height:24px;font-size:10.8px;padding:0 8px;margin-top:6px;border-color:var(--up);color:var(--up);" onclick="applyMentorRrToChart(${eP}, ${sP}, ${t2})">📐 차트 1:2 RR 작도선에 적용</button>`
+      : '';
+    const modeTag = mode === 'holding' ? `보유 진단 (${holdingMeta.pnlPct >= 0 ? '+' : ''}${holdingMeta.pnlPct}%)` : '신규·스윙 진입 점검';
+    const cacheTag = j.cached ? ' · 캐시' : '';
+
+    out.innerHTML = `
+      <div class="mentor-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="${toneCls}" style="font-size:11.2px;font-weight:700;">${escapeHtml(m.verdict_badge)}</span>
+            ${thBadge}
+            <b style="font-size:13.2px;color:var(--text);">${escapeHtml(m.headline)}</b>
+          </div>
+          <span class="pill" style="font-size:10.4px;">${modeTag} · ${escapeHtml(j.model || 'Gemini')}${cacheTag}</span>
+        </div>
+        <div class="mentor-grid">
+          <div class="mentor-block">
+            <b style="color:var(--text);display:block;margin-bottom:3px;">① 단기·중기 스윙 시나리오</b>
+            <div style="font-size:11.6px;margin-bottom:4px;font-family:'JetBrains Mono',monospace;">
+              진입: <b>${escapeHtml(sp.entry_zone || fmtPx(eP))}</b><br>
+              <span class="dn">손절 ${fmtPx(sP)}</span> · <span class="up">1차 ${fmtPx(t1)}</span> · <span class="up">2차 ${fmtPx(t2)}</span>
+            </div>
+            <div class="muted" style="font-size:11.7px;">${escapeHtml(sp.summary || '')}</div>
+            ${rrBtn}
+          </div>
+          <div class="mentor-block">
+            <b style="color:var(--text);display:block;margin-bottom:3px;">② 거시·이벤트 &amp; 뉴스 체크</b>
+            <div style="font-size:11.7px;color:var(--text-2);margin-bottom:4px;">🌐 ${escapeHtml(m.macro_event_note || '')}</div>
+            <div style="font-size:11.6px;" class="muted">📰 ${escapeHtml(m.news_summary || '')}</div>
+          </div>
+        </div>
+        <div style="margin-top:8px;padding:7px 10px;border-radius:7px;background:rgba(242,54,69,0.08);border:1px solid rgba(242,54,69,0.28);font-size:11.8px;color:var(--text);">
+          <b class="dn">🛡️ 반대 논리 · 무효화 조건:</b> ${escapeHtml(m.devil_advocate || '')}
+        </div>
+        <div class="muted" style="font-size:10.4px;margin-top:6px;">※ 정량 데이터 기반 의사결정 보조이며 투자 자문·수익 보장이 아닙니다. (입력 메모 저장 안 함)</div>
+      </div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="mentor-card" style="border-color:var(--down-bd);"><span class="dn" style="font-size:12.2px;">⚠️ AI 스윙 멘토링 실패: ${escapeHtml(e.message || '잠시 후 다시 시도해 주세요')}</span></div>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI 스윙 멘토링'; }
+  }
 }
 

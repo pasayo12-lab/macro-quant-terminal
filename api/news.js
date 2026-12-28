@@ -102,9 +102,9 @@ async function enrichHeadlinesWithGemini(items) {
 }
 
 const SHOCK_RULES = [
-  { tag: "⚡ 연준·금리", words: ["fed", "fomc", "powell", "rate cut", "rate hike", "interest rate", "yield", "treasury"] },
+  { tag: "⚡ 연준·금리", words: ["fed", "fomc", "powell", "rate cut", "rate hike", "interest rate", "yield", "treasury", "한국은행", "bok", "금통위"] },
   { tag: "⚡ 물가·경기", words: ["cpi", "inflation", "recession", "jobs", "payroll", "gdp", "stagflation"] },
-  { tag: "⚡ 정책·관세·칩", words: ["tariff", "export", "ban", "sanction", "chip", "china", "congress", "trade war"] },
+  { tag: "⚡ 정책·관세·칩", words: ["tariff", "export", "ban", "sanction", "chip", "china", "congress", "trade war", "재정경제부", "기획재정부", "moef"] },
   { tag: "⚡ 지정학·유가", words: ["war", "iran", "hormuz", "oil", "crude", "strike", "middle east"] },
   { tag: "⚡ 급락·경보", words: ["crash", "plunge", "selloff", "sell-off", "slump", "tumble", "panic"] },
 ];
