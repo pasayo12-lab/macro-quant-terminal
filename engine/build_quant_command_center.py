@@ -2220,7 +2220,7 @@ def build_command_center() -> Path:
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.5</span>
+      <span class="ver-tag">v3.5.1</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']}</span>
     </div>
@@ -5308,12 +5308,27 @@ async function loadLiveBreakingNews() {{
     const summaryTxt = d.shock_count > 0
       ? `⚡ 실시간 미국 속보 ${{d.items.length}}건 (충격 키워드 ${{d.shock_count}}건 · ${{d.fetched_at}}) 보기 ▾`
       : `📰 실시간 미국 증시 속보 ${{d.items.length}}건 (${{d.fetched_at}}) 보기 ▾`;
-    const rows = d.items.map(it => {{
+    const rows = d.items.map((it, idx) => {{
       const tagClr = it.is_shock ? '#e5a93c' : 'var(--text-2)';
+      const koHtml = it.title_ko
+        ? ` <span style="color:var(--text);font-weight:600;">(${{escapeHtml(it.title_ko)}})</span>`
+        : '';
+      const safeTitle = escapeHtml(it.title || '');
+      const innerTitle = `${{safeTitle}}${{koHtml}}`;
       const titleHtml = it.link
-        ? `<a href="${{it.link}}" target="_blank" style="color:var(--text-2);text-decoration:none;">${{it.title}} ↗</a>`
-        : it.title;
-      return `<div style="margin-bottom:5px;line-height:1.45;"><span style="color:${{tagClr}};font-weight:600;margin-right:6px;">[${{it.tag}}]</span>${{titleHtml}}</div>`;
+        ? `<a href="${{it.link}}" target="_blank" rel="noopener noreferrer" style="color:var(--text-2);text-decoration:none;">${{innerTitle}} ↗</a>`
+        : innerTitle;
+      const biasMap = {{
+        bullish: '<span class="tag-up" style="font-size:10.5px;">▲ 호재</span>',
+        bearish: '<span class="tag-dn" style="font-size:10.5px;">▼ 악재</span>',
+        mixed: '<span class="tag-neu" style="font-size:10.5px;">⚖️ 혼조</span>',
+        neutral: '<span class="pill" style="font-size:10.2px;padding:1px 6px;">● 중립</span>',
+      }};
+      const impactHtml = it.impact_note
+        ? `<div style="margin-top:3px;padding-left:2px;font-size:11.8px;line-height:1.45;">${{biasMap[it.impact_bias] || biasMap.neutral}}<span class="muted" style="margin-left:5px;">${{escapeHtml(it.impact_note)}}</span></div>`
+        : '';
+      const sepStyle = idx < d.items.length - 1 ? 'margin-bottom:8px;padding-bottom:7px;border-bottom:1px dashed var(--border);' : 'margin-bottom:2px;';
+      return `<div style="${{sepStyle}}line-height:1.45;"><span style="color:${{tagClr}};font-weight:600;margin-right:6px;">[${{escapeHtml(it.tag || '속보')}}]</span>${{titleHtml}}${{impactHtml}}</div>`;
     }}).join('');
     el.innerHTML = `<details class="mini-help" style="margin-top:0;"><summary style="color:${{d.shock_count > 0 ? '#e5a93c' : 'var(--text-2)'}};">${{summaryTxt}}</summary><div class="mini-help-body">${{rows}}</div></details>`;
   }} catch (e) {{
