@@ -382,14 +382,8 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     else if (isBearAlign) { actionTxt = '보수적 관망 · 지지 대기'; actionCls = 'tag-dn'; }
     stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>`;
   }
-  // Store deterministic quant snapshot for Stock AI Mentor (/api/stock-mentor)
-  let atrSum = 0, atrCnt = 0;
-  for (let i = Math.max(1, candles.length - 14); i < candles.length; i++) {
-    const c0 = candles[i], p0 = candles[i - 1];
-    const tr = Math.max(c0.high - c0.low, Math.abs(c0.high - p0.close), Math.abs(c0.low - p0.close));
-    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
-  }
-  const atr14Val = atrCnt > 0 ? atrSum / atrCnt : last.close * 0.04;
+  // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
+  const atr14Val = calcATR14(candles, 0.04);
   let vpvrPocVal = null;
   if (candles.length >= 10 && volumes && volumes.length) {
     const vSlice = candles.slice(-Math.min(120, candles.length));
@@ -2133,21 +2127,44 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
   if (btn) { btn.disabled = true; btn.textContent = '⏳ 분석 중...'; }
   out.innerHTML = `<div class="mentor-card"><span class="muted" style="font-size:12.2px;">✨ Gemini AI가 <b>${escapeHtml(snap.ticker)}</b> 차트·지지/저항·최근 뉴스·임박 거시 일정·통합 두뇌를 교차 점검 중입니다... (2~5초)</span></div>`;
   try {
-    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
-    const r = await fetch(`${base}/api/stock-mentor`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...snap,
-        mode,
-        force: Boolean(forceRefresh),
-        userThesis,
-        holdingMeta,
-        upcomingEvents,
-        brainContext: typeof BRAIN_CTX !== 'undefined' ? BRAIN_CTX : {},
-      }),
-    });
-    const j = await r.json();
+    const mCacheKey = `qcc_mentor_cache_v1`;
+    const mSig = `${snap.ticker}|${snap.tf}|${mode}|${Math.round(snap.price * 100)}|${userThesis}|${holdingMeta ? Math.round(holdingMeta.pnlPct) : 'n'}`;
+    let j = null;
+    if (!forceRefresh) {
+      try {
+        const box = JSON.parse(sessionStorage.getItem(mCacheKey) || '{}');
+        const hit = box[mSig];
+        if (hit && Date.now() - hit.ts < 600000 && hit.data && hit.data.status === 'OK' && !hit.data.fallback) {
+          j = { ...hit.data, cached: true };
+        }
+      } catch (_ce) {}
+    }
+    if (!j) {
+      const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+      const r = await fetch(`${base}/api/stock-mentor`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...snap,
+          mode,
+          force: Boolean(forceRefresh),
+          userThesis,
+          holdingMeta,
+          upcomingEvents,
+          brainContext: typeof BRAIN_CTX !== 'undefined' ? BRAIN_CTX : {},
+        }),
+      });
+      j = await r.json();
+      if (j && j.status === 'OK' && j.mentor && !j.fallback) {
+        try {
+          const box = JSON.parse(sessionStorage.getItem(mCacheKey) || '{}');
+          const keys = Object.keys(box);
+          if (keys.length > 20) delete box[keys[0]];
+          box[mSig] = { ts: Date.now(), data: j };
+          sessionStorage.setItem(mCacheKey, JSON.stringify(box));
+        } catch (_se) {}
+      }
+    }
     if (!j || j.status !== 'OK' || !j.mentor) {
       throw new Error((j && j.error) ? j.error : '응답 오류');
     }

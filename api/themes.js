@@ -7,38 +7,12 @@
  * - 100% honest: reports null/failed status rather than fabricating numbers.
  */
 
-function kstNowString() {
-  const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  const y = kst.getUTCFullYear();
-  const m = String(kst.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(kst.getUTCDate()).padStart(2, "0");
-  const hh = String(kst.getUTCHours()).padStart(2, "0");
-  const mm = String(kst.getUTCMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${hh}:${mm} KST`;
-}
+import { kstNowString, fetchJsonWithTimeout } from "./_shared.js";
 
 function parseKrNum(val) {
   if (val == null) return 0;
   const n = Number(String(val).replace(/[+,\s원%]/g, ""));
   return Number.isFinite(n) ? n : 0;
-}
-
-async function fetchJsonWithTimeout(url, timeoutMs = 4800) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const resp = await fetch(url, {
-      signal: ctrl.signal,
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        Accept: "application/json",
-      },
-    });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    return await resp.json();
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 const KR_THEMES_SPEC = [

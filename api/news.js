@@ -5,6 +5,8 @@
  * - Protected by 5-minute Edge CDN shared cache (s-maxage=300).
  */
 
+import { kstNowString, decodeXml, callGeminiCascade, parseJsonSafe } from "./_shared.js";
+
 const RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,SOXX,NVDA&region=US&lang=en-US";
 
 // Warm-instance cache so identical headline batches spend 0 Gemini tokens
@@ -28,75 +30,36 @@ async function enrichHeadlinesWithGemini(items) {
   if (key === lastCacheKey && lastEnrichedMap) return lastEnrichedMap;
 
   const payload = items.map((x, idx) => ({ idx, title: x.title }));
-  const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+  const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"];
+  const res = await callGeminiCascade(apiKey, models, {
+    parts: [{ text: NEWS_PROMPT }, { text: JSON.stringify(payload) }],
+    temperature: 0.2,
+    maxOutputTokens: 560,
+    timeoutMs: 4800,
+  });
+  if (!res.ok) return null;
+  const parsed = parseJsonSafe(res.text);
+  const list = Array.isArray(parsed?.items) ? parsed.items : null;
+  if (!list || !list.length) return null;
 
-  for (const model of models) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4800);
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      const resp = await fetch(url, {
-        method: "POST",
-        signal: ctrl.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: NEWS_PROMPT },
-                { text: JSON.stringify(payload) },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 560,
-            responseMimeType: "application/json",
-          },
-        }),
-      });
-      if (!resp.ok) continue;
-      const data = await resp.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      if (!rawText) continue;
-
-      let parsed = null;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch (_) {
-        const m = rawText.match(/\{[\s\S]*\}/);
-        if (m) parsed = JSON.parse(m[0]);
-      }
-      const list = Array.isArray(parsed?.items) ? parsed.items : null;
-      if (!list || !list.length) continue;
-
-      const validBias = new Set(["bullish", "bearish", "mixed", "neutral"]);
-      const outMap = new Map();
-      for (const row of list) {
-        const idx = Number(row.idx);
-        if (!Number.isInteger(idx) || idx < 0 || idx >= items.length) continue;
-        const bias = validBias.has(String(row.impact_bias || "").toLowerCase())
-          ? String(row.impact_bias).toLowerCase()
-          : "neutral";
-        outMap.set(idx, {
-          title_ko: String(row.title_ko || "").replace(/^[\("'\s]+|[\)"'\s]+$/g, "").slice(0, 90),
-          impact_bias: bias,
-          impact_note: String(row.impact_note || "").trim().slice(0, 120),
-        });
-      }
-      if (outMap.size > 0) {
-        lastCacheKey = key;
-        lastEnrichedMap = outMap;
-        return outMap;
-      }
-    } catch (_) {
-      continue;
-    } finally {
-      clearTimeout(timer);
-    }
+  const validBias = new Set(["bullish", "bearish", "mixed", "neutral"]);
+  const outMap = new Map();
+  for (const row of list) {
+    const idx = Number(row.idx);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= items.length) continue;
+    const bias = validBias.has(String(row.impact_bias || "").toLowerCase())
+      ? String(row.impact_bias).toLowerCase()
+      : "neutral";
+    outMap.set(idx, {
+      title_ko: String(row.title_ko || "").replace(/^[\("'\s]+|[\)"'\s]+$/g, "").slice(0, 90),
+      impact_bias: bias,
+      impact_note: String(row.impact_note || "").trim().slice(0, 120),
+    });
+  }
+  if (outMap.size > 0) {
+    lastCacheKey = key;
+    lastEnrichedMap = outMap;
+    return outMap;
   }
   return null;
 }
@@ -108,27 +71,6 @@ const SHOCK_RULES = [
   { tag: "⚡ 지정학·유가", words: ["war", "iran", "hormuz", "oil", "crude", "strike", "middle east"] },
   { tag: "⚡ 급락·경보", words: ["crash", "plunge", "selloff", "sell-off", "slump", "tumble", "panic"] },
 ];
-
-function decodeXml(s) {
-  return String(s || "")
-    .replace(/<!\[CDATA\[(.*?)\]\]>/gs, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .trim();
-}
-
-function kstNowString() {
-  const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  const y = kst.getUTCFullYear();
-  const m = String(kst.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(kst.getUTCDate()).padStart(2, "0");
-  const hh = String(kst.getUTCHours()).padStart(2, "0");
-  const mm = String(kst.getUTCMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${hh}:${mm} KST`;
-}
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");

@@ -1230,7 +1230,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.7.1</span>
+      <span class="ver-tag">v3.7.2</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -2764,15 +2764,42 @@ const API_BASE = IS_LOCAL_SERVER ? '' : 'http://127.0.0.1:8765';
 const LIVE_RELAY_BASE = IS_VERCEL ? '' : 'https://macro-quant-terminal.vercel.app';
 
 // --- CLIENT-SIDE LIVE YAHOO v8 PARSER (FOR ALL GLOBAL TICKERS ON WEB) ---
+// v3.7.2: Unified Wilder RMA RSI (exact match with Chart RSI series!)
 function calcRSI(closes, period = 14) {
-  if (closes.length <= period) return 50.0;
-  let gains = 0, losses = 0;
-  for (let i = closes.length - period; i < closes.length; i++) {
+  if (!closes || closes.length <= period) return 50.0;
+  let avgGain = 0, avgLoss = 0;
+  for (let i = 1; i <= period; i++) {
     const diff = closes[i] - closes[i - 1];
-    if (diff > 0) gains += diff; else losses -= diff;
+    if (diff > 0) avgGain += diff; else avgLoss -= diff;
   }
-  const rs = (gains / period) / Math.max(losses / period, 1e-9);
+  avgGain /= period;
+  avgLoss /= period;
+  for (let i = period + 1; i < closes.length; i++) {
+    const diff = closes[i] - closes[i - 1];
+    const gain = diff > 0 ? diff : 0;
+    const loss = diff < 0 ? -diff : 0;
+    avgGain = (avgGain * (period - 1) + gain) / period;
+    avgLoss = (avgLoss * (period - 1) + loss) / period;
+  }
+  const rs = avgGain / Math.max(avgLoss, 1e-9);
   return Math.round((100 - 100 / (1 + rs)) * 10) / 10;
+}
+
+// v3.7.2: Shared ATR-14 helper (removes duplicated loops across 02/03/04)
+function calcATR14(candles, fallbackPct = 0.04) {
+  if (!Array.isArray(candles) || candles.length < 2) {
+    const lastC = (candles && candles.length) ? (Number(candles[candles.length - 1].close) || 1) : 1;
+    return lastC * fallbackPct;
+  }
+  let atrSum = 0, atrCnt = 0;
+  const start = Math.max(1, candles.length - 14);
+  for (let i = start; i < candles.length; i++) {
+    const c = candles[i], p = candles[i - 1];
+    const tr = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
+    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
+  }
+  const lastC = Number(candles[candles.length - 1].close) || 1;
+  return atrCnt > 0 ? atrSum / atrCnt : lastC * fallbackPct;
 }
 
 function calcMA(candles, period) {
@@ -2785,22 +2812,81 @@ function calcMA(candles, period) {
   return out;
 }
 
+// v3.7.2: 2-min TTL cache + inflight Promise dedup + 2y->1y/3mo zero-network slice
+const _yfChartCache = new Map();
+const _yfInflight = new Map();
+const _YF_TTL_MS = 120000;
+const _YF_MAX_KEYS = 80;
+
+function _sliceYahooResultByDays(res, daysBack) {
+  const ts = res && res.timestamp;
+  const q0 = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
+  if (!Array.isArray(ts) || !ts.length || !q0) return null;
+  const cutoff = Math.floor(Date.now() / 1000) - daysBack * 86400;
+  let startIdx = ts.findIndex(t => t >= cutoff);
+  if (startIdx < 0 || ts.length - startIdx < 12) return null;
+  const sliceArr = (arr) => Array.isArray(arr) ? arr.slice(startIdx) : arr;
+  return {
+    ...res,
+    timestamp: ts.slice(startIdx),
+    indicators: {
+      ...res.indicators,
+      quote: [{
+        open: sliceArr(q0.open),
+        high: sliceArr(q0.high),
+        low: sliceArr(q0.low),
+        close: sliceArr(q0.close),
+        volume: sliceArr(q0.volume),
+      }],
+    },
+  };
+}
+
 async function fetchLiveYahooChart(ticker, range = '1y', interval = '1d') {
   const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
   if (!IS_VERCEL && !LIVE_RELAY_BASE) return null;
-  let tkTry = ticker;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await fetch(`${base}/api/chart?ticker=${encodeURIComponent(tkTry)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`);
-    if (r.ok) {
-      const j = await r.json();
-      const res = j && j.chart && j.chart.result && j.chart.result[0];
-      if (res && res.timestamp && res.timestamp.length > 10) return { res, resolvedTicker: tkTry };
+  const cacheKey = `${ticker}__${range}__${interval}`;
+  const now = Date.now();
+  const cached = _yfChartCache.get(cacheKey);
+  if (cached && now - cached.ts < _YF_TTL_MS) return cached.val;
+
+  // Reuse cached 2y/1d payload for 1y/1d or 3mo/1d requests (0ms, zero extra network!)
+  if (interval === '1d' && (range === '1y' || range === '3mo')) {
+    const big = _yfChartCache.get(`${ticker}__2y__1d`);
+    if (big && big.val && now - big.ts < _YF_TTL_MS) {
+      const sliced = _sliceYahooResultByDays(big.val.res, range === '3mo' ? 100 : 370);
+      if (sliced) return { res: sliced, resolvedTicker: big.val.resolvedTicker };
     }
-    if (attempt === 0 && tkTry.endsWith('.KS')) {
-      tkTry = tkTry.replace('.KS', '.KQ'); // Auto-retry KOSDAQ
-    } else break;
   }
-  return null;
+
+  if (_yfInflight.has(cacheKey)) return _yfInflight.get(cacheKey);
+
+  const p = (async () => {
+    let tkTry = ticker;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const r = await fetch(`${base}/api/chart?ticker=${encodeURIComponent(tkTry)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`);
+      if (r.ok) {
+        const j = await r.json();
+        const res = j && j.chart && j.chart.result && j.chart.result[0];
+        if (res && res.timestamp && res.timestamp.length > 10) {
+          const val = { res, resolvedTicker: tkTry };
+          if (_yfChartCache.size >= _YF_MAX_KEYS) _yfChartCache.delete(_yfChartCache.keys().next().value);
+          _yfChartCache.set(cacheKey, { ts: Date.now(), val });
+          if (tkTry !== ticker) _yfChartCache.set(`${tkTry}__${range}__${interval}`, { ts: Date.now(), val });
+          return val;
+        }
+      }
+      if (attempt === 0 && tkTry.endsWith('.KS')) {
+        tkTry = tkTry.replace('.KS', '.KQ'); // Auto-retry KOSDAQ
+      } else break;
+    }
+    return null;
+  })().finally(() => {
+    _yfInflight.delete(cacheKey);
+  });
+
+  _yfInflight.set(cacheKey, p);
+  return p;
 }
 
 function parseYahooToChartData(res, ticker) {
@@ -2811,9 +2897,10 @@ function parseYahooToChartData(res, ticker) {
   for (let i = 0; i < ts.length; i++) {
     const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], v = q.volume[i] || 0;
     if (o == null || h == null || l == null || c == null) continue;
+    const dec = Math.abs(c) < 2 ? 4 : 2;
     const dStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
     byDate.set(dStr, {
-      candle: { time: dStr, open: +o.toFixed(2), high: +h.toFixed(2), low: +l.toFixed(2), close: +c.toFixed(2) },
+      candle: { time: dStr, open: +o.toFixed(dec), high: +h.toFixed(dec), low: +l.toFixed(dec), close: +c.toFixed(dec) },
       vol: { time: dStr, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.40)' : 'rgba(34,197,94,0.40)') : (isKrVol ? 'rgba(96,165,250,0.40)' : 'rgba(239,68,68,0.40)') },
     });
   }
@@ -3550,14 +3637,8 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     else if (isBearAlign) { actionTxt = '보수적 관망 · 지지 대기'; actionCls = 'tag-dn'; }
     stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>`;
   }
-  // Store deterministic quant snapshot for Stock AI Mentor (/api/stock-mentor)
-  let atrSum = 0, atrCnt = 0;
-  for (let i = Math.max(1, candles.length - 14); i < candles.length; i++) {
-    const c0 = candles[i], p0 = candles[i - 1];
-    const tr = Math.max(c0.high - c0.low, Math.abs(c0.high - p0.close), Math.abs(c0.low - p0.close));
-    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
-  }
-  const atr14Val = atrCnt > 0 ? atrSum / atrCnt : last.close * 0.04;
+  // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
+  const atr14Val = calcATR14(candles, 0.04);
   let vpvrPocVal = null;
   if (candles.length >= 10 && volumes && volumes.length) {
     const vSlice = candles.slice(-Math.min(120, candles.length));
@@ -5301,21 +5382,44 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
   if (btn) { btn.disabled = true; btn.textContent = '⏳ 분석 중...'; }
   out.innerHTML = `<div class="mentor-card"><span class="muted" style="font-size:12.2px;">✨ Gemini AI가 <b>${escapeHtml(snap.ticker)}</b> 차트·지지/저항·최근 뉴스·임박 거시 일정·통합 두뇌를 교차 점검 중입니다... (2~5초)</span></div>`;
   try {
-    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
-    const r = await fetch(`${base}/api/stock-mentor`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...snap,
-        mode,
-        force: Boolean(forceRefresh),
-        userThesis,
-        holdingMeta,
-        upcomingEvents,
-        brainContext: typeof BRAIN_CTX !== 'undefined' ? BRAIN_CTX : {},
-      }),
-    });
-    const j = await r.json();
+    const mCacheKey = `qcc_mentor_cache_v1`;
+    const mSig = `${snap.ticker}|${snap.tf}|${mode}|${Math.round(snap.price * 100)}|${userThesis}|${holdingMeta ? Math.round(holdingMeta.pnlPct) : 'n'}`;
+    let j = null;
+    if (!forceRefresh) {
+      try {
+        const box = JSON.parse(sessionStorage.getItem(mCacheKey) || '{}');
+        const hit = box[mSig];
+        if (hit && Date.now() - hit.ts < 600000 && hit.data && hit.data.status === 'OK' && !hit.data.fallback) {
+          j = { ...hit.data, cached: true };
+        }
+      } catch (_ce) {}
+    }
+    if (!j) {
+      const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+      const r = await fetch(`${base}/api/stock-mentor`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...snap,
+          mode,
+          force: Boolean(forceRefresh),
+          userThesis,
+          holdingMeta,
+          upcomingEvents,
+          brainContext: typeof BRAIN_CTX !== 'undefined' ? BRAIN_CTX : {},
+        }),
+      });
+      j = await r.json();
+      if (j && j.status === 'OK' && j.mentor && !j.fallback) {
+        try {
+          const box = JSON.parse(sessionStorage.getItem(mCacheKey) || '{}');
+          const keys = Object.keys(box);
+          if (keys.length > 20) delete box[keys[0]];
+          box[mSig] = { ts: Date.now(), data: j };
+          sessionStorage.setItem(mCacheKey, JSON.stringify(box));
+        } catch (_se) {}
+      }
+    }
     if (!j || j.status !== 'OK' || !j.mentor) {
       throw new Error((j && j.error) ? j.error : '응답 오류');
     }
@@ -6065,14 +6169,8 @@ async function runHedgeCoach() {
     const vs60 = ((nowP / ma60) - 1) * 100;
     const vs200 = ((nowP / ma200) - 1) * 100;
 
-    // 14-day ATR (volatility range) for realistic support re-entry zones
-    let atrSum = 0;
-    const atrN = Math.min(14, c.length - 1);
-    for (let i = c.length - atrN; i < c.length; i++) {
-      const tr = Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1]));
-      atrSum += tr;
-    }
-    const atr14 = atrSum / atrN;
+    // 14-day ATR (shared helper) for realistic support re-entry zones
+    const atr14 = calcATR14(c, 0.04);
     const atrPct = (atr14 / nowP) * 100;
 
     // Downside Risk Score (0~100): higher = stronger downtrend risk, lower = oversold bounce likely
@@ -6185,6 +6283,14 @@ function switchTab(tabId) {
   try { sessionStorage.setItem('qcc_active_tab', tabId); } catch (e) {}
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (tabId === 'part3' || tabId === 'all') {
+    if (window._lazyDone && !window._lazyDone.chart) {
+      window._lazyDone.chart = true;
+      loadChart(currentChartTicker || 'QQQ');
+    }
+    if (window._lazyDone && !window._lazyDone.watchlist) {
+      window._lazyDone.watchlist = true;
+      refreshWatchlist();
+    }
     setTimeout(() => {
       resizeAllCharts();
       if (chart) chart.timeScale().fitContent();
@@ -6192,6 +6298,12 @@ function switchTab(tabId) {
       if (macdChart) macdChart.timeScale().fitContent();
     }, 60);
     if (typeof scanAllRadarSymbols === 'function') scanAllRadarSymbols(false);
+  }
+  if (tabId === 'part5' || tabId === 'all') {
+    if (window._lazyDone && !window._lazyDone.portfolio) {
+      window._lazyDone.portfolio = true;
+      refreshPortfolioSandbox();
+    }
   }
   if (tabId === 'part6' || tabId === 'all') {
     if (!themeFlowData) loadThemeMoneyFlow(false);
@@ -6292,15 +6404,27 @@ function initTickerMarquee() {
   let startScroll = 0;
   let resumeTimer = null;
   let acc = 0;
+  let rafId = null;
+
+  const ensureRun = () => {
+    if (rafId == null && !paused && !isDown && document.visibilityState === 'visible') {
+      rafId = requestAnimationFrame(step);
+    }
+  };
 
   const pauseBriefly = (ms = 1200) => {
     paused = true;
     clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(() => { if (!isDown) paused = false; }, ms);
+    resumeTimer = setTimeout(() => {
+      if (!isDown) {
+        paused = false;
+        ensureRun();
+      }
+    }, ms);
   };
 
   el.addEventListener('mouseenter', () => { paused = true; clearTimeout(resumeTimer); });
-  el.addEventListener('mouseleave', () => { isDown = false; el.classList.remove('dragging'); paused = false; });
+  el.addEventListener('mouseleave', () => { isDown = false; el.classList.remove('dragging'); paused = false; ensureRun(); });
 
   // Mouse drag
   el.addEventListener('mousedown', (e) => {
@@ -6341,23 +6465,26 @@ function initTickerMarquee() {
   el.addEventListener('touchstart', () => { paused = true; clearTimeout(resumeTimer); }, { passive: true });
   el.addEventListener('touchend', () => { pauseBriefly(1400); }, { passive: true });
 
-  // Smooth slow LED glide (~32px/sec)
+  // Power-saving LED glide: stops scheduling rAF when paused, dragging, or hidden
   function step() {
-    if (!paused && !isDown && document.visibilityState === 'visible') {
-      const half = el.scrollWidth / 2;
-      if (half > 50) {
-        acc += 0.55;
-        if (acc >= 1) {
-          const move = Math.floor(acc);
-          acc -= move;
-          el.scrollLeft += move;
-          if (el.scrollLeft >= half) el.scrollLeft -= half;
-        }
+    rafId = null;
+    if (paused || isDown || document.visibilityState !== 'visible') return;
+    const half = el.scrollWidth / 2;
+    if (half > 50) {
+      acc += 0.55;
+      if (acc >= 1) {
+        const move = Math.floor(acc);
+        acc -= move;
+        el.scrollLeft += move;
+        if (el.scrollLeft >= half) el.scrollLeft -= half;
       }
     }
-    requestAnimationFrame(step);
+    rafId = requestAnimationFrame(step);
   }
-  requestAnimationFrame(step);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') ensureRun();
+  });
+  ensureRun();
 }
 
 // --- 8. PATCH v3.6 MACRO ECONOMIC CALENDAR & EVENT RISK COUNTDOWN ---
@@ -6659,6 +6786,8 @@ async function syncFromSupabase() {
       .eq('user_id', sbUser.id)
       .maybeSingle();
     if (!error && data) {
+      const prevPfSig = JSON.stringify(pfState);
+      const prevWlSig = JSON.stringify(getWatchlist());
       pfState = {
         target_amount: Number(data.target_amount) || 5000,
         cash_krw: Math.max(0, Number(data.cash_krw) || 0),
@@ -6666,16 +6795,25 @@ async function syncFromSupabase() {
         custom_strategy: String(data.custom_strategy || '').slice(0, 240),
         holdings: Array.isArray(data.holdings) ? data.holdings : [],
       };
+      const pfChanged = JSON.stringify(pfState) !== prevPfSig;
       try { localStorage.setItem(PF_LOCAL_KEY, JSON.stringify(pfState)); } catch (e) {}
       if (Array.isArray(data.watchlist) && data.watchlist.length > 0) {
-        try { localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(data.watchlist.slice(0, 20))); } catch (e) {}
-        refreshWatchlist();
-      } else if (JSON.stringify(getWatchlist()) !== JSON.stringify(DEFAULT_WATCHLIST)) {
+        const nextWl = data.watchlist.slice(0, 20);
+        const wlChanged = JSON.stringify(nextWl) !== prevWlSig;
+        try { localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(nextWl)); } catch (e) {}
+        if (wlChanged || !(window._lazyDone && window._lazyDone.watchlist)) {
+          if (window._lazyDone) window._lazyDone.watchlist = true;
+          refreshWatchlist();
+        }
+      } else if (prevWlSig !== JSON.stringify(DEFAULT_WATCHLIST)) {
         persistPortfolio();
       }
       applyPortfolioInputs();
       if (badge) badge.innerHTML = '☁️ <span class="up">구글 계정 동기화 중</span>';
-      refreshPortfolioSandbox();
+      if (pfChanged || !pfLastAnalyzed.length) {
+        if (window._lazyDone) window._lazyDone.portfolio = true;
+        refreshPortfolioSandbox();
+      }
       await syncDrawingsFromSupabase();
     } else if (!error && !data && pfState.holdings.length > 0) {
       // Migrate existing local sandbox into cloud on first login
@@ -6957,29 +7095,54 @@ async function handleScreenshotFiles(fileList) {
     return;
   }
   const st = document.getElementById('pfScanStatus');
-  if (st) st.innerHTML = `⏳ <b>AI가 계좌 스크린샷 ${imgs.length}장을 동시 분석 중입니다...</b> (2~4초 소요, 분석 후 즉시 폐기)`;
+  if (st) st.innerHTML = `⏳ <b>AI가 계좌 스크린샷 ${imgs.length}장을 한 번에 분석 중입니다...</b> (토큰 절약 배치, 분석 후 즉시 폐기)`;
   try {
     const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    const maxW = imgs.length > 1 ? 1080 : 1280;
+    const quality = imgs.length > 1 ? 0.82 : 0.88;
+    const encoded = await Promise.all(imgs.map(file => compressImageToBase64(file, maxW, 2200, quality)));
+    const totalLen = encoded.reduce((acc, s) => acc + s.length, 0);
+
     let usedEngine = 'Gemini Vision';
     const errors = [];
-    const results = await Promise.all(imgs.map(async (file) => {
-      const base64 = await compressImageToBase64(file, 1280, 2200, 0.88);
+    let results = [];
+
+    if (totalLen <= 3_500_000) {
+      // v3.7.2: Single batch request sends system prompt once (~70% token & ~80% RPM savings)
       const r = await fetch(`${base}/api/parse-screenshot`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: base64, mimeType: 'image/jpeg' }),
+        body: JSON.stringify({ images: encoded.map(b64 => ({ imageBase64: b64, mimeType: 'image/jpeg' })) }),
       });
-      if (!r.ok) { errors.push('HTTP ' + r.status); return []; }
-      const j = await r.json();
-      if (j && j.status === 'OK') {
-        if (j.model) usedEngine = `Gemini Vision (${j.model})`;
-        return j.holdings || [];
+      if (!r.ok) {
+        errors.push('HTTP ' + r.status);
+      } else {
+        const j = await r.json();
+        if (j && j.status === 'OK') {
+          if (j.model) usedEngine = `Gemini Vision (${j.model} · 1회 배치)`;
+          results = [j.holdings || []];
+        } else {
+          errors.push((j && j.error) ? j.error : '인식 실패');
+        }
       }
-      errors.push((j && j.error) ? j.error : '인식 실패');
-      return [];
-    }));
+    } else {
+      results = await Promise.all(encoded.map(async (b64) => {
+        const r = await fetch(`${base}/api/parse-screenshot`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64: b64, mimeType: 'image/jpeg' }),
+        });
+        if (!r.ok) { errors.push('HTTP ' + r.status); return []; }
+        const j = await r.json();
+        if (j && j.status === 'OK') {
+          if (j.model) usedEngine = `Gemini Vision (${j.model})`;
+          return j.holdings || [];
+        }
+        errors.push((j && j.error) ? j.error : '인식 실패');
+        return [];
+      }));
+    }
 
-    // Merge & deduplicate overlapping holdings across scrolled screenshots!
     const mergedMap = new Map();
     for (const arr of results) {
       for (const h of arr) {
@@ -7070,14 +7233,7 @@ async function refreshPortfolioSandbox() {
       const valKrw = nowP_krw * h.qty;
       const costKrw = avgP_krw * h.qty;
       const pnlKrw = valKrw - costKrw;
-      let atrSum = 0, atrCnt = 0;
-      const startAtr = Math.max(1, cd.candles.length - 14);
-      for (let i = startAtr; i < cd.candles.length; i++) {
-        const cCur = cd.candles[i], cPrev = cd.candles[i - 1];
-        const tr = Math.max(cCur.high - cCur.low, Math.abs(cCur.high - cPrev.close), Math.abs(cCur.low - cPrev.close));
-        if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
-      }
-      const atr14 = atrCnt > 0 ? atrSum / atrCnt : nowP * 0.04;
+      const atr14 = calcATR14(cd.candles, 0.04);
       const supportPrice = Math.max(nowP * 0.05, nowP - 1.5 * atr14);
       // v3.7 (#74): 20-day annualized realized volatility for Itô volatility drag calculation
       const logRets = [];
@@ -7708,13 +7864,26 @@ async function requestDeepPortfolioCoach() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ 심층 분석 중...'; }
   out.innerHTML = `<div class="subcard" style="padding:10px 12px;border-color:var(--primary);"><span class="muted">✨ Gemini AI가 내 목표(${payload.targetAmountMan.toLocaleString()}만 원), <b>${styleLabel}</b>${payload.customStrategy ? ' + 주관식 원칙' : ''}, 보유 종목 손익률을 종합 분석하고 있습니다... (2~4초)</span></div>`;
   try {
-    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
-    const r = await fetch(`${base}/api/portfolio-coach`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const j = await r.json();
+    const cacheSig = JSON.stringify({ t: payload.targetAmountMan, v: payload.totalValMan, p: Math.round(payload.totalPnlPct), s: payload.styleLabel, c: payload.customStrategy, h: payload.holdings });
+    let j = null;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('qcc_coach_cache_v1') || 'null');
+      if (saved && saved.sig === cacheSig && Date.now() - saved.ts < 600000 && saved.data && saved.data.status === 'OK') {
+        j = { ...saved.data, cached: true };
+      }
+    } catch (_ce) {}
+    if (!j) {
+      const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+      const r = await fetch(`${base}/api/portfolio-coach`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      j = await r.json();
+      if (j && j.status === 'OK' && j.advice) {
+        try { sessionStorage.setItem('qcc_coach_cache_v1', JSON.stringify({ sig: cacheSig, ts: Date.now(), data: j })); } catch (_se) {}
+      }
+    }
     if (!j || j.status !== 'OK' || !j.advice) {
       throw new Error((j && j.error) ? j.error : '응답 오류');
     }
@@ -7731,7 +7900,7 @@ async function requestDeepPortfolioCoach() {
       <div class="subcard" style="padding:13px 15px;border-color:var(--primary);background:var(--primary-bg);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
           <b style="color:var(--text);font-size:13.5px;">✨ AI 맞춤 심층 처방 — ${escapeHtml(a.headline || '')}</b>
-          <span class="pill" style="font-size:10.5px;">${escapeHtml(j.model || 'Gemini')} · 저장 안 함</span>
+          <span class="pill" style="font-size:10.5px;">${escapeHtml(j.model || 'Gemini')}${j.cached ? ' · 캐시' : ''} · 저장 안 함</span>
         </div>
         <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:8px;">${escapeHtml(a.goal_gap_strategy || '')}</div>
         ${items ? `<ul style="margin:0 0 8px 0;padding-left:18px;font-size:12.8px;color:var(--text);line-height:1.6;">${items}</ul>` : ''}
@@ -7792,14 +7961,7 @@ function chooseOptimalRrTimeframe(it, style) {
 }
 
 function computeRrLevels(candles, nowP) {
-  let atrSum = 0, atrCnt = 0;
-  const startAtr = Math.max(1, candles.length - 14);
-  for (let i = startAtr; i < candles.length; i++) {
-    const c = candles[i], p = candles[i - 1];
-    const tr = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
-    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
-  }
-  const atr = atrCnt > 0 ? atrSum / atrCnt : nowP * 0.05;
+  const atr = calcATR14(candles, 0.05);
   const recent = candles.slice(-Math.min(20, candles.length));
   const swingLow20 = recent.reduce((m, c) => Math.min(m, c.low), nowP);
   const rawRisk = (nowP - swingLow20) > 0 ? (nowP - swingLow20) : atr * 1.4;
@@ -8540,24 +8702,41 @@ async function openHotThemeStocks(themeNo, themeName) {
   }
 }
 
+// v3.7.2: Lazy tab hydration (fast initial boot on active tab, defer off-tab calls to idle)
+window._lazyDone = { chart: false, watchlist: false, portfolio: false };
 applyThemeMode(localStorage.getItem('qcc_theme_mode_v2') || 'dark');
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));
+const initTab = sessionStorage.getItem('qcc_active_tab') || 'part1';
 initSupabaseAuth();
-refreshPortfolioSandbox();
-renderRrReviewBoard(false);
 loadSaved();
 calcAction();
 loadHedgeSaved();
 loadVisitCounter();
 loadLiveBreakingNews();
 loadMacroCalendar(false);
-switchTab(sessionStorage.getItem('qcc_active_tab') || 'part1');
-loadChart('QQQ');
-refreshWatchlist();
 refreshLiveMacroAndPoly(false);
+switchTab(initTab);
+
+// Defer non-active tab data (Briefing mini radar strip & RR board) until idle
+const _runDeferredBoot = () => {
+  if (!window._lazyDone.watchlist) {
+    window._lazyDone.watchlist = true;
+    refreshWatchlist();
+  }
+  if (!window._lazyDone.portfolio) {
+    window._lazyDone.portfolio = true;
+    refreshPortfolioSandbox();
+  }
+  renderRrReviewBoard(false);
+};
+if (typeof requestIdleCallback === 'function') {
+  requestIdleCallback(_runDeferredBoot, { timeout: 1800 });
+} else {
+  setTimeout(_runDeferredBoot, 1400);
+}
 // Auto-refresh every 5 minutes ONLY while user is actively viewing the tab!
 setInterval(() => {
   if (document.visibilityState === 'visible') {

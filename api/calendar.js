@@ -10,15 +10,7 @@
  * - Protected by 1-hour Edge CDN shared cache (s-maxage=3600): zero secrets, zero LLM tokens.
  */
 
-function kstNowString() {
-  const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  const y = kst.getUTCFullYear();
-  const m = String(kst.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(kst.getUTCDate()).padStart(2, "0");
-  const hh = String(kst.getUTCHours()).padStart(2, "0");
-  const mm = String(kst.getUTCMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${hh}:${mm} KST`;
-}
+import { kstNowString, fetchJsonWithTimeout as _fetchJson } from "./_shared.js";
 
 function nthSundayOfMonth(year, month0, n) {
   const first = new Date(Date.UTC(year, month0, 1));
@@ -142,22 +134,7 @@ const BOK_LINKS = {
   overseas: "https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765",
 };
 
-async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const r = await fetch(url, {
-      signal: ctrl.signal,
-      headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
-    });
-    if (!r.ok) return null;
-    return await r.json();
-  } catch (_) {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
+const fetchJsonWithTimeout = (url, timeoutMs = 4500) => _fetchJson(url, timeoutMs, { allowNull: true });
 
 function calcBlsYoY(seriesJson) {
   const data = seriesJson?.Results?.series?.[0]?.data;

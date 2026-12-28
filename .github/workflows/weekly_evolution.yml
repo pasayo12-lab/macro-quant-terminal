@@ -43,6 +43,8 @@ jobs:
         run: |
           python -u engine/data_collector.py
           python -u engine/weekly_evolution.py
+          python -u engine/reflection_memory.py
+          python -u engine/orchestrator.py
           python -u engine/build_quant_command_center.py
           cp outputs/quant_command_center.html docs/index.html
 
@@ -50,6 +52,6 @@ jobs:
         run: |
           git config user.name "Quant Evolution Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add docs/index.html state/evolution_genome.json state/evolution_archive.json state/reflection_memory.json
+          git add docs/index.html state/evolution_genome.json state/evolution_archive.json state/reflection_memory.json state/orchestrator.json
           git diff --staged --quiet || git commit -m "chore(v1.1): weekly AI evolution tournament update"
           git push

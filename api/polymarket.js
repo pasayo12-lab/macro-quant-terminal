@@ -16,16 +16,7 @@ const MACRO_KEYWORDS = [
   "stock", "oil", "hormuz", "tariff", "default", "downgrade", "bitcoin", "btc", "gold", "treasury", "yield", "company"
 ];
 
-function kstNowString() {
-  const now = new Date();
-  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  const y = kst.getUTCFullYear();
-  const m = String(kst.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(kst.getUTCDate()).padStart(2, "0");
-  const hh = String(kst.getUTCHours()).padStart(2, "0");
-  const mm = String(kst.getUTCMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${hh}:${mm} KST`;
-}
+import { kstNowString } from "./_shared.js";
 
 function safeList(val) {
   if (Array.isArray(val)) return val;

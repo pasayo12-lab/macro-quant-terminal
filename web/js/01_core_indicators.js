@@ -6,15 +6,42 @@ const API_BASE = IS_LOCAL_SERVER ? '' : 'http://127.0.0.1:8765';
 const LIVE_RELAY_BASE = IS_VERCEL ? '' : 'https://macro-quant-terminal.vercel.app';
 
 // --- CLIENT-SIDE LIVE YAHOO v8 PARSER (FOR ALL GLOBAL TICKERS ON WEB) ---
+// v3.7.2: Unified Wilder RMA RSI (exact match with Chart RSI series!)
 function calcRSI(closes, period = 14) {
-  if (closes.length <= period) return 50.0;
-  let gains = 0, losses = 0;
-  for (let i = closes.length - period; i < closes.length; i++) {
+  if (!closes || closes.length <= period) return 50.0;
+  let avgGain = 0, avgLoss = 0;
+  for (let i = 1; i <= period; i++) {
     const diff = closes[i] - closes[i - 1];
-    if (diff > 0) gains += diff; else losses -= diff;
+    if (diff > 0) avgGain += diff; else avgLoss -= diff;
   }
-  const rs = (gains / period) / Math.max(losses / period, 1e-9);
+  avgGain /= period;
+  avgLoss /= period;
+  for (let i = period + 1; i < closes.length; i++) {
+    const diff = closes[i] - closes[i - 1];
+    const gain = diff > 0 ? diff : 0;
+    const loss = diff < 0 ? -diff : 0;
+    avgGain = (avgGain * (period - 1) + gain) / period;
+    avgLoss = (avgLoss * (period - 1) + loss) / period;
+  }
+  const rs = avgGain / Math.max(avgLoss, 1e-9);
   return Math.round((100 - 100 / (1 + rs)) * 10) / 10;
+}
+
+// v3.7.2: Shared ATR-14 helper (removes duplicated loops across 02/03/04)
+function calcATR14(candles, fallbackPct = 0.04) {
+  if (!Array.isArray(candles) || candles.length < 2) {
+    const lastC = (candles && candles.length) ? (Number(candles[candles.length - 1].close) || 1) : 1;
+    return lastC * fallbackPct;
+  }
+  let atrSum = 0, atrCnt = 0;
+  const start = Math.max(1, candles.length - 14);
+  for (let i = start; i < candles.length; i++) {
+    const c = candles[i], p = candles[i - 1];
+    const tr = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
+    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
+  }
+  const lastC = Number(candles[candles.length - 1].close) || 1;
+  return atrCnt > 0 ? atrSum / atrCnt : lastC * fallbackPct;
 }
 
 function calcMA(candles, period) {
@@ -27,22 +54,81 @@ function calcMA(candles, period) {
   return out;
 }
 
+// v3.7.2: 2-min TTL cache + inflight Promise dedup + 2y->1y/3mo zero-network slice
+const _yfChartCache = new Map();
+const _yfInflight = new Map();
+const _YF_TTL_MS = 120000;
+const _YF_MAX_KEYS = 80;
+
+function _sliceYahooResultByDays(res, daysBack) {
+  const ts = res && res.timestamp;
+  const q0 = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
+  if (!Array.isArray(ts) || !ts.length || !q0) return null;
+  const cutoff = Math.floor(Date.now() / 1000) - daysBack * 86400;
+  let startIdx = ts.findIndex(t => t >= cutoff);
+  if (startIdx < 0 || ts.length - startIdx < 12) return null;
+  const sliceArr = (arr) => Array.isArray(arr) ? arr.slice(startIdx) : arr;
+  return {
+    ...res,
+    timestamp: ts.slice(startIdx),
+    indicators: {
+      ...res.indicators,
+      quote: [{
+        open: sliceArr(q0.open),
+        high: sliceArr(q0.high),
+        low: sliceArr(q0.low),
+        close: sliceArr(q0.close),
+        volume: sliceArr(q0.volume),
+      }],
+    },
+  };
+}
+
 async function fetchLiveYahooChart(ticker, range = '1y', interval = '1d') {
   const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
   if (!IS_VERCEL && !LIVE_RELAY_BASE) return null;
-  let tkTry = ticker;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await fetch(`${base}/api/chart?ticker=${encodeURIComponent(tkTry)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`);
-    if (r.ok) {
-      const j = await r.json();
-      const res = j && j.chart && j.chart.result && j.chart.result[0];
-      if (res && res.timestamp && res.timestamp.length > 10) return { res, resolvedTicker: tkTry };
+  const cacheKey = `${ticker}__${range}__${interval}`;
+  const now = Date.now();
+  const cached = _yfChartCache.get(cacheKey);
+  if (cached && now - cached.ts < _YF_TTL_MS) return cached.val;
+
+  // Reuse cached 2y/1d payload for 1y/1d or 3mo/1d requests (0ms, zero extra network!)
+  if (interval === '1d' && (range === '1y' || range === '3mo')) {
+    const big = _yfChartCache.get(`${ticker}__2y__1d`);
+    if (big && big.val && now - big.ts < _YF_TTL_MS) {
+      const sliced = _sliceYahooResultByDays(big.val.res, range === '3mo' ? 100 : 370);
+      if (sliced) return { res: sliced, resolvedTicker: big.val.resolvedTicker };
     }
-    if (attempt === 0 && tkTry.endsWith('.KS')) {
-      tkTry = tkTry.replace('.KS', '.KQ'); // Auto-retry KOSDAQ
-    } else break;
   }
-  return null;
+
+  if (_yfInflight.has(cacheKey)) return _yfInflight.get(cacheKey);
+
+  const p = (async () => {
+    let tkTry = ticker;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const r = await fetch(`${base}/api/chart?ticker=${encodeURIComponent(tkTry)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`);
+      if (r.ok) {
+        const j = await r.json();
+        const res = j && j.chart && j.chart.result && j.chart.result[0];
+        if (res && res.timestamp && res.timestamp.length > 10) {
+          const val = { res, resolvedTicker: tkTry };
+          if (_yfChartCache.size >= _YF_MAX_KEYS) _yfChartCache.delete(_yfChartCache.keys().next().value);
+          _yfChartCache.set(cacheKey, { ts: Date.now(), val });
+          if (tkTry !== ticker) _yfChartCache.set(`${tkTry}__${range}__${interval}`, { ts: Date.now(), val });
+          return val;
+        }
+      }
+      if (attempt === 0 && tkTry.endsWith('.KS')) {
+        tkTry = tkTry.replace('.KS', '.KQ'); // Auto-retry KOSDAQ
+      } else break;
+    }
+    return null;
+  })().finally(() => {
+    _yfInflight.delete(cacheKey);
+  });
+
+  _yfInflight.set(cacheKey, p);
+  return p;
 }
 
 function parseYahooToChartData(res, ticker) {
@@ -53,9 +139,10 @@ function parseYahooToChartData(res, ticker) {
   for (let i = 0; i < ts.length; i++) {
     const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], v = q.volume[i] || 0;
     if (o == null || h == null || l == null || c == null) continue;
+    const dec = Math.abs(c) < 2 ? 4 : 2;
     const dStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
     byDate.set(dStr, {
-      candle: { time: dStr, open: +o.toFixed(2), high: +h.toFixed(2), low: +l.toFixed(2), close: +c.toFixed(2) },
+      candle: { time: dStr, open: +o.toFixed(dec), high: +h.toFixed(dec), low: +l.toFixed(dec), close: +c.toFixed(dec) },
       vol: { time: dStr, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.40)' : 'rgba(34,197,94,0.40)') : (isKrVol ? 'rgba(96,165,250,0.40)' : 'rgba(239,68,68,0.40)') },
     });
   }

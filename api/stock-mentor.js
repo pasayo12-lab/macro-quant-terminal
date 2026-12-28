@@ -1,45 +1,23 @@
 /**
- * Patch v3.7.1 — Stock AI Swing Mentor & Holding Thesis Validator (/api/stock-mentor)
- * - Uses process.env.GEMINI_API_KEY via x-goog-api-key header (zero secrets in repo).
- * - 4-pool model waterfall: gemini-3.5-flash -> gemini-2.5-flash -> gemini-3.5-flash-lite -> gemini-2.5-flash-lite.
+ * Patch v3.7.2 — Stock AI Swing Mentor & Holding Thesis Validator (/api/stock-mentor)
+ * - Uses shared api/_shared.js (rate limit, 404 dead-model blacklist, cascade).
+ * - Model chain: gemini-3.5-flash -> gemini-3.5-flash-lite -> gemini-2.5-flash.
+ * - Clean decimal formatting in deterministic fallback (no 658.8019 leaks).
  * - Deterministic quant fallback if ALL Gemini pools transiently return 503/429/timeout (never cached).
- * - Supports direct tactical questions (all-in switching, averaging down, timing) + thesis validation.
  */
+import { decodeXml, createRateLimiter, simpleHash, callGeminiCascade, parseJsonSafe } from "./_shared.js";
 
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQ = 20;
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const CACHE_MAX_KEYS = 120;
 
-const rateMap = new Map();
+const checkRateLimit = createRateLimiter(20, 10 * 60 * 1000);
 const mentorCache = new Map();
 
-function checkRateLimit(req) {
-  const fwd = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
-  const ip = fwd || String(req.socket?.remoteAddress || "anon").slice(0, 64);
-  const now = Date.now();
-  if (rateMap.size > 500) {
-    for (const [k, arr] of rateMap.entries()) {
-      const fresh = arr.filter((t) => now - t < RATE_WINDOW_MS);
-      if (fresh.length) rateMap.set(k, fresh);
-      else rateMap.delete(k);
-    }
-  }
-  const prev = (rateMap.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (prev.length >= RATE_MAX_REQ) return false;
-  prev.push(now);
-  rateMap.set(ip, prev);
-  return true;
-}
-
-function simpleHash(str) {
-  let h = 2166136261;
-  const s = String(str || "");
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(36);
+function fmtPrice(v, isKr = false) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "-";
+  if (isKr && n >= 1000) return Math.round(n).toLocaleString("ko-KR");
+  return Math.abs(n) < 2 ? n.toFixed(4) : n.toFixed(2);
 }
 
 function numOrNull(v) {
@@ -50,18 +28,6 @@ function numOrNull(v) {
 function posNum(v, fallback = 0) {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? Number(n.toFixed(4)) : fallback;
-}
-
-function decodeXml(s) {
-  return String(s || "")
-    .replace(/<!\[CDATA\[(.*?)\]\]>/gs, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/<[^>]+>/g, "")
-    .trim();
 }
 
 async function fetchTickerHeadlines(ticker) {
@@ -148,11 +114,17 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
     headline = `${ticker} 손실 구간(${holdingMeta.pnlPct}%) — 추가 물타기보다 반등 시 비중 조절 점검`;
   }
 
+  const isKr = /\.(KS|KQ)$/.test(String(ticker || ""));
+  const pTxt = fmtPrice(price, isKr);
+  const sTxt = fmtPrice(fallbackStop, isKr);
+  const m20Txt = ma20 != null ? fmtPrice(ma20, isKr) : "-";
+  const m60Txt = ma60 != null ? fmtPrice(ma60, isKr) : "-";
+  const m200Txt = ma200 != null ? fmtPrice(ma200, isKr) : "-";
   const entryZone = ma20 != null && price > ma20
-    ? `MA20(${ma20}) ~ 현재가(${price}) 분할`
-    : `지지 확인 후 분할 (${fallbackStop} 이탈 시 보류)`;
+    ? `MA20(${m20Txt}) ~ 현재가(${pTxt}) 분할`
+    : `지지 확인 후 분할 (${sTxt} 이탈 시 보류)`;
   const volTxt = volRatio != null ? `거래량 배수 ${volRatio}x` : "거래량 데이터 참고";
-  const maSummary = `현재가(${price}) 기준 MA20(${ma20 ?? "-"}) ${aboveMa20 ? "위" : "아래"}, MA60(${ma60 ?? "-"}) ${aboveMa60 ? "위" : "아래"}, MA200(${ma200 ?? "-"}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}.`;
+  const maSummary = `현재가(${pTxt}) 기준 MA20(${m20Txt}) ${aboveMa20 ? "위" : "아래"}, MA60(${m60Txt}) ${aboveMa60 ? "위" : "아래"}, MA200(${m200Txt}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}.`;
   const qNote = isAllInQ
     ? " 특히 기존 자산을 전부 팔아 단일 종목에 몰빵하면 하락 시 회복 불능 손실 위험이 급증하므로 최대 5~15% 소액만 분리 대응하세요."
     : (volRatio != null && volRatio < 0.7 ? " 거래량이 한산해 가짜 반등·흔들림 가능성이 높습니다." : "");
@@ -163,8 +135,8 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
     ? `최근 영문 속보 ${recentHeadlines.length}건 감지: ${recentHeadlines[0].slice(0, 85)} (AI 혼잡으로 원문 요약 대기)`
     : "최근 영문 속보 없음 — 가격·수급·거시 지표 중심으로 판단";
   const devil = aboveMa20 && ma20 != null
-    ? `MA20(${ma20}) 및 손절 기준선(${fallbackStop}) 종가 하향 이탈 시 단기 상승 가설 무효화.`
-    : `손절 기준선(${fallbackStop}) 이탈 시 추가 하락 압력 확대 — 즉시 리스크 축소 기준 점검.`;
+    ? `MA20(${m20Txt}) 및 손절 기준선(${sTxt}) 종가 하향 이탈 시 단기 상승 가설 무효화.`
+    : `손절 기준선(${sTxt}) 이탈 시 추가 하락 압력 확대 — 즉시 리스크 축소 기준 점검.`;
 
   return {
     status: "OK",
@@ -190,39 +162,6 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
       devil_advocate: devil.slice(0, 220),
     },
   };
-}
-
-async function callGemini(apiKey, model, payload) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 6000);
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-    return await fetch(url, {
-      method: "POST",
-      signal: ctrl.signal,
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: SYSTEM_PROMPT },
-              { text: JSON.stringify(payload) },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.25,
-          maxOutputTokens: 900,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 export default async function handler(req, res) {
@@ -335,102 +274,80 @@ export default async function handler(req, res) {
       userThesis,
     };
 
-    const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
-    let lastErr = "";
+    const models = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+    const resG = await callGeminiCascade(apiKey, models, {
+      parts: [{ text: SYSTEM_PROMPT }, { text: JSON.stringify(userPayload) }],
+      temperature: 0.25,
+      maxOutputTokens: 900,
+      timeoutMs: 6000,
+    });
 
-    for (const model of models) {
-      let resp = null;
-      try {
-        resp = await callGemini(apiKey, model, userPayload);
-      } catch (fetchErr) {
-        lastErr = "TIMEOUT";
-        continue;
-      }
-      if (resp.status === 429) {
-        lastErr = "QUOTA_EXCEEDED";
-        continue;
-      }
-      if (!resp.ok) {
-        lastErr = `HTTP ${resp.status}`;
-        continue;
-      }
-      const data = await resp.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      if (!rawText) continue;
+    if (resG.ok) {
+      const parsed = parseJsonSafe(resG.text);
+      if (parsed && typeof parsed === "object") {
+        const sp = (parsed.swing_plan && typeof parsed.swing_plan === "object") ? parsed.swing_plan : {};
+        let stopP = posNum(sp.stop_price, fallbackStop);
+        if (stopP >= price * 0.995 || stopP < price * 0.4) stopP = fallbackStop;
+        let t1 = posNum(sp.target_1, fallbackT1);
+        if (t1 <= price * 1.005 || t1 > price * 2.5) t1 = fallbackT1;
+        let t2 = posNum(sp.target_2, fallbackT2);
+        if (t2 <= t1 * 1.001 || t2 > price * 3.0) t2 = Number(Math.max(fallbackT2, t1 * 1.04).toFixed(4));
 
-      let parsed = null;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch (_) {
-        const m = rawText.match(/\{[\s\S]*\}/);
-        if (m) parsed = JSON.parse(m[0]);
-      }
-      if (!parsed || typeof parsed !== "object") continue;
+        const validTones = new Set(["up", "neu", "dn"]);
+        const tone = validTones.has(String(parsed.verdict_tone || "").toLowerCase())
+          ? String(parsed.verdict_tone).toLowerCase()
+          : "neu";
+        const validThesis = new Set(["유지", "주의", "훼손", "질문", "미입력"]);
+        let thesisStatus = validThesis.has(String(parsed.thesis_status || "")) ? String(parsed.thesis_status) : (userThesis ? "주의" : "미입력");
+        if (!userThesis) thesisStatus = "미입력";
 
-      const sp = (parsed.swing_plan && typeof parsed.swing_plan === "object") ? parsed.swing_plan : {};
-      let stopP = posNum(sp.stop_price, fallbackStop);
-      if (stopP >= price * 0.995 || stopP < price * 0.4) stopP = fallbackStop;
-      let t1 = posNum(sp.target_1, fallbackT1);
-      if (t1 <= price * 1.005 || t1 > price * 2.5) t1 = fallbackT1;
-      let t2 = posNum(sp.target_2, fallbackT2);
-      if (t2 <= t1 * 1.001 || t2 > price * 3.0) t2 = Number(Math.max(fallbackT2, t1 * 1.04).toFixed(4));
+        let headline = String(parsed.headline || "").trim().slice(0, 120);
+        let summary = String(sp.summary || "").trim().slice(0, 320);
+        let macroNote = String(parsed.macro_event_note || "").trim().slice(0, 260);
+        let newsSum = String(parsed.news_summary || "").trim().slice(0, 220);
+        let devil = String(parsed.devil_advocate || "").trim().slice(0, 220);
 
-      const validTones = new Set(["up", "neu", "dn"]);
-      const tone = validTones.has(String(parsed.verdict_tone || "").toLowerCase())
-        ? String(parsed.verdict_tone).toLowerCase()
-        : "neu";
-      const validThesis = new Set(["유지", "주의", "훼손", "질문", "미입력"]);
-      let thesisStatus = validThesis.has(String(parsed.thesis_status || "")) ? String(parsed.thesis_status) : (userThesis ? "주의" : "미입력");
-      if (!userThesis) thesisStatus = "미입력";
+        if (mode === "holding" && holdingMeta && holdingMeta.pnlPct < 0) {
+          const scrub = (t) => String(t || "").replace(/익절/g, "반등 시 비중 조절");
+          headline = scrub(headline);
+          summary = scrub(summary);
+          macroNote = scrub(macroNote);
+          devil = scrub(devil);
+        }
 
-      let headline = String(parsed.headline || "").trim().slice(0, 120);
-      let summary = String(sp.summary || "").trim().slice(0, 320);
-      let macroNote = String(parsed.macro_event_note || "").trim().slice(0, 260);
-      let newsSum = String(parsed.news_summary || "").trim().slice(0, 220);
-      let devil = String(parsed.devil_advocate || "").trim().slice(0, 220);
-
-      // Deterministic safety guardrail: never use "익절" on a losing holding
-      if (mode === "holding" && holdingMeta && holdingMeta.pnlPct < 0) {
-        const scrub = (t) => String(t || "").replace(/익절/g, "반등 시 비중 조절");
-        headline = scrub(headline);
-        summary = scrub(summary);
-        macroNote = scrub(macroNote);
-        devil = scrub(devil);
-      }
-
-      const outPayload = {
-        status: "OK",
-        model,
-        cached: false,
-        news_count: recentHeadlines.length,
-        mentor: {
-          verdict_badge: String(parsed.verdict_badge || "눌림 대기").slice(0, 30),
-          verdict_tone: tone,
-          thesis_status: thesisStatus,
-          headline,
-          swing_plan: {
-            entry_zone: String(sp.entry_zone || "").trim().slice(0, 100),
-            stop_price: stopP,
-            target_1: t1,
-            target_2: t2,
-            summary,
+        const outPayload = {
+          status: "OK",
+          model: resG.model,
+          cached: false,
+          news_count: recentHeadlines.length,
+          mentor: {
+            verdict_badge: String(parsed.verdict_badge || "눌림 대기").slice(0, 30),
+            verdict_tone: tone,
+            thesis_status: thesisStatus,
+            headline,
+            swing_plan: {
+              entry_zone: String(sp.entry_zone || "").trim().slice(0, 100),
+              stop_price: stopP,
+              target_1: t1,
+              target_2: t2,
+              summary,
+            },
+            macro_event_note: macroNote,
+            news_summary: newsSum || (recentHeadlines.length ? "" : "최근 영문 속보 없음 — 가격·수급·거시 지표 중심으로 판단"),
+            devil_advocate: devil,
           },
-          macro_event_note: macroNote,
-          news_summary: newsSum || (recentHeadlines.length ? "" : "최근 영문 속보 없음 — 가격·수급·거시 지표 중심으로 판단"),
-          devil_advocate: devil,
-        },
-      };
+        };
 
-      if (mentorCache.size >= CACHE_MAX_KEYS) {
-        const oldestKey = mentorCache.keys().next().value;
-        mentorCache.delete(oldestKey);
+        if (mentorCache.size >= CACHE_MAX_KEYS) {
+          mentorCache.delete(mentorCache.keys().next().value);
+        }
+        mentorCache.set(cacheKey, { ts: Date.now(), payload: outPayload });
+        return res.status(200).json(outPayload);
       }
-      mentorCache.set(cacheKey, { ts: Date.now(), payload: outPayload });
-      return res.status(200).json(outPayload);
     }
 
     return res.status(200).json(
-      buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbackT2, recentHeadlines, lastErr)
+      buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbackT2, recentHeadlines, resG.lastErr)
     );
   } catch (err) {
     return res.status(500).json({ status: "ERROR", error: "서버 처리 중 오류가 발생했습니다." });

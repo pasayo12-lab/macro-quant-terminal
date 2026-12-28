@@ -84,6 +84,8 @@ async function syncFromSupabase() {
       .eq('user_id', sbUser.id)
       .maybeSingle();
     if (!error && data) {
+      const prevPfSig = JSON.stringify(pfState);
+      const prevWlSig = JSON.stringify(getWatchlist());
       pfState = {
         target_amount: Number(data.target_amount) || 5000,
         cash_krw: Math.max(0, Number(data.cash_krw) || 0),
@@ -91,16 +93,25 @@ async function syncFromSupabase() {
         custom_strategy: String(data.custom_strategy || '').slice(0, 240),
         holdings: Array.isArray(data.holdings) ? data.holdings : [],
       };
+      const pfChanged = JSON.stringify(pfState) !== prevPfSig;
       try { localStorage.setItem(PF_LOCAL_KEY, JSON.stringify(pfState)); } catch (e) {}
       if (Array.isArray(data.watchlist) && data.watchlist.length > 0) {
-        try { localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(data.watchlist.slice(0, 20))); } catch (e) {}
-        refreshWatchlist();
-      } else if (JSON.stringify(getWatchlist()) !== JSON.stringify(DEFAULT_WATCHLIST)) {
+        const nextWl = data.watchlist.slice(0, 20);
+        const wlChanged = JSON.stringify(nextWl) !== prevWlSig;
+        try { localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(nextWl)); } catch (e) {}
+        if (wlChanged || !(window._lazyDone && window._lazyDone.watchlist)) {
+          if (window._lazyDone) window._lazyDone.watchlist = true;
+          refreshWatchlist();
+        }
+      } else if (prevWlSig !== JSON.stringify(DEFAULT_WATCHLIST)) {
         persistPortfolio();
       }
       applyPortfolioInputs();
       if (badge) badge.innerHTML = '☁️ <span class="up">구글 계정 동기화 중</span>';
-      refreshPortfolioSandbox();
+      if (pfChanged || !pfLastAnalyzed.length) {
+        if (window._lazyDone) window._lazyDone.portfolio = true;
+        refreshPortfolioSandbox();
+      }
       await syncDrawingsFromSupabase();
     } else if (!error && !data && pfState.holdings.length > 0) {
       // Migrate existing local sandbox into cloud on first login
@@ -382,29 +393,54 @@ async function handleScreenshotFiles(fileList) {
     return;
   }
   const st = document.getElementById('pfScanStatus');
-  if (st) st.innerHTML = `⏳ <b>AI가 계좌 스크린샷 ${imgs.length}장을 동시 분석 중입니다...</b> (2~4초 소요, 분석 후 즉시 폐기)`;
+  if (st) st.innerHTML = `⏳ <b>AI가 계좌 스크린샷 ${imgs.length}장을 한 번에 분석 중입니다...</b> (토큰 절약 배치, 분석 후 즉시 폐기)`;
   try {
     const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    const maxW = imgs.length > 1 ? 1080 : 1280;
+    const quality = imgs.length > 1 ? 0.82 : 0.88;
+    const encoded = await Promise.all(imgs.map(file => compressImageToBase64(file, maxW, 2200, quality)));
+    const totalLen = encoded.reduce((acc, s) => acc + s.length, 0);
+
     let usedEngine = 'Gemini Vision';
     const errors = [];
-    const results = await Promise.all(imgs.map(async (file) => {
-      const base64 = await compressImageToBase64(file, 1280, 2200, 0.88);
+    let results = [];
+
+    if (totalLen <= 3_500_000) {
+      // v3.7.2: Single batch request sends system prompt once (~70% token & ~80% RPM savings)
       const r = await fetch(`${base}/api/parse-screenshot`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: base64, mimeType: 'image/jpeg' }),
+        body: JSON.stringify({ images: encoded.map(b64 => ({ imageBase64: b64, mimeType: 'image/jpeg' })) }),
       });
-      if (!r.ok) { errors.push('HTTP ' + r.status); return []; }
-      const j = await r.json();
-      if (j && j.status === 'OK') {
-        if (j.model) usedEngine = `Gemini Vision (${j.model})`;
-        return j.holdings || [];
+      if (!r.ok) {
+        errors.push('HTTP ' + r.status);
+      } else {
+        const j = await r.json();
+        if (j && j.status === 'OK') {
+          if (j.model) usedEngine = `Gemini Vision (${j.model} · 1회 배치)`;
+          results = [j.holdings || []];
+        } else {
+          errors.push((j && j.error) ? j.error : '인식 실패');
+        }
       }
-      errors.push((j && j.error) ? j.error : '인식 실패');
-      return [];
-    }));
+    } else {
+      results = await Promise.all(encoded.map(async (b64) => {
+        const r = await fetch(`${base}/api/parse-screenshot`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64: b64, mimeType: 'image/jpeg' }),
+        });
+        if (!r.ok) { errors.push('HTTP ' + r.status); return []; }
+        const j = await r.json();
+        if (j && j.status === 'OK') {
+          if (j.model) usedEngine = `Gemini Vision (${j.model})`;
+          return j.holdings || [];
+        }
+        errors.push((j && j.error) ? j.error : '인식 실패');
+        return [];
+      }));
+    }
 
-    // Merge & deduplicate overlapping holdings across scrolled screenshots!
     const mergedMap = new Map();
     for (const arr of results) {
       for (const h of arr) {
@@ -495,14 +531,7 @@ async function refreshPortfolioSandbox() {
       const valKrw = nowP_krw * h.qty;
       const costKrw = avgP_krw * h.qty;
       const pnlKrw = valKrw - costKrw;
-      let atrSum = 0, atrCnt = 0;
-      const startAtr = Math.max(1, cd.candles.length - 14);
-      for (let i = startAtr; i < cd.candles.length; i++) {
-        const cCur = cd.candles[i], cPrev = cd.candles[i - 1];
-        const tr = Math.max(cCur.high - cCur.low, Math.abs(cCur.high - cPrev.close), Math.abs(cCur.low - cPrev.close));
-        if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
-      }
-      const atr14 = atrCnt > 0 ? atrSum / atrCnt : nowP * 0.04;
+      const atr14 = calcATR14(cd.candles, 0.04);
       const supportPrice = Math.max(nowP * 0.05, nowP - 1.5 * atr14);
       // v3.7 (#74): 20-day annualized realized volatility for Itô volatility drag calculation
       const logRets = [];
@@ -1133,13 +1162,26 @@ async function requestDeepPortfolioCoach() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ 심층 분석 중...'; }
   out.innerHTML = `<div class="subcard" style="padding:10px 12px;border-color:var(--primary);"><span class="muted">✨ Gemini AI가 내 목표(${payload.targetAmountMan.toLocaleString()}만 원), <b>${styleLabel}</b>${payload.customStrategy ? ' + 주관식 원칙' : ''}, 보유 종목 손익률을 종합 분석하고 있습니다... (2~4초)</span></div>`;
   try {
-    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
-    const r = await fetch(`${base}/api/portfolio-coach`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const j = await r.json();
+    const cacheSig = JSON.stringify({ t: payload.targetAmountMan, v: payload.totalValMan, p: Math.round(payload.totalPnlPct), s: payload.styleLabel, c: payload.customStrategy, h: payload.holdings });
+    let j = null;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('qcc_coach_cache_v1') || 'null');
+      if (saved && saved.sig === cacheSig && Date.now() - saved.ts < 600000 && saved.data && saved.data.status === 'OK') {
+        j = { ...saved.data, cached: true };
+      }
+    } catch (_ce) {}
+    if (!j) {
+      const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+      const r = await fetch(`${base}/api/portfolio-coach`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      j = await r.json();
+      if (j && j.status === 'OK' && j.advice) {
+        try { sessionStorage.setItem('qcc_coach_cache_v1', JSON.stringify({ sig: cacheSig, ts: Date.now(), data: j })); } catch (_se) {}
+      }
+    }
     if (!j || j.status !== 'OK' || !j.advice) {
       throw new Error((j && j.error) ? j.error : '응답 오류');
     }
@@ -1156,7 +1198,7 @@ async function requestDeepPortfolioCoach() {
       <div class="subcard" style="padding:13px 15px;border-color:var(--primary);background:var(--primary-bg);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
           <b style="color:var(--text);font-size:13.5px;">✨ AI 맞춤 심층 처방 — ${escapeHtml(a.headline || '')}</b>
-          <span class="pill" style="font-size:10.5px;">${escapeHtml(j.model || 'Gemini')} · 저장 안 함</span>
+          <span class="pill" style="font-size:10.5px;">${escapeHtml(j.model || 'Gemini')}${j.cached ? ' · 캐시' : ''} · 저장 안 함</span>
         </div>
         <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:8px;">${escapeHtml(a.goal_gap_strategy || '')}</div>
         ${items ? `<ul style="margin:0 0 8px 0;padding-left:18px;font-size:12.8px;color:var(--text);line-height:1.6;">${items}</ul>` : ''}
@@ -1217,14 +1259,7 @@ function chooseOptimalRrTimeframe(it, style) {
 }
 
 function computeRrLevels(candles, nowP) {
-  let atrSum = 0, atrCnt = 0;
-  const startAtr = Math.max(1, candles.length - 14);
-  for (let i = startAtr; i < candles.length; i++) {
-    const c = candles[i], p = candles[i - 1];
-    const tr = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
-    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
-  }
-  const atr = atrCnt > 0 ? atrSum / atrCnt : nowP * 0.05;
+  const atr = calcATR14(candles, 0.05);
   const recent = candles.slice(-Math.min(20, candles.length));
   const swingLow20 = recent.reduce((m, c) => Math.min(m, c.low), nowP);
   const rawRisk = (nowP - swingLow20) > 0 ? (nowP - swingLow20) : atr * 1.4;

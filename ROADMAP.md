@@ -39,6 +39,16 @@
 
 ---
 
+## `v3.7.2` (완료) — 속도 · 토큰 경제화 · 버그 · 파이프라인 대청소
+- `api/_shared.js` 공용화 (~300줄 중복 제거) + 종료 모델(`2.5-flash-lite`) 제거 + `404` 60분 블랙리스트.
+- `portfolio-coach` / `stock-mentor` 이중 캐시(서버 10~15분 + 브라우저 10분) + `parse-screenshot` 최대 5장 **1회 배치 호출**(토큰 ~70%·RPM 80% 절감).
+- `fetchLiveYahooChart` 2분 TTL 캐시 + 인플라이트 병합 + `2y→1y/3mo` 슬라이싱 + 탭 지연 로딩 + 로그인 중복 호출 제거.
+- `calcRSI()` Wilder RMA 통일, `calcATR14()` 공통화, 저가주 소수점/폴백 반올림 정리, 마퀴 `rAF` 절전.
+- `build_macro_features` 중복 제거, `data_collector.py` 공식 Treasury/NY Fed 1순위 승격, `daily_update.yml` 평일 6회 최적화, `weekly_evolution.yml` 리그·오케스트레이터 즉시 동기화.
+- *대형 파일 분할(`build_quant_command_center.py`, `02_chart_and_draw.js`)은 안정성 보호를 위해 `v3.9` 리팩토링 시점으로 유보.*
+
+---
+
 ## `v3.8` (다음 · 2순위) — 거시 파동 공식 데이터 & 장기 자산배분 승급
 1. **공식 NYSE ZBT(Zweig Breadth Thrust) 임박 경보 & Event Study (`#03`, `#51~#55`):**
    - `daily_update.yml` 배치 수집으로 공식 거래소 원천 Adv/Dec 확보 → `state/market_breadth.json` 캐싱(정직성+속도 동시 만족; 수집 실패 시 대용 생성 없이 정직 표기).

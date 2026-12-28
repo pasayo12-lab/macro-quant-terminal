@@ -274,24 +274,41 @@ async function openHotThemeStocks(themeNo, themeName) {
   }
 }
 
+// v3.7.2: Lazy tab hydration (fast initial boot on active tab, defer off-tab calls to idle)
+window._lazyDone = { chart: false, watchlist: false, portfolio: false };
 applyThemeMode(localStorage.getItem('qcc_theme_mode_v2') || 'dark');
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));
+const initTab = sessionStorage.getItem('qcc_active_tab') || 'part1';
 initSupabaseAuth();
-refreshPortfolioSandbox();
-renderRrReviewBoard(false);
 loadSaved();
 calcAction();
 loadHedgeSaved();
 loadVisitCounter();
 loadLiveBreakingNews();
 loadMacroCalendar(false);
-switchTab(sessionStorage.getItem('qcc_active_tab') || 'part1');
-loadChart('QQQ');
-refreshWatchlist();
 refreshLiveMacroAndPoly(false);
+switchTab(initTab);
+
+// Defer non-active tab data (Briefing mini radar strip & RR board) until idle
+const _runDeferredBoot = () => {
+  if (!window._lazyDone.watchlist) {
+    window._lazyDone.watchlist = true;
+    refreshWatchlist();
+  }
+  if (!window._lazyDone.portfolio) {
+    window._lazyDone.portfolio = true;
+    refreshPortfolioSandbox();
+  }
+  renderRrReviewBoard(false);
+};
+if (typeof requestIdleCallback === 'function') {
+  requestIdleCallback(_runDeferredBoot, { timeout: 1800 });
+} else {
+  setTimeout(_runDeferredBoot, 1400);
+}
 // Auto-refresh every 5 minutes ONLY while user is actively viewing the tab!
 setInterval(() => {
   if (document.visibilityState === 'visible') {

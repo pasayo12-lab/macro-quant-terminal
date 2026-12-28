@@ -22,7 +22,7 @@ def _fetch_fred_series(series_id: str, start_date: str) -> pd.Series:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept": "text/csv,*/*",
     }
-    resp = requests.get(url, headers=hdrs, timeout=8)
+    resp = requests.get(url, headers=hdrs, timeout=5)
     resp.raise_for_status()
     df = pd.read_csv(io.StringIO(resp.text))
     date_col = df.columns[0]
@@ -40,7 +40,7 @@ def _fetch_treasury_yield_curve(year: int) -> pd.DataFrame:
         f"daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv"
     )
     hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept": "text/csv,*/*"}
-    resp = requests.get(url, headers=hdrs, timeout=8)
+    resp = requests.get(url, headers=hdrs, timeout=5)
     resp.raise_for_status()
     df = pd.read_csv(io.StringIO(resp.text))
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce").dt.normalize()
@@ -202,12 +202,56 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
         else:
             coverage[name] = {"sector": sector, "ticker": None, "rows": 0, "start": None, "end": None, "status": "MISSING"}
 
-    # Fetch FRED Macro Series (recent 60 days in incremental mode)
+    # v3.7.2: Fast official US Treasury & NY Fed FIRST in incremental mode (skips slow FRED CSV timeouts!)
     fred_start = str((pd.Timestamp(fetch_start) - pd.Timedelta(days=45)).date()) if existing_df is not None else start_date
-    print(f"[INFO] Downloading {len(FRED_SERIES)} FRED macro series (from {fred_start})...", flush=True)
     fred_failed = []
     proxy_notes = []
-    for name, fred_id in FRED_SERIES.items():
+    prefilled = set()
+
+    if existing_df is not None:
+        try:
+            now_yr = datetime.now().year
+            yc_df = _fetch_treasury_yield_curve(now_yr)
+            if len(yc_df) < 30:
+                yc_prev = _fetch_treasury_yield_curve(now_yr - 1)
+                yc_df = pd.concat([yc_prev, yc_df])
+                yc_df = yc_df[~yc_df.index.duplicated(keep="last")].sort_index()
+            for fred_key, t_col in (("FRED_DGS10", "10 Yr"), ("FRED_DGS2", "2 Yr"), ("FRED_DGS3MO", "3 Mo")):
+                if t_col in yc_df.columns:
+                    ts_s = yc_df[t_col].dropna()
+                    if len(ts_s) > 0:
+                        series_dict[fred_key] = ts_s
+                        coverage[fred_key] = {
+                            "sector": "fred_macro",
+                            "ticker": f"treasury.gov:{t_col}",
+                            "rows": int(len(ts_s)),
+                            "start": str(ts_s.index.min().date()),
+                            "end": str(ts_s.index.max().date()),
+                            "status": "OK",
+                        }
+                        prefilled.add(fred_key)
+        except Exception as exc:
+            print(f"[WARN] Treasury yield curve primary fetch failed: {exc}", flush=True)
+
+        try:
+            effr_s = _fetch_nyfed_effr(60)
+            if len(effr_s) > 0:
+                series_dict["FRED_FEDFUNDS"] = effr_s
+                coverage["FRED_FEDFUNDS"] = {
+                    "sector": "fred_macro",
+                    "ticker": "newyorkfed.org:EFFR",
+                    "rows": int(len(effr_s)),
+                    "start": str(effr_s.index.min().date()),
+                    "end": str(effr_s.index.max().date()),
+                    "status": "OK",
+                }
+                prefilled.add("FRED_FEDFUNDS")
+        except Exception as exc:
+            print(f"[WARN] NY Fed EFFR primary fetch failed: {exc}", flush=True)
+
+    rem_fred = [(k, v) for k, v in FRED_SERIES.items() if k not in prefilled]
+    print(f"[INFO] Downloading {len(rem_fred)} FRED macro series (prefilled {len(prefilled)} via official APIs, from {fred_start})...", flush=True)
+    for name, fred_id in rem_fred:
         try:
             s = _fetch_fred_series(fred_id, fred_start)
             s = s.dropna()

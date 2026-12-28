@@ -27,8 +27,9 @@ from v6_64yr_macro_ai import build_64yr_features, collect_64yr_weekly_data, run_
 from v7_40yr_strategy_battle import generate_interactive_html, load_40yr_daily_data, run_14_strategy_battle
 
 
-def run_engine1_56asset_ml(df: pd.DataFrame, cov: dict = None) -> dict:
-    macro_feats = build_macro_features(df)
+def run_engine1_56asset_ml(df: pd.DataFrame, cov: dict = None, macro_feats: pd.DataFrame = None) -> dict:
+    if macro_feats is None:
+        macro_feats = build_macro_features(df)
     log_path = STATE_DIR / "prediction_log.parquet"
     weights_path = STATE_DIR / "hedge_weights.json"
 
@@ -166,8 +167,10 @@ def run_master_pipeline():
     print("=" * 70, flush=True)
 
     # 1. Engine 1: 56+ Global Futures 5-Expert ML & Delayed Self-Scoring
+    # v3.7.2: Compute build_macro_features(df_56) ONCE and share with Expert League
     df_56, cov = collect_all_data()
-    eng1 = run_engine1_56asset_ml(df_56, cov)
+    macro_feats_56 = build_macro_features(df_56)
+    eng1 = run_engine1_56asset_ml(df_56, cov, macro_feats_56)
 
     # 1B. Engine 4: Polymarket Live Macro Gambler Consensus + 9-Expert Daily Scoring League
     polymarket_res = {"status": "FAILED", "source": "❌ 수집 실패", "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M KST"), "top_markets": []}
@@ -181,7 +184,6 @@ def run_master_pipeline():
 
     try:
         from expert_league import run_daily_expert_league
-        macro_feats_56 = build_macro_features(df_56)
         league_res = run_daily_expert_league(df_56, macro_feats_56, build_target_features_and_labels, polymarket_res)
         print(f"[EXPERT LEAGUE] Regime={league_res.get('today_regime')} | TopAce={league_res.get('top_ace', {}).get('name_kr')} | Ace5D={league_res.get('ace_verdict', {}).get('ace_5d_up_prob_pct')}%", flush=True)
     except Exception as exc:

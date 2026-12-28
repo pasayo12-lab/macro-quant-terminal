@@ -682,14 +682,8 @@ async function runHedgeCoach() {
     const vs60 = ((nowP / ma60) - 1) * 100;
     const vs200 = ((nowP / ma200) - 1) * 100;
 
-    // 14-day ATR (volatility range) for realistic support re-entry zones
-    let atrSum = 0;
-    const atrN = Math.min(14, c.length - 1);
-    for (let i = c.length - atrN; i < c.length; i++) {
-      const tr = Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1]));
-      atrSum += tr;
-    }
-    const atr14 = atrSum / atrN;
+    // 14-day ATR (shared helper) for realistic support re-entry zones
+    const atr14 = calcATR14(c, 0.04);
     const atrPct = (atr14 / nowP) * 100;
 
     // Downside Risk Score (0~100): higher = stronger downtrend risk, lower = oversold bounce likely
@@ -802,6 +796,14 @@ function switchTab(tabId) {
   try { sessionStorage.setItem('qcc_active_tab', tabId); } catch (e) {}
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (tabId === 'part3' || tabId === 'all') {
+    if (window._lazyDone && !window._lazyDone.chart) {
+      window._lazyDone.chart = true;
+      loadChart(currentChartTicker || 'QQQ');
+    }
+    if (window._lazyDone && !window._lazyDone.watchlist) {
+      window._lazyDone.watchlist = true;
+      refreshWatchlist();
+    }
     setTimeout(() => {
       resizeAllCharts();
       if (chart) chart.timeScale().fitContent();
@@ -809,6 +811,12 @@ function switchTab(tabId) {
       if (macdChart) macdChart.timeScale().fitContent();
     }, 60);
     if (typeof scanAllRadarSymbols === 'function') scanAllRadarSymbols(false);
+  }
+  if (tabId === 'part5' || tabId === 'all') {
+    if (window._lazyDone && !window._lazyDone.portfolio) {
+      window._lazyDone.portfolio = true;
+      refreshPortfolioSandbox();
+    }
   }
   if (tabId === 'part6' || tabId === 'all') {
     if (!themeFlowData) loadThemeMoneyFlow(false);
@@ -909,15 +917,27 @@ function initTickerMarquee() {
   let startScroll = 0;
   let resumeTimer = null;
   let acc = 0;
+  let rafId = null;
+
+  const ensureRun = () => {
+    if (rafId == null && !paused && !isDown && document.visibilityState === 'visible') {
+      rafId = requestAnimationFrame(step);
+    }
+  };
 
   const pauseBriefly = (ms = 1200) => {
     paused = true;
     clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(() => { if (!isDown) paused = false; }, ms);
+    resumeTimer = setTimeout(() => {
+      if (!isDown) {
+        paused = false;
+        ensureRun();
+      }
+    }, ms);
   };
 
   el.addEventListener('mouseenter', () => { paused = true; clearTimeout(resumeTimer); });
-  el.addEventListener('mouseleave', () => { isDown = false; el.classList.remove('dragging'); paused = false; });
+  el.addEventListener('mouseleave', () => { isDown = false; el.classList.remove('dragging'); paused = false; ensureRun(); });
 
   // Mouse drag
   el.addEventListener('mousedown', (e) => {
@@ -958,23 +978,26 @@ function initTickerMarquee() {
   el.addEventListener('touchstart', () => { paused = true; clearTimeout(resumeTimer); }, { passive: true });
   el.addEventListener('touchend', () => { pauseBriefly(1400); }, { passive: true });
 
-  // Smooth slow LED glide (~32px/sec)
+  // Power-saving LED glide: stops scheduling rAF when paused, dragging, or hidden
   function step() {
-    if (!paused && !isDown && document.visibilityState === 'visible') {
-      const half = el.scrollWidth / 2;
-      if (half > 50) {
-        acc += 0.55;
-        if (acc >= 1) {
-          const move = Math.floor(acc);
-          acc -= move;
-          el.scrollLeft += move;
-          if (el.scrollLeft >= half) el.scrollLeft -= half;
-        }
+    rafId = null;
+    if (paused || isDown || document.visibilityState !== 'visible') return;
+    const half = el.scrollWidth / 2;
+    if (half > 50) {
+      acc += 0.55;
+      if (acc >= 1) {
+        const move = Math.floor(acc);
+        acc -= move;
+        el.scrollLeft += move;
+        if (el.scrollLeft >= half) el.scrollLeft -= half;
       }
     }
-    requestAnimationFrame(step);
+    rafId = requestAnimationFrame(step);
   }
-  requestAnimationFrame(step);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') ensureRun();
+  });
+  ensureRun();
 }
 
 // --- 8. PATCH v3.6 MACRO ECONOMIC CALENDAR & EVENT RISK COUNTDOWN ---

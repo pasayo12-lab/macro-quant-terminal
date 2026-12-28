@@ -1,32 +1,16 @@
 /**
- * Patch v3.7 — Personalized Portfolio AI Coach & Thesis Validator (/api/portfolio-coach)
- * - Uses process.env.GEMINI_API_KEY via x-goog-api-key header (zero secrets in repo).
- * - Model chain: gemini-3.5-flash FIRST (stronger reasoning quality), fallback to gemini-3.5-flash-lite.
- * - Security (#04): per-IP rate limit (15 req / 10 min) + Zero storage: never logs or persists portfolio inputs.
- * - Strictly respects actual PnL (never tells losing positions to take profit).
+ * Patch v3.7.2 — Personalized Portfolio AI Coach & Thesis Validator (/api/portfolio-coach)
+ * - Uses shared api/_shared.js (rate limit, 404 dead-model blacklist, cascade).
+ * - Model chain: gemini-3.5-flash -> gemini-3.5-flash-lite -> gemini-2.5-flash.
+ * - 10-min warm-instance cache (coachCache) prevents duplicate Gemini token burn on re-clicks.
+ * - Zero storage of PII; strictly respects actual PnL (never tells losing positions to take profit).
  */
+import { createRateLimiter, simpleHash, callGeminiCascade, parseJsonSafe } from "./_shared.js";
 
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQ = 15;
-const coachRateMap = new Map();
-
-function checkCoachRateLimit(req) {
-  const fwd = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
-  const ip = fwd || String(req.socket?.remoteAddress || "anon").slice(0, 64);
-  const now = Date.now();
-  if (coachRateMap.size > 500) {
-    for (const [k, arr] of coachRateMap.entries()) {
-      const fresh = arr.filter((t) => now - t < RATE_WINDOW_MS);
-      if (fresh.length) coachRateMap.set(k, fresh);
-      else coachRateMap.delete(k);
-    }
-  }
-  const prev = (coachRateMap.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (prev.length >= RATE_MAX_REQ) return false;
-  prev.push(now);
-  coachRateMap.set(ip, prev);
-  return true;
-}
+const COACH_CACHE_TTL_MS = 10 * 60 * 1000;
+const COACH_CACHE_MAX = 80;
+const coachCache = new Map();
+const checkCoachRateLimit = createRateLimiter(15, 10 * 60 * 1000);
 
 const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 차분하고 현실적인 퀀트 포트폴리오 코치입니다.
 사용자의 목표 금액, 선택한 투자 방식(드롭다운), 직접 작성한 투자 원칙(주관식 메모), 오늘의 거시 시장 환경, 통합 AI 두뇌 컨텍스트(진화 Gen N 리그·거시경제 체제·오답 반성 교훈·함정 경보), 실제 보유 종목(비중·실제 손익률·RSI·20일선 위치·레버리지 여부·종목별 매수근거 thesis)을 모두 반영해 맞춤 조언을 작성하세요.
@@ -46,40 +30,6 @@ const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 차분하고 
   "thesis_checks": [{"name": "종목명", "status": "유지|주의|훼손", "note": "현재 가격·손익·거시 대비 매수근거 유효성 1줄"}],
   "caution": "반드시 피해야 할 실수 한 줄 경고"
 }`;
-
-async function callGemini(apiKey, model, userPayload) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 6500);
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-    const body = {
-      contents: [
-        {
-          parts: [
-            { text: SYSTEM_PROMPT },
-            { text: JSON.stringify(userPayload) },
-          ],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.3,
-        maxOutputTokens: 950,
-        responseMimeType: "application/json",
-      },
-    };
-    return await fetch(url, {
-      method: "POST",
-      signal: ctrl.signal,
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify(body),
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -146,68 +96,60 @@ export default async function handler(req, res) {
       holdings,
     };
 
-    const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
-    let lastErr = "";
+    const cacheKey = simpleHash(JSON.stringify({ targetAmountMan, totalValMan, totalPnlPct: Math.round(totalPnlPct), styleLabel, customStrategy, holdings }));
+    const hit = coachCache.get(cacheKey);
+    if (hit && Date.now() - hit.ts < COACH_CACHE_TTL_MS && !body.force) {
+      return res.status(200).json({ ...hit.payload, cached: true });
+    }
 
-    for (const model of models) {
-      let resp = null;
-      try {
-        resp = await callGemini(apiKey, model, userPayload);
-      } catch (_fe) {
-        lastErr = "TIMEOUT";
-        continue;
-      }
-      if (resp.status === 429) {
-        lastErr = "QUOTA_EXCEEDED";
-        continue;
-      }
-      if (!resp.ok) {
-        lastErr = `HTTP ${resp.status}`;
-        continue;
-      }
-      const data = await resp.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      if (!rawText) continue;
+    const models = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+    const resG = await callGeminiCascade(apiKey, models, {
+      parts: [{ text: SYSTEM_PROMPT }, { text: JSON.stringify(userPayload) }],
+      temperature: 0.3,
+      maxOutputTokens: 950,
+      timeoutMs: 6500,
+    });
 
-      let parsed = null;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch (_) {
-        const m = rawText.match(/\{[\s\S]*\}/);
-        if (m) parsed = JSON.parse(m[0]);
+    if (resG.ok) {
+      const parsed = parseJsonSafe(resG.text);
+      if (parsed && typeof parsed === "object") {
+        const validSt = new Set(["유지", "주의", "훼손"]);
+        const thesisChecks = Array.isArray(parsed.thesis_checks)
+          ? parsed.thesis_checks
+              .slice(0, 12)
+              .map((t) => ({
+                name: String(t?.name || "").slice(0, 50),
+                status: validSt.has(String(t?.status || "")) ? String(t.status) : "주의",
+                note: String(t?.note || "").slice(0, 180),
+              }))
+              .filter((t) => t.name && t.note)
+          : [];
+
+        const outPayload = {
+          status: "OK",
+          model: resG.model,
+          cached: false,
+          advice: {
+            headline: String(parsed.headline || "").slice(0, 140),
+            goal_gap_strategy: String(parsed.goal_gap_strategy || "").slice(0, 500),
+            action_items: Array.isArray(parsed.action_items)
+              ? parsed.action_items.slice(0, 4).map((x) => String(x || "").slice(0, 260)).filter(Boolean)
+              : [],
+            thesis_checks: thesisChecks,
+            caution: String(parsed.caution || "").slice(0, 260),
+          },
+        };
+        if (coachCache.size >= COACH_CACHE_MAX) {
+          coachCache.delete(coachCache.keys().next().value);
+        }
+        coachCache.set(cacheKey, { ts: Date.now(), payload: outPayload });
+        return res.status(200).json(outPayload);
       }
-      if (!parsed || typeof parsed !== "object") continue;
-
-      const validSt = new Set(["유지", "주의", "훼손"]);
-      const thesisChecks = Array.isArray(parsed.thesis_checks)
-        ? parsed.thesis_checks
-            .slice(0, 12)
-            .map((t) => ({
-              name: String(t?.name || "").slice(0, 50),
-              status: validSt.has(String(t?.status || "")) ? String(t.status) : "주의",
-              note: String(t?.note || "").slice(0, 180),
-            }))
-            .filter((t) => t.name && t.note)
-        : [];
-
-      return res.status(200).json({
-        status: "OK",
-        model,
-        advice: {
-          headline: String(parsed.headline || "").slice(0, 140),
-          goal_gap_strategy: String(parsed.goal_gap_strategy || "").slice(0, 500),
-          action_items: Array.isArray(parsed.action_items)
-            ? parsed.action_items.slice(0, 4).map((x) => String(x || "").slice(0, 260)).filter(Boolean)
-            : [],
-          thesis_checks: thesisChecks,
-          caution: String(parsed.caution || "").slice(0, 260),
-        },
-      });
     }
 
     return res.status(200).json({
       status: "ERROR",
-      error: lastErr || "AI 심층 처방 응답을 받지 못했습니다.",
+      error: resG.lastErr || "AI 심층 처방 응답을 받지 못했습니다.",
     });
   } catch (err) {
     return res.status(500).json({ status: "ERROR", error: "서버 처리 중 오류가 발생했습니다." });

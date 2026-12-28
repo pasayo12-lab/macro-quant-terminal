@@ -1,10 +1,12 @@
 /**
- * Patch v3.1 — Ultra-Token-Efficient Brokerage Screenshot Parser (/api/parse-screenshot)
- * - Uses process.env.GEMINI_API_KEY (never hardcoded, zero secrets in repo).
- * - Tries gemini-2.5-flash-lite first (highest free-tier quota & lowest token cost), falls back to gemini-2.5-flash.
- * - Strictly extracts ONLY { ticker, name_kr, qty, avg_price, currency } from Korean/US brokerage screenshots.
- * - Image is discarded immediately after parsing (0 bytes stored).
+ * Patch v3.7.2 — Ultra-Token-Efficient Multi-Image Brokerage Screenshot Parser (/api/parse-screenshot)
+ * - Uses process.env.GEMINI_API_KEY via x-goog-api-key header (zero secrets in repo).
+ * - Uses gemini-3.5-flash-lite first (highest free-tier quota & lowest token cost), falls back to gemini-3.5-flash / 2.5-flash.
+ * - Supports single-call multi-image batch ({ images: [{ imageBase64, mimeType }] }, up to 5 screenshots in 1 Gemini call
+ *   = ~70% input token & ~80% RPM savings) plus legacy single-image { imageBase64, mimeType }.
+ * - Images are discarded immediately after parsing (0 bytes stored).
  */
+import { callGeminiCascade, parseJsonSafe } from "./_shared.js";
 
 const SYSTEM_PROMPT = `You extract stock holdings from a brokerage account screenshot (Korean or US apps like Toss, Kiwoom, KIS, Samsung, Mirae, NH, Webull, Robinhood).
 Return ONLY valid JSON with this exact schema:
@@ -23,34 +25,6 @@ CRITICAL Rules:
 - Ignore totals, cash balances, headers, profit/loss columns, and personal account numbers.
 - If no valid holdings are found, return {"holdings":[]}.`;
 
-async function callGemini(apiKey, model, imageBase64, mimeType) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-  const body = {
-    contents: [
-      {
-        parts: [
-          { text: SYSTEM_PROMPT },
-          { inline_data: { mime_type: mimeType, data: imageBase64 } },
-        ],
-      },
-    ],
-    generationConfig: {
-      temperature: 0,
-      maxOutputTokens: 700,
-      responseMimeType: "application/json",
-    },
-  };
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
-    },
-    body: JSON.stringify(body),
-  });
-  return resp;
-}
-
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -66,67 +40,69 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const imageBase64 = String(body.imageBase64 || "").replace(/^data:[^;]+;base64,/, "");
-    const mimeType = /^image\/(jpeg|jpg|png|webp)$/.test(String(body.mimeType || ""))
-      ? String(body.mimeType)
-      : "image/jpeg";
+    const cleanImg = (raw) => {
+      const b64 = String(raw?.imageBase64 || "").replace(/^data:[^;]+;base64,/, "");
+      const mime = /^image\/(jpeg|jpg|png|webp)$/.test(String(raw?.mimeType || "")) ? String(raw.mimeType) : "image/jpeg";
+      return { b64, mime };
+    };
+    const imgList = Array.isArray(body.images) && body.images.length
+      ? body.images.slice(0, 5).map(cleanImg).filter((x) => x.b64 && x.b64.length >= 100)
+      : [cleanImg(body)].filter((x) => x.b64 && x.b64.length >= 100);
 
-    if (!imageBase64 || imageBase64.length < 100) {
+    if (!imgList.length) {
       return res.status(400).json({ status: "ERROR", error: "이미지 데이터가 비어 있습니다." });
     }
-    if (imageBase64.length > 3_200_000) {
-      return res.status(413).json({ status: "ERROR", error: "이미지 용량이 너무 큽니다." });
+    const totalLen = imgList.reduce((acc, x) => acc + x.b64.length, 0);
+    if (totalLen > 3_800_000) {
+      return res.status(413).json({ status: "ERROR", error: "이미지 총 용량이 너무 큽니다." });
     }
 
-    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
-    let lastStatus = 500;
-    let lastErr = "";
+    const parts = [
+      { text: SYSTEM_PROMPT + (imgList.length > 1 ? "\nMultiple screenshots are attached; merge ALL holdings into one JSON array and deduplicate identical tickers." : "") },
+      ...imgList.map((x) => ({ inline_data: { mime_type: x.mime, data: x.b64 } })),
+    ];
+    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"];
+    const resG = await callGeminiCascade(apiKey, models, {
+      parts,
+      temperature: 0,
+      maxOutputTokens: imgList.length > 1 ? 1100 : 700,
+      timeoutMs: 9000,
+    });
 
-    for (const model of models) {
-      const resp = await callGemini(apiKey, model, imageBase64, mimeType);
-      lastStatus = resp.status;
-      if (resp.status === 429) {
-        lastErr = "QUOTA_EXCEEDED";
-        continue;
-      }
-      if (!resp.ok) {
-        lastErr = `HTTP ${resp.status}`;
-        continue;
-      }
-      const data = await resp.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      if (!rawText) continue;
-
-      let parsed = null;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch (_) {
-        const m = rawText.match(/\{[\s\S]*\}/);
-        if (m) parsed = JSON.parse(m[0]);
-      }
+    if (resG.ok) {
+      const parsed = parseJsonSafe(resG.text);
       const list = Array.isArray(parsed?.holdings) ? parsed.holdings : [];
-      const cleaned = list
-        .map((h) => ({
-          ticker: String(h.ticker || h.name_kr || "").trim(),
-          name_kr: String(h.name_kr || h.ticker || "").trim(),
-          qty: Number(String(h.qty || 0).replace(/,/g, "")),
-          avg_price: Number(String(h.avg_price || 0).replace(/[,$원₩\s]/g, "")),
+      const seen = new Set();
+      const cleaned = [];
+      for (const h of list) {
+        const ticker = String(h.ticker || h.name_kr || "").trim();
+        const qty = Number(String(h.qty || 0).replace(/,/g, ""));
+        const avg_price = Number(String(h.avg_price || 0).replace(/[,$원₩\s]/g, ""));
+        if (!ticker || !(qty > 0) || !(avg_price > 0)) continue;
+        const key = ticker.toUpperCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        cleaned.push({
+          ticker,
+          name_kr: String(h.name_kr || ticker).trim(),
+          qty,
+          avg_price,
           avg_currency: String(h.avg_currency || h.currency || "KRW").toUpperCase() === "USD" ? "USD" : "KRW",
-        }))
-        .filter((h) => h.ticker && h.qty > 0 && h.avg_price > 0)
-        .slice(0, 25);
-
+        });
+        if (cleaned.length >= 25) break;
+      }
       return res.status(200).json({
         status: "OK",
-        model,
+        model: resG.model,
+        batch_size: imgList.length,
         holdings: cleaned,
       });
     }
 
-    if (lastStatus === 429 || lastErr === "QUOTA_EXCEEDED") {
-      return res.status(200).json({ status: "QUOTA", error: "일일 무료 한도 도달 — 로컬 OCR로 자동 전환" });
+    if (resG.lastStatus === 429 || resG.lastErr === "QUOTA_EXCEEDED") {
+      return res.status(200).json({ status: "QUOTA", error: "일일 무료 한도 도달 — 잠시 후 다시 시도해 주세요" });
     }
-    return res.status(200).json({ status: "ERROR", error: lastErr || "AI 인식 실패" });
+    return res.status(200).json({ status: "ERROR", error: resG.lastErr || "AI 인식 실패" });
   } catch (err) {
     return res.status(200).json({ status: "ERROR", error: String(err) });
   }

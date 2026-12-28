@@ -2,8 +2,8 @@ name: Hourly Macro Quant Terminal Auto-Update
 
 on:
   schedule:
-    # Runs every hour, 24/7 at :17 past the hour (off-peak minute to avoid GitHub cron queue)
-    - cron: "17 * * * *"
+    # Mon-Fri 6x/day across KST & US market sessions (Vercel 5-min CDN keeps live quotes 24/7)
+    - cron: "17 0,4,8,13,17,21 * * 1-5"
   workflow_dispatch:
 
 concurrency:
