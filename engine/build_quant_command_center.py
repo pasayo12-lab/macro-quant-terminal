@@ -1668,24 +1668,6 @@ __TERMINAL_CSS__
               <div class="subchart-lbl" id="macdLbl">📊 <b>MACD(12, 26, 9)</b> · <span style="color:#26a69a;">■가속</span> <span style="color:#b2dfdb;">■둔화</span> / <span style="color:#ff5252;">■하락가속</span> <span style="color:#ffcdd2;">■하락소진</span></div>
               <div id="macdContainer"></div>
             </div>
-            <div class="swing-strip" id="chartSwingStrip">
-              <span class="muted" style="font-size:11.5px;">BIAS · SETUP · ACTION 계산 대기 중...</span>
-            </div>
-            <details class="chart-ai-bar" id="chartAiBar">
-              <summary>
-                <span id="chartAiSummary">🤖 <b>AI 차트 해설:</b> 차트를 불러오면 일봉·주봉·월봉에 맞춰 자동으로 해석해 드립니다.</span>
-                <span class="pill" style="font-size:11px;padding:2px 8px;">상세 해석 ▾</span>
-              </summary>
-              <div class="chart-ai-detail" id="chartAiDetail"></div>
-            </details>
-            <div class="mentor-bar" id="chartMentorBox">
-              <div class="mentor-ctrl">
-                <span style="font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;">🎯 Stock AI Mentor</span>
-                <input id="mentorThesisInp" type="text" maxlength="140" placeholder="매수·매도 이유 1줄 메모 (선택 · 예: 20일선 눌림 지지, AI 실적 기대)" onkeydown="if(event.key==='Enter') requestChartSwingMentor(false)" />
-                <button type="button" class="btn" id="btnChartMentor" onclick="requestChartSwingMentor(false)" style="white-space:nowrap;padding:6px 12px;font-size:12px;">✨ AI 스윙 멘토링</button>
-              </div>
-              <div id="chartMentorOut" style="display:none;margin-top:9px;"></div>
-            </div>
           </div>
           <aside class="tv-sidebar" id="tvSidebar">
             <div class="tv-wl-hdr">
@@ -1706,6 +1688,24 @@ __TERMINAL_CSS__
               <div class="muted" style="font-size:11.5px;">종목을 선택하면 요약 지표가 표시됩니다.</div>
             </div>
           </aside>
+        </div>
+        <div class="swing-strip" id="chartSwingStrip">
+          <span class="muted" style="font-size:11.5px;">BIAS · SETUP · ACTION 계산 대기 중...</span>
+        </div>
+        <details class="chart-ai-bar" id="chartAiBar">
+          <summary>
+            <span id="chartAiSummary">🤖 <b>AI 차트 해설:</b> 차트를 불러오면 일봉·주봉·월봉에 맞춰 자동으로 해석해 드립니다.</span>
+            <span class="pill" style="font-size:11px;padding:2px 8px;">상세 해석 ▾</span>
+          </summary>
+          <div class="chart-ai-detail" id="chartAiDetail"></div>
+        </details>
+        <div class="mentor-bar" id="chartMentorBox">
+          <div class="mentor-ctrl">
+            <span style="font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;">🎯 Stock AI Mentor</span>
+            <input id="mentorThesisInp" type="text" maxlength="140" placeholder="질문 또는 매수·매도 근거 1줄 (예: 지금 들어가도 될까?, 비중 교체 고민, 20일선 눌림 지지)" onkeydown="if(event.key==='Enter') requestChartSwingMentor(false)" />
+            <button type="button" class="btn" id="btnChartMentor" onclick="requestChartSwingMentor(false)" style="white-space:nowrap;padding:6px 12px;font-size:12px;">✨ AI 스윙 멘토링</button>
+          </div>
+          <div id="chartMentorOut" style="display:none;margin-top:9px;"></div>
         </div>
       </div>
       <div class="grid3" style="margin-top:14px;">{''.join(ohlcv_cards)}</div>

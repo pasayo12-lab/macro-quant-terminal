@@ -3,8 +3,8 @@
 > New session quick-start: **`@HANDOFF.md 보고 이어서 작업하자`** (open `C:\Users\park\.gemini\antigravity\scratch\macro-valley-model` as the active workspace so `AGENTS.md` and `.agents/skills/` load automatically).
 
 ## Current Snapshot
-- **Version:** `v3.7` (single source of truth: `TERMINAL_VERSION` in `engine/config.py`)
-- **Branch / Tag:** `main` / rollback tag `v3.7` (previous: `v3.6.3`, `v3.6.2`, `v3.6.1`, `v3.6`)
+- **Version:** `v3.7.1` (single source of truth: `TERMINAL_VERSION` in `engine/config.py`)
+- **Branch / Tag:** `main` / rollback tag `v3.7.1` (previous: `v3.7`, `v3.6.3`, `v3.6.2`, `v3.6.1`, `v3.6`)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app
 - **GitHub Pages:** https://pasayo12-lab.github.io/macro-quant-terminal/
 - **Supabase Project:** `macro-quant-terminal` (ref `yugmefcgtawwtgfxvmpj`, region `ap-northeast-2`, RLS enabled; no secrets in repo)
@@ -12,6 +12,7 @@
 - **Workspace Skill:** `.agents/skills/release-terminal/SKILL.md`
 
 ## Recent Milestones
+- **`v3.7.1`**: Fixed PC right-side empty gap beneath `.tv-sidebar` & mobile left-offset by promoting `#chartSwingStrip` / `#chartAiBar` / `#chartMentorBox` out of `.tv-center`/`.tv-body` directly into `.chart-shell` (+ mobile `--rail-w: 0px`); upgraded `/api/stock-mentor` & `/api/portfolio-coach` to 4-model Gemini waterfall (`3.5-flash → 2.5-flash → 3.5-flash-lite → 2.5-flash-lite`), direct tactical question handling, and zero-downtime deterministic quant fallback on transient `503`.
 - **`v3.7`**: Implemented Phase 1 of `ROADMAP.md` (derived from full 76-item `D:\ai study\macroeconomy` audit) — added `/api/stock-mentor` & upgraded `/api/portfolio-coach` to **`gemini-3.5-flash` FIRST** with rate limiting, caching, and zero storage; added `#chartMentorBox` with 1-click `1:2 RR` transfer, Clean Swing (`MA 5/20/60` `1/2/3px`), `< 1/N >` radar stepper, `BIAS→SETUP→ACTION` strip, holding `thesis` (`유지/주의/훼손` batch checks), Itô leveraged volatility drag (`−½σ²`), FOMC dual-lens (`정책 뉘앙스 vs 시장·IB 반응`) + BOK links, and `재정경제부` news mapping.
 - **`v3.6.3`**: Showed all 7 M7 earnings (including `NVDA`) under `빅테크 실적` filter and hardened `/api/calendar` DBnomics Core PCE timeout + conditional CDN cache (`s-maxage=3600` when 4/4 ready, `120` when partial).
 - **`v3.6.2`**: Closed all Stage 2.5 polish items & pipeline audit fixes — `/api/calendar` now serves live official NY Fed/BLS/BEA(DBnomics) actuals + M7 Q4 earnings; Portfolio X-Ray gained Supabase-synced `cash_krw` reserve & live Nasdaq shock slider; Signal Radar gained static fallback + `BRAIN_CTX` macro guard; fixed `SOYBEANS`/`US_10Y_NOTE` mismatches (`macro_economist_debate.py`), dynamic `n_exp` (`orchestrator.py`), Treasury/NY Fed fallbacks (`data_collector.py`), static `signals` (`command_center_server.py`), and aligned `AGENTS.md`/`ROADMAP_v1.6.md`.

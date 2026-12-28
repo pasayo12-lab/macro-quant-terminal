@@ -2092,7 +2092,7 @@ function applyMentorRrToChart(entry, stop, target) {
   if (stEl) stEl.innerHTML = `<span class="up">✅ AI 멘토링 타점이 차트 1:2 RR 작도선에 적용되었습니다!</span>`;
 }
 
-async function requestChartSwingMentor(forceHoldingMode = false) {
+async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = false) {
   const out = document.getElementById('chartMentorOut');
   const btn = document.getElementById('btnChartMentor');
   const inp = document.getElementById('mentorThesisInp');
@@ -2140,6 +2140,7 @@ async function requestChartSwingMentor(forceHoldingMode = false) {
       body: JSON.stringify({
         ...snap,
         mode,
+        force: Boolean(forceRefresh),
         userThesis,
         holdingMeta,
         upcomingEvents,
@@ -2153,9 +2154,9 @@ async function requestChartSwingMentor(forceHoldingMode = false) {
     const m = j.mentor;
     const sp = m.swing_plan || {};
     const toneCls = m.verdict_tone === 'up' ? 'tag-up' : (m.verdict_tone === 'dn' ? 'tag-dn' : 'tag-neu');
-    const thMap = { '유지': 'tag-up', '주의': 'tag-neu', '훼손': 'tag-dn' };
+    const thMap = { '유지': 'tag-up', '주의': 'tag-neu', '훼손': 'tag-dn', '질문': 'pill' };
     const thBadge = (m.thesis_status && m.thesis_status !== '미입력')
-      ? `<span class="${thMap[m.thesis_status] || 'pill'}" style="font-size:10.8px;">근거 ${escapeHtml(m.thesis_status)}</span>`
+      ? `<span class="${thMap[m.thesis_status] || 'pill'}" style="font-size:10.8px;">${m.thesis_status === '질문' ? '질문 답변' : '근거 ' + escapeHtml(m.thesis_status)}</span>`
       : '';
     const isKR = String(snap.ticker).endsWith('.KS') || String(snap.ticker).endsWith('.KQ');
     const fmtPx = (v) => isKR ? `${Math.round(Number(v)).toLocaleString('ko-KR')}원` : `$${Number(v).toFixed(Math.abs(Number(v)) < 2 ? 4 : 2)}`;
@@ -2168,16 +2169,22 @@ async function requestChartSwingMentor(forceHoldingMode = false) {
       : '';
     const modeTag = mode === 'holding' ? `보유 진단 (${holdingMeta.pnlPct >= 0 ? '+' : ''}${holdingMeta.pnlPct}%)` : '신규·스윙 진입 점검';
     const cacheTag = j.cached ? ' · 캐시' : '';
+    const retryBtn = j.fallback
+      ? `<button type="button" class="tv-icon-btn" style="height:22px;font-size:10.4px;padding:0 7px;" onclick="requestChartSwingMentor(${mode === 'holding'}, true)">↻ AI 재시도</button>`
+      : '';
 
     out.innerHTML = `
-      <div class="mentor-card">
+      <div class="mentor-card" ${j.fallback ? 'style="border-color:var(--warn-bd);"' : ''}>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="${toneCls}" style="font-size:11.2px;font-weight:700;">${escapeHtml(m.verdict_badge)}</span>
             ${thBadge}
             <b style="font-size:13.2px;color:var(--text);">${escapeHtml(m.headline)}</b>
           </div>
-          <span class="pill" style="font-size:10.4px;">${modeTag} · ${escapeHtml(j.model || 'Gemini')}${cacheTag}</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span class="pill" style="font-size:10.4px;">${modeTag} · ${escapeHtml(j.model || 'Gemini')}${cacheTag}</span>
+            ${retryBtn}
+          </div>
         </div>
         <div class="mentor-grid">
           <div class="mentor-block">
@@ -2201,7 +2208,7 @@ async function requestChartSwingMentor(forceHoldingMode = false) {
         <div class="muted" style="font-size:10.4px;margin-top:6px;">※ 정량 데이터 기반 의사결정 보조이며 투자 자문·수익 보장이 아닙니다. (입력 메모 저장 안 함)</div>
       </div>`;
   } catch (e) {
-    out.innerHTML = `<div class="mentor-card" style="border-color:var(--down-bd);"><span class="dn" style="font-size:12.2px;">⚠️ AI 스윙 멘토링 실패: ${escapeHtml(e.message || '잠시 후 다시 시도해 주세요')}</span></div>`;
+    out.innerHTML = `<div class="mentor-card" style="border-color:var(--down-bd);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span class="dn" style="font-size:12.2px;">⚠️ AI 스윙 멘토링 실패: ${escapeHtml(e.message || '잠시 후 다시 시도해 주세요')}</span><button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="requestChartSwingMentor(${forceHoldingMode}, true)">↻ 다시 시도</button></div>`;
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '✨ AI 스윙 멘토링'; }
   }

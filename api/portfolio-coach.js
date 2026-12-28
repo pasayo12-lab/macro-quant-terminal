@@ -48,30 +48,37 @@ const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 차분하고 
 }`;
 
 async function callGemini(apiKey, model, userPayload) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-  const body = {
-    contents: [
-      {
-        parts: [
-          { text: SYSTEM_PROMPT },
-          { text: JSON.stringify(userPayload) },
-        ],
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6500);
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    const body = {
+      contents: [
+        {
+          parts: [
+            { text: SYSTEM_PROMPT },
+            { text: JSON.stringify(userPayload) },
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.3,
+        maxOutputTokens: 950,
+        responseMimeType: "application/json",
       },
-    ],
-    generationConfig: {
-      temperature: 0.3,
-      maxOutputTokens: 950,
-      responseMimeType: "application/json",
-    },
-  };
-  return fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
-    },
-    body: JSON.stringify(body),
-  });
+    };
+    return await fetch(url, {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(body),
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export default async function handler(req, res) {
@@ -139,11 +146,17 @@ export default async function handler(req, res) {
       holdings,
     };
 
-    const models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+    const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
     let lastErr = "";
 
     for (const model of models) {
-      const resp = await callGemini(apiKey, model, userPayload);
+      let resp = null;
+      try {
+        resp = await callGemini(apiKey, model, userPayload);
+      } catch (_fe) {
+        lastErr = "TIMEOUT";
+        continue;
+      }
       if (resp.status === 429) {
         lastErr = "QUOTA_EXCEEDED";
         continue;
