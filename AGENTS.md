@@ -43,3 +43,7 @@ Before committing any change, rebuild HTML if `engine/`, `web/`, or `state/` cha
 .venv\Scripts\python.exe scripts\verify_terminal.py
 ```
 Must exit `0` with `ALL CHECKS PASSED`. For full release/rebase steps, read `.agents/skills/release-terminal/SKILL.md`.
+
+## 6. Proactive Token, `/compact` & Handoff Reminder
+- **Mid-task (`/compact` reminder)**: When a conversation grows long (e.g., ~15+ turns or multiple screenshots) while a task is still underway, proactively add a 1-line plain-Korean note at the end of your reply recommending `/compact` so the user trims token overhead without leaving the chat.
+- **Clean milestone (`HANDOFF.md` + new chat)**: When a major patch or milestone finishes in a long or previously compacted chat, proactively offer to refresh `HANDOFF.md` and suggest opening a fresh chat (`+`) in this same workspace with `HANDOFF.md 보고 이어서 작업하자`.
