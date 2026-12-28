@@ -35,20 +35,21 @@ def run_reflection_memory() -> Dict:
     lessons: List[str] = []
     conf_factor = 1.0
 
-    # 1. Diagnose yesterday's miss rate across the 8 quant experts
+    # 1. Diagnose yesterday's miss rate across all active quant experts (ratio-based for scaling)
     yest = league.get("yesterday_scorecard", {})
     hits = int(yest.get("hits", 4))
     tot = max(1, int(yest.get("total", 8)))
+    hit_ratio = hits / tot
     qqq_r = float(yest.get("qqq_ret_pct", 0.0))
     soxx_r = float(yest.get("soxx_ret_pct", 0.0))
     reg = league.get("today_regime", "횡보장")
 
-    if hits <= 2:
+    if hit_ratio <= 0.30:
         conf_factor *= 0.88
         lessons.append(
             f"🔴 <b>직전 거래일 집단 오답 경고 ({hits}/{tot}명 적중):</b> QQQ({qqq_r:+.2f}%)·SOXX({soxx_r:+.2f}%) 급변동에서 단기 모델 다수가 방향을 놓침 → 단기 확신도 자동 -12% 감쇠 적용."
         )
-    elif hits >= 6:
+    elif hit_ratio >= 0.70:
         lessons.append(
             f"🟢 <b>직전 거래일 높은 적중 ({hits}/{tot}명 적중):</b> 현재 {reg} 패턴을 AI 리그가 잘 포착 중 → 기존 가중치 신뢰 유지."
         )

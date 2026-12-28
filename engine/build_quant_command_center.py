@@ -278,6 +278,7 @@ def build_command_center() -> Path:
     total_scored = int(pred_log["scored"].sum()) if (not pred_log.empty and "scored" in pred_log.columns) else 0
 
     league_ok = eng5_league.get("status") == "OK" and bool(eng5_league.get("leaderboard"))
+    league_cnt = len(eng5_league.get("leaderboard", [])) if league_ok else 9
     if league_ok:
         l_ace = eng5_league["top_ace"]
         l_verd = eng5_league["ace_verdict"]
@@ -339,7 +340,7 @@ def build_command_center() -> Path:
           </div>
         </div>
         """
-        league_src_html = f"📡 출처: {eng5_league.get('source', '9인 AI 리그')} &nbsp;|&nbsp; 🕒 {eng5_league.get('fetched_at', brief.get('generated_at_kst','')[:16]+' KST')}"
+        league_src_html = f"📡 출처: {eng5_league.get('source', f'{league_cnt}인 AI 전문가 리그')} &nbsp;|&nbsp; 🕒 {eng5_league.get('fetched_at', brief.get('generated_at_kst','')[:16]+' KST')}"
     else:
         w_show = weights.get("QQQ_20d", {})
         expert_kr = {
@@ -2077,7 +2078,7 @@ def build_command_center() -> Path:
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.4.1</span>
+      <span class="ver-tag">v3.4.2</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']}</span>
     </div>
@@ -2175,45 +2176,9 @@ def build_command_center() -> Path:
             <div class="muted">QQQ 200일 <span class="{_cls_prob(qqq_200_up)}">{qqq_200_up}%</span> · 예상 {_fmt_signed(eng2['ai_expected_6m_ret_pct'], '%', 1, False)}</div>
           </div>
         </div>
-        <div class="sec-src">📡 출처: 9인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
+        <div class="sec-src">📡 출처: {league_cnt}인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
       </div>
     </div>
-
-    </section>
-
-    <!-- PART 2: MACRO & GAMBLER CONSENSUS -->
-    <section class="tab-panel" data-tab="part2">
-    <div class="part-hdr" id="part2" style="margin-top:4px;">
-      <span class="part-badge">PART 2</span>
-      <span class="part-title">지금 세상과 돈의 흐름 — 거시경제 & 도박사 심리</span>
-      <span class="part-line"></span>
-    </div>
-    <div class="card">
-      <div class="card-hdr">
-        <h2><span class="sec-num">03</span>글로벌 거시경제 &amp; 선물시장 힘겨루기</h2>
-        <span class="pill">대표 12종 실시간 표시 · <b>AI 내부 총 60개 글로벌 선물 반영</b></span>
-      </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시·선물 대표 12종(금리·미국채·S&amp;P선물·구리·원유·금·은·옥수수·대두)입니다. 화면에는 가독성을 위해 대표 12종만 실시간 표시하며, <b>실제 AI 엔진 내부에서는 아래 60개 글로벌 선물 전체를 종합 연산</b>합니다.</div>
-      <div class="pgrid" id="macroPulseGrid">{''.join(pulse_cards)}</div>
-      <details class="mini-help" style="margin-top:12px;">
-        <summary>📋 AI 엔진이 내부 분석 중인 60개 글로벌 선물·거시 자산 전체 목록 보기 ▾</summary>
-        <div class="mini-help-body" style="line-height:1.7;">
-          • <b>글로벌 지수 선물 (7):</b> S&amp;P500(ES) · 나스닥100(NQ) · 다우(YM) · 러셀2000(RTY) · 닛케이(NKD) · 유로스톡스 · 독일 DAX<br>
-          • <b>에너지 (8):</b> WTI 원유(CL) · 브렌트유(BZ) · 천연가스(NG) · 휘발유(RB) · 난방유(HO) · 경유 · 우라늄 · 석탄<br>
-          • <b>귀금속·산업금속 (8):</b> 금(GC) · 은(SI) · 백금(PL) · 팔라듐(PA) · 구리(HG) · 알루미늄 · 철강 · 철광석<br>
-          • <b>곡물·농산물 (8):</b> 옥수수(ZC) · 밀(ZW) · 대두(ZS) · 대두유(ZL) · 대두박(ZM) · 귀리(ZO) · 쌀(ZR) · 카놀라<br>
-          • <b>소프트·목재·축산 (8):</b> 커피(KC) · 설탕(SB) · 코코아(CC) · 면화(CT) · 목재(LBR) · 생우(LE) · 비육우(GF) · 돈육(HE)<br>
-          • <b>미국채·금리 (8+FRED 7):</b> 연준기금(ZQ) · SOFR · 미국채 2년(ZT) · 5년(ZF) · 10년(ZN/^TNX) · 30년(ZB) · 초장기채(UB) + 하이일드·투자등급 스프레드·기대인플레<br>
-          • <b>환율·변동성·크립토 (10):</b> 달러인덱스(DXY) · 유로(6E) · 엔화(6J) · 파운드(6B) · 스위스프랑(6S) · 호주달러(6A) · 캐나다달러(6C) · VIX · VIX3M · 비트코인(BTC)
-        </div>
-      </details>
-    </div>
-
-    {polymarket_section_html}
-
-    {macro_debate_html}
-
-    {quant_tools_html}
 
     </section>
 
@@ -2259,6 +2224,7 @@ def build_command_center() -> Path:
           <div id="krHotStrip" style="display:flex;flex-wrap:wrap;gap:6px;">
             <span class="muted" style="font-size:12px;">로딩 중...</span>
           </div>
+          <div id="krHotStocksDrawer" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);"></div>
         </div>
       </div>
 
@@ -2506,55 +2472,6 @@ def build_command_center() -> Path:
 
     </section>
 
-    <!-- PART 4: AI PROOF & HISTORICAL BACKBONE -->
-    <section class="tab-panel" data-tab="part4">
-    <div class="part-hdr" id="part4" style="margin-top:4px;">
-      <span class="part-badge">PART 4</span>
-      <span class="part-title">AI 심층 검증 & 역사적 근거 — 믿을 만한가?</span>
-      <span class="part-line"></span>
-    </div>
-    <div class="card">
-      <h2><span class="sec-num">09</span>9인 AI 전문가 리그 — 매일 자가 채점 &amp; 주간 진화</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사까지 총 9명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div>
-      {league_table_html}
-      {evolution_panel_html}
-      <div class="sec-src">{league_src_html}</div>
-    </div>
-
-    <div class="card">
-      <h2><span class="sec-num">10</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
-      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
-      <div class="tbl-wrap"><table>
-        <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
-        {''.join(ml_rows)}
-      </table></div>
-      <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
-    </div>
-
-    <div class="card">
-      <h2><span class="sec-num">11</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
-      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
-      <div class="tbl-wrap"><table>
-        <tr><th class="nw">#</th><th class="nw">역사 날짜</th><th class="nw">유사도</th><th class="nw">3달 뒤</th><th class="nw">6달 뒤 (중간 최저)</th><th class="nw">1년 뒤</th></tr>
-        {''.join(twin_rows)}
-      </table></div>
-      <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
-    </div>
-
-    <div class="card">
-      <h2><span class="sec-num">12</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
-      <div class="tbl-wrap"><table>
-        <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
-        {strat_rows}
-      </table></div>
-      <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 {gen_ts}</div>
-    </div>
-
-    </section>
-
     <!-- PART 5: FINAL ACTION — PORTFOLIO SANDBOX + LOSS-RECOVERY HEDGE COACH + ACCOUNT CALCULATOR -->
     <section class="tab-panel" data-tab="part5">
     <div class="part-hdr" id="part5" style="margin-top:4px;">
@@ -2712,6 +2629,91 @@ def build_command_center() -> Path:
       </div>
       <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
     </div>
+    </section>
+
+    <!-- PART 2: MACRO & GAMBLER CONSENSUS -->
+    <section class="tab-panel" data-tab="part2">
+    <div class="part-hdr" id="part2" style="margin-top:4px;">
+      <span class="part-badge">PART 2</span>
+      <span class="part-title">지금 세상과 돈의 흐름 — 거시경제 & 도박사 심리</span>
+      <span class="part-line"></span>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <h2><span class="sec-num">03</span>글로벌 거시경제 &amp; 선물시장 힘겨루기</h2>
+        <span class="pill">대표 12종 실시간 표시 · <b>AI 내부 총 60개 글로벌 선물 반영</b></span>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시·선물 대표 12종(금리·미국채·S&amp;P선물·구리·원유·금·은·옥수수·대두)입니다. 화면에는 가독성을 위해 대표 12종만 실시간 표시하며, <b>실제 AI 엔진 내부에서는 아래 60개 글로벌 선물 전체를 종합 연산</b>합니다.</div>
+      <div class="pgrid" id="macroPulseGrid">{''.join(pulse_cards)}</div>
+      <details class="mini-help" style="margin-top:12px;">
+        <summary>📋 AI 엔진이 내부 분석 중인 60개 글로벌 선물·거시 자산 전체 목록 보기 ▾</summary>
+        <div class="mini-help-body" style="line-height:1.7;">
+          • <b>글로벌 지수 선물 (7):</b> S&amp;P500(ES) · 나스닥100(NQ) · 다우(YM) · 러셀2000(RTY) · 닛케이(NKD) · 유로스톡스 · 독일 DAX<br>
+          • <b>에너지 (8):</b> WTI 원유(CL) · 브렌트유(BZ) · 천연가스(NG) · 휘발유(RB) · 난방유(HO) · 경유 · 우라늄 · 석탄<br>
+          • <b>귀금속·산업금속 (8):</b> 금(GC) · 은(SI) · 백금(PL) · 팔라듐(PA) · 구리(HG) · 알루미늄 · 철강 · 철광석<br>
+          • <b>곡물·농산물 (8):</b> 옥수수(ZC) · 밀(ZW) · 대두(ZS) · 대두유(ZL) · 대두박(ZM) · 귀리(ZO) · 쌀(ZR) · 카놀라<br>
+          • <b>소프트·목재·축산 (8):</b> 커피(KC) · 설탕(SB) · 코코아(CC) · 면화(CT) · 목재(LBR) · 생우(LE) · 비육우(GF) · 돈육(HE)<br>
+          • <b>미국채·금리 (8+FRED 7):</b> 연준기금(ZQ) · SOFR · 미국채 2년(ZT) · 5년(ZF) · 10년(ZN/^TNX) · 30년(ZB) · 초장기채(UB) + 하이일드·투자등급 스프레드·기대인플레<br>
+          • <b>환율·변동성·크립토 (10):</b> 달러인덱스(DXY) · 유로(6E) · 엔화(6J) · 파운드(6B) · 스위스프랑(6S) · 호주달러(6A) · 캐나다달러(6C) · VIX · VIX3M · 비트코인(BTC)
+        </div>
+      </details>
+    </div>
+
+    {polymarket_section_html}
+
+    {macro_debate_html}
+
+    {quant_tools_html}
+
+    </section>
+
+    <!-- PART 4: AI PROOF & HISTORICAL BACKBONE -->
+    <section class="tab-panel" data-tab="part4">
+    <div class="part-hdr" id="part4" style="margin-top:4px;">
+      <span class="part-badge">PART 4</span>
+      <span class="part-title">AI 심층 검증 & 역사적 근거 — 믿을 만한가?</span>
+      <span class="part-line"></span>
+    </div>
+    <div class="card">
+      <h2><span class="sec-num">09</span>{league_cnt}인 AI 전문가 리그 — 매일 자가 채점 &amp; 주간 진화</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사{' + 주간 진화 챔피언' if league_cnt >= 10 else ''}까지 총 {league_cnt}명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div>
+      {league_table_html}
+      {evolution_panel_html}
+      <div class="sec-src">{league_src_html}</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="sec-num">10</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
+      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+      <div class="tbl-wrap"><table>
+        <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
+        {''.join(ml_rows)}
+      </table></div>
+      <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="sec-num">11</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
+      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+      <div class="tbl-wrap"><table>
+        <tr><th class="nw">#</th><th class="nw">역사 날짜</th><th class="nw">유사도</th><th class="nw">3달 뒤</th><th class="nw">6달 뒤 (중간 최저)</th><th class="nw">1년 뒤</th></tr>
+        {''.join(twin_rows)}
+      </table></div>
+      <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="sec-num">12</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
+      <div class="tbl-wrap"><table>
+        <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
+        {strat_rows}
+      </table></div>
+      <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+    </div>
+
     </section>
   </div>
   {curated_links_modal_html}
@@ -3110,7 +3112,7 @@ function analyzeYahooForWatchlist(res, ticker) {{
 
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
 let chart = null, candleSeries = null, volSeries = null, ma20Series = null, ma60Series = null, ma200Series = null;
-let t3MainSeries = null, t3SigSeries = null, t3UpperSeries = null, t3LowerSeries = null, t3CloudSeries = null;
+let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
 let lastLoadedCandles = [], lastLoadedT3Map = new Map();
@@ -3171,7 +3173,6 @@ function initChart() {{
     autoscaleInfoProvider: () => null,
     visible: showT3Lines,
   }});
-  t3UpperSeries = chart.addLineSeries({{ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: false }});
   t3LowerSeries = chart.addLineSeries({{ color: 'rgba(33,201,243,0.45)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
   t3SigSeries = chart.addLineSeries({{ color: '#21b8f3', lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false, visible: showT3Lines }});
   t3MainSeries = chart.addLineSeries({{ color: '#21b8f3', lineWidth: 1.7, priceLineVisible: false, visible: showT3Lines }});
@@ -3226,8 +3227,6 @@ function initChart() {{
 
   // Apply persisted toggle UI states
   const syncBtnState = (id, on) => {{ const b = document.getElementById(id); if (b) b.classList.toggle('active', on); }};
-  syncBtnState('btnMa', showMaLines);
-  syncBtnState('btnT3', showT3Lines);
   syncBtnState('btnRsi', showRsiPane);
   syncBtnState('btnMacd', showMacdPane);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
@@ -3285,7 +3284,6 @@ function toggleIndicator(which) {{
     showMaLines = !showMaLines;
     try {{ localStorage.setItem('qcc_ind_ma', showMaLines ? '1' : '0'); }} catch (e) {{}}
     [ma20Series, ma60Series, ma200Series].forEach(s => {{ if (s) s.applyOptions({{ visible: showMaLines }}); }});
-    const b = document.getElementById('btnMa'); if (b) b.classList.toggle('active', showMaLines);
     const em = document.getElementById('eyeMa'); if (em) em.classList.toggle('off', !showMaLines);
     const lr = document.getElementById('maLegRow'); if (lr) lr.classList.toggle('tv-leg-off', !showMaLines);
   }} else if (which === 't3') {{
@@ -3293,7 +3291,6 @@ function toggleIndicator(which) {{
     try {{ localStorage.setItem('qcc_ind_t3', showT3Lines ? '1' : '0'); }} catch (e) {{}}
     [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => {{ if (s) s.applyOptions({{ visible: showT3Lines }}); }});
     if (t3MainSeries && !showT3Lines) t3MainSeries.setMarkers([]);
-    const b = document.getElementById('btnT3'); if (b) b.classList.toggle('active', showT3Lines);
     const lb = document.getElementById('t3LenBadge'); if (lb) lb.style.display = showT3Lines ? 'inline-block' : 'none';
     const et = document.getElementById('eyeT3'); if (et) et.classList.toggle('off', !showT3Lines);
     const tr = document.getElementById('t3LegRow'); if (tr) tr.classList.toggle('tv-leg-off', !showT3Lines);
@@ -3483,7 +3480,6 @@ async function loadChart(ticker, btnEl, keepScroll = false) {{
       t3MainSeries.setMarkers(showT3Lines ? t3Data.markers : []);
       t3SigSeries.setData(t3Data.sig);
       if (t3CloudSeries) t3CloudSeries.setData(t3Data.upper);
-      t3UpperSeries.setData(t3Data.upper);
       t3LowerSeries.setData(t3Data.lower);
     }}
     const symInp = document.getElementById('tvSymInput');
@@ -3517,8 +3513,8 @@ async function loadChart(ticker, btnEl, keepScroll = false) {{
     chart.timeScale().fitContent();
     const vr = chart.timeScale().getVisibleLogicalRange();
     if (vr) {{
-      if (rsiChart) rsiChart.timeScale().setVisibleLogicalRange(rangeClampSafe(vr));
-      if (macdChart) macdChart.timeScale().setVisibleLogicalRange(rangeClampSafe(vr));
+      if (rsiChart) rsiChart.timeScale().setVisibleLogicalRange(vr);
+      if (macdChart) macdChart.timeScale().setVisibleLogicalRange(vr);
     }}
     activeDrawDraft = null;
     selectedDrawingId = null;
@@ -3577,7 +3573,6 @@ let drawCloudTimer = null;
 let drawEngineInitialized = false;
 let compareSeriesMap = new Map();
 
-function rangeClampSafe(vr) {{ return vr; }}
 function getDrawKey(tk = currentChartTicker, tf = currentTimeframe) {{ return `${{tk}}__${{tf}}`; }}
 function getDrawingsForKey(key = getDrawKey()) {{
   if (!Array.isArray(allDrawingsMap[key])) allDrawingsMap[key] = [];
@@ -4385,7 +4380,7 @@ function addTvWatchlistSymbol() {{
   const list = getWatchlist();
   if (!list.includes(norm) && list.length < 20) {{
     list.push(norm);
-    localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(list));
+    persistWatchlistChange(list);
   }}
   if (inp) inp.value = '';
   refreshWatchlist();
@@ -4641,17 +4636,26 @@ function getWatchlist() {{
   return [...DEFAULT_WATCHLIST];
 }}
 
+let wlCloudTimer = null;
+function persistWatchlistChange(list) {{
+  try {{ localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(list)); }} catch (e) {{}}
+  if (sbClient && sbUser) {{
+    clearTimeout(wlCloudTimer);
+    wlCloudTimer = setTimeout(() => persistPortfolio(), 400);
+  }}
+}}
+
 function quickAdd(tk) {{
   const list = getWatchlist();
   if (!list.includes(tk) && list.length < 20) {{
     list.push(tk);
-    localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(list));
+    persistWatchlistChange(list);
   }}
   refreshWatchlist();
 }}
 
 function resetWatchlist() {{
-  localStorage.setItem(WL_STORAGE_KEY, JSON.stringify([...DEFAULT_WATCHLIST]));
+  persistWatchlistChange([...DEFAULT_WATCHLIST]);
   refreshWatchlist();
 }}
 
@@ -4663,13 +4667,13 @@ function addToWatchlist() {{
   raw.split(',').map(normalizeTicker).filter(Boolean).forEach(norm => {{
     if (!list.includes(norm) && list.length < 20) list.push(norm);
   }});
-  localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(list));
+  persistWatchlistChange(list);
   inp.value = '';
   refreshWatchlist();
 }}
 
 function removeFromWatchlist(tk) {{
-  localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(getWatchlist().filter(x => x !== tk)));
+  persistWatchlistChange(getWatchlist().filter(x => x !== tk));
   refreshWatchlist();
 }}
 
@@ -5317,6 +5321,7 @@ async function persistPortfolio() {{
         hedge_style: pfState.hedge_style || 'split',
         custom_strategy: String(pfState.custom_strategy || '').slice(0, 240),
         holdings: pfState.holdings || [],
+        watchlist: getWatchlist(),
         updated_at: new Date().toISOString(),
       }}, {{ onConflict: 'user_id' }});
       if (!error && badge) {{
@@ -5334,7 +5339,7 @@ async function syncFromSupabase() {{
   try {{
     const {{ data, error }} = await sbClient
       .from('user_portfolios')
-      .select('target_amount, hedge_style, custom_strategy, holdings')
+      .select('target_amount, hedge_style, custom_strategy, holdings, watchlist')
       .eq('user_id', sbUser.id)
       .maybeSingle();
     if (!error && data) {{
@@ -5345,6 +5350,12 @@ async function syncFromSupabase() {{
         holdings: Array.isArray(data.holdings) ? data.holdings : [],
       }};
       try {{ localStorage.setItem(PF_LOCAL_KEY, JSON.stringify(pfState)); }} catch (e) {{}}
+      if (Array.isArray(data.watchlist) && data.watchlist.length > 0) {{
+        try {{ localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(data.watchlist.slice(0, 20))); }} catch (e) {{}}
+        refreshWatchlist();
+      }} else if (JSON.stringify(getWatchlist()) !== JSON.stringify(DEFAULT_WATCHLIST)) {{
+        persistPortfolio();
+      }}
       applyPortfolioInputs();
       if (badge) badge.innerHTML = '☁️ <span class="up">구글 계정 동기화 중</span>';
       refreshPortfolioSandbox();
@@ -5536,29 +5547,6 @@ function compressImageToBase64(file, maxW = 1280, maxH = 2200, quality = 0.88) {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   }});
-}}
-
-async function fallbackLocalOCR(file) {{
-  if (typeof window.Tesseract === 'undefined') {{
-    await new Promise((resolve, reject) => {{
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    }});
-  }}
-  const {{ data }} = await window.Tesseract.recognize(file, 'kor+eng');
-  const lines = String(data && data.text ? data.text : '').split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);
-  const found = [];
-  for (const line of lines) {{
-    const tkM = line.match(/\\b([A-Z]{{2,5}})\\b/);
-    const nums = (line.match(/\\d[\\d,]*(?:\\.\\d+)?/g) || []).map(x => Number(x.replace(/,/g, ''))).filter(n => n > 0);
-    if (tkM && nums.length >= 2) {{
-      found.push({{ ticker: tkM[1], name_kr: tkM[1], qty: nums[0], avg_price: nums[1] }});
-    }}
-  }}
-  return found.slice(0, 15);
 }}
 
 function renderScanPreview(list, engineLabel) {{
@@ -5962,11 +5950,6 @@ function renderPortfolioTableAndAdvice() {{
 
   const prevDeepOut = document.getElementById('pfDeepAiOut');
   const keepDeepHtml = prevDeepOut ? prevDeepOut.innerHTML : '';
-
-  const brainLessons = Array.isArray(BRAIN_CTX.reflection_lessons) ? BRAIN_CTX.reflection_lessons : [];
-  const topLesson = brainLessons.find(x => /(고금리|금리|긴축|매파)/.test(x)) || brainLessons[0] || '';
-  const evoWText = BRAIN_CTX.evo_champ_weight != null ? ` (발언권 ${{BRAIN_CTX.evo_champ_weight}}%)` : '';
-  const brainLinkLine = `🧬 진화 <b>Gen ${{BRAIN_CTX.evo_gen}}</b>${{evoWText}} · 거시 <b>${{escapeHtml(BRAIN_CTX.macro_regime)}}</b> · AI리그 5일상승 <b>${{BRAIN_CTX.ace_5d_prob}}%</b> · 오답보정 <b>${{BRAIN_CTX.confidence_factor_pct}}%</b>${{topLesson ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">📝 반영 중인 오답 교훈: ${{escapeHtml(topLesson)}}</div>` : ''}}`;
 
   advEl.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -6547,13 +6530,15 @@ function renderThemeMoneyFlow(d) {{
     }}).join('');
   }}
 
-  // Naver Live Surging Themes TOP 8
+  // Naver Live Surging Themes TOP 8 (clickable constituent stocks drawer)
   const hotEl = document.getElementById('krHotStrip');
   if (hotEl) {{
     if (Array.isArray(d.kr_hot_themes) && d.kr_hot_themes.length) {{
       hotEl.innerHTML = d.kr_hot_themes.map((g, idx) => {{
         const cCls = g.change_rate >= 0 ? 'up' : 'dn';
-        return `<span class="pill" style="font-size:11.8px;"><b>${{idx + 1}}.</b> ${{escapeHtml(g.name)}} <span class="${{cCls}}">${{g.change_rate >= 0 ? '+' : ''}}${{g.change_rate.toFixed(2)}}%</span> <span class="muted" style="font-size:10.5px;">(상승 ${{g.rise_count}}/${{g.total_count}})</span></span>`;
+        const safeName = escapeHtml(g.name).replace(/'/g, '');
+        const noVal = Number(g.no) || 0;
+        return `<button type="button" class="theme-chip" data-themeno="${{noVal}}" onclick="openHotThemeStocks(${{noVal}}, '${{safeName}}')"><b>${{idx + 1}}.</b> ${{escapeHtml(g.name)}} <span class="${{cCls}}">${{g.change_rate >= 0 ? '+' : ''}}${{g.change_rate.toFixed(2)}}%</span> <span class="muted" style="font-size:10.5px;">(상승 ${{g.rise_count}}/${{g.total_count}})</span></button>`;
       }}).join('');
     }} else {{
       hotEl.innerHTML = '<span class="muted" style="font-size:12px;">실시간 급등 테마 일시 지연</span>';
@@ -6603,6 +6588,48 @@ function renderThemeMoneyFlow(d) {{
   const ftr = document.getElementById('themeSrcFooter');
   if (ftr) {{
     ftr.innerHTML = `📡 출처: ${{escapeHtml((d.sources && d.sources.kr) || '네이버 금융')}} &amp; ${{escapeHtml((d.sources && d.sources.us) || 'Yahoo Finance')}} &nbsp;|&nbsp; 🕒 조회시각: ${{escapeHtml(d.fetched_at || '')}}`;
+  }}
+}}
+
+const hotThemeStockCache = new Map();
+async function openHotThemeStocks(themeNo, themeName) {{
+  const drawer = document.getElementById('krHotStocksDrawer');
+  if (!drawer) return;
+  document.querySelectorAll('#krHotStrip .theme-chip').forEach(b => b.style.borderColor = (Number(b.dataset.themeno) === Number(themeNo) && themeNo > 0) ? 'var(--primary)' : '');
+  drawer.style.display = 'block';
+  if (!themeNo) {{
+    drawer.innerHTML = `<div class="muted" style="font-size:12px;">이 테마의 구성 종목 코드를 찾지 못했습니다.</div>`;
+    return;
+  }}
+  const renderList = (stocks) => {{
+    const chips = (stocks || []).map(s => {{
+      const cCls = s.change_rate >= 0 ? 'up' : 'dn';
+      const pxTxt = s.close > 0 ? `${{Number(s.close).toLocaleString('ko-KR')}}원` : '';
+      return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${{s.ticker}}')">${{escapeHtml(s.name)}} <span class="muted" style="font-size:10.5px;">${{pxTxt}}</span> <span class="${{cCls}}" style="font-size:11px;">${{s.change_rate >= 0 ? '+' : ''}}${{Number(s.change_rate).toFixed(2)}}%</span></button>`;
+    }}).join('');
+    drawer.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <b style="font-size:12.5px;color:var(--text);">🔥 ${{escapeHtml(themeName)}} 구성 종목 (클릭 시 차트 이동)</b>
+        <button type="button" class="tv-icon-btn" style="height:22px;padding:0 7px;font-size:11px;" onclick="document.getElementById('krHotStocksDrawer').style.display='none'">✕</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${{chips || '<span class="muted" style="font-size:12px;">표시할 종목이 없습니다.</span>'}}</div>
+    `;
+  }};
+  if (hotThemeStockCache.has(themeNo)) {{
+    renderList(hotThemeStockCache.get(themeNo));
+    return;
+  }}
+  drawer.innerHTML = `<span class="muted" style="font-size:12px;">⏳ <b>${{escapeHtml(themeName)}}</b> 구성 종목 불러오는 중...</span>`;
+  try {{
+    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    const r = await fetch(`${{base}}/api/themes?themeNo=${{encodeURIComponent(themeNo)}}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (!j || j.status !== 'OK') throw new Error('응답 오류');
+    hotThemeStockCache.set(themeNo, j.stocks || []);
+    renderList(j.stocks || []);
+  }} catch (e) {{
+    drawer.innerHTML = `<span class="dn" style="font-size:12px;">⚠️ 구성 종목 조회 실패 (${{escapeHtml(e.message || '지연')}})</span>`;
   }}
 }}
 

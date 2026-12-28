@@ -234,6 +234,37 @@ export default async function handler(req, res) {
 
   const fetchedAt = kstNowString();
 
+  // Optional constituent stocks lookup for Naver surging themes TOP 8
+  const rawThemeNo = String((req.query && req.query.themeNo) || "").trim();
+  if (rawThemeNo) {
+    if (!/^\d{1,6}$/.test(rawThemeNo)) {
+      return res.status(400).json({ status: "ERROR", error: "Invalid themeNo" });
+    }
+    try {
+      const j = await fetchJsonWithTimeout(`https://m.stock.naver.com/api/stocks/theme/${rawThemeNo}?page=1&pageSize=10`, 5000);
+      const items = Array.isArray(j && j.stocks) ? j.stocks : (Array.isArray(j && j.datas) ? j.datas : (Array.isArray(j) ? j : []));
+      const stocks = items.slice(0, 10).map((s) => {
+        const code = String(s.itemCode || s.stockCode || "").trim();
+        const suffix = String(s.sosok || "0") === "1" ? ".KQ" : ".KS";
+        return {
+          ticker: code ? `${code}${suffix}` : "",
+          code,
+          name: String(s.stockName || s.name || code),
+          close: parseKrNum(s.closePrice),
+          change_rate: parseKrNum(s.fluctuationsRatio),
+        };
+      }).filter((s) => s.ticker);
+      return res.status(200).json({
+        status: "OK",
+        theme_no: Number(rawThemeNo),
+        fetched_at: fetchedAt,
+        stocks,
+      });
+    } catch (e) {
+      return res.status(502).json({ status: "ERROR", error: e.message || "Theme stocks fetch failed" });
+    }
+  }
+
   // Launch all external fetches in parallel
   const allKrStocks = KR_THEMES_SPEC.flatMap((t) => t.stocks);
   const [kospi, kosdaq, krHotRaw, spyMetric, krStockResults, usEtfResults] = await Promise.all([
@@ -281,6 +312,7 @@ export default async function handler(req, res) {
 
   const krHotThemes = (krHotRaw && Array.isArray(krHotRaw.groups))
     ? krHotRaw.groups.slice(0, 8).map((g) => ({
+        no: Number(g.no) || null,
         name: String(g.name || ""),
         change_rate: parseKrNum(g.changeRate),
         rise_count: Number(g.riseCount) || 0,

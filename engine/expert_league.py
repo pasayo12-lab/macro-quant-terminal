@@ -478,6 +478,11 @@ def run_daily_expert_league(
 
     # Sort leaderboard by weight_pct descending (real skill rank!)
     leaderboard.sort(key=lambda x: x["weight_pct"], reverse=True)
+    if leaderboard:
+        w_sum_pct = round(sum(float(x["weight_pct"]) for x in leaderboard), 1)
+        drift = round(100.0 - w_sum_pct, 1)
+        if abs(drift) > 0 and abs(drift) <= 1.0:
+            leaderboard[0]["weight_pct"] = round(float(leaderboard[0]["weight_pct"]) + drift, 1)
     for rank_i, item in enumerate(leaderboard, 1):
         item["rank"] = rank_i
 
@@ -534,9 +539,9 @@ def run_daily_expert_league(
         verdict_color = "#eab308"
 
     league_src_str = (
-        f"{len(active_quant_experts) + 1}인 AI 전문가 리그 (최근 1년 250일 매일 채점 + 진화 Gen {evo_champ['generation']} + Polymarket)"
+        f"{len(leaderboard)}인 AI 전문가 리그 (최근 1년 250일 매일 채점 + 진화 Gen {evo_champ['generation']} + Polymarket)"
         if evo_champ
-        else "9인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)"
+        else f"{len(leaderboard)}인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)"
     )
 
     result = {
