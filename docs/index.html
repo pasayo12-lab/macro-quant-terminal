@@ -286,6 +286,46 @@
     overflow-y: auto;
     box-shadow: 0 16px 48px rgba(15, 23, 42, 0.18);
   }
+  .pf-stock-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12.6px;
+    line-height: 1.45;
+    cursor: pointer;
+    vertical-align: baseline;
+  }
+  .pf-stock-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-bg);
+  }
+  #rrModal .modal-card { max-width: 660px; padding: 16px 18px; }
+  .rr-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 295px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: var(--chart-bg);
+    margin: 10px 0;
+  }
+  .rr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .rr-stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
   .dock-item.tab-active { color: var(--primary); background: var(--primary-bg); font-weight: 700; }
   .tape {
     margin-left: var(--rail-w);
@@ -882,7 +922,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.2.3</span>
+      <span class="ver-tag">v3.2.4</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-24</span>
     </div>
@@ -2152,6 +2192,34 @@
           </div>
         </div>
         
+  <div id="rrModal" class="modal-backdrop" onclick="if(event.target===this) closeRrPopup()">
+    <div class="modal-card" onmouseenter="clearRrCloseTimer()" onmouseleave="scheduleRrCloseIfHover()">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <b id="rrTitle" style="font-size:15.5px;color:var(--text);">종목 1:2 손익비 차트</b>
+          <span id="rrAiBadge" class="pill" style="font-size:11px;padding:2px 8px;color:var(--primary);border-color:var(--primary);">🤖 AI 추천: 주봉</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="tf-group" id="rrTfBtns">
+            <button class="tf-btn" data-tf="1d" onclick="switchRrTimeframe('1d')">일봉</button>
+            <button class="tf-btn" data-tf="1wk" onclick="switchRrTimeframe('1wk')">주봉</button>
+            <button class="tf-btn" data-tf="1mo" onclick="switchRrTimeframe('1mo')">월봉</button>
+          </div>
+          <button class="tv-icon-btn" onclick="closeRrPopup()" title="닫기 (Esc)">✕</button>
+        </div>
+      </div>
+      <div id="rrReason" class="muted" style="font-size:12px;">AI가 최적 타임프레임과 1:2 손익비 구간을 계산 중입니다...</div>
+      <div class="rr-chart-wrap">
+        <div id="rrChartBox" style="width:100%;height:100%;"></div>
+        <canvas id="rrCanvas" style="position:absolute;inset:0;z-index:4;pointer-events:none;"></canvas>
+      </div>
+      <div class="rr-grid" id="rrStats"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span class="muted" style="font-size:11.5px;">📐 손익비 <b>1 : 2.0</b> 자동 작도 (현재가 → 지지 1R / 목표 2R)</span>
+        <button class="btn" style="padding:6px 12px;font-size:12px;" onclick="transferRrToMainChart()">📈 메인 차트에 이 1:2 작도선 옮기기 ↗</button>
+      </div>
+    </div>
+  </div>
 
 <script>
 const DEPLOY_PCT = 0;
@@ -4512,6 +4580,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     toggleLinksModal(false);
     toggleOrchModal(false);
+    closeRrPopup();
   }
 });
 
@@ -5204,16 +5273,15 @@ function renderPortfolioTableAndAdvice() {
 
   tbody.innerHTML = sorted.map(it => {
     const cleanTk = it.ticker.replace(/\.(KS|KQ)$/, '');
-    let disp = '';
-    if (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk) {
-      disp = `${it.name_kr} <span class="muted" style="font-size:11px;">(${cleanTk})</span>`;
-    } else if (TICKER_LABELS[it.ticker]) {
-      disp = TICKER_LABELS[it.ticker];
-    } else if (it.yhName) {
-      disp = `${it.yhName} <span class="muted" style="font-size:11px;">(${cleanTk})</span>`;
-    } else {
-      disp = it.ticker;
-    }
+    const rawBaseName = (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk)
+      ? it.name_kr
+      : (TICKER_LABELS[it.ticker] || it.yhName || cleanTk);
+    const adviceName = String(rawBaseName || cleanTk).replace(/\s*\([^)]+\)$/, '').trim() || cleanTk;
+    const disp = (adviceName.toUpperCase() !== cleanTk.toUpperCase())
+      ? `${adviceName} <span class="muted" style="font-size:11px;">(${cleanTk})</span>`
+      : cleanTk;
+    const safeSym = String(it.resolved || it.ticker || '').replace(/'/g, '');
+    const chip = `<button type="button" class="pf-stock-chip" onmouseenter="scheduleRrPopup('${safeSym}')" onmouseleave="cancelRrHoverTimer()" onclick="openRrPopup('${safeSym}', true)">📈 ${escapeHtml(adviceName)}</button>`;
     if (it.error) {
       return `<tr><td><b>${disp}</b></td><td colspan="4" class="dn">${it.error}</td><td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${it.ticker}')">✕</button></td></tr>`;
     }
@@ -5245,44 +5313,44 @@ function renderPortfolioTableAndAdvice() {
     if (it.pnlPct <= -70) {
       stTag = '<span class="tag-dn">🚨 심층 손실(물타기금지)</span>';
       if (it.isLev) {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 레버리지 음의 복리가 누적된 극심한 손실 구간 → 추가 물타기 엄금! 지금 1~2주 분할 매매는 실익이 적으므로, 잔여 평가액(<b>${exactValStr}</b>) 정리·교체 여부만 냉정히 결정하세요.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 레버리지 음의 복리가 누적된 극심한 손실 구간 → 추가 물타기 엄금! 지금 1~2주 분할 매매는 실익이 적으므로, 잔여 평가액(<b>${exactValStr}</b>) 정리·교체 여부만 냉정히 결정하세요.`);
       } else {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 깊은 손실 구간 → 지금 성급한 추가 물타기 금지! 20일선(<b>${ma20Txt}</b>) 종가 안착·실적 반등 확인 전까지 관망하며 신규 자금은 다른 주도주로 분산하세요.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 깊은 손실 구간 → 지금 성급한 추가 물타기 금지! 20일선(<b>${ma20Txt}</b>) 종가 안착·실적 반등 확인 전까지 관망하며 신규 자금은 다른 주도주로 분산하세요.`);
       }
     } else if (it.rsi14 >= 70) {
       if (it.pnlPct >= 5) {
         stTag = '<span class="tag-neu">🔥 단기 과열(익절검토)</span>';
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 단기 과열 + 수익 구간 → <b>${trim15}주(약 15~20%)</b> 분할 익절로 수익 확정·현금 확보 유리.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 단기 과열 + 수익 구간 → <b>${trim15}주(약 15~20%)</b> 분할 익절로 수익 확정·현금 확보 유리.`);
       } else if (it.pnlPct >= -5) {
         stTag = '<span class="tag-neu">🔥 단기 과열(본전권)</span>';
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 단기 과열권에서 본전 부근 도달 → 단기 숨고르기 대비 <b>${trim15}주</b> 소량 비중 축소 또는 20일선(<b>${ma20Txt}</b>) 이탈 방어선 설정.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 단기 과열권에서 본전 부근 도달 → 단기 숨고르기 대비 <b>${trim15}주</b> 소량 비중 축소 또는 20일선(<b>${ma20Txt}</b>) 이탈 방어선 설정.`);
       } else {
         stTag = '<span class="tag-neu">🔥 반등 과열(추격금지)</span>';
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 손실 중이나 최근 단기 급반등으로 RSI <b>${it.rsi14}</b> 과열권 → 지금 추가 물타기(추격 매수) 금지! 단기 되밀림이 나올 수 있으니 20일선(<b>${ma20Txt}</b>) 지지 확인을 기다리거나, 비중이 부담스럽다면 반등 틈타 <b>${trim15}주</b>만 리스크 축소 고려.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 손실 중이나 최근 단기 급반등으로 RSI <b>${it.rsi14}</b> 과열권 → 지금 추가 물타기(추격 매수) 금지! 단기 되밀림이 나올 수 있으니 20일선(<b>${ma20Txt}</b>) 지지 확인을 기다리거나, 비중이 부담스럽다면 반등 틈타 <b>${trim15}주</b>만 리스크 축소 고려.`);
       }
     } else if (it.rsi14 <= 33) {
       stTag = '<span class="tag-up">🛡️ 과매도(투매금지)</span>';
       if (it.pnlPct >= 0) {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 수익 유지 중이나 RSI <b>${it.rsi14}</b> 단기 급락 과매도 → 공포 투매보다 20일선(<b>${ma20Txt}</b>) 반등 회복 여부 관찰.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 수익 유지 중이나 RSI <b>${it.rsi14}</b> 단기 급락 과매도 → 공포 투매보다 20일선(<b>${ma20Txt}</b>) 반등 회복 여부 관찰.`);
       } else {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 과매도 바닥권 → 지금 손절하면 최저점 투매 위험! 추가 물타기 없이 20일선(<b>${ma20Txt}</b>) 기술적 반등 대기.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): RSI <b>${it.rsi14}</b> 과매도 바닥권 → 지금 손절하면 최저점 투매 위험! 추가 물타기 없이 20일선(<b>${ma20Txt}</b>) 기술적 반등 대기.`);
       }
     } else if (it.risk >= 60) {
       stTag = `<span class="tag-dn">⚡ 하락경계 (${it.risk}%)</span>`;
       if (it.pnlPct >= 5) {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 수익 중이나 20일선(<b>${ma20Txt}</b>) 아래 하락 전환 경계 → 수익 보존을 위해 <b>${trim25}주(약 25%)</b> 분할 익절 후 재진입 대기 권장.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 수익 중이나 20일선(<b>${ma20Txt}</b>) 아래 하락 전환 경계 → 수익 보존을 위해 <b>${trim25}주(약 25%)</b> 분할 익절 후 재진입 대기 권장.`);
       } else if (it.isLev && it.pnlPct <= -35) {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 레버리지 상품 깊은 손실 + 20일선(<b>${ma20Txt}</b>) 아래 약세 → 횡보만 해도 가치가 녹는 구조입니다. 물타기 중단, 반등 시마다 <b>${trim25}주</b>씩 현금·현물로 단계 전환 권장.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 레버리지 상품 깊은 손실 + 20일선(<b>${ma20Txt}</b>) 아래 약세 → 횡보만 해도 가치가 녹는 구조입니다. 물타기 중단, 반등 시마다 <b>${trim25}주</b>씩 현금·현물로 단계 전환 권장.`);
       } else if (style === 'conservative') {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>안정·배당형</b> 기준 추가 매수 중단, 변동성 부담이 크면 반등 시 <b>${trim25}주(약 25%)</b> 현금·배당(SCHD 등)으로 전환 고려.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>안정·배당형</b> 기준 추가 매수 중단, 변동성 부담이 크면 반등 시 <b>${trim25}주(약 25%)</b> 현금·배당(SCHD 등)으로 전환 고려.`);
       } else if (style === 'swing') {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 이탈 약세 → <b>단기 스윙형</b> 기준 추세 훼손 경계! <b>${supTxt}</b> 지지 실패 시 <b>${trim25}주</b> 우선 정리해 주도주로 자금 회전 고려.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 이탈 약세 → <b>단기 스윙형</b> 기준 추세 훼손 경계! <b>${supTxt}</b> 지지 실패 시 <b>${trim25}주</b> 우선 정리해 주도주로 자금 회전 고려.`);
       } else if (style === 'split') {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>균형·분할매매형</b> 기준 <b>${trim25}주(약 25%)</b>만 유동화해 지지선(<b>${supTxt}</b>) 재매수·평단 개선 여력 확보.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>균형·분할매매형</b> 기준 <b>${trim25}주(약 25%)</b>만 유동화해 지지선(<b>${supTxt}</b>) 재매수·평단 개선 여력 확보.`);
       } else if (style === 'inverse') {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>공격·성장형</b> 기준 현물 유지 + 평가액 25%(약 <b>${Math.round(valMan*0.25).toLocaleString()}만 원</b>) <b>${invName}</b> 단기 헷지.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>공격·성장형</b> 기준 현물 유지 + 평가액 25%(약 <b>${Math.round(valMan*0.25).toLocaleString()}만 원</b>) <b>${invName}</b> 단기 헷지.`);
       } else {
-        adviceLines.push(`• <b>${disp}</b> (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>장기 적립형</b> 기준 성급한 물타기 중단, 20일선(<b>${ma20Txt}</b>) 종가 회복 전까지 신규 현금만 분할 대기.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>장기 적립형</b> 기준 성급한 물타기 중단, 20일선(<b>${ma20Txt}</b>) 종가 회복 전까지 신규 현금만 분할 대기.`);
       }
     } else if (it.nowP >= it.ma20 && it.nowP >= it.ma200) {
       stTag = '<span class="tag-up">▲ 추세 건강</span>';
@@ -5357,7 +5425,10 @@ function renderPortfolioTableAndAdvice() {
     </div>
     <div style="margin-bottom:8px;">• <b>내 투자 방식:</b> <span class="pill" style="font-size:11.5px;padding:2px 8px;">${styleLabel}</span> &nbsp;${styleAlignHtml}${memoDispHtml}</div>
     <div style="margin-bottom:8px;">• <b>시장 환경:</b> ${mktSummary}</div>
-    <div style="padding-top:8px;border-top:1px dashed var(--border);">${detailHtml}</div>
+    <div style="padding-top:8px;border-top:1px dashed var(--border);">
+      <div class="muted" style="font-size:11.5px;margin-bottom:6px;">💡 종목 이름에 마우스를 올리거나 터치하면 <b>AI 추천 봉(일·주·월) + 1:2 손익비 작도 팝업</b>이 열립니다.</div>
+      ${detailHtml}
+    </div>
     <div id="pfDeepAiOut" style="margin-top:10px;">${keepDeepHtml}</div>
   `;
 }
@@ -5432,6 +5503,327 @@ async function requestDeepPortfolioCoach() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '✨ 내 투자방식 반영 AI 심층 처방'; }
   }
+}
+
+// --- 8C. PATCH v3.2.4 AI OPTIMAL TIMEFRAME + 1:2 RISK-REWARD POPUP ---
+let rrChart = null, rrCandleSeries = null, rrBoundSeries = null;
+const rrCache = new Map();
+let rrCurrent = null;
+let rrHoverTimer = null, rrCloseTimer = null, rrPinned = false, rrRafId = null;
+
+function formatRrPrice(p, isKR) {
+  if (p == null || !isFinite(p)) return '-';
+  if (isKR) return Math.round(p).toLocaleString('ko-KR') + '원';
+  return '$' + Number(p).toLocaleString('en-US', { minimumFractionDigits: Math.abs(p) < 2 ? 4 : 2, maximumFractionDigits: Math.abs(p) < 2 ? 4 : 2 });
+}
+
+function chooseOptimalRrTimeframe(it, style) {
+  if (style === 'swing' || (it && (it.rsi14 >= 70 || it.rsi14 <= 33))) {
+    return { tf: '1d', lbl: '일봉', reason: '단기 과열·과매도 또는 스윙 전략이라 일봉 기준 타점이 가장 정확합니다.' };
+  }
+  if (style === 'cash' || style === 'conservative' || (it && it.pnlPct <= -50)) {
+    return { tf: '1mo', lbl: '월봉', reason: '장기 투자 방식 또는 깊은 조정 구간이라 월봉으로 큰 추세와 지지선을 보는 게 유리합니다.' };
+  }
+  return { tf: '1wk', lbl: '주봉', reason: '중기 추세와 지지·저항을 노이즈 없이 판단하기 좋은 주봉을 선택했습니다.' };
+}
+
+function computeRrLevels(candles, nowP) {
+  let atrSum = 0, atrCnt = 0;
+  const startAtr = Math.max(1, candles.length - 14);
+  for (let i = startAtr; i < candles.length; i++) {
+    const c = candles[i], p = candles[i - 1];
+    const tr = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
+    if (Number.isFinite(tr)) { atrSum += tr; atrCnt++; }
+  }
+  const atr = atrCnt > 0 ? atrSum / atrCnt : nowP * 0.05;
+  const recent = candles.slice(-Math.min(20, candles.length));
+  const swingLow20 = recent.reduce((m, c) => Math.min(m, c.low), nowP);
+  const rawRisk = (nowP - swingLow20) > 0 ? (nowP - swingLow20) : atr * 1.4;
+  const riskDist = Math.max(nowP * 0.025, Math.min(nowP * 0.30, Math.max(atr * 0.85, Math.min(atr * 2.2, rawRisk))));
+  const stopPrice = Math.max(nowP * 0.05, nowP - riskDist);
+  const targetPrice = nowP + riskDist * 2.0;
+  return {
+    stopPrice,
+    targetPrice,
+    riskPct: ((stopPrice / nowP) - 1) * 100,
+    rewardPct: ((targetPrice / nowP) - 1) * 100,
+  };
+}
+
+function scheduleRrPopup(symbol) {
+  if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+  clearTimeout(rrCloseTimer);
+  clearTimeout(rrHoverTimer);
+  rrHoverTimer = setTimeout(() => openRrPopup(symbol, false), 350);
+}
+
+function cancelRrHoverTimer() {
+  clearTimeout(rrHoverTimer);
+}
+
+function clearRrCloseTimer() {
+  clearTimeout(rrCloseTimer);
+}
+
+function scheduleRrCloseIfHover() {
+  if (rrPinned) return;
+  clearTimeout(rrCloseTimer);
+  rrCloseTimer = setTimeout(() => closeRrPopup(), 260);
+}
+
+function closeRrPopup() {
+  clearTimeout(rrHoverTimer);
+  clearTimeout(rrCloseTimer);
+  rrPinned = false;
+  const m = document.getElementById('rrModal');
+  if (m) m.classList.remove('open');
+}
+
+function requestRrOverlay() {
+  if (rrRafId) return;
+  rrRafId = requestAnimationFrame(() => {
+    rrRafId = null;
+    renderRrOverlay();
+  });
+}
+
+function renderRrOverlay() {
+  const cv = document.getElementById('rrCanvas');
+  const box = document.getElementById('rrChartBox');
+  if (!cv || !box || !rrChart || !rrCandleSeries || !rrCurrent) return;
+  const w = box.clientWidth, h = box.clientHeight;
+  if (w <= 0 || h <= 0) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.width = w + 'px';
+    cv.style.height = h + 'px';
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const plotW = Math.max(20, w - 72);
+  const plotH = Math.max(20, h - 24);
+  const yNow = rrCandleSeries.priceToCoordinate(rrCurrent.nowP);
+  const yStop = rrCandleSeries.priceToCoordinate(rrCurrent.stopPrice);
+  const yTgt = rrCandleSeries.priceToCoordinate(rrCurrent.targetPrice);
+  if (yNow == null || yStop == null || yTgt == null) return;
+
+  const n = rrCurrent.candles.length;
+  const lastX = rrChart.timeScale().logicalToCoordinate(n - 1);
+  const xStart = lastX != null ? Math.max(plotW * 0.42, Math.min(plotW - 110, lastX - 18)) : plotW * 0.58;
+  const xEnd = plotW;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, plotW, plotH);
+  ctx.clip();
+
+  // Reward Zone (+2R green)
+  const topY = Math.min(yTgt, yNow), rewH = Math.abs(yNow - yTgt);
+  ctx.fillStyle = 'rgba(8, 153, 129, 0.22)';
+  ctx.fillRect(xStart, topY, xEnd - xStart, rewH);
+  ctx.strokeStyle = '#089981';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(xStart, yTgt); ctx.lineTo(xEnd, yTgt); ctx.stroke();
+
+  // Risk Zone (-1R red)
+  const botTop = Math.min(yNow, yStop), riskH = Math.abs(yStop - yNow);
+  ctx.fillStyle = 'rgba(242, 54, 69, 0.22)';
+  ctx.fillRect(xStart, botTop, xEnd - xStart, riskH);
+  ctx.strokeStyle = '#f23645';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(xStart, yStop); ctx.lineTo(xEnd, yStop); ctx.stroke();
+
+  // Entry / Current price dashed baseline
+  ctx.strokeStyle = 'rgba(245, 247, 250, 0.85)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(0, yNow); ctx.lineTo(xEnd, yNow); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Clean 1:2 labels
+  ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#089981';
+  ctx.fillText(`목표 +${rrCurrent.rewardPct.toFixed(1)}% (2R)`, xStart + 6, Math.max(10, Math.min(plotH - 10, yTgt + 11)));
+  ctx.fillStyle = '#f23645';
+  ctx.fillText(`지지 ${rrCurrent.riskPct.toFixed(1)}% (1R)`, xStart + 6, Math.max(10, Math.min(plotH - 10, yStop - 11)));
+  ctx.fillStyle = '#f5f7fa';
+  ctx.fillText('1 : 2.0', xStart + 6, Math.max(12, Math.min(plotH - 12, yNow - 10)));
+  ctx.restore();
+
+  // Right-axis price pills
+  const drawPill = (y, txt, bg) => {
+    const py = Math.max(9, Math.min(plotH - 9, y));
+    ctx.fillStyle = bg;
+    ctx.fillRect(plotW + 1, py - 9, 70, 18);
+    ctx.fillStyle = '#f5f7fa';
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, plotW + 36, py);
+  };
+  const shortPx = p => rrCurrent.isKR ? Math.round(p).toLocaleString('ko-KR') : p.toFixed(Math.abs(p) < 2 ? 4 : 2);
+  drawPill(yTgt, shortPx(rrCurrent.targetPrice), '#089981');
+  drawPill(yStop, shortPx(rrCurrent.stopPrice), '#f23645');
+}
+
+async function openRrPopup(symbol, pinned = true, forcedTf = null) {
+  const modal = document.getElementById('rrModal');
+  if (!modal) return;
+  rrPinned = pinned || rrPinned;
+  modal.classList.add('open');
+
+  const it = pfLastAnalyzed.find(x => (x.resolved === symbol || x.ticker === symbol));
+  const cleanTk = String(symbol || '').replace(/\.(KS|KQ)$/, '');
+  const rawName = (it && it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk)
+    ? it.name_kr
+    : (TICKER_LABELS[symbol] || (it && it.yhName) || cleanTk);
+  const name = String(rawName || cleanTk).replace(/\s*\([^)]+\)$/, '').trim() || cleanTk;
+  const isKR = String(symbol || '').endsWith('.KS') || String(symbol || '').endsWith('.KQ');
+  const aiPick = chooseOptimalRrTimeframe(it, pfState.hedge_style || 'split');
+  const tf = forcedTf || aiPick.tf;
+  const tfNames = { '1d': '일봉', '1wk': '주봉', '1mo': '월봉' };
+
+  document.getElementById('rrTitle').textContent = `${name} · 1:2 손익비 작도`;
+  document.getElementById('rrAiBadge').textContent = `🤖 AI 추천: ${aiPick.lbl}`;
+  document.getElementById('rrReason').textContent = forcedTf && forcedTf !== aiPick.tf
+    ? `직접 선택: ${tfNames[tf]} (AI 기본 추천은 ${aiPick.lbl} — ${aiPick.reason})`
+    : aiPick.reason;
+  document.querySelectorAll('#rrTfBtns .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
+  document.getElementById('rrStats').innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;">⏳ 차트 불러오는 중...</div>';
+
+  const tfMeta = {
+    '1d': { range: '1y', interval: '1d' },
+    '1wk': { range: '5y', interval: '1wk' },
+    '1mo': { range: 'max', interval: '1mo' },
+  }[tf] || { range: '5y', interval: '1wk' };
+
+  const cacheKey = `${symbol}__${tf}`;
+  let candles = rrCache.get(cacheKey);
+  if (!candles) {
+    try {
+      let d = null;
+      if (IS_VERCEL || LIVE_RELAY_BASE) {
+        const live = await fetchLiveYahooChart(symbol, tfMeta.range, tfMeta.interval);
+        if (live) d = parseYahooToChartData(live.res, live.resolvedTicker);
+      }
+      if (!d && IS_LOCAL_SERVER) {
+        const r = await fetch(`${API_BASE}/api/ohlcv?ticker=${encodeURIComponent(symbol)}`);
+        if (r.ok) d = await r.json();
+      }
+      if (!d) {
+        const r = await fetch(`static_api/ohlcv_${encodeURIComponent(symbol)}.json`);
+        if (r.ok) d = await r.json();
+      }
+      if (d && Array.isArray(d.candles) && d.candles.length > 5) {
+        candles = d.candles;
+        if (tf !== '1d' && candles.length > 60) {
+          const dayGap = (new Date(candles[1].time) - new Date(candles[0].time)) / 86400000;
+          if (dayGap <= 4) candles = aggregateCandles(candles, d.volumes || [], tf).candles;
+        }
+        rrCache.set(cacheKey, candles);
+      }
+    } catch (e) {}
+  }
+  if (!candles || candles.length < 5) {
+    document.getElementById('rrStats').innerHTML = '<div class="dn" style="grid-column:1/-1;text-align:center;">차트 데이터를 불러오지 못했습니다.</div>';
+    return;
+  }
+
+  const displayCandles = candles.slice(-Math.min(90, candles.length));
+  const nowP = (it && Number.isFinite(it.nowP)) ? it.nowP : displayCandles[displayCandles.length - 1].close;
+  const lv = computeRrLevels(displayCandles, nowP);
+  rrCurrent = { symbol, name, tf, aiTf: aiPick.tf, candles: displayCandles, nowP, ...lv, isKR };
+
+  const box = document.getElementById('rrChartBox');
+  if (!rrChart && typeof LightweightCharts !== 'undefined') {
+    const ct = getChartThemeOpts();
+    rrChart = LightweightCharts.createChart(box, {
+      ...ct,
+      width: box.clientWidth || 600,
+      height: box.clientHeight || 295,
+      rightPriceScale: { borderColor: ct.rightPriceScale.borderColor, minimumWidth: 72, scaleMargins: { top: 0.1, bottom: 0.1 } },
+      timeScale: { borderColor: ct.timeScale.borderColor, rightOffset: 16, barSpacing: 7 },
+    });
+    const isKr = document.body.classList.contains('kr-colors');
+    rrCandleSeries = rrChart.addCandlestickSeries({
+      upColor: isKr ? '#f04452' : '#089981',
+      downColor: isKr ? '#3182f6' : '#f23645',
+      borderVisible: false,
+      wickUpColor: isKr ? '#f04452' : '#089981',
+      wickDownColor: isKr ? '#3182f6' : '#f23645',
+    });
+    rrBoundSeries = rrChart.addLineSeries({
+      color: 'rgba(0,0,0,0)',
+      lineWidth: 1,
+      priceLineVisible: false,
+      lastValueVisible: false,
+      crosshairMarkerVisible: false,
+    });
+    rrChart.timeScale().subscribeVisibleLogicalRangeChange(() => requestRrOverlay());
+  } else if (rrChart) {
+    rrChart.applyOptions({ ...getChartThemeOpts(), width: box.clientWidth || 600, height: box.clientHeight || 295 });
+    const isKr = document.body.classList.contains('kr-colors');
+    rrCandleSeries.applyOptions({
+      upColor: isKr ? '#f04452' : '#089981',
+      downColor: isKr ? '#3182f6' : '#f23645',
+      wickUpColor: isKr ? '#f04452' : '#089981',
+      wickDownColor: isKr ? '#3182f6' : '#f23645',
+    });
+  }
+  if (rrCandleSeries) {
+    rrCandleSeries.setData(displayCandles);
+    const tPrev = displayCandles[Math.max(0, displayCandles.length - 2)].time;
+    const tLast = displayCandles[displayCandles.length - 1].time;
+    rrBoundSeries.setData([{ time: tPrev, value: lv.stopPrice }, { time: tLast, value: lv.targetPrice }]);
+    rrChart.timeScale().fitContent();
+  }
+  document.getElementById('rrStats').innerHTML = `
+    <div class="rr-stat" style="border-color:rgba(8,153,129,0.4);">
+      <div class="muted" style="font-size:11px;">🟢 목표가 (2R)</div>
+      <div class="up" style="font-size:14px;font-weight:800;">${formatRrPrice(lv.targetPrice, isKR)}</div>
+      <div class="up" style="font-size:11px;">+${lv.rewardPct.toFixed(1)}%</div>
+    </div>
+    <div class="rr-stat">
+      <div class="muted" style="font-size:11px;">⚪ 현재가 (기준)</div>
+      <div style="font-size:14px;font-weight:800;color:var(--text);">${formatRrPrice(nowP, isKR)}</div>
+      <div class="muted" style="font-size:11px;">손익비 <b>1 : 2.0</b></div>
+    </div>
+    <div class="rr-stat" style="border-color:rgba(242,54,69,0.4);">
+      <div class="muted" style="font-size:11px;">🔴 손절·지지 (1R)</div>
+      <div class="dn" style="font-size:14px;font-weight:800;">${formatRrPrice(lv.stopPrice, isKR)}</div>
+      <div class="dn" style="font-size:11px;">${lv.riskPct.toFixed(1)}%</div>
+    </div>
+  `;
+  setTimeout(requestRrOverlay, 50);
+}
+
+function switchRrTimeframe(tf) {
+  if (!rrCurrent) return;
+  openRrPopup(rrCurrent.symbol, true, tf);
+}
+
+function transferRrToMainChart() {
+  if (!rrCurrent) return;
+  const sym = rrCurrent.symbol;
+  const tf = rrCurrent.tf;
+  const key = getDrawKey(sym, tf);
+  const lastBar = rrCurrent.candles[rrCurrent.candles.length - 1];
+  const basePt = { time: lastBar.time, futureBars: 0, price: rrCurrent.targetPrice };
+  const list = getDrawingsForKey(key);
+  pushUndoSnapshot(key);
+  list.push({ id: 'rr_tgt_' + Date.now(), type: 'hline', color: '#089981', p1: basePt });
+  list.push({ id: 'rr_stp_' + (Date.now() + 1), type: 'hline', color: '#f23645', p1: { time: lastBar.time, futureBars: 0, price: rrCurrent.stopPrice } });
+  saveDrawingsForKey(key);
+  closeRrPopup();
+  currentTimeframe = tf;
+  document.querySelectorAll('#tfBtns .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
+  switchTab('part3');
+  loadChart(sym, null, true);
 }
 
 function getChartThemeOpts() {
