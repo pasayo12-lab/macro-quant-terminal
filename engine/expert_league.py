@@ -33,6 +33,7 @@ from sklearn.preprocessing import StandardScaler
 
 from config import STATE_DIR
 from pipeline_utils import write_json_atomic, write_parquet_atomic
+from reality_verifier import FRICTION_ASSUMPTIONS, ROUND_TRIP_COST_1X, audit_5d_trades
 
 warnings.filterwarnings("ignore")
 
@@ -361,21 +362,23 @@ def run_daily_expert_league(
         m5 = ~np.isnan(p5_all) & ~np.isnan(y5_eval)
         p5_v, y5_v, r5_v = p5_all[m5], y5_eval[m5], reg_5d[m5]
 
-        # v3.9.3 By finger non-overlapping 5D simulated trade attribution (SIMULATION)
+        # v3.9.3 -> v4.0.0 By finger non-overlapping 5D simulated trade attribution + Market Reality Verifier
         trade_rets = []
         for idx_t in range(0, len(p5_all), 5):
             pv = p5_all[idx_t]
             rv = r5_ret_eval[idx_t]
             if not np.isnan(pv) and not np.isnan(rv) and pv >= 0.52:
                 trade_rets.append(float(rv))
-        trades_5d = int(len(trade_rets))
-        if trades_5d > 0:
-            win_rate_5d = round(float(np.mean([r > 0 for r in trade_rets]) * 100.0), 1)
-            closed_pnl_pct = round(float((np.prod([1.0 + r for r in trade_rets]) - 1.0) * 100.0), 1)
-            best_trade_pct = round(float(max(trade_rets) * 100.0), 1)
-            worst_trade_pct = round(float(min(trade_rets) * 100.0), 1)
-        else:
-            win_rate_5d, closed_pnl_pct, best_trade_pct, worst_trade_pct = None, 0.0, None, None
+        rv_audit = audit_5d_trades(trade_rets, ROUND_TRIP_COST_1X)
+        trades_5d = rv_audit["trades_5d"]
+        win_rate_5d = rv_audit["win_rate_5d_pct"]
+        net_win_rate_5d = rv_audit["net_win_rate_5d_pct"]
+        closed_pnl_pct = rv_audit["closed_pnl_pct"]
+        net_closed_pnl_pct = rv_audit["net_closed_pnl_pct"]
+        friction_drag_pct = rv_audit["friction_drag_pct"]
+        best_trade_pct = rv_audit["best_trade_pct"]
+        worst_trade_pct = rv_audit["worst_trade_pct"]
+        reality_status = rv_audit["reality_status"]
 
         p1_all = wf_probs_1d[name][eval_slice_1d]
         m1 = ~np.isnan(p1_all) & ~np.isnan(y1_eval)
@@ -426,7 +429,11 @@ def run_daily_expert_league(
                 "delta_1d_arrow": "▲" if yest_correct else "▼",
                 "trades_5d": trades_5d,
                 "win_rate_5d_pct": win_rate_5d,
+                "net_win_rate_5d_pct": net_win_rate_5d,
                 "closed_pnl_pct": closed_pnl_pct,
+                "net_closed_pnl_pct": net_closed_pnl_pct,
+                "friction_drag_pct": friction_drag_pct,
+                "reality_status": reality_status,
                 "best_trade_pct": best_trade_pct,
                 "worst_trade_pct": worst_trade_pct,
             }
@@ -524,7 +531,11 @@ def run_daily_expert_league(
             "weight_pct": round(poly_weight * 100.0, 1),
             "trades_5d": 0,
             "win_rate_5d_pct": None,
+            "net_win_rate_5d_pct": None,
             "closed_pnl_pct": None,
+            "net_closed_pnl_pct": None,
+            "friction_drag_pct": None,
+            "reality_status": "대기",
             "best_trade_pct": None,
             "worst_trade_pct": None,
         }
@@ -598,6 +609,19 @@ def run_daily_expert_league(
         else f"{len(leaderboard)}인 AI 전문가 리그 (최근 1년 250일 매일 채점 + Polymarket)"
     )
 
+    audited_rows = [x for x in leaderboard if x.get("trades_5d", 0) > 0 and x.get("net_closed_pnl_pct") is not None]
+    rv_summary = {
+        "assumptions": FRICTION_ASSUMPTIONS,
+        "total_audited": len(audited_rows),
+        "net_positive_count": sum(1 for x in audited_rows if float(x["net_closed_pnl_pct"]) > 0.0),
+        "flipped_by_friction_count": sum(
+            1 for x in audited_rows if float(x.get("closed_pnl_pct") or 0.0) > 0.0 >= float(x["net_closed_pnl_pct"])
+        ),
+        "avg_friction_drag_pct": round(
+            float(np.mean([float(x.get("friction_drag_pct") or 0.0) for x in audited_rows])), 1
+        ) if audited_rows else 0.0,
+    }
+
     result = {
         "status": "OK",
         "source": league_src_str,
@@ -607,6 +631,7 @@ def run_daily_expert_league(
         "as_of_date": str(df.index[-1].date()),
         "today_regime": today_regime,
         "warmup_days_scored": int(top_ace["scored_days"]),
+        "reality_verifier": rv_summary,
         "top_ace": {
             "id": top_ace["id"],
             "name_kr": top_ace["name_kr"],

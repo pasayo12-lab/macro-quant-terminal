@@ -224,8 +224,18 @@ def run_master_pipeline():
         strats = run_14_strategy_battle(df_40)
         generate_interactive_html(strats, str(df_40.index[-1].date()))
         return [
-            {"rank": i + 1, "name": s["name"], "tier": s.get("tier", "B"), "martin_ratio": s.get("martin_ratio", 0), "eff_score": s["eff_score"], "today_signal": s["today_signal"]}
-            for i, s in enumerate(sorted(strats, key=lambda x: x.get("martin_ratio", x["eff_score"]), reverse=True)[:6])
+            {
+                "rank": i + 1,
+                "name": s["name"],
+                "tier": s.get("net_tier", s.get("tier", "B")),
+                "martin_ratio": s.get("net_martin_ratio", s.get("martin_ratio", 0)),
+                "eff_score": s.get("net_eff_score", s["eff_score"]),
+                "net_final_eok": s.get("net_final_eok", s["final_eok"]),
+                "friction_drag_pct": s.get("friction_drag_pct", 0.0),
+                "reality_grade": s.get("reality_grade", "🟢 실전 견고"),
+                "today_signal": s["today_signal"],
+            }
+            for i, s in enumerate(sorted(strats, key=lambda x: x.get("net_martin_ratio", x.get("martin_ratio", x["eff_score"])), reverse=True)[:6])
         ]
     top_strats = run_step_guarded("engine3_40yr_battle_v2", _run_eng3, fallback=prev_brief.get("engine3_40yr_top_strategies", []), health_log=health_log)
 

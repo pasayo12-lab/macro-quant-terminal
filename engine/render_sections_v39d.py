@@ -15,6 +15,8 @@ from __future__ import annotations
 import html as _html
 import math
 
+from reality_verifier import FRICTION_ASSUMPTIONS, estimate_net_pnl_from_summary
+
 
 def _e(val) -> str:
     return _html.escape(str(val if val is not None else ""))
@@ -221,31 +223,62 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
     lb = (eng5_league or {}).get("leaderboard") or []
     reg_gate = (eng6_evo or {}).get("critical_regression_gate") or {}
     fj_cnt = len((eng12_fj or {}).get("entries") or [])
+    rv_meta = (eng5_league or {}).get("reality_verifier") or {}
+    fa = rv_meta.get("assumptions") or FRICTION_ASSUMPTIONS
 
     has_battle = any("배틀" in str(r.get("tag") or "") for r in lb)
     rows = []
+    net_pos_cnt = 0
+    flip_cnt = 0
+    audited_cnt = 0
+    drag_vals = []
+
     for r in lb:
         tag = str(r.get("tag") or "")
         bf_cls = "bf-battle" if "배틀" in tag else ("bf-evo" if "진화" in tag else "bf-base")
         hit1y = f"{r['hit_5d_1y_pct']}%" if r.get("hit_5d_1y_pct") is not None else "신규"
         tr_cnt = r.get("trades_5d")
         pnl = r.get("closed_pnl_pct")
+        net_pnl = r.get("net_closed_pnl_pct")
+        drag_pp = r.get("friction_drag_pct")
+        r_status = r.get("reality_status")
         win5 = r.get("win_rate_5d_pct")
         best = r.get("best_trade_pct")
         worst = r.get("worst_trade_pct")
 
-        if pnl is not None and tr_cnt is not None:
+        if pnl is not None and tr_cnt is not None and int(tr_cnt) > 0:
+            if net_pnl is None or drag_pp is None or not r_status:
+                net_pnl, drag_pp, r_status = estimate_net_pnl_from_summary(pnl, tr_cnt)
+            audited_cnt += 1
+            if net_pnl is not None and float(net_pnl) > 0:
+                net_pos_cnt += 1
+            elif float(pnl) > 0 and net_pnl is not None and float(net_pnl) <= 0:
+                flip_cnt += 1
+            if drag_pp is not None:
+                drag_vals.append(float(drag_pp))
+
             tr_txt = f"{tr_cnt}회"
             win_txt = f"{win5:.1f}%" if win5 is not None else "-"
-            p_cls = "up" if float(pnl) > 0 else ("dn" if float(pnl) < 0 else "neu")
-            pnl_txt = f'<span class="{p_cls}"><b>{float(pnl):+.1f}%</b></span>'
+            p_cls = "up" if float(net_pnl) > 0 else ("dn" if float(net_pnl) < 0 else "neu")
+            pnl_txt = (
+                f'<span class="{p_cls}"><b>{float(net_pnl):+.1f}%</b></span>'
+                f'<div class="muted" style="font-size:10.5px;">이론 {float(pnl):+.1f}% · 마찰 -{abs(float(drag_pp)):.1f}%p</div>'
+            )
             bw_txt = f'<span class="up">{float(best):+.1f}%</span> / <span class="dn">{float(worst):+.1f}%</span>' if (best is not None and worst is not None) else "-"
+            st_txt = _e(r_status)
+        elif pnl is not None and tr_cnt is not None:
+            tr_txt = "0회"
+            win_txt = "-"
+            pnl_txt = '<span class="muted">0.0%</span>'
+            bw_txt = "-"
+            st_txt = '<span class="muted">대기</span>'
         else:
             tr_txt = "집계 대기"
             win_txt = "-"
             bss = r.get("brier_skill_5d")
             pnl_txt = f'<span class="muted">BSS {bss:+.2f}</span>' if bss is not None else '<span class="muted">-</span>'
             bw_txt = '<span class="muted">다음 자동 실행</span>'
+            st_txt = '<span class="muted">대기</span>'
 
         rows.append(
             f'<tr>'
@@ -255,6 +288,7 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
             f'<td class="nw">{tr_txt}</td>'
             f'<td class="nw">{win_txt}</td>'
             f'<td class="nw">{pnl_txt}</td>'
+            f'<td class="nw">{st_txt}</td>'
             f'<td class="nw">{bw_txt}</td>'
             f'<td class="nw"><b>{r.get("weight_pct", 0)}%</b></td>'
             f'</tr>'
@@ -264,6 +298,20 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
         ""
         if has_battle
         else ' <span class="muted">(신규 배틀편입 3종과 5일 모의 거래 귀속치는 다음 GitHub Actions 정기 실행부터 자동 반영됩니다.)</span>'
+    )
+
+    avg_drag = round(sum(drag_vals) / len(drag_vals), 1) if drag_vals else 0.0
+    flip_part = (
+        f' · <span class="dn">마찰로 적자 반전 <b>{flip_cnt}개</b></span>'
+        if flip_cnt > 0
+        else ' · 마찰 적자 반전 0개'
+    )
+    rv_line = (
+        f'<b>🛡️ 현실 마찰 비용 검증기 (v4.0 Market Reality Verifier)</b><br>'
+        f'검증 대상 <b>{audited_cnt}개</b> 모델 중 실전 마찰 차감 후 흑자 유지 <b>{net_pos_cnt}개</b>'
+        f'{flip_part} · 평균 마찰 잠식 <b>-{avg_drag:.1f}%p</b><br>'
+        f'<span class="muted" style="font-size:11px;">가정치(SIMULATION): 편도 수수료 {fa["commission_one_way_pct"]}% + 슬리피지 {fa["slippage_1x_one_way_pct"]}% = QQQ 1회 왕복 <b>{fa["round_trip_1x_pct"]}%</b> 강제 차감 · '
+        f'<a href="40yr_strategy_battle.html" target="_blank" style="color:var(--accent);text-decoration:underline;">40년 배틀 마찰 감사 보기 ↗</a></span>'
     )
 
     if reg_gate:
@@ -279,14 +327,17 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
     return (
         f'<div class="card" id="byFingerCard">'
         f'<div class="card-hdr">'
-        f'<h2><span class="sec-num">귀속</span>By finger — 모델별 성과 귀속표 &amp; 오답 회귀 게이트</h2>'
-        f'<span class="tag-neu" style="font-size:10.5px;">SIMULATION · 실측 모의채점</span>'
+        f'<h2><span class="sec-num">귀속</span>By finger — 모델별 실전 손익(마찰 차감) &amp; 오답 회귀 게이트</h2>'
+        f'<span class="tag-neu" style="font-size:10.5px;">SIMULATION · 실전 마찰 차감</span>'
         f'</div>'
-        f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 각 AI·전략 모델의 성적을 뭉뚱그리지 않고 <b>비중·승률·누적 모의손익(Closed PnL)·최고/최저 5일 거래(Best/Worst)</b>로 분리 검증합니다. 아래 오답 회귀 게이트는 새 진화 세대가 과거 크게 흔들린 구간에서도 개선돼야만 승격되도록 막아줍니다.</div>'
+        f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 이론상 수익률에 속지 않도록 <b>왕복 수수료·슬리피지(0.20%)를 매 거래마다 강제 차감한 실전 손익(Net PnL)</b>과 마찰 잠식폭을 분리 검증합니다. 아래 오답 회귀 게이트는 과거 크게 흔들린 구간에서도 개선돼야만 새 진화 세대가 승격되도록 막아줍니다.</div>'
+        f'<div class="subcard" style="margin-bottom:10px;padding:10px 12px;font-size:12px;line-height:1.6;border-left:3px solid var(--accent);">'
+        f'{rv_line}'
+        f'</div>'
         f'<div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>'
         f'<div class="tbl-wrap">'
         f'<table style="font-size:12px;">'
-        f'<tr><th class="nw">#</th><th>모델 / 전략</th><th class="nw">1년 적중</th><th class="nw">모의 거래</th><th class="nw">승률</th><th class="nw">Closed PnL</th><th class="nw">Best / Worst</th><th class="nw">발언권</th></tr>'
+        f'<tr><th class="nw">#</th><th>모델 / 전략</th><th class="nw">1년 적중</th><th class="nw">모의 거래</th><th class="nw">승률</th><th class="nw">실전 PnL (이론·마찰)</th><th class="nw">실전 판정</th><th class="nw">Best / Worst</th><th class="nw">발언권</th></tr>'
         f'{"".join(rows)}'
         f'</table>'
         f'</div>'
@@ -294,6 +345,6 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
         f'<b>🛡️ 치명적 오답 엣지 케이스 자동 회귀 게이트 (failure_journal 연동)</b><br>'
         f'{gate_txt} · 활성 기각 패턴 <b>{fj_cnt}건</b>{pending_note}'
         f'</div>'
-        f'<div class="sec-src">📡 출처: state/expert_league.json · state/evolution_genome.json · state/failure_journal.json &nbsp;|&nbsp; 🕒 {_e(gen_ts)}</div>'
+        f'<div class="sec-src">📡 출처: state/expert_league.json · state/evolution_genome.json · state/failure_journal.json · engine/reality_verifier.py &nbsp;|&nbsp; 🕒 {_e(gen_ts)}</div>'
         f'</div>'
     )
