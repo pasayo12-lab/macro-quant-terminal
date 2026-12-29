@@ -290,6 +290,14 @@ def check_security_and_json() -> list[str]:
             json.loads(jf.read_text(encoding="utf-8"))
         except Exception as exc:
             errors.append(f"[state_json] Corrupt JSON in state/{jf.name}: {exc}")
+
+    # Principle 4 non-advisory tone guard on compiled HTML
+    doc_path = PROJECT_DIR / "docs" / "index.html"
+    if doc_path.exists():
+        html_txt = doc_path.read_text(encoding="utf-8")
+        for forbidden_phrase in ("지금 사세요", "매수 추천", "매도 추천"):
+            if forbidden_phrase in html_txt:
+                errors.append(f"[legal_tone] docs/index.html contains forbidden advisory phrase: {forbidden_phrase}")
     return errors
 
 

@@ -45,6 +45,9 @@ EXPERT_META = {
     "E7_CreditCopperLead": {"kr": "금리·신용·구리 선행", "tag": "신입", "desc": "10년물 금리·하이일드·구리/금 선행 신호 확률"},
     "E8_VixVolReversal": {"kr": "VIX 공포·변동성 반등", "tag": "신입", "desc": "VIX 꺾임과 20일 변동성 구간별 반등 확률"},
     "E9_PolymarketGambler": {"kr": "폴리마켓 도박사 컨센서스", "tag": "신입·실시간", "desc": "실제 현금이 걸린 연준·거시 베팅 오즈 확률"},
+    "E11_HAA_Defense": {"kr": "HAA 방어 자산배분", "tag": "⚔️ 배틀편입", "desc": "국채·금 카나리아와 글로벌 브레드스 기반 방어/공격 전환 확률"},
+    "E12_MA200_TrendFilter": {"kr": "200일선 추세필터", "tag": "⚔️ 배틀편입", "desc": "200일·60일 장기 추세선과 다자산 추세 폭 기반 순추세 확률"},
+    "E13_VolTargeting": {"kr": "변동성 타겟팅", "tag": "⚔️ 배틀편입", "desc": "20일 실현변동성(25% 타겟)과 VIX 기간구조 기반 리스크 조절 확률"},
 }
 
 QUANT_EXPERTS = [
@@ -56,6 +59,9 @@ QUANT_EXPERTS = [
     "E6_VolumeMomentum",
     "E7_CreditCopperLead",
     "E8_VixVolReversal",
+    "E11_HAA_Defense",
+    "E12_MA200_TrendFilter",
+    "E13_VolTargeting",
 ]
 
 EVO_FEATURE_GROUPS = {
@@ -174,6 +180,21 @@ def _build_expert_model(name: str, X: pd.DataFrame) -> Tuple[object, List[str]]:
         pipe = Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler()), ("clf", LogisticRegression(C=0.35, max_iter=300))])
         return pipe, cols
 
+    if name == "E11_HAA_Defense":
+        cols = _pick_cols(X, ("sec_rates_", "sec_precious_metals_", "dgs10_", "hy_oas_", "global_eq_breadth_", "tgt_dist_ma"))
+        pipe = Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler()), ("clf", LogisticRegression(C=0.25, max_iter=300))])
+        return pipe, cols
+
+    if name == "E12_MA200_TrendFilter":
+        cols = _pick_cols(X, ("tgt_dist_ma200", "tgt_dist_ma60", "global_eq_breadth_200d", "sec_equities_ret200", "copper_gold_ret60", "tgt_ret_60"))
+        pipe = Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler()), ("clf", LogisticRegression(C=0.3, max_iter=300))])
+        return pipe, cols
+
+    if name == "E13_VolTargeting":
+        cols = _pick_cols(X, ("tgt_vol", "vix_level", "vix_term_ratio", "sec_equities_vol20", "vix_z60"))
+        pipe = Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler()), ("clf", LogisticRegression(C=0.3, max_iter=300))])
+        return pipe, cols
+
     raise ValueError(f"Unknown expert: {name}")
 
 
@@ -235,6 +256,7 @@ def run_daily_expert_league(
     polymarket_res: Dict,
     warmup_days: int = 250,
     retrain_step: int = 25,
+    save_state: bool = True,
 ) -> Dict:
     """
     Runs strict causal 1-year walk-forward daily scoring on QQQ (1D & 5D),
@@ -331,11 +353,28 @@ def run_daily_expert_league(
 
     raw_scores = {}
     leaderboard = []
+    r5_ret_eval = ret_5d.values[eval_slice_5d]
 
     for name in active_quant_experts:
         p5_all = wf_probs_5d[name][eval_slice_5d]
         m5 = ~np.isnan(p5_all) & ~np.isnan(y5_eval)
         p5_v, y5_v, r5_v = p5_all[m5], y5_eval[m5], reg_5d[m5]
+
+        # v3.9.3 By finger non-overlapping 5D simulated trade attribution (SIMULATION)
+        trade_rets = []
+        for idx_t in range(0, len(p5_all), 5):
+            pv = p5_all[idx_t]
+            rv = r5_ret_eval[idx_t]
+            if not np.isnan(pv) and not np.isnan(rv) and pv >= 0.52:
+                trade_rets.append(float(rv))
+        trades_5d = int(len(trade_rets))
+        if trades_5d > 0:
+            win_rate_5d = round(float(np.mean([r > 0 for r in trade_rets]) * 100.0), 1)
+            closed_pnl_pct = round(float((np.prod([1.0 + r for r in trade_rets]) - 1.0) * 100.0), 1)
+            best_trade_pct = round(float(max(trade_rets) * 100.0), 1)
+            worst_trade_pct = round(float(min(trade_rets) * 100.0), 1)
+        else:
+            win_rate_5d, closed_pnl_pct, best_trade_pct, worst_trade_pct = None, 0.0, None, None
 
         p1_all = wf_probs_1d[name][eval_slice_1d]
         m1 = ~np.isnan(p1_all) & ~np.isnan(y1_eval)
@@ -384,6 +423,11 @@ def run_daily_expert_league(
                 "yesterday_p1_up_pct": round(yest_p1 * 100.0, 1),
                 "yesterday_correct": yest_correct,
                 "delta_1d_arrow": "▲" if yest_correct else "▼",
+                "trades_5d": trades_5d,
+                "win_rate_5d_pct": win_rate_5d,
+                "closed_pnl_pct": closed_pnl_pct,
+                "best_trade_pct": best_trade_pct,
+                "worst_trade_pct": worst_trade_pct,
             }
         )
 
@@ -436,10 +480,11 @@ def run_daily_expert_league(
                     ]
                 )
                 plog = pd.concat([plog, new_row], ignore_index=True).drop_duplicates(subset=["date", "expert"], keep="last")
-            plog.to_parquet(poly_log_path, index=False)
+            if save_state:
+                plog.to_parquet(poly_log_path, index=False)
         except Exception:
             pass
-    elif poly_ok:
+    elif poly_ok and save_state:
         pd.DataFrame(
             [
                 {
@@ -473,6 +518,11 @@ def run_daily_expert_league(
             "yesterday_correct": poly_yest_ok,
             "delta_1d_arrow": "실시간" if poly_ok else "❌",
             "weight_pct": round(poly_weight * 100.0, 1),
+            "trades_5d": 0,
+            "win_rate_5d_pct": None,
+            "closed_pnl_pct": None,
+            "best_trade_pct": None,
+            "worst_trade_pct": None,
         }
     )
 
@@ -481,7 +531,7 @@ def run_daily_expert_league(
     if leaderboard:
         w_sum_pct = round(sum(float(x["weight_pct"]) for x in leaderboard), 1)
         drift = round(100.0 - w_sum_pct, 1)
-        if abs(drift) > 0 and abs(drift) <= 1.0:
+        if abs(drift) > 0 and abs(drift) <= 1.5:
             leaderboard[0]["weight_pct"] = round(float(leaderboard[0]["weight_pct"]) + drift, 1)
     for rank_i, item in enumerate(leaderboard, 1):
         item["rank"] = rank_i
@@ -582,7 +632,8 @@ def run_daily_expert_league(
         "leaderboard": leaderboard,
     }
 
-    (STATE_DIR / "expert_league.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    if save_state:
+        (STATE_DIR / "expert_league.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     return result
 
 

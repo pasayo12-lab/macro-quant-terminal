@@ -244,7 +244,23 @@ def _run_adversarial_bull_vs_trap(X: pd.DataFrame, qqq_close: pd.Series) -> Dict
     }
 
 
-def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
+def _build_critical_edge_mask(qqq_close: pd.Series, df: pd.DataFrame, eval_start: int, eval_end: int) -> np.ndarray:
+    """v3.9.3 Critical stress/trap window regression mask (strictly historical inside eval window)."""
+    ret_5d = qqq_close.shift(-5) / qqq_close - 1.0
+    vix_s = df["VIX"].ffill() if "VIX" in df.columns else pd.Series(18.0, index=df.index)
+    dd60 = qqq_close / qqq_close.rolling(60, min_periods=20).max() - 1.0
+    strict = ((ret_5d <= -0.03) | (vix_s >= 25.0) | (dd60 <= -0.07)).to_numpy(copy=True)
+    strict[:eval_start] = False
+    strict[eval_end:] = False
+    if int(strict.sum()) >= 15:
+        return strict
+    relaxed = ((ret_5d <= -0.02) | (vix_s >= 22.0)).to_numpy(copy=True)
+    relaxed[:eval_start] = False
+    relaxed[eval_end:] = False
+    return relaxed
+
+
+def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Dict:
     fetched_ts = datetime.now().strftime("%Y-%m-%d %H:%M KST")
     if df is None:
         df = pd.read_parquet(DATA_DIR / "market_data.parquet")
@@ -264,6 +280,9 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     ma60 = qqq_close.rolling(60, min_periods=20).mean()
     vix_s = df["VIX"].ffill() if "VIX" in df.columns else pd.Series(18.0, index=df.index)
     weak_mask = ((qqq_close < ma60) | (vix_s >= 22.0)).to_numpy(copy=True)
+    crit_mask_full = _build_critical_edge_mask(qqq_close, df, eval_start, eval_end)
+    crit_mask_eval = crit_mask_full[eval_start:eval_end]
+    crit_edge_days = int(crit_mask_eval.sum())
 
     # Load previous generation + DGM archive tree + failure_journal (#75)
     prev = load_json_safe(GENOME_PATH, default={})
@@ -327,8 +346,17 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
     # Evaluate all candidates on strict causal 1-year walk-forward with SEC 1.8x weakness weight
     eval_records = []
     prob_matrix = []
+    y_eval_arr = y_5d.values[eval_start:eval_end]
     for c in unique_cands:
         p_arr, hit, bss, sec_bss, today_p = _evaluate_genome_walkforward(c, X_qqq, y_5d, weak_mask, eval_start, eval_end)
+        crit_bss = None
+        crit_hit = None
+        cm = crit_mask_eval & (~np.isnan(p_arr)) & (~np.isnan(y_eval_arr))
+        if int(cm.sum()) >= 8:
+            cp, cy = p_arr[cm], y_eval_arr[cm]
+            cbrier = float(np.mean((cp - cy) ** 2))
+            crit_bss = round(((0.25 - cbrier) / 0.25) * 100.0, 2)
+            crit_hit = round(float(np.mean((cp >= 0.5) == (cy == 1.0)) * 100.0), 1)
         eval_records.append(
             {
                 "genome": c,
@@ -336,6 +364,8 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
                 "hit_5d_1y_pct": hit,
                 "brier_skill_5d": bss,
                 "sec_weakness_bss": sec_bss,
+                "critical_edge_bss": crit_bss,
+                "critical_edge_hit_pct": crit_hit,
                 "today_p5_up_pct": today_p,
                 "p_arr": p_arr,
             }
@@ -382,22 +412,33 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
                 "today_p5_up_pct": r["today_p5_up_pct"],
             }
     dgm_archive = sorted(best_by_group.values(), key=lambda x: x["fitness_score"], reverse=True)[:4]
-    write_json_atomic(ARCHIVE_PATH, dgm_archive)
+    if save_state:
+        write_json_atomic(ARCHIVE_PATH, dgm_archive)
 
-    # Hall-of-Fame Guard: compare best challenger vs previous champion
+    # Hall-of-Fame Guard + v3.9.3 Critical Edge-Case Regression Gate
     champ_rec = eval_records[0]
     best_rec = max(eval_records, key=lambda r: r["fitness_score"])
     worst_rec = min(eval_records, key=lambda r: r["fitness_score"])
 
-    promoted = (cur_gen == 0) or (
+    champ_crit = champ_rec.get("critical_edge_bss")
+    best_crit = best_rec.get("critical_edge_bss")
+    critical_regression_passed = (
+        best_crit is None or champ_crit is None or float(best_crit) >= float(champ_crit) - 0.5
+    )
+    would_promote = (cur_gen == 0) or (
         best_rec["label"] != champ_rec["label"]
         and best_rec["fitness_score"] > champ_rec["fitness_score"] + 0.15
         and best_rec["brier_skill_5d"] >= champ_rec["brier_skill_5d"] - 0.5
     )
+    promoted = would_promote and critical_regression_passed
     if promoted:
         new_gen = cur_gen + 1
         winner = best_rec
-        outcome_kr = f"🧬 Gen {new_gen} 승격! [{winner['label']}] (GRPO {winner['grpo_adv']:+.2f}σ · KL제동 -{winner['kl_penalty']:.2f} · 1년 적중 {winner['hit_5d_1y_pct']}%)"
+        outcome_kr = f"🧬 Gen {new_gen} 승격! [{winner['label']}] (GRPO {winner['grpo_adv']:+.2f}σ · 엣지회귀 통과 · 1년 적중 {winner['hit_5d_1y_pct']}%)"
+    elif would_promote and not critical_regression_passed:
+        new_gen = max(1, cur_gen)
+        winner = champ_rec
+        outcome_kr = f"🛡️ Gen {new_gen} 방어! [{best_rec['label']}] 치명적 오답 엣지 회귀 탈락 (BSS {best_crit} vs 챔피언 {champ_crit})"
     else:
         new_gen = max(1, cur_gen)
         winner = champ_rec
@@ -438,11 +479,18 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
             continue
         bad_fit = rec["fitness_score"] < champ_rec["fitness_score"] - 0.2
         bad_bss = rec["brier_skill_5d"] < champ_rec["brier_skill_5d"] - 1.0
-        if bad_fit or bad_bss:
-            reason = (
-                f"챔피언 대비 적합도 열세 ({rec['fitness_score']} vs {champ_rec['fitness_score']})"
-                if bad_fit else f"브라이어 점수 열세 ({rec['brier_skill_5d']} vs {champ_rec['brier_skill_5d']})"
-            )
+        bad_crit = (
+            rec["label"] == best_rec["label"]
+            and would_promote
+            and not critical_regression_passed
+        )
+        if bad_crit or bad_fit or bad_bss:
+            if bad_crit:
+                reason = f"치명적 오답 엣지 회귀 탈락 (BSS {best_crit} vs 챔피언 {champ_crit})"
+            elif bad_fit:
+                reason = f"챔피언 대비 적합도 열세 ({rec['fitness_score']} vs {champ_rec['fitness_score']})"
+            else:
+                reason = f"브라이어 점수 열세 ({rec['brier_skill_5d']} vs {champ_rec['brier_skill_5d']})"
             journal_entries.append({
                 "date": today_iso,
                 "expires_at": expires_iso,
@@ -451,18 +499,20 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
                 "genome": rec["genome"],
                 "fitness_score": rec["fitness_score"],
                 "brier_skill_5d": rec["brier_skill_5d"],
+                "critical_edge_bss": rec.get("critical_edge_bss"),
                 "reason": reason,
             })
     journal_entries = journal_entries[-120:]
-    write_json_atomic(FAILURE_JOURNAL_PATH, {
-        "schema_version": "1.0",
-        "updated_at": fetched_ts,
-        "active_count": len(journal_entries),
-        "entries": journal_entries,
-    })
+    if save_state:
+        write_json_atomic(FAILURE_JOURNAL_PATH, {
+            "schema_version": "1.0",
+            "updated_at": fetched_ts,
+            "active_count": len(journal_entries),
+            "entries": journal_entries,
+        })
 
     result = {
-        "patch_version": "v3.8",
+        "patch_version": "v3.9.3",
         "status": "OK",
         "updated_at": fetched_ts,
         "generation": new_gen,
@@ -470,6 +520,13 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
         "outcome_kr": outcome_kr,
         "candidates_tested": len(unique_cands),
         "sec_weakness_days": int(weak_mask[eval_start:eval_end].sum()),
+        "critical_regression_gate": {
+            "edge_days": crit_edge_days,
+            "champ_edge_bss": champ_crit,
+            "best_edge_bss": best_crit,
+            "passed": critical_regression_passed,
+            "rule_kr": "과거 치명적 스트레스·함정 구간에서 챔피언 대비 BSS -0.5pt 이상 방어 시에만 승격 통과",
+        },
         "failure_journal_active_count": len(journal_entries),
         "skipped_known_failures": skipped_known_failures,
         "champion_genome": winner["genome"],
@@ -494,8 +551,9 @@ def run_weekly_evolution(df: pd.DataFrame = None) -> Dict:
         "history": history,
     }
 
-    write_json_atomic(GENOME_PATH, result)
-    print(f"[EVOLUTION v3.8 SEC+DGM+GRPO+KL+FJ] {outcome_kr} | Archive={len(dgm_archive)} | FJ={len(journal_entries)} (skip {skipped_known_failures})", flush=True)
+    if save_state:
+        write_json_atomic(GENOME_PATH, result)
+    print(f"[EVOLUTION v3.9.3 SEC+DGM+GRPO+KL+FJ+REG] {outcome_kr} | Archive={len(dgm_archive)} | EdgeDays={crit_edge_days} | FJ={len(journal_entries)} (skip {skipped_known_failures})", flush=True)
     print(f"[ADVERSARIAL] {adversarial['verdict_kr']}", flush=True)
     return result
 

@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.9.2`)
-- **Version:** `v3.9.2` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.9.2` (`v3.9-C` A+B 노이즈게이트 · 테마 진화 · `입문/실전` 설명 깊이 & 한은 800선 용어사전)
+## 2. 현재 라이브 스냅샷 (`v3.9.3`)
+- **Version:** `v3.9.3` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9.3` (`v3.9-D` 공식 거시 4대 축 · S&P500 vs EPS · 엔캐리 · AI리그 13인 & `By finger` · 오답 회귀 게이트 — **`v3.9` 시리즈 전체 완료!**)
 - **Pipeline Health (`2026-12-29 08:27 KST`):** `state/pipeline_health.json` **`14/14` 전 단계 `OK`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 **`2/10일`** 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어** 확인 완료 · `failure_journal.json` 주간 진화 전 미생성(정상)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · API 전종 OK)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -95,12 +95,13 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - **테마 보드 진화 (`#38,#50,#73`):** `POST /api/themes` AI 해설 다중화(`12/12` 라우트 한도 유지), `테마 강도(0~100)`·미니 SVG 스파크라인·3일 지속성·거래대금·역할 배지(`👑 대장/🎯 직접/🔗 수혜`)·`JSON` 백업/복원·`🧹 클린모드`·`거래대금 Top 30`·`선도주 vs 후발주` 병렬 비교(`2종목 맞대결` 1클릭 연결) 완료.
 - **초보자/고수 설명 깊이 이원화 (`#11~12,#16,#69`):** 상단 `🌱 입문 / ⚡ 실전` 스위치(`04c_glossary_and_depth.js`) + **한은 경제금융용어 800선** 48개 핵심 풀이 팝오버·검색 사전·Q&A 8종(0원) 완료 → 다음 차례 **`v3.9-D`**.
 
-### `v3.9-D` — 거시 · AI 리그 · 검증 · 구조 정제 팩
-- 미국 4대 거시 축 2×2(`#14~15`), S&P500 vs EPS(`#40`), **엔캐리 청산 정량 프록시(`#41`)**
-- **`#56/#58` AI 리그 전략 편입·대결(`HAA`/200일선/변동성 타겟)** + **`By finger` 성과 귀속표 UI(`#34,#72`)** + **치명적 오답 엣지 케이스 자동 회귀셋**
-- **CODEF · 쿠콘 등 공식 마이데이터/B2B 중계 API 읽기 전용 연동 비용·허들 사전 조사**
-- 기능 안정 후 **대형 파일 안전 분할**(`build_quant_command_center.py`, `02_chart_and_draw.js`) + 로컬 `secrets/`(비추적) 최신화 점검
-- *(후속 `v4.0+`: `Market Reality Verifier` · `CPCV`/보상해킹 방지/국면 라우터/RD-Agent · 반자동 승인 `#67` · `KIS` `PAPER → LIVE`)*
+### `v3.9-D` (`✅ v3.9.3 완료`) — 거시 · AI 리그 · 검증 · 구조 정제 팩 (**`v3.9` 시리즈 마감!**)
+- **`engine/macro_v39d_pack.py` + `state/macro_deep_snapshot.json`:** 공식 원천 미국 4대 거시 축 2×2(`#14~15`: BEA/BLS/NY Fed), **S&P 500 vs EPS 장기 로그 SVG(`#40`, Shiller+BEA)**, **엔캐리 청산 정량 경보(`#41`, Yahoo+일본 재무성 공식 JGB)** 완료
+- **AI 리그 13인 확장 & `By finger`(`#34,#56,#58,#72`):** `E11_HAA_Defense`/`E12_MA200_TrendFilter`/`E13_VolTargeting` 편입 + 5일 모의 거래 귀속표(`#byFingerCard`) 완료 *(다음 정기 Actions 실행부터 실측 수치 자동 누적)*
+- **`weekly_evolution.py` 치명적 오답 회귀 게이트(`failure_journal` 연동):** 스트레스 구간 `BSS -0.5pt` 방어 시에만 승격 통과 완료
+- **`docs/MYDATA_B2B_RESEARCH.md`:** CODEF·쿠콘 비용/요건/신용정보법·개인정보보호법 사전 조사 완료 (무료 웹은 어댑터 A/B 유지)
+- **안전 분할 리팩토링 & 비자문 톤 마감:** `02_chart_and_draw.js` → `02_chart_and_draw.js` + `02a_draw_and_vpvr.js`, `engine/render_sections_v39d.py` 분리, `macro_economist_debate.py` 옛 `"권장"` 제거, `verify_terminal.py` 비자문 가드 추가 완료
+- **선택 후속:** ① Google Sheets `Macro_Bee_Inbox` Track B 연결(`gsheets`/`gdrive` 로그인 완료됨), ② 로컬 `secrets/` 최신화 확인, ③ **`v4.0+`**(명시적 요청 시 오픈: `Market Reality Verifier` · `CPCV`/보상해킹 방지/국면 라우터/RD-Agent · 반자동 승인 `#67` · `KIS` `PAPER → LIVE` · 구조 C 비용 여유 시 재제안)
 
 ---
 

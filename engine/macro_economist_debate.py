@@ -173,7 +173,7 @@ def run_macro_economist_debate() -> Dict:
     else:
         risk_notes.append(f"주식·국채·금 10일 상관계수 {avg_corr_10d:+.2f} ({'동반 하락 아님 · 정상' if not all_down_10d else '동반 하락 주의'})")
     if atr_ratio > 1.50:
-        risk_notes.append(f"⚠️ 단기 변동성(14일 ATR)이 6개월 평균의 {atr_ratio}배 → 투입 비중 {int(atr_factor*100)}%로 자동 감속 권장")
+        risk_notes.append(f"⚠️ 단기 변동성(14일 ATR)이 6개월 평균의 {atr_ratio}배 → 투입 비중 {int(atr_factor*100)}%로 자동 감속 구간")
     else:
         risk_notes.append(f"14일 ATR 비율 {atr_ratio}배 (6개월 평균 대비 정상 범위)")
     risk_notes.append(f"하이일드 스프레드 {hy_now:.2f}% ({'안정' if hy_now < 4.5 else '신용경색 경계'})")
@@ -181,7 +181,7 @@ def run_macro_economist_debate() -> Dict:
 
     # Hawkish Bias-Correction Verdict (arXiv:2606.08283)
     bias_corr_note = (
-        f"🦅 매파 경계({hawk_score}점)가 비둘기파({dove_score}점)를 앞섬 → 낙관 편향 교정(보수적 분할 대응 권장)"
+        f"🦅 매파 경계({hawk_score}점)가 비둘기파({dove_score}점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)"
         if hawk_score > dove_score + 6
         else (
             f"🕊️ 비둘기파 성장 논리({dove_score}점)가 매파({hawk_score}점)보다 우세 → 건강한 확장 흐름"

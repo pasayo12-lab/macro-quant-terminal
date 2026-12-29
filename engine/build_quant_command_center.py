@@ -94,6 +94,7 @@ def build_command_center() -> Path:
     breadth_path = STATE_DIR / "market_breadth.json"
     fj_path = STATE_DIR / "failure_journal.json"
     narr_path = STATE_DIR / "narrative_feed.json"
+    deep_macro_path = STATE_DIR / "macro_deep_snapshot.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
@@ -104,6 +105,7 @@ def build_command_center() -> Path:
     eng11_breadth = json.loads(breadth_path.read_text(encoding="utf-8")) if breadth_path.exists() else {}
     eng12_fj = json.loads(fj_path.read_text(encoding="utf-8")) if fj_path.exists() else {"entries": []}
     eng13_narr = json.loads(narr_path.read_text(encoding="utf-8")) if narr_path.exists() else {}
+    eng14_deep = json.loads(deep_macro_path.read_text(encoding="utf-8")) if deep_macro_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
 
     def _esc_txt(v) -> str:
@@ -1461,6 +1463,10 @@ def build_command_center() -> Path:
       <div class="muted" style="font-size:12.5px;">⏳ 초기 노이즈게이트 피드 대기 중입니다. 파이프라인 실행 후 자동 갱신됩니다.</div>
     </div>"""
 
+    from render_sections_v39d import render_by_finger_card, render_macro_v39d_cards
+    macro_v39d_html = render_macro_v39d_cards(eng14_deep, gen_ts)
+    by_finger_html = render_by_finger_card(eng5_league, eng6_evo, eng12_fj, gen_ts)
+
     html = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -2351,6 +2357,8 @@ __TERMINAL_CSS__
 
     {macro_debate_html}
 
+    {macro_v39d_html}
+
     {quant_tools_html}
 
     </section>
@@ -2371,6 +2379,8 @@ __TERMINAL_CSS__
     </div>
 
     {ai_proof_html}
+
+    {by_finger_html}
 
     <div class="card">
       <h2><span class="sec-num">10</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>

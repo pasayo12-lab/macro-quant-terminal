@@ -252,6 +252,7 @@ def run_master_pipeline():
     run_step_guarded("ohlcv_scanner", lambda: __import__("ohlcv_scanner").scan_ohlcv_targets(), health_log=health_log)
     run_step_guarded("quant_tools", lambda: __import__("quant_tools").build_quant_tools(), health_log=health_log)
     run_step_guarded("macro_economist_debate", lambda: __import__("macro_economist_debate").run_macro_economist_debate(), health_log=health_log)
+    run_step_guarded("macro_v39d_pack", lambda: __import__("macro_v39d_pack").run_macro_v39d_pack(), health_log=health_log)
     run_step_guarded("reflection_memory", lambda: __import__("reflection_memory").run_reflection_memory(), health_log=health_log)
     run_step_guarded("orchestrator", lambda: __import__("orchestrator").run_orchestrator(), health_log=health_log)
     run_step_guarded("narrative_refiner", lambda: __import__("narrative_refiner").run_narrative_refiner(), health_log=health_log)
