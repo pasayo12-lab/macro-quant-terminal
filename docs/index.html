@@ -251,17 +251,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
+    min-width: 34px;
     height: 22px;
-    padding: 0 6px;
+    padding: 0 7px;
     border-radius: 5px;
     background: var(--primary-bg);
     color: var(--primary);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Pretendard Variable', 'JetBrains Mono', sans-serif;
     font-size: 11px;
     font-weight: 700;
     margin-right: 8px;
     vertical-align: 1px;
+    white-space: nowrap;
   }
   .kpi-num {
     font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
@@ -570,7 +571,7 @@
   .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
   .src-tag { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-3); line-height: 1.45; }
   .src-tag.warn { color: var(--down); }
-  .sec-src { font-size: 11.5px; color: var(--text-3); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .sec-src { font-size: 11.5px; color: var(--text-2); opacity: 0.86; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
   .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tbl-wrap table { min-width: 520px; }
   #aiProofCard .tbl-wrap table { min-width: 320px; }
@@ -843,6 +844,8 @@
     .tv-draw-rail {
       flex-direction: row;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
       border-right: none;
       border-bottom: 1px solid var(--border);
       padding: 5px 8px;
@@ -850,10 +853,28 @@
       min-width: 0;
       max-width: 100%;
     }
+    .tv-draw-rail::-webkit-scrollbar { display: none; }
     .tv-center { width: 100%; max-width: 100%; }
     .draw-sep { width: 1px; height: 22px; margin: 0 3px; flex-shrink: 0; }
     .draw-tool-btn { flex-shrink: 0; width: 32px; height: 32px; }
-    .tv-legend-stack { max-width: calc(100% - 82px); }
+    .tv-legend-stack {
+      position: static;
+      max-width: 100%;
+      width: 100%;
+      padding: 6px 8px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      gap: 4px;
+      pointer-events: auto;
+    }
+    .tv-leg-row {
+      width: 100%;
+      font-size: 10.8px;
+      background: transparent;
+      border: none;
+      padding: 1px 0;
+      backdrop-filter: none;
+    }
     .t3-float-box { display: none; }
     .draw-sel-bar { right: 8px; top: auto; bottom: 32px; }
   }
@@ -917,7 +938,7 @@
     .brand #visitBadge, .brand #liveSyncMeta { display: none !important; }
     .nav-pills { gap: 4px; flex-shrink: 0; }
     .nav-pills .nav-pill { display: none; }
-    .nav-pills #themeToggleMobile, .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn { display: inline-flex; font-size: 11px; padding: 5px 7px; white-space: nowrap; }
+    .nav-pills #depthModeBtn, .nav-pills #themeToggleMobile, .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn { display: inline-flex; font-size: 11px; padding: 5px 7px; white-space: nowrap; }
     .nav-pills #authBtn { display: inline-flex; font-size: 11px; padding: 5px 9px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .topbar .btn { white-space: nowrap; font-size: 11.5px; padding: 5px 9px; min-height: 30px; }
     .tape { margin-left: 0; padding: 8px 0; font-size: 13px; }
@@ -1571,7 +1592,8 @@
     color: var(--text-2);
     line-height: 1.45;
   }
-  body.depth-pro .beginner-guide-strip { display: none; }
+  body.depth-pro .beginner-only-chip { display: none; }
+  body.depth-pro .beginner-guide-strip { padding: 6px 11px; font-size: 11.8px; border-style: solid; }
   .gloss-term {
     display: inline-flex;
     align-items: center;
@@ -1681,7 +1703,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.9.6</span>
+      <span class="ver-tag">v3.9.7</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-29</span>
     </div>
@@ -1690,7 +1712,7 @@
       <input id="globalSearchInp" type="text" placeholder="종목 검색 (예: NVDA, QQQ, 삼성전자 → 엔터로 차트)" onkeydown="if(event.key==='Enter') runGlobalTickerSearch()" />
     </div>
     <div class="nav-pills">
-      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱</span></button>
+      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱입문</span></button>
       <button class="nav-pill" id="glossaryBtn" onclick="toggleGlossaryModal(true)" title="한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A"><span class="btn-lbl-long">📖 용어</span><span class="btn-lbl-short">📖</span></button>
       <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">☀️</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
@@ -1737,10 +1759,10 @@
       <span id="themeLbl">라이트</span>
     </button>
   </aside>
-  <div class="tape" id="macroTape" title="마우스로 좌우 드래그하거나 올려두면 멈춥니다"><div class="tape-track" id="macroTapeTrack"><span class='tape-item'><b>VIX 공포지수</b> 15.53 (<span class='dn'>▼ -8.65</span>)</span><span class='tape-item'><b>하이일드 신용스프레드</b> 3.43 (<span class='dn'>▼ -0.01</span>)</span><span class='tape-item'><b>달러 인덱스</b> 106.35 (<span class='up'>▲ +0.18</span>)</span><span class='tape-item'><b>미국 10년물 금리</b> 5.04 (<span class='up'>▲ +0.02</span>)</span><span class='tape-item'><b>미국채 2년물 선물</b> 101.69 (<span class='dn'>▼ -0.20</span>)</span><span class='tape-item'><b>S&P500 선물</b> 7483.75 (<span class='up'>▲ +0.93</span>)</span><span class='tape-item'><b>구리 선물</b> 5.51 (<span class='up'>▲ +1.79</span>)</span><span class='tape-item'><b>WTI 원유</b> 80.71 (<span class='dn'>▼ -1.50</span>)</span><span class='tape-item'><b>금 선물</b> 3633.4 (<span class='dn'>▼ -0.07</span>)</span><span class='tape-item'><b>은 선물</b> 43.06 (<span class='up'>▲ +2.72</span>)</span><span class='tape-item'><b>옥수수 선물</b> 441.25 (<span class='dn'>▼ -1.67</span>)</span><span class='tape-item'><b>대두 선물</b> 1256.5 (<span class='dn'>▼ -2.99</span>)</span><span class='tape-item'><b>VIX 공포지수</b> 15.53 (<span class='dn'>▼ -8.65</span>)</span><span class='tape-item'><b>하이일드 신용스프레드</b> 3.43 (<span class='dn'>▼ -0.01</span>)</span><span class='tape-item'><b>달러 인덱스</b> 106.35 (<span class='up'>▲ +0.18</span>)</span><span class='tape-item'><b>미국 10년물 금리</b> 5.04 (<span class='up'>▲ +0.02</span>)</span><span class='tape-item'><b>미국채 2년물 선물</b> 101.69 (<span class='dn'>▼ -0.20</span>)</span><span class='tape-item'><b>S&P500 선물</b> 7483.75 (<span class='up'>▲ +0.93</span>)</span><span class='tape-item'><b>구리 선물</b> 5.51 (<span class='up'>▲ +1.79</span>)</span><span class='tape-item'><b>WTI 원유</b> 80.71 (<span class='dn'>▼ -1.50</span>)</span><span class='tape-item'><b>금 선물</b> 3633.4 (<span class='dn'>▼ -0.07</span>)</span><span class='tape-item'><b>은 선물</b> 43.06 (<span class='up'>▲ +2.72</span>)</span><span class='tape-item'><b>옥수수 선물</b> 441.25 (<span class='dn'>▼ -1.67</span>)</span><span class='tape-item'><b>대두 선물</b> 1256.5 (<span class='dn'>▼ -2.99</span>)</span></div></div>
+  <div class="tape" id="macroTape" title="실시간 장중 시세 전광판 (마우스로 좌우 드래그하거나 올려두면 멈춥니다)"><div class="tape-track" id="macroTapeTrack"><span class="tape-item" style="color:var(--primary);font-weight:700;">LIVE 실시간</span><span class='tape-item'><b>VIX 공포지수</b> 15.53 (<span class='dn'>▼ -8.65</span>)</span><span class='tape-item'><b>하이일드 신용스프레드</b> 3.43 (<span class='dn'>▼ -0.01</span>)</span><span class='tape-item'><b>달러 인덱스</b> 106.35 (<span class='up'>▲ +0.18</span>)</span><span class='tape-item'><b>미국 10년물 금리</b> 5.04 (<span class='up'>▲ +0.02</span>)</span><span class='tape-item'><b>미국채 2년물 선물</b> 101.69 (<span class='dn'>▼ -0.20</span>)</span><span class='tape-item'><b>S&P500 선물</b> 7483.75 (<span class='up'>▲ +0.93</span>)</span><span class='tape-item'><b>구리 선물</b> 5.51 (<span class='up'>▲ +1.79</span>)</span><span class='tape-item'><b>WTI 원유</b> 80.71 (<span class='dn'>▼ -1.50</span>)</span><span class='tape-item'><b>금 선물</b> 3633.4 (<span class='dn'>▼ -0.07</span>)</span><span class='tape-item'><b>은 선물</b> 43.06 (<span class='up'>▲ +2.72</span>)</span><span class='tape-item'><b>옥수수 선물</b> 441.25 (<span class='dn'>▼ -1.67</span>)</span><span class='tape-item'><b>대두 선물</b> 1256.5 (<span class='dn'>▼ -2.99</span>)</span><span class="tape-item" style="color:var(--primary);font-weight:700;">LIVE 실시간</span><span class='tape-item'><b>VIX 공포지수</b> 15.53 (<span class='dn'>▼ -8.65</span>)</span><span class='tape-item'><b>하이일드 신용스프레드</b> 3.43 (<span class='dn'>▼ -0.01</span>)</span><span class='tape-item'><b>달러 인덱스</b> 106.35 (<span class='up'>▲ +0.18</span>)</span><span class='tape-item'><b>미국 10년물 금리</b> 5.04 (<span class='up'>▲ +0.02</span>)</span><span class='tape-item'><b>미국채 2년물 선물</b> 101.69 (<span class='dn'>▼ -0.20</span>)</span><span class='tape-item'><b>S&P500 선물</b> 7483.75 (<span class='up'>▲ +0.93</span>)</span><span class='tape-item'><b>구리 선물</b> 5.51 (<span class='up'>▲ +1.79</span>)</span><span class='tape-item'><b>WTI 원유</b> 80.71 (<span class='dn'>▼ -1.50</span>)</span><span class='tape-item'><b>금 선물</b> 3633.4 (<span class='dn'>▼ -0.07</span>)</span><span class='tape-item'><b>은 선물</b> 43.06 (<span class='up'>▲ +2.72</span>)</span><span class='tape-item'><b>옥수수 선물</b> 441.25 (<span class='dn'>▼ -1.67</span>)</span><span class='tape-item'><b>대두 선물</b> 1256.5 (<span class='dn'>▼ -2.99</span>)</span></div></div>
 
   <div class="wrap">
-    <details class='health warn'><summary style='cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;'><span>⚠️ 데이터 상태 알림: Yahoo 60개 최신 · FRED 3개 대체 적용</span><span style='font-size:11.5px;opacity:0.85;'>상세 내역 보기 ▾</span></summary><div style='margin-top:9px;padding-top:8px;border-top:1px dashed rgba(248,113,113,0.3);font-size:12px;line-height:1.6;'>⚠️ <b>FRED 응답 지연 (3개):</b> FRED_HY_OAS, FRED_IG_OAS, FRED_T10YIE<br>↳ FRED_HY_OAS -> Yahoo IEF/HYG 채권비율 신용스트레스로 대체<br>↳ SPY 2026-12-29 종가 지연(NaN) -> 본주 ES=F/^GSPC 당일 등락률(+0.05%)로 정밀 보정<br>↳ 병렬 실시간 검증 완료 (11/11 핵심 지표 fast_info 최신가 반영)</div></details>
+    <details class='health warn'><summary style='cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;'><span>⚠️ 데이터 상태 알림: Yahoo 60개 최신 · FRED 3개 대체 적용</span><span style='font-size:11.5px;opacity:0.85;'>상세 내역 보기 ▾</span></summary><div style='margin-top:9px;padding-top:8px;border-top:1px dashed rgba(248,113,113,0.3);font-size:12px;line-height:1.6;'>⚠️ <b>FRED 응답 지연 (3개):</b> FRED_HY_OAS, FRED_IG_OAS, FRED_T10YIE<br>↳ FRED_HY_OAS -> Yahoo IEF/HYG 채권비율 신용스트레스로 대체<br>↳ SPY 2026-12-29 종가 지연(미집계) -> 본주 ES=F/^GSPC 당일 등락률(+0.05%)로 정밀 보정<br>↳ 병렬 실시간 검증 완료 (11/11 핵심 지표 fast_info 최신가 반영)</div></details>
 
     <!-- PART 1: EXECUTIVE VERDICT -->
     <section class="tab-panel active" data-tab="part1">
@@ -1750,18 +1772,18 @@
       <span class="part-line"></span>
     </div>
     <div class="beginner-guide-strip" id="beginnerGuideStrip">
-      <span>🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)</span>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vix', this)">VIX</button>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('zbt', this)">ZBT</button>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vrp', this)">VRP</button>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vol_drag', this)">변동성 드래그</button>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('noise_gate', this)">노이즈게이트</button>
-      <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">⚡ 실전 모드로 전환</button>
+      <span id="depthInlineLabel">🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)</span>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vix', this)">VIX</button>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('zbt', this)">ZBT</button>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vrp', this)">VRP</button>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vol_drag', this)">변동성 드래그</button>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('noise_gate', this)">노이즈게이트</button>
+      <button type="button" id="depthInlineSwitchBtn" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">⚡ 실전 모드로 전환</button>
     </div>
     
         <div class="card clickable" style="margin-bottom:16px;border-left:4px solid var(--warn);" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
           <div class="card-hdr" style="margin-bottom:10px;">
-            <h2><span class="sec-num">01</span>오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
+            <h2><span class="sec-num">결론</span>오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
             <span class="tag-neu">🟡 조심해서 천천히 (경고 1/5)</span>
           </div>
           <div style="font-size:16.5px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:14px;">지금은 방향이 애매하고 주가가 많이 출렁여요. 급하게 추격 매수하지 말고 아주 소액만 천천히 접근하세요.</div>
@@ -1791,7 +1813,7 @@
     
         <div class="card" style="margin-bottom:16px;">
           <div class="card-hdr">
-            <h2><span class="sec-num">02</span>오늘의 미장 자동 한줄시황</h2>
+            <h2><span class="sec-num">시황</span>오늘의 미장 자동 한줄시황</h2>
             <span class="pill">기준일 2026-12-28</span>
           </div>
           <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div></details>
@@ -1811,13 +1833,13 @@
         
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid #f97316;">
-        <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
+        <h2><span class="sec-num">신호등</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
         <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div></details>
         <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 37.9%) — 대기현금은 현금 유지</div>
         <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 37.9%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
           <span class="pill">나스닥 연변동성 <b>37.9%</b> (기준 18%/28%)</span>
-          <span class="pill">VIX 공포지수 <b>17.0</b> (특급찬스 40+)</span>
+          <span class="pill">VIX 공포지수(마감) <b>15.53</b> (특급찬스 40+)</span>
           <span class="pill">고점 대비 <span class='dn'>▼ -10.7%</span></span>
         </div>
         
@@ -1844,7 +1866,7 @@
       </div>
 
       <div class="card" style="margin-bottom:0;">
-        <h2><span class="sec-num">04</span>AI 전문가 대표 판정 &amp; 방향성 확률</h2>
+        <h2><span class="sec-num">판정</span>AI 전문가 대표 판정 &amp; 방향성 확률</h2>
         <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div></details>
         
         <div class="subcard" style="margin-bottom:10px;border-left:4px solid #eab308;">
@@ -1875,7 +1897,7 @@
     
     <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
       <div class="card-hdr">
-        <h2><span class="sec-num">NG</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
+        <h2><span class="sec-num">검증</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button type="button" class="radar-fbtn ng-filter-btn active" data-ngf="all" onclick="filterNoiseGate('all')">전체 10</button>
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">🟢 공식 2</button>
@@ -1975,7 +1997,7 @@
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 15.5 · QQQ 200일선 -1.2% 실제 숫자 변화가 동반되는지 확인 필요</div>
           
         </div></div>
-      <div class="sec-src">📡 Track A 10건 · Track B 0건 (CONNECTED_EMPTY) &nbsp;|&nbsp; 검증: 정량 룰 자동 분류 &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div>
+      <div class="sec-src">📡 Track A 10건 · Track B 0건 (우체통 연결됨 · 새 글 대기) &nbsp;|&nbsp; 검증: 정량 룰 자동 분류 &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div>
     </div>
 
     </section>
@@ -1989,7 +2011,7 @@
     </div>
     <div class="card" id="themeFlowCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">FL</span>한·미 테마별 수급 쏠림 &amp; 관련주</h2>
+        <h2><span class="sec-num">테마</span>한·미 테마별 수급 쏠림 &amp; 관련주</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <div class="tf-group" id="themeMktToggle">
             <button class="tf-btn active" data-mkt="all" onclick="setThemeMarketFilter('all')">전체</button>
@@ -2057,7 +2079,7 @@
     </div>
     <div class="card tv-workspace" id="tvWorkspaceCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">07</span>트레이딩뷰 프로 차트 &amp; 자석 작도 워크스페이스</h2>
+        <h2><span class="sec-num">차트</span>트레이딩뷰 프로 차트 &amp; 자석 작도 워크스페이스</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;" id="chartBtns">
           <button class="btn dark active" onclick="loadChart('QQQ', this)">QQQ</button>
           <button class="btn dark" onclick="loadChart('SPY', this)">SPY</button>
@@ -2365,7 +2387,7 @@
 
     <div class="card" id="signalRadarCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">SR</span>관심·보유종목 멀티 시그널 스캐너</h2>
+        <h2><span class="sec-num">스캔</span>관심·보유종목 멀티 시그널 스캐너</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <select id="radarSortSel" class="tv-cmp-sel" onchange="setRadarSort(this.value)" title="시그널 정렬 기준">
             <option value="signal">시그널 강도순</option>
@@ -2386,7 +2408,7 @@
 
     <div class="card">
       <div class="card-hdr">
-        <h2><span class="sec-num">08</span>내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
+        <h2><span class="sec-num">관심</span>내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn dark" onclick="resetWatchlist()">↺ 기본 6종목 초기화</button>
           <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 새로고침</button>
@@ -2445,7 +2467,7 @@
 
     <div class="card" style="border-left:4px solid var(--up);">
       <div class="card-hdr">
-        <h2><span class="sec-num">MY</span>내 계좌 샌드박스 — AI 맞춤 포트폴리오 코치</h2>
+        <h2><span class="sec-num">계좌</span>내 계좌 샌드박스 — AI 맞춤 포트폴리오 코치</h2>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="tf-group" id="pfCurToggle" title="표시 통화 전환">
             <button class="tf-btn active" data-cur="KRW" onclick="setPfDisplayCurrency('KRW', this)">원 (₩)</button>
@@ -2649,7 +2671,7 @@
 
     <div class="card" id="pfXrayCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">XR</span>포트폴리오 리스크 X-Ray — 편중 진단 &amp; 스트레스 테스트</h2>
+        <h2><span class="sec-num">진단</span>포트폴리오 리스크 X-Ray — 편중 진단 &amp; 스트레스 테스트</h2>
         <span class="pill" id="pfXrayBadge" style="font-size:11.2px;">종목 대기 중</span>
       </div>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 내 보유종목의 <b>USD vs KRW 환율 노출 · 레버리지(2X/3X) vs 현물 비중 · 섹터 편중도(HHI)</b>를 한눈에 진단하고, <b>나스닥 -10% / VIX 30 급락장 / 침체 폭락장</b> 시나리오별 예상 손익(달러 환율 완충 반영)을 미리 시뮬레이션합니다.</div></details>
@@ -2660,7 +2682,7 @@
 
     <div class="card" id="rrReviewCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">RV</span>내 1:2 손익비 타점 자동 복기</h2>
+        <h2><span class="sec-num">복기</span>내 1:2 손익비 타점 자동 복기</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span class="pill" id="rrReviewSummary" style="font-size:11.2px;">저장된 타점 없음</span>
           <button class="tv-icon-btn" onclick="renderRrReviewBoard(true)" title="실시간 시세로 다시 채점">↻ 채점 갱신</button>
@@ -2673,7 +2695,7 @@
     </div>
 
     <div class="card">
-      <h2><span class="sec-num">AI</span>손실 종목 정밀 진단 &amp; 분할 헷징 시뮬레이터</h2>
+      <h2><span class="sec-num">헷지</span>손실 종목 정밀 진단 &amp; 분할 헷징 시뮬레이터</h2>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 물려 있거나 하락 중인 종목의 <b>티커(또는 한글명)·내 평단가·보유 수량</b>을 입력하면, AI가 실시간 차트를 분석해 <b>① 지금 팔면 바닥 투매인지 vs 추가 하락 위험이 큰지</b> 판정하고, <b>② 전량 손절 대신 25~30%만 부분 현금화해 아래 지지선에서 재매수하는 평단가 개선 시나리오</b>를 계산해 드립니다.</div></details>
       <div class="calc-grid" style="grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end;">
         <div>
@@ -2698,7 +2720,7 @@
     </div>
 
     <div class="card">
-      <h2><span class="sec-num">RB</span>내 계좌 맞춤 리밸런싱 &amp; 대기현금 계산기</h2>
+      <h2><span class="sec-num">계산</span>내 계좌 맞춤 리밸런싱 &amp; 대기현금 계산기</h2>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div></details>
       <div class="calc-grid">
         <div>
@@ -2726,7 +2748,7 @@
     </div>
     <div class="card">
       <div class="card-hdr">
-        <h2><span class="sec-num">03</span>글로벌 거시경제 &amp; 선물시장 힘겨루기</h2>
+        <h2><span class="sec-num">거시</span>글로벌 거시경제 &amp; 선물시장 힘겨루기</h2>
         <span class="pill">대표 12종 실시간 표시 · <b>AI 내부 총 60개 글로벌 선물 반영</b></span>
       </div>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시·선물 대표 12종(금리·미국채·S&amp;P선물·구리·원유·금·은·옥수수·대두)입니다. 화면에는 가독성을 위해 대표 12종만 실시간 표시하며, <b>실제 AI 엔진 내부에서는 아래 60개 글로벌 선물 전체를 종합 연산</b>합니다.</div></details>
@@ -2939,7 +2961,7 @@
 
     <div class="card" id="macroCalCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">EC</span>거시 경제 캘린더 &amp; 이벤트 충격 카운트다운</h2>
+        <h2><span class="sec-num">일정</span>거시 경제 캘린더 &amp; 이벤트 충격 카운트다운</h2>
         <span class="pill" id="macroCalStatus" style="font-size:11.2px;">일정 로딩 중</span>
       </div>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 증시 변동성을 폭발시키는 4대 핵심 일정(<b>FOMC · CPI · PCE · 고용지표 NFP</b>)의 한국 시각(KST · 서머타임 자동 반영) D-Day 카운트다운과 직전 실측치를 확인해, 빅이벤트 48시간 전 무리한 레버리지 추격을 피하세요.</div></details>
@@ -2960,7 +2982,7 @@
     
         <div class="card">
           <div class="card-hdr">
-            <h2><span class="sec-num">04</span>폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
+            <h2><span class="sec-num">심리</span>폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <span class="pill">도박사 상승 우세 확률: <b id="polyProbVal" class="neu">46.3%</b></span>
               <span class="pill">위험선호 지수: <b id="polyRiskVal" class="dn">42.8 / 100</b></span>
@@ -3059,7 +3081,7 @@
     
         <div class="card">
           <div class="card-hdr">
-            <h2><span class="sec-num">05</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제 <span class="ng-badge ng-official" style="margin-left:6px;vertical-align:middle;">🟢 공식·수치 근거</span></h2>
+            <h2><span class="sec-num">토론</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제 <span class="ng-badge ng-official" style="margin-left:6px;vertical-align:middle;">🟢 공식·수치 근거</span></h2>
             <span class="pill" style="border-color:#22c55e;color:#22c55e;font-weight:700;">🟢 리플레이션 (실물 경기 회복)</span>
           </div>
           <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 미국채(2Y·10Y)·금·구리·원유·곡물(옥수수/대두)의 인과 논리를 바탕으로 <b>매파(인플레 경고) · 비둘기파(성장 회복) · 리스크 반증(상관관계 붕괴·ATR)</b> 3명이 억지 합의 없이 독립 토론합니다. (9인 차트 리그와 완전 분리해 '인과 과잉' 차단)</div></details>
@@ -3091,13 +3113,13 @@
         </div>
         
 
-    <div class="card" id="macro4AxisCard"><div class="card-hdr"><h2><span class="sec-num">4A</span>미국 거시 4대 축 2×2 스냅샷 (성장 · 물가 · 고용 · 유동성)</h2><span class="ng-badge ng-official">🟢 공식 원천 전용</span></div><details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 연준(NY Fed)·노동부(BLS)·상무부(BEA) <b>공식 숫자만</b> 모아 4대 거시 축의 현재 날씨를 2×2로 한눈에 확인합니다. 대용 추정치는 절대 섞지 않으며, 미수신 항목은 정직하게 미수신으로 표기합니다.</div></details><div class="macro4-grid"><div class="subcard macro4-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:13.5px;color:var(--text);">성장 · 기업이익</b><span class="tag-up" style="font-size:10.8px;">🟢 견조한 확장</span></div><div class="macro4-metrics"><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">실질 GDP (전기비 연율)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">+4.3%</b><div class="muted" style="font-size:10.2px;">직전 +2.2% (2026-Q3)</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">법인 기업이익 (YoY)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">+23.1%</b><div class="muted" style="font-size:10.2px;">$4,419B (2026-Q3)</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">구리 20일 변화</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">+0.93%</b><div class="muted" style="font-size:10.2px;">실물 경기 교차 확인</div></div></div></div><div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:6px;">실질 성장과 기업이익이 동시에 버티고 있는 구간입니다.</div><div class="src-tag" style="margin-top:6px;">📡 BEA (DBnomics NIPA-T10101 · T11200) · Yahoo HG=F</div></div><div class="subcard macro4-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:13.5px;color:var(--text);">물가 (인플레이션)</b><span class="tag-neu" style="font-size:10.8px;">🟡 끈적한 물가</span></div><div class="macro4-metrics"><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">CPI (YoY)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">3.73%</b><div class="muted" style="font-size:10.2px;">근원 2.93% (2026-11)</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">근원 PCE (연준 선호)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">3.26%</b><div class="muted" style="font-size:10.2px;">2026-10</div></div></div></div><div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:6px;">물가 둔화가 느려 금리 인하 기대가 흔들릴 수 있는 자리입니다.</div><div class="src-tag" style="margin-top:6px;">📡 BLS 공식 API (CPI/Core) · BEA (DBnomics Core PCE)</div></div><div class="subcard macro4-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:13.5px;color:var(--text);">고용 · 침체 방아쇠</b><span class="tag-neu" style="font-size:10.8px;">🟡 고용 둔화 · 주시</span></div><div class="macro4-metrics"><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">실업률 (UNRATE)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">4.0%</b><div class="muted" style="font-size:10.2px;">2026-11</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">비농업 고용 (MoM)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">-6K</b><div class="muted" style="font-size:10.2px;">2026-11</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">삼룰 (Sahm Rule)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">-0.03%p</b><div class="muted" style="font-size:10.2px;">0.50%p 이상 침체 경보</div></div></div></div><div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:6px;">삼룰(0.50%p)은 아직 아래이나 월간 고용이나 실업률 흐름이 식고 있어 확인이 필요한 구간입니다.</div><div class="src-tag" style="margin-top:6px;">📡 BLS 공식 API (LNS14000000 · CES0000000001)</div></div><div class="subcard macro4-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:13.5px;color:var(--text);">유동성 · 자금 압박</b><span class="tag-neu" style="font-size:10.8px;">🟡 유동성 숨고르기</span></div><div class="macro4-metrics"><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">EFFR / SOFR</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">4.14% / 4.22%</b><div class="muted" style="font-size:10.2px;">격차 +8.0bp (2026-12-24)</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">역레포 (ON RRP)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">$0.85B</b><div class="muted" style="font-size:10.2px;">2026-12-28</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">하이일드 스프레드</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">3.43%</b><div class="muted" style="font-size:10.2px;">4.0%↑ 경계 · 5.0%↑ 위험</div></div></div></div><div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:6px;">급한 위기는 아니지만 역레포 잔액과 단기금리 튀김을 살필 구간입니다.</div><div class="src-tag" style="margin-top:6px;">📡 NY Fed 공식 API (EFFR · SOFR · ON RRP) · FRED/HY대체</div></div></div><div class="sec-src">📡 BEA · BLS · NY Fed 공식 공개 API &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div></div>
-<div class="card" id="spxEpsCard"><div class="card-hdr"><h2><span class="sec-num">PE</span>S&amp;P 500 vs EPS 장기 로그 비교 &amp; 이익과열 진단</h2><span class="tag-dn" style="font-size:11px;">🔴 멀티플 과열 경계</span></div><details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 2000년=100 기준으로 <b>S&amp;P 500 지수(실선)</b>와 <b>실제 이익(EPS, 점선)</b>을 로그 눈금으로 포갰습니다. 실선이 점선보다 훨씬 가파르면 AI·성장 기대감(멀티플)이 이익보다 앞서간 구간입니다.</div></details><div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:10px;gap:8px;"><div class="subcard" style="padding:9px 11px;"><div class="muted" style="font-size:11px;">CAPE (실러 P/E)</div><div style="font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;">38.3</div><div class="muted" style="font-size:10.5px;">기준 2026-12</div></div><div class="subcard" style="padding:9px 11px;"><div class="muted" style="font-size:11px;">후행 P/E (Trailing)</div><div style="font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;">26.0배</div><div class="muted" style="font-size:10.5px;">EPS 기준 2026-09</div></div><div class="subcard" style="padding:9px 11px;"><div class="muted" style="font-size:11px;">미국 법인 이익(YoY)</div><div style="font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;" class="up">+23.1%</div><div class="muted" style="font-size:10.5px;">BEA 공식 분기치</div></div><div class="subcard" style="padding:9px 11px;"><div class="muted" style="font-size:11px;">5년 주가−EPS 괴리</div><div style="font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;">+4.0%p</div><div class="muted" style="font-size:10.5px;">5년 주가 +72.5% vs EPS +68.5%</div></div></div><div class="subcard" style="padding:10px 12px;"><svg viewBox="0 0 600 190" style="width:100%;height:auto;display:block;" role="img" aria-label="S&P 500 vs EPS 장기 로그 비교"><line x1="42" y1="119.7" x2="584" y2="119.7" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3 3"/><text x="36" y="123.2" text-anchor="end" fill="var(--text-3)" font-size="9.5">50</text><line x1="42" y1="92.3" x2="584" y2="92.3" stroke="rgba(148,163,184,0.42)" stroke-width="1" stroke-dasharray="none"/><text x="36" y="95.8" text-anchor="end" fill="var(--text-3)" font-size="9.5">100</text><line x1="42" y1="65.0" x2="584" y2="65.0" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3 3"/><text x="36" y="68.5" text-anchor="end" fill="var(--text-3)" font-size="9.5">200</text><line x1="42" y1="37.6" x2="584" y2="37.6" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3 3"/><text x="36" y="41.1" text-anchor="end" fill="var(--text-3)" font-size="9.5">400</text><line x1="42" y1="21.6" x2="584" y2="21.6" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3 3"/><text x="36" y="25.1" text-anchor="end" fill="var(--text-3)" font-size="9.5">600</text><text x="42.0" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2000</text><text x="172.5" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2006</text><text x="313.0" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2013</text><text x="453.5" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2020</text><text x="584.0" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2026</text><polyline fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" points="42.0,92.3 52.0,91.1 62.1,94.9 72.1,99.0 82.1,101.1 92.2,110.3 102.2,110.7 112.3,106.6 122.3,101.4 132.3,102.3 142.4,99.7 152.4,98.4 162.4,96.6 172.5,97.2 182.5,92.4 192.6,89.8 202.6,93.7 212.6,97.3 222.7,112.0 232.7,109.0 242.7,101.7 252.8,103.3 262.8,96.5 272.9,95.2 282.9,96.0 292.9,94.2 303.0,90.9 313.0,86.1 323.0,82.6 333.1,79.5 343.1,78.4 353.1,77.1 363.2,80.6 373.2,76.1 383.3,73.9 393.3,70.9 403.3,65.8 413.4,65.8 423.4,68.5 433.4,63.0 443.5,59.4 453.5,60.3 463.6,53.7 473.6,48.2 483.6,46.3 493.7,52.5 503.7,52.0 513.7,46.9 523.8,44.3 533.8,38.7 543.9,35.7 553.9,33.7 563.9,29.9 574.0,26.9 584.0,25.9"/><polyline fill="none" stroke="#10b981" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 3" points="42.0,92.3 52.0,89.7 62.1,92.9 72.1,106.9 82.1,119.5 92.2,114.7 102.2,113.8 112.3,104.7 122.3,91.7 132.3,86.6 142.4,85.0 152.4,81.7 162.4,77.9 172.5,75.2 182.5,72.1 192.6,71.7 202.6,81.7 212.6,91.9 222.7,147.2 232.7,158.5 242.7,88.4 252.8,79.1 262.8,73.7 272.9,70.7 282.9,69.5 292.9,69.5 303.0,69.8 313.0,67.5 323.0,64.1 333.1,62.7 343.1,63.7 353.1,66.9 363.2,70.0 373.2,69.5 383.3,65.7 393.3,62.3 403.3,59.9 413.4,55.4 423.4,53.0 433.4,52.5 443.5,53.3 453.5,64.7 463.6,62.1 473.6,44.6 483.6,37.3 493.7,38.8 503.7,42.5 513.7,40.6 523.8,38.5 533.8,37.3 543.9,34.5 553.9,31.9 563.9,30.0 574.0,24.5 584.0,21.5"/><circle cx="584.0" cy="25.9" r="3.4" fill="#38bdf8"/><circle cx="584.0" cy="21.5" r="3.4" fill="#10b981"/><rect x="48" y="4" width="10" height="3" fill="#38bdf8" rx="1"/><text x="62" y="9" fill="var(--text-2)" font-size="10">S&amp;P 500 (538)</text><rect x="166" y="4" width="10" height="3" fill="#10b981" rx="1"/><text x="180" y="9" fill="var(--text-2)" font-size="10">Shiller EPS (602)</text></svg></div><div style="font-size:12.4px;color:var(--text-2);margin-top:8px;line-height:1.5;">이익도 늘었지만 주가·기대감(CAPE/멀티플)이 더 빠르게 높아진 구간입니다. 실적 가이던스 꺾임에 민감한 자리입니다.</div><div class="sec-src">📡 출처: Robert Shiller S&amp;P 500 공식 장기 데이터셋 (2000~현재, 로그 스케일 2000-01=100) · BEA NIPA 법인이익 &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div></div>
-<div class="card" id="yenCarryCard"><div class="card-hdr"><h2><span class="sec-num">YC</span>엔캐리 청산 정량 경보 (USD/JPY · 미-일 금리차 · VIX)</h2><span class="tag-up" style="font-size:11px;">🟢 안정 구간 · 33/100점</span></div><details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> SNS의 자극적인 엔캐리 루머와 분리해 <b>① 달러/엔 급락(엔고) ② 미-일 10년물 금리차 축소 ③ VIX 급등</b> 3가지 공식 숫자만으로 청산 압력을 점수화합니다.</div></details><div class="grid3" style="gap:10px;margin-bottom:10px;"><div class="subcard" style="padding:10px 12px;"><div class="muted" style="font-size:11.2px;">USD/JPY 환율</div><div style="font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;">162.64</div><div class="muted" style="font-size:11px;">5일 +0.59% · 20일 +1.93%</div></div><div class="subcard" style="padding:10px 12px;"><div class="muted" style="font-size:11.2px;">미-일 10년 금리차</div><div style="font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;">2.27%p</div><div class="muted" style="font-size:11px;">미 5.04% − 일 2.765% (2026-12-25)</div></div><div class="subcard" style="padding:10px 12px;"><div class="muted" style="font-size:11.2px;">VIX 공포지수</div><div style="font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;">15.53</div><div class="muted" style="font-size:11px;">5일 변화 -8.65%</div></div></div><div class="yc-gauge"><div class="yc-gauge-fill" style="width:33%;background:#10b981;"></div></div><div style="display:flex;justify-content:space-between;font-size:10.5px;" class="muted"><span>0 안정</span><span>40 경계</span><span>65+ 청산 압력 경고</span><span>100</span></div><div style="font-size:12.4px;color:var(--text-2);margin-top:8px;line-height:1.5;">엔화 급등이나 급격한 금리차 축소 신호는 낮습니다. SNS의 &#x27;엔캐리 폭락설&#x27;은 노이즈게이트로 분리해 확인하세요.</div><div class="sec-src">📡 출처: Yahoo Finance (JPY=X · ^TNX · ^VIX) · 일본 재무성 공식 JGB &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div></div>
+    <div class="card" id="macro4AxisCard"><div class="card-hdr"><h2><span class="sec-num">4축</span>미국 거시 4대 축 2×2 스냅샷 (성장 · 물가 · 고용 · 유동성)</h2><span class="ng-badge ng-official">🟢 공식 원천 전용</span></div><details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 연준(NY Fed)·노동부(BLS)·상무부(BEA) <b>공식 숫자만</b> 모아 4대 거시 축의 현재 날씨를 2×2로 한눈에 확인합니다. 대용 추정치는 절대 섞지 않으며, 미수신 항목은 정직하게 미수신으로 표기합니다.</div></details><div class="macro4-grid"><div class="subcard macro4-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:13.5px;color:var(--text);">성장 · 기업이익</b><span class="tag-up" style="font-size:10.8px;">🟢 견조한 확장</span></div><div class="macro4-metrics"><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">실질 GDP (전기비 연율)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">+4.3%</b><div class="muted" style="font-size:10.2px;">직전 +2.2% (2026-Q3)</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">법인 기업이익 (YoY)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">+23.1%</b><div class="muted" style="font-size:10.2px;">$4,419B (2026-Q3)</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">구리 20일 변화</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">+0.93%</b><div class="muted" style="font-size:10.2px;">실물 경기 교차 확인</div></div></div></div><div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:6px;">실질 성장과 기업이익이 동시에 버티고 있는 구간입니다.</div><div class="src-tag" style="margin-top:6px;">📡 BEA (DBnomics NIPA-T10101 · T11200) · Yahoo HG=F</div></div><div class="subcard macro4-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:13.5px;color:var(--text);">물가 (인플레이션)</b><span class="tag-neu" style="font-size:10.8px;">🟡 끈적한 물가</span></div><div class="macro4-metrics"><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">CPI (YoY)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">3.73%</b><div class="muted" style="font-size:10.2px;">근원 2.93% (2026-11)</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">근원 PCE (연준 선호)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">3.26%</b><div class="muted" style="font-size:10.2px;">2026-10</div></div></div></div><div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:6px;">물가 둔화가 느려 금리 인하 기대가 흔들릴 수 있는 자리입니다.</div><div class="src-tag" style="margin-top:6px;">📡 BLS 공식 API (CPI/Core) · BEA (DBnomics Core PCE)</div></div><div class="subcard macro4-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:13.5px;color:var(--text);">고용 · 침체 방아쇠</b><span class="tag-neu" style="font-size:10.8px;">🟡 고용 둔화 · 주시</span></div><div class="macro4-metrics"><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">실업률 (UNRATE)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">4.0%</b><div class="muted" style="font-size:10.2px;">2026-11</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">비농업 고용 (MoM)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">-6K</b><div class="muted" style="font-size:10.2px;">2026-11</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">삼룰 (Sahm Rule)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">-0.03%p</b><div class="muted" style="font-size:10.2px;">0.50%p 이상 침체 경보</div></div></div></div><div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:6px;">삼룰(0.50%p)은 아직 아래이나 월간 고용이나 실업률 흐름이 식고 있어 확인이 필요한 구간입니다.</div><div class="src-tag" style="margin-top:6px;">📡 BLS 공식 API (LNS14000000 · CES0000000001)</div></div><div class="subcard macro4-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:13.5px;color:var(--text);">유동성 · 자금 압박</b><span class="tag-neu" style="font-size:10.8px;">🟡 유동성 숨고르기</span></div><div class="macro4-metrics"><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">EFFR / SOFR</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">4.14% / 4.22%</b><div class="muted" style="font-size:10.2px;">격차 +8.0bp (2026-12-24)</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">역레포 (ON RRP)</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">$0.85B</b><div class="muted" style="font-size:10.2px;">2026-12-28</div></div></div><div class="macro4-metric"><span class="muted" style="font-size:11.3px;">하이일드 스프레드</span><div style="text-align:right;"><b style="font-size:13.2px;font-family:'JetBrains Mono',monospace;color:var(--text);">3.43%</b><div class="muted" style="font-size:10.2px;">4.0%↑ 경계 · 5.0%↑ 위험</div></div></div></div><div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:6px;">급한 위기는 아니지만 역레포 잔액과 단기금리 튀김을 살필 구간입니다.</div><div class="src-tag" style="margin-top:6px;">📡 NY Fed 공식 API (EFFR · SOFR · ON RRP) · FRED/HY대체</div></div></div><div class="sec-src">📡 BEA · BLS · NY Fed 공식 공개 API &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div></div>
+<div class="card" id="spxEpsCard"><div class="card-hdr"><h2><span class="sec-num">밸류</span>S&amp;P 500 vs EPS 장기 로그 비교 &amp; 이익과열 진단</h2><span class="tag-dn" style="font-size:11px;">🔴 멀티플 과열 경계</span></div><details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 2000년=100 기준으로 <b>S&amp;P 500 지수(실선)</b>와 <b>실제 이익(EPS, 점선)</b>을 로그 눈금으로 포갰습니다. 실선이 점선보다 훨씬 가파르면 AI·성장 기대감(멀티플)이 이익보다 앞서간 구간입니다.</div></details><div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:10px;gap:8px;"><div class="subcard" style="padding:9px 11px;"><div class="muted" style="font-size:11px;">CAPE (실러 P/E)</div><div style="font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;">38.3</div><div class="muted" style="font-size:10.5px;">기준 2026-12</div></div><div class="subcard" style="padding:9px 11px;"><div class="muted" style="font-size:11px;">후행 P/E (Trailing)</div><div style="font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;">26.0배</div><div class="muted" style="font-size:10.5px;">EPS 기준 2026-09</div></div><div class="subcard" style="padding:9px 11px;"><div class="muted" style="font-size:11px;">미국 법인 이익(YoY)</div><div style="font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;" class="up">+23.1%</div><div class="muted" style="font-size:10.5px;">BEA 공식 분기치</div></div><div class="subcard" style="padding:9px 11px;"><div class="muted" style="font-size:11px;">5년 주가−EPS 괴리</div><div style="font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;">+4.0%p</div><div class="muted" style="font-size:10.5px;">5년 주가 +72.5% vs EPS +68.5%</div></div></div><div class="subcard" style="padding:10px 12px;"><svg viewBox="0 0 600 190" style="width:100%;height:auto;display:block;" role="img" aria-label="S&P 500 vs EPS 장기 로그 비교"><line x1="42" y1="119.7" x2="584" y2="119.7" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3 3"/><text x="36" y="123.2" text-anchor="end" fill="var(--text-3)" font-size="9.5">50</text><line x1="42" y1="92.3" x2="584" y2="92.3" stroke="rgba(148,163,184,0.42)" stroke-width="1" stroke-dasharray="none"/><text x="36" y="95.8" text-anchor="end" fill="var(--text-3)" font-size="9.5">100</text><line x1="42" y1="65.0" x2="584" y2="65.0" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3 3"/><text x="36" y="68.5" text-anchor="end" fill="var(--text-3)" font-size="9.5">200</text><line x1="42" y1="37.6" x2="584" y2="37.6" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3 3"/><text x="36" y="41.1" text-anchor="end" fill="var(--text-3)" font-size="9.5">400</text><line x1="42" y1="21.6" x2="584" y2="21.6" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3 3"/><text x="36" y="25.1" text-anchor="end" fill="var(--text-3)" font-size="9.5">600</text><text x="42.0" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2000</text><text x="172.5" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2006</text><text x="313.0" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2013</text><text x="453.5" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2020</text><text x="584.0" y="183" text-anchor="middle" fill="var(--text-3)" font-size="9.5">2026</text><polyline fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" points="42.0,92.3 52.0,91.1 62.1,94.9 72.1,99.0 82.1,101.1 92.2,110.3 102.2,110.7 112.3,106.6 122.3,101.4 132.3,102.3 142.4,99.7 152.4,98.4 162.4,96.6 172.5,97.2 182.5,92.4 192.6,89.8 202.6,93.7 212.6,97.3 222.7,112.0 232.7,109.0 242.7,101.7 252.8,103.3 262.8,96.5 272.9,95.2 282.9,96.0 292.9,94.2 303.0,90.9 313.0,86.1 323.0,82.6 333.1,79.5 343.1,78.4 353.1,77.1 363.2,80.6 373.2,76.1 383.3,73.9 393.3,70.9 403.3,65.8 413.4,65.8 423.4,68.5 433.4,63.0 443.5,59.4 453.5,60.3 463.6,53.7 473.6,48.2 483.6,46.3 493.7,52.5 503.7,52.0 513.7,46.9 523.8,44.3 533.8,38.7 543.9,35.7 553.9,33.7 563.9,29.9 574.0,26.9 584.0,25.9"/><polyline fill="none" stroke="#10b981" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 3" points="42.0,92.3 52.0,89.7 62.1,92.9 72.1,106.9 82.1,119.5 92.2,114.7 102.2,113.8 112.3,104.7 122.3,91.7 132.3,86.6 142.4,85.0 152.4,81.7 162.4,77.9 172.5,75.2 182.5,72.1 192.6,71.7 202.6,81.7 212.6,91.9 222.7,147.2 232.7,158.5 242.7,88.4 252.8,79.1 262.8,73.7 272.9,70.7 282.9,69.5 292.9,69.5 303.0,69.8 313.0,67.5 323.0,64.1 333.1,62.7 343.1,63.7 353.1,66.9 363.2,70.0 373.2,69.5 383.3,65.7 393.3,62.3 403.3,59.9 413.4,55.4 423.4,53.0 433.4,52.5 443.5,53.3 453.5,64.7 463.6,62.1 473.6,44.6 483.6,37.3 493.7,38.8 503.7,42.5 513.7,40.6 523.8,38.5 533.8,37.3 543.9,34.5 553.9,31.9 563.9,30.0 574.0,24.5 584.0,21.5"/><circle cx="584.0" cy="25.9" r="3.4" fill="#38bdf8"/><circle cx="584.0" cy="21.5" r="3.4" fill="#10b981"/><rect x="48" y="4" width="10" height="3" fill="#38bdf8" rx="1"/><text x="62" y="9" fill="var(--text-2)" font-size="10">S&amp;P 500 (538)</text><rect x="166" y="4" width="10" height="3" fill="#10b981" rx="1"/><text x="180" y="9" fill="var(--text-2)" font-size="10">Shiller EPS (602)</text></svg></div><div style="font-size:12.4px;color:var(--text-2);margin-top:8px;line-height:1.5;">이익도 늘었지만 주가·기대감(CAPE/멀티플)이 더 빠르게 높아진 구간입니다. 실적 가이던스 꺾임에 민감한 자리입니다.</div><div class="sec-src">📡 출처: Robert Shiller S&amp;P 500 공식 장기 데이터셋 (2000~현재, 로그 스케일 2000-01=100) · BEA NIPA 법인이익 &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div></div>
+<div class="card" id="yenCarryCard"><div class="card-hdr"><h2><span class="sec-num">엔캐리</span>엔캐리 청산 정량 경보 (USD/JPY · 미-일 금리차 · VIX)</h2><span class="tag-up" style="font-size:11px;">🟢 안정 구간 · 33/100점</span></div><details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> SNS의 자극적인 엔캐리 루머와 분리해 <b>① 달러/엔 급락(엔고) ② 미-일 10년물 금리차 축소 ③ VIX 급등</b> 3가지 공식 숫자만으로 청산 압력을 점수화합니다.</div></details><div class="grid3" style="gap:10px;margin-bottom:10px;"><div class="subcard" style="padding:10px 12px;"><div class="muted" style="font-size:11.2px;">USD/JPY 환율</div><div style="font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;">162.64</div><div class="muted" style="font-size:11px;">5일 +0.59% · 20일 +1.93%</div></div><div class="subcard" style="padding:10px 12px;"><div class="muted" style="font-size:11.2px;">미-일 10년 금리차</div><div style="font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;">2.27%p</div><div class="muted" style="font-size:11px;">미 5.04% − 일 2.765% (2026-12-25)</div></div><div class="subcard" style="padding:10px 12px;"><div class="muted" style="font-size:11.2px;">VIX 공포지수</div><div style="font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;">15.53</div><div class="muted" style="font-size:11px;">5일 변화 -8.65%</div></div></div><div class="yc-gauge"><div class="yc-gauge-fill" style="width:33%;background:#10b981;"></div></div><div style="display:flex;justify-content:space-between;font-size:10.5px;" class="muted"><span>0 안정</span><span>40 경계</span><span>65+ 청산 압력 경고</span><span>100</span></div><div style="font-size:12.4px;color:var(--text-2);margin-top:8px;line-height:1.5;">엔화 급등이나 급격한 금리차 축소 신호는 낮습니다. SNS의 &#x27;엔캐리 폭락설&#x27;은 노이즈게이트로 분리해 확인하세요.</div><div class="sec-src">📡 출처: Yahoo Finance (JPY=X · ^TNX · ^VIX) · 일본 재무성 공식 JGB &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div></div>
 
     
         <div class="card">
-          <h2><span class="sec-num">06</span>퀀트 TOOLS 보드 (장기 바닥 · 공포탐욕 · 선물 베이시스 · 변동성)</h2>
+          <h2><span class="sec-num">툴</span>퀀트 TOOLS 보드 (장기 바닥 · 공포탐욕 · 선물 베이시스 · 변동성)</h2>
           <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 전문 선물·옵션 트레이더들이 보는 4가지 핵심 시각화 지표입니다. <b>코폭 0선 아래 반전 + 공포탐욕 25 이하 + VIX/VIX3M 1.0 돌파</b>가 겹치면 역사적 대바닥 세일 구간입니다.</div></details>
           <div class="grid2" style="margin-bottom:0;gap:12px;">
             <div class="subcard">
@@ -3155,7 +3177,7 @@
       <span class="part-line"></span>
     </div>
     <div class="card">
-      <h2><span class="sec-num">09</span>13인 AI 전문가 리그 — 매일 자가 채점 &amp; 주간 진화</h2>
+      <h2><span class="sec-num">리그</span>13인 AI 전문가 리그 — 매일 자가 채점 &amp; 주간 진화</h2>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사 + 주간 진화 챔피언까지 총 13명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div></details>
       
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;">
@@ -3217,7 +3239,7 @@
     
     <div class="card" id="aiProofCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">PF</span>AI 실전 적중 &amp; 진화 성적 증명 보드</h2>
+        <h2><span class="sec-num">성적</span>AI 실전 적중 &amp; 진화 성적 증명 보드</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <span class="tag-neu" style="font-size:10.5px;padding:2px 8px;">SIMULATION · 실측 모의채점</span>
           <span class="pill" style="font-size:11px;">가공 없는 실측 기록 · 기준일 2026-12-29</span>
@@ -3275,10 +3297,10 @@
     </div>
     
 
-    <div class="card" id="byFingerCard"><div class="card-hdr"><h2><span class="sec-num">BF</span>By finger — 모델별 성과 귀속표 &amp; 오답 회귀 게이트</h2><span class="tag-neu" style="font-size:10.5px;">SIMULATION · 실측 모의채점</span></div><details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 각 AI·전략 모델의 성적을 뭉뚱그리지 않고 <b>비중·승률·누적 모의손익(Closed PnL)·최고/최저 5일 거래(Best/Worst)</b>로 분리 검증합니다. 아래 오답 회귀 게이트는 새 진화 세대가 과거 크게 흔들린 구간에서도 개선돼야만 승격되도록 막아줍니다.</div></details><div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div><div class="tbl-wrap"><table style="font-size:12px;"><tr><th class="nw">#</th><th>모델 / 전략</th><th class="nw">1년 적중</th><th class="nw">모의 거래</th><th class="nw">승률</th><th class="nw">Closed PnL</th><th class="nw">Best / Worst</th><th class="nw">발언권</th></tr><tr><td class="nw"><b>#1</b></td><td><b>변동성 타겟팅</b> <span class="bf-badge bf-battle">⚔️ 배틀편입</span></td><td class="nw">49.2%</td><td class="nw">44회</td><td class="nw">47.7%</td><td class="nw"><span class="up"><b>+9.0%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>12.5%</b></td></tr><tr><td class="nw"><b>#2</b></td><td><b>VIX 공포·변동성 반등</b> <span class="bf-badge bf-base">신입</span></td><td class="nw">49.2%</td><td class="nw">47회</td><td class="nw">46.8%</td><td class="nw"><span class="up"><b>+9.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>10.4%</b></td></tr><tr><td class="nw"><b>#3</b></td><td><b>동적 거시요인 (PCA) 모델</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">50.0%</td><td class="nw">49회</td><td class="nw">46.9%</td><td class="nw"><span class="up"><b>+11.7%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>10.0%</b></td></tr><tr><td class="nw"><b>#4</b></td><td><b>폴리마켓 도박사 컨센서스</b> <span class="bf-badge bf-base">신입·실시간</span></td><td class="nw">66.7%</td><td class="nw">집계 대기</td><td class="nw">-</td><td class="nw"><span class="muted">-</span></td><td class="nw"><span class="muted">다음 자동 실행</span></td><td class="nw"><b>10.0%</b></td></tr><tr><td class="nw"><b>#5</b></td><td><b>비선형 AI 트리 (LightGBM)</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">51.6%</td><td class="nw">45회</td><td class="nw">48.9%</td><td class="nw"><span class="up"><b>+13.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>8.8%</b></td></tr><tr><td class="nw"><b>#6</b></td><td><b>거래량·추세 모멘텀</b> <span class="bf-badge bf-base">신입</span></td><td class="nw">50.0%</td><td class="nw">50회</td><td class="nw">46.0%</td><td class="nw"><span class="up"><b>+8.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>8.7%</b></td></tr><tr><td class="nw"><b>#7</b></td><td><b>공포 평균회귀 모델</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">48.4%</td><td class="nw">50회</td><td class="nw">46.0%</td><td class="nw"><span class="up"><b>+8.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>8.0%</b></td></tr><tr><td class="nw"><b>#8</b></td><td><b>진화 챔피언 Gen 2 (추세·RSI 모멘텀·AI트리 (4.8년기억))</b> <span class="bf-badge bf-evo">🧬 진화 Gen2</span></td><td class="nw">52.8%</td><td class="nw">38회</td><td class="nw">44.7%</td><td class="nw"><span class="dn"><b>-1.0%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>8.0%</b></td></tr><tr><td class="nw"><b>#9</b></td><td><b>경기 국면 (HMM) 모델</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">50.0%</td><td class="nw">50회</td><td class="nw">46.0%</td><td class="nw"><span class="up"><b>+8.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>6.7%</b></td></tr><tr><td class="nw"><b>#10</b></td><td><b>200일선 추세필터</b> <span class="bf-badge bf-battle">⚔️ 배틀편입</span></td><td class="nw">50.0%</td><td class="nw">50회</td><td class="nw">46.0%</td><td class="nw"><span class="up"><b>+8.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>5.9%</b></td></tr><tr><td class="nw"><b>#11</b></td><td><b>HAA 방어 자산배분</b> <span class="bf-badge bf-battle">⚔️ 배틀편입</span></td><td class="nw">38.8%</td><td class="nw">33회</td><td class="nw">42.4%</td><td class="nw"><span class="dn"><b>-7.5%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>5.6%</b></td></tr><tr><td class="nw"><b>#12</b></td><td><b>금리·신용·구리 선행</b> <span class="bf-badge bf-base">신입</span></td><td class="nw">49.6%</td><td class="nw">29회</td><td class="nw">55.2%</td><td class="nw"><span class="up"><b>+7.0%</b></span></td><td class="nw"><span class="up">+5.5%</span> / <span class="dn">-4.5%</span></td><td class="nw"><b>5.1%</b></td></tr><tr><td class="nw"><b>#13</b></td><td><b>선형 거시경제 모델</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">43.2%</td><td class="nw">25회</td><td class="nw">44.0%</td><td class="nw"><span class="dn"><b>-10.2%</b></span></td><td class="nw"><span class="up">+5.5%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>0.3%</b></td></tr></table></div><div class="subcard" style="margin-top:10px;padding:10px 12px;font-size:12px;line-height:1.55;"><b>🛡️ 치명적 오답 엣지 케이스 자동 회귀 게이트 (failure_journal 연동)</b><br>🛡️ 규칙 대기 중: 과거 치명적 스트레스·함정 구간에서 챔피언 대비 BSS -0.5pt 이상 방어 시에만 진화 승격 통과 · 활성 기각 패턴 <b>0건</b></div><div class="sec-src">📡 출처: state/expert_league.json · state/evolution_genome.json · state/failure_journal.json &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div></div>
+    <div class="card" id="byFingerCard"><div class="card-hdr"><h2><span class="sec-num">귀속</span>By finger — 모델별 성과 귀속표 &amp; 오답 회귀 게이트</h2><span class="tag-neu" style="font-size:10.5px;">SIMULATION · 실측 모의채점</span></div><details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 각 AI·전략 모델의 성적을 뭉뚱그리지 않고 <b>비중·승률·누적 모의손익(Closed PnL)·최고/최저 5일 거래(Best/Worst)</b>로 분리 검증합니다. 아래 오답 회귀 게이트는 새 진화 세대가 과거 크게 흔들린 구간에서도 개선돼야만 승격되도록 막아줍니다.</div></details><div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div><div class="tbl-wrap"><table style="font-size:12px;"><tr><th class="nw">#</th><th>모델 / 전략</th><th class="nw">1년 적중</th><th class="nw">모의 거래</th><th class="nw">승률</th><th class="nw">Closed PnL</th><th class="nw">Best / Worst</th><th class="nw">발언권</th></tr><tr><td class="nw"><b>#1</b></td><td><b>변동성 타겟팅</b> <span class="bf-badge bf-battle">⚔️ 배틀편입</span></td><td class="nw">49.2%</td><td class="nw">44회</td><td class="nw">47.7%</td><td class="nw"><span class="up"><b>+9.0%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>12.5%</b></td></tr><tr><td class="nw"><b>#2</b></td><td><b>VIX 공포·변동성 반등</b> <span class="bf-badge bf-base">신입</span></td><td class="nw">49.2%</td><td class="nw">47회</td><td class="nw">46.8%</td><td class="nw"><span class="up"><b>+9.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>10.4%</b></td></tr><tr><td class="nw"><b>#3</b></td><td><b>동적 거시요인 (PCA) 모델</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">50.0%</td><td class="nw">49회</td><td class="nw">46.9%</td><td class="nw"><span class="up"><b>+11.7%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>10.0%</b></td></tr><tr><td class="nw"><b>#4</b></td><td><b>폴리마켓 도박사 컨센서스</b> <span class="bf-badge bf-base">신입·실시간</span></td><td class="nw">66.7%</td><td class="nw">집계 대기</td><td class="nw">-</td><td class="nw"><span class="muted">-</span></td><td class="nw"><span class="muted">다음 자동 실행</span></td><td class="nw"><b>10.0%</b></td></tr><tr><td class="nw"><b>#5</b></td><td><b>비선형 AI 트리 (LightGBM)</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">51.6%</td><td class="nw">45회</td><td class="nw">48.9%</td><td class="nw"><span class="up"><b>+13.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>8.8%</b></td></tr><tr><td class="nw"><b>#6</b></td><td><b>거래량·추세 모멘텀</b> <span class="bf-badge bf-base">신입</span></td><td class="nw">50.0%</td><td class="nw">50회</td><td class="nw">46.0%</td><td class="nw"><span class="up"><b>+8.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>8.7%</b></td></tr><tr><td class="nw"><b>#7</b></td><td><b>공포 평균회귀 모델</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">48.4%</td><td class="nw">50회</td><td class="nw">46.0%</td><td class="nw"><span class="up"><b>+8.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>8.0%</b></td></tr><tr><td class="nw"><b>#8</b></td><td><b>진화 챔피언 Gen 2 (추세·RSI 모멘텀·AI트리 (4.8년기억))</b> <span class="bf-badge bf-evo">🧬 진화 Gen2</span></td><td class="nw">52.8%</td><td class="nw">38회</td><td class="nw">44.7%</td><td class="nw"><span class="dn"><b>-1.0%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>8.0%</b></td></tr><tr><td class="nw"><b>#9</b></td><td><b>경기 국면 (HMM) 모델</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">50.0%</td><td class="nw">50회</td><td class="nw">46.0%</td><td class="nw"><span class="up"><b>+8.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>6.7%</b></td></tr><tr><td class="nw"><b>#10</b></td><td><b>200일선 추세필터</b> <span class="bf-badge bf-battle">⚔️ 배틀편입</span></td><td class="nw">50.0%</td><td class="nw">50회</td><td class="nw">46.0%</td><td class="nw"><span class="up"><b>+8.3%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>5.9%</b></td></tr><tr><td class="nw"><b>#11</b></td><td><b>HAA 방어 자산배분</b> <span class="bf-badge bf-battle">⚔️ 배틀편입</span></td><td class="nw">38.8%</td><td class="nw">33회</td><td class="nw">42.4%</td><td class="nw"><span class="dn"><b>-7.5%</b></span></td><td class="nw"><span class="up">+7.2%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>5.6%</b></td></tr><tr><td class="nw"><b>#12</b></td><td><b>금리·신용·구리 선행</b> <span class="bf-badge bf-base">신입</span></td><td class="nw">49.6%</td><td class="nw">29회</td><td class="nw">55.2%</td><td class="nw"><span class="up"><b>+7.0%</b></span></td><td class="nw"><span class="up">+5.5%</span> / <span class="dn">-4.5%</span></td><td class="nw"><b>5.1%</b></td></tr><tr><td class="nw"><b>#13</b></td><td><b>선형 거시경제 모델</b> <span class="bf-badge bf-base">기존</span></td><td class="nw">43.2%</td><td class="nw">25회</td><td class="nw">44.0%</td><td class="nw"><span class="dn"><b>-10.2%</b></span></td><td class="nw"><span class="up">+5.5%</span> / <span class="dn">-5.0%</span></td><td class="nw"><b>0.3%</b></td></tr></table></div><div class="subcard" style="margin-top:10px;padding:10px 12px;font-size:12px;line-height:1.55;"><b>🛡️ 치명적 오답 엣지 케이스 자동 회귀 게이트 (failure_journal 연동)</b><br>🛡️ 규칙 대기 중: 과거 치명적 스트레스·함정 구간에서 챔피언 대비 BSS -0.5pt 이상 방어 시에만 진화 승격 통과 · 활성 기각 패턴 <b>0건</b></div><div class="sec-src">📡 출처: state/expert_league.json · state/evolution_genome.json · state/failure_journal.json &nbsp;|&nbsp; 🕒 2026-12-29 17:57 KST</div></div>
 
     <div class="card">
-      <h2><span class="sec-num">10</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
+      <h2><span class="sec-num">선물</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div></details>
       <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
@@ -3289,7 +3311,7 @@
     </div>
 
     <div class="card">
-      <h2><span class="sec-num">11</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
+      <h2><span class="sec-num">역사</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div></details>
       <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
@@ -3300,7 +3322,7 @@
     </div>
 
     <div class="card">
-      <h2><span class="sec-num">12</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
+      <h2><span class="sec-num">배틀</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
       <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div></details>
       <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
@@ -11002,11 +11024,21 @@ function applyDepthMode(mode) {
   const btn = document.getElementById('depthModeBtn');
   if (btn) {
     btn.innerHTML = m === 'pro'
-      ? '<span class="btn-lbl-long">⚡ 실전</span><span class="btn-lbl-short">⚡</span>'
-      : '<span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱</span>';
+      ? '<span class="btn-lbl-long">⚡ 실전</span><span class="btn-lbl-short">⚡실전</span>'
+      : '<span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱입문</span>';
     btn.title = m === 'pro'
       ? '현재: 실전 모드 (원시 지표·수치 집중) — 클릭 시 입문 모드로 전환'
       : '현재: 입문 모드 (쉬운 1줄 풀이·용어 가이드 표시) — 클릭 시 실전 모드로 전환';
+  }
+  const inlineLbl = document.getElementById('depthInlineLabel');
+  if (inlineLbl) {
+    inlineLbl.innerHTML = m === 'pro'
+      ? '⚡ <b>실전 모드:</b> 원시 지표·수치 집중 화면 (데이터는 입문 모드와 100% 동일)'
+      : '🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)';
+  }
+  const inlineBtn = document.getElementById('depthInlineSwitchBtn');
+  if (inlineBtn) {
+    inlineBtn.textContent = m === 'pro' ? '🌱 입문 모드로 돌아가기' : '⚡ 실전 모드로 전환';
   }
   if (typeof themeFlowData !== 'undefined' && themeFlowData && typeof renderThemeMoneyFlow === 'function') {
     renderThemeMoneyFlow(themeFlowData);

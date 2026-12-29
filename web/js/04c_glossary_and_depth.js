@@ -88,11 +88,21 @@ function applyDepthMode(mode) {
   const btn = document.getElementById('depthModeBtn');
   if (btn) {
     btn.innerHTML = m === 'pro'
-      ? '<span class="btn-lbl-long">⚡ 실전</span><span class="btn-lbl-short">⚡</span>'
-      : '<span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱</span>';
+      ? '<span class="btn-lbl-long">⚡ 실전</span><span class="btn-lbl-short">⚡실전</span>'
+      : '<span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱입문</span>';
     btn.title = m === 'pro'
       ? '현재: 실전 모드 (원시 지표·수치 집중) — 클릭 시 입문 모드로 전환'
       : '현재: 입문 모드 (쉬운 1줄 풀이·용어 가이드 표시) — 클릭 시 실전 모드로 전환';
+  }
+  const inlineLbl = document.getElementById('depthInlineLabel');
+  if (inlineLbl) {
+    inlineLbl.innerHTML = m === 'pro'
+      ? '⚡ <b>실전 모드:</b> 원시 지표·수치 집중 화면 (데이터는 입문 모드와 100% 동일)'
+      : '🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)';
+  }
+  const inlineBtn = document.getElementById('depthInlineSwitchBtn');
+  if (inlineBtn) {
+    inlineBtn.textContent = m === 'pro' ? '🌱 입문 모드로 돌아가기' : '⚡ 실전 모드로 전환';
   }
   if (typeof themeFlowData !== 'undefined' && themeFlowData && typeof renderThemeMoneyFlow === 'function') {
     renderThemeMoneyFlow(themeFlowData);

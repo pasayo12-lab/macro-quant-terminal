@@ -375,7 +375,7 @@ def _build_crosscheck_note(trust_level: str, item: dict, ctx: dict) -> str:
     zbt = ctx.get("zbt_state", "NO_DATA")
 
     if vix is not None:
-        bits.append(f"VIX {float(vix):.1f}")
+        bits.append(f"VIX {float(vix):.2f}")
     if q200 is not None:
         bits.append(f"QQQ 200일선 {float(q200):+.1f}%")
     if zbt in ("ARMED", "TRIGGERED"):

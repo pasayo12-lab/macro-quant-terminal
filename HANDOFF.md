@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.9.6`)
-- **Version:** `v3.9.6` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.9.6` (일반 모드 `MA20/60/200` 우측 축 배지 숨김으로 가격축 겹침 해소 — 값은 범례에 유지, 클린 스윙/S·R·RR 라벨 유지)
+## 2. 현재 라이브 스냅샷 (`v3.9.7`)
+- **Version:** `v3.9.7` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9.7` (뮤즈 모바일 평가 1단계 개선: 실전 모드 탈출구 · VIX 단일화 · 개발용어 제거 · 한글 카테고리 배지 · 모바일 차트 범례 분리)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-29 17:57 KST`, CI `52485909734`) · **AI 리그 13인 실전 반영** *(현재 1위: `변동성 타겟팅`)* · **Track B 실연결(`CONNECTED_EMPTY`)** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -37,7 +37,8 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
-| **`v3.9.6`** | *(HEAD)* | 차트 우측 가격축 정리: 일반 모드 `MA20/60/200` 끝값 배지 숨김(값은 `#maLegLabel` 범례에 유지, 클린 스윙 `MA5/20/60` 및 S/R·RR 가격선 라벨 유지) |
+| **`v3.9.7`** | *(HEAD)* | 뮤즈 모바일 평가 1단계: 모바일 실전 모드 갇힘 해결(`#depthModeBtn` 상시 노출+1줄 복귀 바), VIX 단일화(신호등/시황/VRP 마감 통일+티커 `LIVE 실시간`), `CONNECTED_EMPTY`/`NaN` 한글화, 중복 섹션번호→한글 배지 통일, 모바일 차트 범례 상단 분리 |
+| **`v3.9.6`** | `7a8bc28` | 차트 우측 가격축 정리: 일반 모드 `MA20/60/200` 끝값 배지 숨김(값은 `#maLegLabel` 범례에 유지, 클린 스윙 `MA5/20/60` 및 S/R·RR 가격선 라벨 유지) |
 | **`v3.9.5`** | `0a8b6bf` | Track B `Macro_Bee_Inbox` 실연결(토큰 게이트 검증·Secrets·`CONNECTED_EMPTY`), `AUTH_ERROR` 상태 분리, 차트 우측 축 라벨 정리(`title` 제거+`alignLabels`), `#t3LenBadge` legend 이동, 푸터 `(제4원칙)` 표기, `secrets/` 비민감 인벤토리 최신화 |
 | **`v3.9.4`** | `4e9c429` | 전수 감사 · 파이프라인 병목/잼/재실행 결함 수정(`data_collector`/`v6_64yr`/`macro_v39d_pack`/`narrative_refiner`/`weekly_evolution.yml`), 4원칙 비자문 말투 최종 정리, `verify_terminal.py` 강화, 문서/롤백 인벤토리 완전 동기화 |
 | **`v3.9.3`** | `1f66933` | `v3.9-D`: 공식 미국 4대 축 2×2 · S&P500 vs EPS · 엔캐리(일본 재무성 JGB) · AI 리그 13인 & `By finger` · 오답 회귀 게이트 · CODEF/쿠콘 조사 · `02a`/`render_sections_v39d.py` 분할 |
@@ -56,8 +57,8 @@
 | *이전 태그* | — | `v3.5.3`, `v3.5.2`, `v3.5.1`, `v3.5` (및 초기 `v1.0`~`v3.4.2`) |
 
 ### B. 로컬 스크래치 사전 백업 폴더
-- **현재 세션 (`v3.9.5 ~ v3.9.6`):** `C:\Users\park\.gemini\antigravity\brain\6d180380-42f7-4199-8e25-f952564b8db3\scratch\`
-  - 보유 백업본: `backup_v3.9.4` (9개) · `backup_v3.9.5` (5개)
+- **현재 세션 (`v3.9.5 ~ v3.9.7`):** `C:\Users\park\.gemini\antigravity\brain\6d180380-42f7-4199-8e25-f952564b8db3\scratch\`
+  - 보유 백업본: `backup_v3.9.4` (9개) · `backup_v3.9.5` (5개) · `backup_v3.9.6` (11개)
 - **이전 세션 (`v3.8.1 ~ v3.9.4`):** `C:\Users\park\.gemini\antigravity\brain\1c4a995e-9f85-420a-87f8-c4ca5b77f852\scratch\`
   - 보유 백업본: `backup_v3.8_doc_sync` (4개) · `backup_v3.8.1` (12개) · `backup_v3.9` (11개) · `backup_v3.9.1` (10개) · `backup_v3.9.2` (14개) · `backup_v3.9.3` (14개) · `backup_v3.9.4` (22개)
 - **이전 세션 (`v3.5.2 ~ v3.8`):** `C:\Users\park\.gemini\antigravity\brain\8e6ade26-8853-4feb-a328-6a0aae9cc8ba\scratch\`
@@ -113,7 +114,7 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - **`weekly_evolution.py` 치명적 오답 회귀 게이트(`failure_journal` 연동):** 스트레스 구간 `BSS -0.5pt` 방어 시에만 승격 통과 완료
 - **`docs/MYDATA_B2B_RESEARCH.md`:** CODEF·쿠콘 비용/요건/신용정보법·개인정보보호법 사전 조사 완료 (무료 웹은 어댑터 A/B 유지)
 - **안전 분할 리팩토링 & 비자문 톤 마감:** `02_chart_and_draw.js` → `02_chart_and_draw.js` + `02a_draw_and_vpvr.js`, `engine/render_sections_v39d.py` 분리, `macro_economist_debate.py` 옛 `"권장"` 제거, `verify_terminal.py` 비자문 가드 추가 완료
-- **다음 차례 (C):** **`v4.0` 1단계 `Market Reality Verifier` 설계** (자동매매 없이 40년 배틀·AI 리그에 왕복 수수료·거래세·슬리피지 실전 마찰 비용 강제 반영 → 이후 `CPCV`/보상해킹 방지/국면 라우터/RD-Agent · 반자동 승인 `#67` · `KIS` `PAPER → LIVE` · 구조 C 비용 여유 시 재제안)
+- **다음 차례:** **2단계 (`v3.9.8` — 브리핑 첫 화면 3카드 위계 집중 + `거시·툴` 3소탭 + AI 결론-근거 연결)** → 이후 **C (`v4.0` 1단계 `Market Reality Verifier` 설계)** (자동매매 없이 40년 배틀·AI 리그에 왕복 수수료·거래세·슬리피지 실전 마찰 비용 강제 반영)
 - **완료된 후속:** ✅ Google Sheets `Macro_Bee_Inbox` Track B 실연결(`CONNECTED_EMPTY`, ID `1vuz3VDSv0WmmUnlqIQ_Fv8a3owZCqHhgAEnr8Rr8gyk`), ✅ 로컬 `secrets/` 비민감 인벤토리 최신화, ✅ AI 리그 13인 실전 반영(`변동성 타겟팅` 1위)
 
 ---

@@ -96,7 +96,7 @@ def render_macro_v39d_cards(deep_snap: dict, gen_ts: str) -> str:
     if not deep_snap or deep_snap.get("status") != "OK":
         return (
             '<div class="card" id="macro4AxisCard">'
-            '<h2><span class="sec-num">4A</span>미국 거시 4대 축 2×2 스냅샷</h2>'
+            '<h2><span class="sec-num">4축</span>미국 거시 4대 축 2×2 스냅샷</h2>'
             '<div class="muted" style="font-size:12.5px;">⏳ 공식 거시 스냅샷(BEA·BLS·NY Fed) 수집 대기 중입니다.</div>'
             '</div>'
         )
@@ -132,7 +132,7 @@ def render_macro_v39d_cards(deep_snap: dict, gen_ts: str) -> str:
     card_4a = (
         f'<div class="card" id="macro4AxisCard">'
         f'<div class="card-hdr">'
-        f'<h2><span class="sec-num">4A</span>미국 거시 4대 축 2×2 스냅샷 (성장 · 물가 · 고용 · 유동성)</h2>'
+        f'<h2><span class="sec-num">4축</span>미국 거시 4대 축 2×2 스냅샷 (성장 · 물가 · 고용 · 유동성)</h2>'
         f'<span class="ng-badge ng-official">🟢 공식 원천 전용</span>'
         f'</div>'
         f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 연준(NY Fed)·노동부(BLS)·상무부(BEA) <b>공식 숫자만</b> 모아 4대 거시 축의 현재 날씨를 2×2로 한눈에 확인합니다. 대용 추정치는 절대 섞지 않으며, 미수신 항목은 정직하게 미수신으로 표기합니다.</div>'
@@ -153,7 +153,7 @@ def render_macro_v39d_cards(deep_snap: dict, gen_ts: str) -> str:
     card_spx = (
         f'<div class="card" id="spxEpsCard">'
         f'<div class="card-hdr">'
-        f'<h2><span class="sec-num">PE</span>S&amp;P 500 vs EPS 장기 로그 비교 &amp; 이익과열 진단</h2>'
+        f'<h2><span class="sec-num">밸류</span>S&amp;P 500 vs EPS 장기 로그 비교 &amp; 이익과열 진단</h2>'
         f'<span class="{_tone_cls(spx.get("heat_tone", "neu"))}" style="font-size:11px;">{_e(spx.get("heat_badge", "미수신"))}</span>'
         f'</div>'
         f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 2000년=100 기준으로 <b>S&amp;P 500 지수(실선)</b>와 <b>실제 이익(EPS, 점선)</b>을 로그 눈금으로 포갰습니다. 실선이 점선보다 훨씬 가파르면 AI·성장 기대감(멀티플)이 이익보다 앞서간 구간입니다.</div>'
@@ -188,7 +188,7 @@ def render_macro_v39d_cards(deep_snap: dict, gen_ts: str) -> str:
     card_yc = (
         f'<div class="card" id="yenCarryCard">'
         f'<div class="card-hdr">'
-        f'<h2><span class="sec-num">YC</span>엔캐리 청산 정량 경보 (USD/JPY · 미-일 금리차 · VIX)</h2>'
+        f'<h2><span class="sec-num">엔캐리</span>엔캐리 청산 정량 경보 (USD/JPY · 미-일 금리차 · VIX)</h2>'
         f'<span class="{_tone_cls(yc.get("tone", "neu"))}" style="font-size:11px;">{_e(yc.get("badge", "미수신"))} · {sc}/100점</span>'
         f'</div>'
         f'<div class="explain">👉 <b>이 카드 읽는 법:</b> SNS의 자극적인 엔캐리 루머와 분리해 <b>① 달러/엔 급락(엔고) ② 미-일 10년물 금리차 축소 ③ VIX 급등</b> 3가지 공식 숫자만으로 청산 압력을 점수화합니다.</div>'
@@ -269,7 +269,7 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
     return (
         f'<div class="card" id="byFingerCard">'
         f'<div class="card-hdr">'
-        f'<h2><span class="sec-num">BF</span>By finger — 모델별 성과 귀속표 &amp; 오답 회귀 게이트</h2>'
+        f'<h2><span class="sec-num">귀속</span>By finger — 모델별 성과 귀속표 &amp; 오답 회귀 게이트</h2>'
         f'<span class="tag-neu" style="font-size:10.5px;">SIMULATION · 실측 모의채점</span>'
         f'</div>'
         f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 각 AI·전략 모델의 성적을 뭉뚱그리지 않고 <b>비중·승률·누적 모의손익(Closed PnL)·최고/최저 5일 거래(Best/Worst)</b>로 분리 검증합니다. 아래 오답 회귀 게이트는 새 진화 세대가 과거 크게 흔들린 구간에서도 개선돼야만 승격되도록 막아줍니다.</div>'

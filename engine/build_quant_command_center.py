@@ -51,12 +51,30 @@ def build_command_center() -> Path:
     pred_log = pd.read_parquet(log_path) if log_path.exists() else pd.DataFrame()
 
     # Dual Engine Volatility 2-Line & VIX 40 state
-    vol20_pct, vix_now, ndx_dd_pct = 25.0, 21.0, -10.0
+    # v3.9.7: Canonical VIX unification — prefer cloud state (daily_briefing / orchestrator / quant_tools)
+    # over local 40yr parquet so Signal Card, Commentary, VRP, and Quant Tools always match.
+    vol20_pct, vix_now, ndx_dd_pct = 25.0, None, -10.0
     if battle_data_path.exists():
         df40 = pd.read_parquet(battle_data_path)
         vol20_pct = round(float(df40["NDX"].pct_change().rolling(20).std().iloc[-1] * np.sqrt(252) * 100), 1)
-        vix_now = round(float(df40["VIX"].iloc[-1]), 1)
         ndx_dd_pct = round(float((df40["NDX"].iloc[-1] / df40["NDX"].cummax().iloc[-1] - 1) * 100), 1)
+    _canon_vix = (brief.get("data_health", {}).get("macro_pulse", {}).get("VIX 공포지수") or {}).get("now")
+    if _canon_vix is None and (STATE_DIR / "orchestrator.json").exists():
+        try:
+            _canon_vix = (json.loads((STATE_DIR / "orchestrator.json").read_text(encoding="utf-8")).get("vrp") or {}).get("vix")
+        except Exception:
+            _canon_vix = None
+    if _canon_vix is None and (STATE_DIR / "quant_tools.json").exists():
+        try:
+            _canon_vix = (json.loads((STATE_DIR / "quant_tools.json").read_text(encoding="utf-8")).get("vix_term") or {}).get("vix")
+        except Exception:
+            _canon_vix = None
+    if _canon_vix is not None:
+        vix_now = round(float(_canon_vix), 2)
+    elif battle_data_path.exists():
+        vix_now = round(float(df40["VIX"].iloc[-1]), 2)
+    else:
+        vix_now = 21.0
 
     if vix_now >= 40.0:
         dual_color = "#ec4899"
@@ -211,7 +229,7 @@ def build_command_center() -> Path:
         if h_fred_fail:
             detail_lines.append(f"⚠️ <b>FRED 응답 지연 ({len(h_fred_fail)}개):</b> {', '.join(h_fred_fail)}")
         if h_proxies:
-            detail_lines.extend([f"↳ {p}" for p in h_proxies])
+            detail_lines.extend([f"↳ {str(p).replace('(NaN)', '(미집계)')}" for p in h_proxies])
         if not detail_lines:
             detail_lines.append("직전 정상 캐시 유지")
         sum_prefix = f"❌ <b>수집 실패 {hard_fail_cnt}건</b> · " if hard_fail_cnt > 0 else "⚠️ "
@@ -445,7 +463,7 @@ def build_command_center() -> Path:
         polymarket_section_html = f"""
         <div class="card">
           <div class="card-hdr">
-            <h2><span class="sec-num">04</span>폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
+            <h2><span class="sec-num">심리</span>폴리마켓 도박사 실시간 거시 베팅 컨센서스</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <span class="pill">도박사 상승 우세 확률: <b id="polyProbVal" class="{poly_cls}">{poly_prob}%</b></span>
               <span class="pill">위험선호 지수: <b id="polyRiskVal" class="{_cls_prob(poly_rscore)}">{poly_rscore} / 100</b></span>
@@ -789,7 +807,7 @@ def build_command_center() -> Path:
     ai_proof_html = f"""
     <div class="card" id="aiProofCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">PF</span>AI 실전 적중 &amp; 진화 성적 증명 보드</h2>
+        <h2><span class="sec-num">성적</span>AI 실전 적중 &amp; 진화 성적 증명 보드</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <span class="tag-neu" style="font-size:10.5px;padding:2px 8px;">{eng8_orch.get('mode_badge','SIMULATION · 실측 모의채점')}</span>
           <span class="pill" style="font-size:11px;">가공 없는 실측 기록 · 기준일 {eng5_league.get('as_of_date', brief.get('us_market_close_date',''))}</span>
@@ -855,7 +873,7 @@ def build_command_center() -> Path:
         one_line_html = f"""
         <div class="card" style="margin-bottom:16px;">
           <div class="card-hdr">
-            <h2><span class="sec-num">02</span>오늘의 미장 자동 한줄시황</h2>
+            <h2><span class="sec-num">시황</span>오늘의 미장 자동 한줄시황</h2>
             <span class="pill">기준일 {eng7_tools.get('as_of_date', brief['us_market_close_date'])}</span>
           </div>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 매일 미국 장 마감 직후 지수·반도체·10년물 금리·원유·이평선 흐름을 AI가 3줄로 자동 요약해 주는 모닝 시황 브리핑입니다.</div>
@@ -961,7 +979,7 @@ def build_command_center() -> Path:
 
         quant_tools_html = f"""
         <div class="card">
-          <h2><span class="sec-num">06</span>퀀트 TOOLS 보드 (장기 바닥 · 공포탐욕 · 선물 베이시스 · 변동성)</h2>
+          <h2><span class="sec-num">툴</span>퀀트 TOOLS 보드 (장기 바닥 · 공포탐욕 · 선물 베이시스 · 변동성)</h2>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 전문 선물·옵션 트레이더들이 보는 4가지 핵심 시각화 지표입니다. <b>코폭 0선 아래 반전 + 공포탐욕 25 이하 + VIX/VIX3M 1.0 돌파</b>가 겹치면 역사적 대바닥 세일 구간입니다.</div>
           <div class="grid2" style="margin-bottom:0;gap:12px;">
             <div class="subcard">
@@ -1199,7 +1217,7 @@ def build_command_center() -> Path:
         orchestrator_html = f"""
         <div class="card clickable" style="margin-bottom:16px;border-left:4px solid {hero_border};" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
           <div class="card-hdr" style="margin-bottom:10px;">
-            <h2><span class="sec-num">01</span>오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
+            <h2><span class="sec-num">결론</span>오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
             <span class="{hero_badge_cls}">{hero_badge_txt}</span>
           </div>
           <div style="font-size:16.5px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:14px;">{hero_headline}</div>
@@ -1287,7 +1305,7 @@ def build_command_center() -> Path:
         macro_debate_html = f"""
         <div class="card">
           <div class="card-hdr">
-            <h2><span class="sec-num">05</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제 <span class="ng-badge ng-official" style="margin-left:6px;vertical-align:middle;">🟢 공식·수치 근거</span></h2>
+            <h2><span class="sec-num">토론</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제 <span class="ng-badge ng-official" style="margin-left:6px;vertical-align:middle;">🟢 공식·수치 근거</span></h2>
             <span class="pill" style="border-color:{d_reg.get('color','#f59e0b')};color:{d_reg.get('color','#f59e0b')};font-weight:700;">{d_reg.get('name','-')}</span>
           </div>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국채(2Y·10Y)·금·구리·원유·곡물(옥수수/대두)의 인과 논리를 바탕으로 <b>매파(인플레 경고) · 비둘기파(성장 회복) · 리스크 반증(상관관계 붕괴·ATR)</b> 3명이 억지 합의 없이 독립 토론합니다. (9인 차트 리그와 완전 분리해 '인과 과잉' 차단)</div>
@@ -1420,6 +1438,16 @@ def build_command_center() -> Path:
     narr_items = eng13_narr.get("items") or []
     narr_counts = eng13_narr.get("counts") or {"official": 0, "consensus": 0, "rumor": 0}
     narr_tb_status = str(eng13_narr.get("track_b_status") or "STANDBY")
+    _tb_status_kr_map = {
+        "CONNECTED_EMPTY": "우체통 연결됨 · 새 글 대기",
+        "STANDBY": "연결 대기",
+        "AUTH_ERROR": "인증 확인 필요",
+        "FETCH_ERROR": "수신 지연",
+    }
+    narr_tb_label = _tb_status_kr_map.get(
+        narr_tb_status,
+        "실시간 연동 중" if narr_tb_status.startswith("ACTIVE") else narr_tb_status,
+    )
     narr_mode_lbl = "Gemini 1회 배치 검증" if eng13_narr.get("cross_check_mode") == "gemini" else "정량 룰 자동 분류"
     narr_cards_html = []
     for nit in narr_items[:10]:
@@ -1444,7 +1472,7 @@ def build_command_center() -> Path:
         noise_gate_card_html = f"""
     <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
       <div class="card-hdr">
-        <h2><span class="sec-num">NG</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
+        <h2><span class="sec-num">검증</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button type="button" class="radar-fbtn ng-filter-btn active" data-ngf="all" onclick="filterNoiseGate('all')">전체 {len(narr_cards_html)}</button>
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">🟢 공식 {narr_counts.get('official', 0)}</button>
@@ -1454,12 +1482,12 @@ def build_command_center() -> Path:
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 터미널 자체 수집(<b>Track A</b>)과 Google Workspace 꿀벌 우체통(<b>Track B</b>)을 뒤에서 한 번만 교차검증해, 방문자 API 추가 과금(0원) 없이 <b>공식 근거 vs 시장 기대 vs 미확인 루머</b>를 나눠 보여줍니다.</div>
       <div class="ng-list">{''.join(narr_cards_html)}</div>
-      <div class="sec-src">📡 Track A {eng13_narr.get('track_a_count', 0)}건 · Track B {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_status)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 🕒 {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
+      <div class="sec-src">📡 Track A {eng13_narr.get('track_a_count', 0)}건 · Track B {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_label)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 🕒 {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
     </div>"""
     else:
         noise_gate_card_html = """
     <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
-      <h2><span class="sec-num">NG</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
+      <h2><span class="sec-num">검증</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
       <div class="muted" style="font-size:12.5px;">⏳ 초기 노이즈게이트 피드 대기 중입니다. 파이프라인 실행 후 자동 갱신됩니다.</div>
     </div>"""
 
@@ -1496,7 +1524,7 @@ __TERMINAL_CSS__
       <input id="globalSearchInp" type="text" placeholder="종목 검색 (예: NVDA, QQQ, 삼성전자 → 엔터로 차트)" onkeydown="if(event.key==='Enter') runGlobalTickerSearch()" />
     </div>
     <div class="nav-pills">
-      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱</span></button>
+      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱입문</span></button>
       <button class="nav-pill" id="glossaryBtn" onclick="toggleGlossaryModal(true)" title="한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A"><span class="btn-lbl-long">📖 용어</span><span class="btn-lbl-short">📖</span></button>
       <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">☀️</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
@@ -1543,7 +1571,7 @@ __TERMINAL_CSS__
       <span id="themeLbl">라이트</span>
     </button>
   </aside>
-  <div class="tape" id="macroTape" title="마우스로 좌우 드래그하거나 올려두면 멈춥니다"><div class="tape-track" id="macroTapeTrack">{tape_html}{tape_html}</div></div>
+  <div class="tape" id="macroTape" title="실시간 장중 시세 전광판 (마우스로 좌우 드래그하거나 올려두면 멈춥니다)"><div class="tape-track" id="macroTapeTrack"><span class="tape-item" style="color:var(--primary);font-weight:700;">LIVE 실시간</span>{tape_html}<span class="tape-item" style="color:var(--primary);font-weight:700;">LIVE 실시간</span>{tape_html}</div></div>
 
   <div class="wrap">
     {health_html}
@@ -1556,25 +1584,25 @@ __TERMINAL_CSS__
       <span class="part-line"></span>
     </div>
     <div class="beginner-guide-strip" id="beginnerGuideStrip">
-      <span>🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)</span>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vix', this)">VIX</button>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('zbt', this)">ZBT</button>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vrp', this)">VRP</button>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vol_drag', this)">변동성 드래그</button>
-      <button type="button" class="gloss-term" onclick="showGlossaryPopover('noise_gate', this)">노이즈게이트</button>
-      <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">⚡ 실전 모드로 전환</button>
+      <span id="depthInlineLabel">🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)</span>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vix', this)">VIX</button>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('zbt', this)">ZBT</button>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vrp', this)">VRP</button>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vol_drag', this)">변동성 드래그</button>
+      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('noise_gate', this)">노이즈게이트</button>
+      <button type="button" id="depthInlineSwitchBtn" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">⚡ 실전 모드로 전환</button>
     </div>
     {orchestrator_html}
     {one_line_html}
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
-        <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
+        <h2><span class="sec-num">신호등</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
         <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">{dual_title}</div>
         <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">{dual_action}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
           <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
-          <span class="pill">VIX 공포지수 <b>{vix_now}</b> (특급찬스 40+)</span>
+          <span class="pill">VIX 공포지수(마감) <b>{vix_now:.2f}</b> (특급찬스 40+)</span>
           <span class="pill">고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)}</span>
         </div>
         {zbt_inline_html}
@@ -1582,7 +1610,7 @@ __TERMINAL_CSS__
       </div>
 
       <div class="card" style="margin-bottom:0;">
-        <h2><span class="sec-num">04</span>AI 전문가 대표 판정 &amp; 방향성 확률</h2>
+        <h2><span class="sec-num">판정</span>AI 전문가 대표 판정 &amp; 방향성 확률</h2>
         <div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div>
         {ace_box_html}
         <div class="grid2" style="margin-bottom:0; gap:10px;">
@@ -1613,7 +1641,7 @@ __TERMINAL_CSS__
     </div>
     <div class="card" id="themeFlowCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">FL</span>한·미 테마별 수급 쏠림 &amp; 관련주</h2>
+        <h2><span class="sec-num">테마</span>한·미 테마별 수급 쏠림 &amp; 관련주</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <div class="tf-group" id="themeMktToggle">
             <button class="tf-btn active" data-mkt="all" onclick="setThemeMarketFilter('all')">전체</button>
@@ -1681,7 +1709,7 @@ __TERMINAL_CSS__
     </div>
     <div class="card tv-workspace" id="tvWorkspaceCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">07</span>트레이딩뷰 프로 차트 &amp; 자석 작도 워크스페이스</h2>
+        <h2><span class="sec-num">차트</span>트레이딩뷰 프로 차트 &amp; 자석 작도 워크스페이스</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;" id="chartBtns">
           <button class="btn dark active" onclick="loadChart('QQQ', this)">QQQ</button>
           <button class="btn dark" onclick="loadChart('SPY', this)">SPY</button>
@@ -1953,7 +1981,7 @@ __TERMINAL_CSS__
 
     <div class="card" id="signalRadarCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">SR</span>관심·보유종목 멀티 시그널 스캐너</h2>
+        <h2><span class="sec-num">스캔</span>관심·보유종목 멀티 시그널 스캐너</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <select id="radarSortSel" class="tv-cmp-sel" onchange="setRadarSort(this.value)" title="시그널 정렬 기준">
             <option value="signal">시그널 강도순</option>
@@ -1974,7 +2002,7 @@ __TERMINAL_CSS__
 
     <div class="card">
       <div class="card-hdr">
-        <h2><span class="sec-num">08</span>내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
+        <h2><span class="sec-num">관심</span>내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn dark" onclick="resetWatchlist()">↺ 기본 6종목 초기화</button>
           <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 새로고침</button>
@@ -2033,7 +2061,7 @@ __TERMINAL_CSS__
 
     <div class="card" style="border-left:4px solid var(--up);">
       <div class="card-hdr">
-        <h2><span class="sec-num">MY</span>내 계좌 샌드박스 — AI 맞춤 포트폴리오 코치</h2>
+        <h2><span class="sec-num">계좌</span>내 계좌 샌드박스 — AI 맞춤 포트폴리오 코치</h2>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="tf-group" id="pfCurToggle" title="표시 통화 전환">
             <button class="tf-btn active" data-cur="KRW" onclick="setPfDisplayCurrency('KRW', this)">원 (₩)</button>
@@ -2237,7 +2265,7 @@ __TERMINAL_CSS__
 
     <div class="card" id="pfXrayCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">XR</span>포트폴리오 리스크 X-Ray — 편중 진단 &amp; 스트레스 테스트</h2>
+        <h2><span class="sec-num">진단</span>포트폴리오 리스크 X-Ray — 편중 진단 &amp; 스트레스 테스트</h2>
         <span class="pill" id="pfXrayBadge" style="font-size:11.2px;">종목 대기 중</span>
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 내 보유종목의 <b>USD vs KRW 환율 노출 · 레버리지(2X/3X) vs 현물 비중 · 섹터 편중도(HHI)</b>를 한눈에 진단하고, <b>나스닥 -10% / VIX 30 급락장 / 침체 폭락장</b> 시나리오별 예상 손익(달러 환율 완충 반영)을 미리 시뮬레이션합니다.</div>
@@ -2248,7 +2276,7 @@ __TERMINAL_CSS__
 
     <div class="card" id="rrReviewCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">RV</span>내 1:2 손익비 타점 자동 복기</h2>
+        <h2><span class="sec-num">복기</span>내 1:2 손익비 타점 자동 복기</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span class="pill" id="rrReviewSummary" style="font-size:11.2px;">저장된 타점 없음</span>
           <button class="tv-icon-btn" onclick="renderRrReviewBoard(true)" title="실시간 시세로 다시 채점">↻ 채점 갱신</button>
@@ -2261,7 +2289,7 @@ __TERMINAL_CSS__
     </div>
 
     <div class="card">
-      <h2><span class="sec-num">AI</span>손실 종목 정밀 진단 &amp; 분할 헷징 시뮬레이터</h2>
+      <h2><span class="sec-num">헷지</span>손실 종목 정밀 진단 &amp; 분할 헷징 시뮬레이터</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 물려 있거나 하락 중인 종목의 <b>티커(또는 한글명)·내 평단가·보유 수량</b>을 입력하면, AI가 실시간 차트를 분석해 <b>① 지금 팔면 바닥 투매인지 vs 추가 하락 위험이 큰지</b> 판정하고, <b>② 전량 손절 대신 25~30%만 부분 현금화해 아래 지지선에서 재매수하는 평단가 개선 시나리오</b>를 계산해 드립니다.</div>
       <div class="calc-grid" style="grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end;">
         <div>
@@ -2286,7 +2314,7 @@ __TERMINAL_CSS__
     </div>
 
     <div class="card">
-      <h2><span class="sec-num">RB</span>내 계좌 맞춤 리밸런싱 &amp; 대기현금 계산기</h2>
+      <h2><span class="sec-num">계산</span>내 계좌 맞춤 리밸런싱 &amp; 대기현금 계산기</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
       <div class="calc-grid">
         <div>
@@ -2314,7 +2342,7 @@ __TERMINAL_CSS__
     </div>
     <div class="card">
       <div class="card-hdr">
-        <h2><span class="sec-num">03</span>글로벌 거시경제 &amp; 선물시장 힘겨루기</h2>
+        <h2><span class="sec-num">거시</span>글로벌 거시경제 &amp; 선물시장 힘겨루기</h2>
         <span class="pill">대표 12종 실시간 표시 · <b>AI 내부 총 60개 글로벌 선물 반영</b></span>
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 주식 시장의 체력을 좌우하는 핵심 거시·선물 대표 12종(금리·미국채·S&amp;P선물·구리·원유·금·은·옥수수·대두)입니다. 화면에는 가독성을 위해 대표 12종만 실시간 표시하며, <b>실제 AI 엔진 내부에서는 아래 60개 글로벌 선물 전체를 종합 연산</b>합니다.</div>
@@ -2335,7 +2363,7 @@ __TERMINAL_CSS__
 
     <div class="card" id="macroCalCard">
       <div class="card-hdr">
-        <h2><span class="sec-num">EC</span>거시 경제 캘린더 &amp; 이벤트 충격 카운트다운</h2>
+        <h2><span class="sec-num">일정</span>거시 경제 캘린더 &amp; 이벤트 충격 카운트다운</h2>
         <span class="pill" id="macroCalStatus" style="font-size:11.2px;">일정 로딩 중</span>
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 증시 변동성을 폭발시키는 4대 핵심 일정(<b>FOMC · CPI · PCE · 고용지표 NFP</b>)의 한국 시각(KST · 서머타임 자동 반영) D-Day 카운트다운과 직전 실측치를 확인해, 빅이벤트 48시간 전 무리한 레버리지 추격을 피하세요.</div>
@@ -2371,7 +2399,7 @@ __TERMINAL_CSS__
       <span class="part-line"></span>
     </div>
     <div class="card">
-      <h2><span class="sec-num">09</span>{league_cnt}인 AI 전문가 리그 — 매일 자가 채점 &amp; 주간 진화</h2>
+      <h2><span class="sec-num">리그</span>{league_cnt}인 AI 전문가 리그 — 매일 자가 채점 &amp; 주간 진화</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사{' + 주간 진화 챔피언' if league_cnt >= 10 else ''}까지 총 {league_cnt}명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div>
       {league_table_html}
       {evolution_panel_html}
@@ -2383,7 +2411,7 @@ __TERMINAL_CSS__
     {by_finger_html}
 
     <div class="card">
-      <h2><span class="sec-num">10</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
+      <h2><span class="sec-num">선물</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
       <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
@@ -2394,7 +2422,7 @@ __TERMINAL_CSS__
     </div>
 
     <div class="card">
-      <h2><span class="sec-num">11</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
+      <h2><span class="sec-num">역사</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
       <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>
@@ -2405,7 +2433,7 @@ __TERMINAL_CSS__
     </div>
 
     <div class="card">
-      <h2><span class="sec-num">12</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
+      <h2><span class="sec-num">배틀</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
       <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
       <div class="tbl-wrap"><table>

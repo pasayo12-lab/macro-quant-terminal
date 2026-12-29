@@ -396,7 +396,7 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
                 if pd.isna(new_df[etf_col].iloc[i]) and pd.notna(new_df[etf_col].iloc[i - 1]) and pd.notna(idx_ret.iloc[i]):
                     new_df.iloc[i, new_df.columns.get_loc(etf_col)] = new_df[etf_col].iloc[i - 1] * (1.0 + idx_ret.iloc[i])
                     if i == len(new_df) - 1:
-                        proxy_notes.append(f"{etf_col} {calendar[-1].date()} 종가 지연(NaN) -> 본주 {idx_name} 당일 등락률({idx_ret.iloc[i]*100:+.2f}%)로 정밀 보정")
+                        proxy_notes.append(f"{etf_col} {calendar[-1].date()} 종가 지연(미집계) -> 본주 {idx_name} 당일 등락률({idx_ret.iloc[i]*100:+.2f}%)로 정밀 보정")
 
     # Merge incrementally with existing saved history!
     if existing_df is not None:

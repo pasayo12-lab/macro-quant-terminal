@@ -238,17 +238,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
+    min-width: 34px;
     height: 22px;
-    padding: 0 6px;
+    padding: 0 7px;
     border-radius: 5px;
     background: var(--primary-bg);
     color: var(--primary);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Pretendard Variable', 'JetBrains Mono', sans-serif;
     font-size: 11px;
     font-weight: 700;
     margin-right: 8px;
     vertical-align: 1px;
+    white-space: nowrap;
   }
   .kpi-num {
     font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
@@ -557,7 +558,7 @@
   .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
   .src-tag { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-3); line-height: 1.45; }
   .src-tag.warn { color: var(--down); }
-  .sec-src { font-size: 11.5px; color: var(--text-3); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .sec-src { font-size: 11.5px; color: var(--text-2); opacity: 0.86; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
   .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tbl-wrap table { min-width: 520px; }
   #aiProofCard .tbl-wrap table { min-width: 320px; }
@@ -830,6 +831,8 @@
     .tv-draw-rail {
       flex-direction: row;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
       border-right: none;
       border-bottom: 1px solid var(--border);
       padding: 5px 8px;
@@ -837,10 +840,28 @@
       min-width: 0;
       max-width: 100%;
     }
+    .tv-draw-rail::-webkit-scrollbar { display: none; }
     .tv-center { width: 100%; max-width: 100%; }
     .draw-sep { width: 1px; height: 22px; margin: 0 3px; flex-shrink: 0; }
     .draw-tool-btn { flex-shrink: 0; width: 32px; height: 32px; }
-    .tv-legend-stack { max-width: calc(100% - 82px); }
+    .tv-legend-stack {
+      position: static;
+      max-width: 100%;
+      width: 100%;
+      padding: 6px 8px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      gap: 4px;
+      pointer-events: auto;
+    }
+    .tv-leg-row {
+      width: 100%;
+      font-size: 10.8px;
+      background: transparent;
+      border: none;
+      padding: 1px 0;
+      backdrop-filter: none;
+    }
     .t3-float-box { display: none; }
     .draw-sel-bar { right: 8px; top: auto; bottom: 32px; }
   }
@@ -904,7 +925,7 @@
     .brand #visitBadge, .brand #liveSyncMeta { display: none !important; }
     .nav-pills { gap: 4px; flex-shrink: 0; }
     .nav-pills .nav-pill { display: none; }
-    .nav-pills #themeToggleMobile, .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn { display: inline-flex; font-size: 11px; padding: 5px 7px; white-space: nowrap; }
+    .nav-pills #depthModeBtn, .nav-pills #themeToggleMobile, .nav-pills #colorModeBtn, .nav-pills #liveRefreshBtn { display: inline-flex; font-size: 11px; padding: 5px 7px; white-space: nowrap; }
     .nav-pills #authBtn { display: inline-flex; font-size: 11px; padding: 5px 9px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .topbar .btn { white-space: nowrap; font-size: 11.5px; padding: 5px 9px; min-height: 30px; }
     .tape { margin-left: 0; padding: 8px 0; font-size: 13px; }
@@ -1558,7 +1579,8 @@
     color: var(--text-2);
     line-height: 1.45;
   }
-  body.depth-pro .beginner-guide-strip { display: none; }
+  body.depth-pro .beginner-only-chip { display: none; }
+  body.depth-pro .beginner-guide-strip { padding: 6px 11px; font-size: 11.8px; border-style: solid; }
   .gloss-term {
     display: inline-flex;
     align-items: center;
