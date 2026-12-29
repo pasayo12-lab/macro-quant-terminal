@@ -1,17 +1,73 @@
 {
   "schema_version": "1.0",
-  "generated_at_kst": "2026-12-30 01:38 KST",
+  "generated_at_kst": "2026-12-30 07:46 KST",
   "track_a_count": 10,
   "track_b_count": 6,
   "track_b_status": "ACTIVE (Google Sheets(20))",
   "cross_check_mode": "quant_rules",
   "counts": {
-    "official": 3,
-    "consensus": 11,
-    "rumor": 2
+    "official": 5,
+    "consensus": 10,
+    "rumor": 1
   },
-  "summary_kr": "공식 근거 3건 · 시장 기대 11건 · 루머 주의 2건 (자체 수집 A 10건 / 워크스페이스 B 6건 · ACTIVE (Google Sheets(20)))",
+  "summary_kr": "공식 근거 5건 · 시장 기대 10건 · 루머 주의 1건 (자체 수집 A 10건 / 워크스페이스 B 6건 · ACTIVE (Google Sheets(20)))",
   "items": [
+    {
+      "id": "6cce3f6e84e8",
+      "track": "B",
+      "source_type": "newsletter",
+      "channel": "Google News (US Macro·AI·Fed)",
+      "title": "Beyond Fed Expectations: What Drives Treasury Yields? - Federal Reserve Bank of St. Louis",
+      "title_ko": "Beyond Fed Expectations: What Drives Treasury Yields? - Federal Reserve Bank of St. Louis",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.55 · QQQ 200일선 -1.9%)",
+      "tickers": [],
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNVEw0N2hINWc4OUlBbDN5TU9DdlpHZl9OdHdjekNDZjBNRzZNRHhDVUd0cHJlbk1nZEJhU01weUdTb3lKMldWRHp1Q1RuU2x6aTQzb3NyRjQ0cEFCX3pjbmtLYTV6SEQ1Y3h5MkZNSVVNb0Y3eDNZRlh4X2VNamppeTd2V24?oc=5",
+      "timestamp": "2026-12-30T06:58:00.000Z"
+    },
+    {
+      "id": "de7c113cfbe4",
+      "track": "B",
+      "source_type": "newsletter",
+      "channel": "Google News (KR 반도체·AI·환율)",
+      "title": "반도체 훈풍에도 외국인은 팔았다...코스피, 3% 급등 출발 뒤 상승폭 축소 [마감시황] - 매일일보",
+      "title_ko": "반도체 훈풍에도 외국인은 팔았다...코스피, 3% 급등 출발 뒤 상승폭 축소 [마감시황] - 매일일보",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.55 · QQQ 200일선 -1.9% 자리 확인",
+      "tickers": [],
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBGV3Y4ZDZCUUlmMG9zSzBPUnNDVTdQRzdPSkJXc20tVUF6SHpodHcwY0xYUzZ2d0NmcElDZFV1VGlSMVdLZFJzYUhSamNVb1dPcjNnZjd0VTJ6TzBadXUtZE5IOEQ?oc=5",
+      "timestamp": "2026-12-30T06:58:00.000Z"
+    },
+    {
+      "id": "0aed7641a22b",
+      "track": "B",
+      "source_type": "newsletter",
+      "channel": "Google News (KR 반도체·AI·환율)",
+      "title": "[마감시황] AI발 악재에 외인·기관 '팔자'…코스피 5223.94 하락 마감 - 뉴스핌",
+      "title_ko": "[마감시황] AI발 악재에 외인·기관 '팔자'…코스피 5223.94 하락 마감 - 뉴스핌",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.55 · QQQ 200일선 -1.9% 자리 확인",
+      "tickers": [],
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE02VzdqbHlkbklMUmhpcGlsU09SV1NxTkpCRkw4c3AwekVCdnNqb1A0R1dIYl9rbWVnbExFNGJrOW95NDlTS0dfQXpuaW9xNUJrTFNMOHo2VWM4VGVr?oc=5",
+      "timestamp": "2026-12-30T04:58:00.000Z"
+    },
+    {
+      "id": "f7b5beb0540a",
+      "track": "B",
+      "source_type": "newsletter",
+      "channel": "Google News (KR 거시·연준·금리)",
+      "title": "뉴욕증시 혼조…금리 인상에도 나스닥 0.15%↑ - 경북매일",
+      "title_ko": "뉴욕증시 혼조…금리 인상에도 나스닥 0.15%↑ - 경북매일",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.55 · QQQ 200일선 -1.9% 자리 확인",
+      "tickers": [],
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE83eXZLZ1MxS194NWRNbjgyY0lmSktMQkdLY1pELWh3dlRjQ1JPd1d6NXBxT1NZb2NoSWR2UjFFSzFhMUVILUFXaXh5b3FqTlp5SlE3SUJPczdNUQ?oc=5",
+      "timestamp": "2026-12-30T04:58:00.000Z"
+    },
     {
       "id": "e45cd17f4831",
       "track": "B",
@@ -21,7 +77,7 @@
       "title_ko": "Treasury and European Bond Yields Climb Due to Geopolitical Concerns - WSJ",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.61 · QQQ 200일선 -1.5%)",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.55 · QQQ 200일선 -1.9%)",
       "tickers": [],
       "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPQWFSbjFFamhMYmY0bzBkLThIWEd1ZDBCaEtRaExOT0ZFX3haeFNFVlJ3WlZjQ0d0UkNiN2JteWZEVEozNWVxNlU4MHNrMmFrNTgxUF9VN1lyc09CNzdORXRQd2U2ZHlvbHcwQTd2WkJsUTdEM29GZzRxcm1BaFNJRjFSZVVYeEkyNm56MmRCQ3FpdGhsZXBJaXozTjVmeWQ0VS12RlNLTU9NR1pRa090N09fMFBjUQ?oc=5",
       "timestamp": "2026-12-30T01:19:00.000Z"
@@ -35,7 +91,7 @@
       "title_ko": "NVIDIA Corporation (NVDA) Stock Price, News, Quote & History - Yahoo! Finance Canada",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.55 · QQQ 200일선 -1.9% 자리 확인",
       "tickers": [
         "NVDA"
       ],
@@ -43,111 +99,53 @@
       "timestamp": "2026-12-30T01:19:00.000Z"
     },
     {
-      "id": "8e4236484616",
-      "track": "B",
-      "source_type": "newsletter",
-      "channel": "Google News (US Macro·AI·Fed)",
-      "title": "NVDA Stock Quote Price and Forecast - CNN",
-      "title_ko": "NVDA Stock Quote Price and Forecast - CNN",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
-      "tickers": [
-        "NVDA"
-      ],
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5oakpQaVAtWVg3Rjh6M2FFaExEa1JVeThKN1FIX1p2OG1lWmVaVnhlU3Zsek42ZlRyd055aXc2dGNHa0NxV2RfU1I1dUoweXNi?oc=5",
-      "timestamp": "2026-12-30T01:19:00.000Z"
-    },
-    {
-      "id": "8d25023ec136",
-      "track": "B",
-      "source_type": "external",
-      "channel": "Google News (KR 서학개미·테마 화제)",
-      "title": "앤트로픽 급등에 서학개미도 한주간 3천억원 순매수 - 연합뉴스TV",
-      "title_ko": "앤트로픽 급등에 서학개미도 한주간 3천억원 순매수 - 연합뉴스TV",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
-      "tickers": [],
-      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5waFVHeHVYY1JZbUpXcWhzeHVoZE1KNDh3N1VkNWJjZHJiYkh4TkNCQnhpM1NoSDk4cDVhUFNKRkZ3SzhVWWJHQnk1Z0FpbDFuYmpjZWVUUUYxNE5uWkVwNDdWYW9QeU0?oc=5",
-      "timestamp": "2026-12-30T01:19:00.000Z"
-    },
-    {
-      "id": "5fd070926624",
-      "track": "B",
-      "source_type": "external",
-      "channel": "Google News (KR 서학개미·테마 화제)",
-      "title": "젠슨 황 스캔들에도…'서학개미' 엔비디아 샀다 - 이데일리",
-      "title_ko": "젠슨 황 스캔들에도…'서학개미' 엔비디아 샀다 - 이데일리",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
-      "tickers": [],
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOUGEyT1BIenQwNkFoNWhLcEVUbVlBLWJDY1hsMlduOWRuTzRZSlZWSFNJSWo5MGcxSk5hTl90NFJkY2ZLNDFaNl9nUzdmYkVuQmowUUkwWXYza20tV2JYMjVoZWplYzcwNXB2T0l2T2Q1Nk9KeTMwT0N6MU01ajd4cw?oc=5",
-      "timestamp": "2026-12-30T01:19:00.000Z"
-    },
-    {
-      "id": "8bfdae820859",
-      "track": "B",
-      "source_type": "external",
-      "channel": "Google News (KR 서학개미·테마 화제)",
-      "title": "미국주식 호가 제공 서비스, 주간거래 시간대까지 확대 - 조선일보",
-      "title_ko": "미국주식 호가 제공 서비스, 주간거래 시간대까지 확대 - 조선일보",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
-      "tickers": [],
-      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQWjBxVW1xV3Y3QUI5NHRMOC1YajZQNVZKcXlzS0ZSTm8tRndIWnNtejJjbDVpWHFZR1NIMFhjVDFYNEVoOEtxYkprMFY3b0lTS01xcXh1TWg1bUUwVzNRMzNuaWhRWVJudjhmcVR2YmtmNWdfbHJVX241UHh3Q3pUODN4TEdFc0xYMHR4S053?oc=5",
-      "timestamp": "2026-12-30T01:19:00.000Z"
-    },
-    {
       "id": "a3b458890b1b",
       "track": "A",
       "source_type": "official_quant",
       "channel": "WSJ NYSE 시장 폭 (ZBT)",
-      "title": "NYSE ZBT EMA10 0.728 · 공식 NYSE 일봉 누적 중 (2/10일) · 대용 추정 없음 (2일차)",
-      "title_ko": "공식 거래소 시장 폭(ZBT) EMA10 0.728 — 공식 NYSE 일봉 누적 중 (2/10일) · 대용 추정 없음",
+      "title": "NYSE ZBT EMA10 0.672 · 공식 NYSE 일봉 누적 중 (3/10일) · 대용 추정 없음 (3일차)",
+      "title_ko": "공식 거래소 시장 폭(ZBT) EMA10 0.672 — 공식 NYSE 일봉 누적 중 (3/10일) · 대용 추정 없음",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.61 · QQQ 200일선 -1.5%)",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.55 · QQQ 200일선 -1.9%)",
       "tickers": [
         "SPY",
         "QQQ"
       ],
       "url": "",
-      "timestamp": "2026-12-28"
+      "timestamp": "2026-12-29"
     },
     {
       "id": "cc34a47d0b85",
       "track": "A",
       "source_type": "official_quant",
       "channel": "FRED·선물 교차자산 체제",
-      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — 🦅 매파 경계(72.9점)가 비둘기파(42.4점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)",
-      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 🦅 매파 경계(72.9점)가 비둘기파(42.4점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)",
+      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — 🦅 매파 경계(71.9점)가 비둘기파(43.3점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)",
+      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 🦅 매파 경계(71.9점)가 비둘기파(43.3점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.61 · QQQ 200일선 -1.5%)",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.55 · QQQ 200일선 -1.9%)",
       "tickers": [
         "SPY",
         "TLT",
         "GLD"
       ],
       "url": "",
-      "timestamp": "2026-12-30 01:38 KST"
+      "timestamp": "2026-12-30 07:46 KST"
     },
     {
       "id": "0dda3bad014f",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (연준/금리)",
-      "title": "Fed Decision in January? → 25 bps increase (86.5%)",
-      "title_ko": "[연준/금리] Fed Decision in January? → 25 bps increase 86.5%",
+      "title": "Fed Decision in January? → 25 bps increase (87.5%)",
+      "title_ko": "[연준/금리] Fed Decision in January? → 25 bps increase 87.5%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $1,611K 유입 컨센서스 — VIX 15.61 · QQQ 200일선 -1.5%와 나란히 대조",
+      "cross_check_note": "실제 자금 $1,403K 유입 컨센서스 — VIX 15.55 · QQQ 200일선 -1.9%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-30 01:37 KST"
+      "timestamp": "2026-12-30 07:45 KST"
     },
     {
       "id": "1da626e5f47b",
@@ -158,10 +156,10 @@
       "title_ko": "[크립토 위험선호] What price will Bitcoin hit in 2026? → ↑ 55,000 1.5%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $731K 유입 컨센서스 — VIX 15.61 · QQQ 200일선 -1.5%와 나란히 대조",
+      "cross_check_note": "실제 자금 $750K 유입 컨센서스 — VIX 15.55 · QQQ 200일선 -1.9%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-30 01:37 KST"
+      "timestamp": "2026-12-30 07:45 KST"
     },
     {
       "id": "2191f8f29d12",
@@ -172,80 +170,80 @@
       "title_ko": "[금융/AI] Which AI companies default before 2028? → Nscale 27.5%",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "24h 베팅액 $92K로 호가가 얇아 과민 해석 주의 (VIX 15.61 · QQQ 200일선 -1.5%)",
+      "cross_check_note": "24h 베팅액 $83K로 호가가 얇아 과민 해석 주의 (VIX 15.55 · QQQ 200일선 -1.9%)",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-30 01:37 KST"
+      "timestamp": "2026-12-30 07:45 KST"
     },
     {
-      "id": "14feeb2b0c56",
+      "id": "cbd0ac5541d5",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "Investors who panicked in November may be kicking themselves in 2027",
-      "title_ko": "Investors who panicked in November may be kicking themselves in 2027",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 15.61 · QQQ 200일선 -1.5% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://finance.yahoo.com/markets/article/investors-who-panicked-in-november-may-be-kicking-themselves-in-2027-154341241.html?.tsrc=rss",
-      "timestamp": "Tue, 29 Dec 2026 15:43:41"
-    },
-    {
-      "id": "2a577e7e6d7a",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "S&P Global casts fresh doubt on Nvidia's financial outlook",
-      "title_ko": "S&P Global casts fresh doubt on Nvidia's financial outlook",
+      "title": "BC-Select Stock Indices",
+      "title_ko": "BC-Select Stock Indices",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.55 · QQQ 200일선 -1.9% 자리 확인",
       "tickers": [],
-      "url": "https://www.thestreet.com/investing/nvidia-sp-credit-rating-downgrade?.tsrc=rss",
-      "timestamp": "Tue, 29 Dec 2026 16:15:38"
+      "url": "https://finance.yahoo.com/markets/world-indices/articles/bc-select-stock-indices-223013352.html?.tsrc=rss",
+      "timestamp": "Tue, 29 Dec 2026 22:30:13"
     },
     {
-      "id": "21823ce6f171",
+      "id": "852e1636bde0",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "The Last Time Nvidia Stock Was the Magnificent Seven’s Worst, It Gained 76% the Next Year",
-      "title_ko": "The Last Time Nvidia Stock Was the Magnificent Seven’s Worst, It Gained 76% the Next Year",
+      "title": "Opinion: Renting Chips Is “Actually Positive for the Nvidia Model,” per Dan Ives. CoreWeave Holders Should Hope He’s Wrong",
+      "title_ko": "Opinion: Renting Chips Is “Actually Positive for the Nvidia Model,” per Dan Ives. CoreWeave Holders Should Hope He’s Wrong",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.55 · QQQ 200일선 -1.9% 자리 확인",
       "tickers": [],
-      "url": "https://247wallst.com/investing/2026/12/29/the-last-time-nvidia-stock-was-the-magnificent-sevens-worst-it-gained-76-the-next-year/?.tsrc=rss",
-      "timestamp": "Tue, 29 Dec 2026 15:53:41"
+      "url": "https://www.tikr.com/blog/opinion-renting-chips-is-actually-positive-for-the-nvidia-model-per-dan-ives-coreweave-holders-should-hope-hes-wrong?ref=yahoofinance&tlnk=yf-261229-9qj73grj&.tsrc=rss",
+      "timestamp": "Tue, 29 Dec 2026 21:54:11"
     },
     {
-      "id": "fc068b6f1fbd",
+      "id": "9364408d4bc9",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "NVIDIA Already Took a $4.5 Billion Hit From China Restrictions. Anyone Investing in the Stock Needs to Watch Jan. 1",
-      "title_ko": "NVIDIA Already Took a $4.5 Billion Hit From China Restrictions. Anyone Investing in the Stock Needs to Watch Jan. 1",
+      "title": "A 65-Year-Old Invested $200 a Month in the S&P 500 for 40 Years, Starting in 1987. Dave Ramsey’s Math Says $2.5 Million. The Market Averaged 12% and He Still Ca",
+      "title_ko": "A 65-Year-Old Invested $200 a Month in the S&P 500 for 40 Years, Starting in 1987. Dave Ramsey’s Math Says $2.5 Million. The Market Averaged 12% and He Still Ca",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.55 · QQQ 200일선 -1.9% 자리 확인",
       "tickers": [],
-      "url": "https://247wallst.com/investing/2026/12/29/nvidia-already-took-a-4-5-billion-hit-from-china-restrictions-anyone-investing-in-the-stock-needs-to-watch-jan-1/?.tsrc=rss",
-      "timestamp": "Tue, 29 Dec 2026 15:51:24"
+      "url": "https://247wallst.com/investing/2026/12/29/a-65-year-old-invested-200-a-month-in-the-sp-500-for-40-years-starting-in-1987-dave-ramseys-math-says-2-5-million-the-market-averaged-12-and-he-still-came-up-1-1-million-short/?.tsrc=rss",
+      "timestamp": "Tue, 29 Dec 2026 21:52:00"
     },
     {
-      "id": "74633c3cb835",
+      "id": "e58a44d76793",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "Nvidia's Bigger Risk Is Your Holding Size, Not China",
-      "title_ko": "Nvidia's Bigger Risk Is Your Holding Size, Not China",
+      "title": "Trump: “Almost All Chips Are Made in China (Taiwan!).” Here’s the Downside Scenario for TSMC and Nvidia",
+      "title_ko": "Trump: “Almost All Chips Are Made in China (Taiwan!).” Here’s the Downside Scenario for TSMC and Nvidia",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.61 · QQQ 200일선 -1.5% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.55 · QQQ 200일선 -1.9% 자리 확인",
       "tickers": [],
-      "url": "https://www.trefis.com/stock/nvda/articles/639926/nvidia-s-bigger-risk-is-your-holding-size-not-china/2026-12-29?.tsrc=rss",
-      "timestamp": "Tue, 29 Dec 2026 15:50:04"
+      "url": "https://www.tikr.com/blog/trump-almost-all-chips-are-made-in-china-taiwan-heres-the-downside-scenario-for-tsmc-and-nvidia?ref=yahoofinance&tlnk=yf-261229-ffpm33m9&.tsrc=rss",
+      "timestamp": "Tue, 29 Dec 2026 21:48:40"
+    },
+    {
+      "id": "62d67aed5111",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "Update: US Equity Indexes Fall as Chipmakers Soft Amid Thin Trading Volumes, Higher Treasury Yields",
+      "title_ko": "Update: US Equity Indexes Fall as Chipmakers Soft Amid Thin Trading Volumes, Higher Treasury Yields",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.55 · QQQ 200일선 -1.9%)",
+      "tickers": [],
+      "url": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-fall-chipmakers-214833391.html?.tsrc=rss",
+      "timestamp": "Tue, 29 Dec 2026 21:48:33"
     }
   ],
   "sources": {
@@ -253,7 +251,7 @@
     "track_b": "Google Workspace Macro_Bee_Inbox (수동 구글폼 · Gemini Pro · 뮤즈 Gmail 라벨)"
   },
   "source_trust": {
-    "total_archived": 39,
+    "total_archived": 48,
     "scored_5d": 0,
     "channels": [
       {
@@ -292,12 +290,12 @@
       {
         "channel": "Google News (US Macro·AI·Fed)",
         "track": "B",
-        "total": 3,
-        "official_pct": 33.3,
+        "total": 4,
+        "official_pct": 50.0,
         "rumor_pct": 0.0,
         "scored_5d": 0,
         "hit_5d_pct": null,
-        "trust_weight": 1.12,
+        "trust_weight": 1.18,
         "grade": "축적중"
       },
       {
@@ -345,25 +343,25 @@
         "grade": "축적중"
       },
       {
-        "channel": "Yahoo Finance RSS",
-        "track": "A",
-        "total": 15,
+        "channel": "Google News (KR 반도체·AI·환율)",
+        "track": "B",
+        "total": 2,
         "official_pct": 0.0,
-        "rumor_pct": 26.7,
+        "rumor_pct": 0.0,
         "scored_5d": 0,
         "hit_5d_pct": null,
-        "trust_weight": 0.88,
+        "trust_weight": 1.0,
         "grade": "축적중"
       },
       {
-        "channel": "Polymarket (금융/AI)",
-        "track": "A",
-        "total": 4,
+        "channel": "Google News (KR 거시·연준·금리)",
+        "track": "B",
+        "total": 1,
         "official_pct": 0.0,
-        "rumor_pct": 100.0,
+        "rumor_pct": 0.0,
         "scored_5d": 0,
         "hit_5d_pct": null,
-        "trust_weight": 0.55,
+        "trust_weight": 1.0,
         "grade": "축적중"
       }
     ]

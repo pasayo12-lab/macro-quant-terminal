@@ -42,11 +42,11 @@
     "E5_DynamicFactorPCA": 0.2
   },
   "SOXX_5d": {
-    "E1_MacroLinear": 0.20401878298904289,
-    "E2_LightGBM": 0.19788323035843444,
-    "E3_HMM_Regime": 0.19551049747763058,
-    "E4_CapitulationOU": 0.19838325156269648,
-    "E5_DynamicFactorPCA": 0.20420423761219575
+    "E1_MacroLinear": 0.20401878298904283,
+    "E2_LightGBM": 0.1978832303584344,
+    "E3_HMM_Regime": 0.19551049747763052,
+    "E4_CapitulationOU": 0.19838325156269643,
+    "E5_DynamicFactorPCA": 0.2042042376121957
   },
   "SOXX_20d": {
     "E1_MacroLinear": 0.2,

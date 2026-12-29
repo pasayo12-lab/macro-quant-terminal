@@ -2,7 +2,7 @@
   "patch_version": "v4.7.1",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2026-12-30 02:03 KST",
+  "computed_at": "2026-12-30 07:46 KST",
   "horizons": [
     {
       "key": "ultra_short",
@@ -10,23 +10,23 @@
       "score": 53.8,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 45.8% · 베이시스 +63.0"
+      "basis": "폴리마켓 45.8% · 베이시스 +58.6"
     },
     {
       "key": "short",
       "name": "단기 (1~5일)",
-      "score": 56.4,
+      "score": 56.2,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "13인 에이스 56.4% · 함정경고 25.6%"
+      "basis": "13인 에이스 56.2% · 함정경고 25.6%"
     },
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 54.1,
+      "score": 54.2,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 54.1% · 공포탐욕 62.5점"
+      "basis": "56선물 54.2% · 공포탐욕 62.6점"
     },
     {
       "key": "long",
@@ -39,7 +39,7 @@
   ],
   "alignment_kr": "🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제",
   "vrp": {
-    "vix": 15.61,
+    "vix": 15.55,
     "rv20_pct": 20.4,
     "rv_basis": "S&P500 20일 실현변동성",
     "rv_as_of": "2026-12-29",
@@ -49,13 +49,13 @@
   },
   "zbt_summary": {
     "status": "OK",
-    "as_of_date": "2026-12-28",
+    "as_of_date": "2026-12-29",
     "state": "BUILDING_HISTORY",
-    "ema10": 0.7279,
-    "days_collected": 2,
-    "label_kr": "공식 NYSE 일봉 누적 중 (2/10일) · 대용 추정 없음",
-    "nyse_adv": 1221,
-    "nyse_dec": 1449
+    "ema10": 0.6716,
+    "days_collected": 3,
+    "label_kr": "공식 NYSE 일봉 누적 중 (3/10일) · 대용 추정 없음",
+    "nyse_adv": 1122,
+    "nyse_dec": 1560
   },
   "skip_audit_log": [
     "직전 오답 반성 제동 → 확신도 88%로 감쇠",
@@ -71,7 +71,7 @@
       {
         "name": "나스닥 연변동성 ≥ 28%",
         "triggered": false,
-        "val": "27.8%"
+        "val": "27.9%"
       },
       {
         "name": "하이일드 신용경색 ≥ 5.5%",
@@ -81,36 +81,36 @@
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+63.0pt"
+        "val": "+58.6pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",
         "triggered": false,
-        "val": "0.848"
+        "val": "0.843"
       },
       {
         "name": "주식·국채·금 하락 동반 붕괴",
         "triggered": false,
-        "val": "상관 -0.16"
+        "val": "상관 -0.14"
       }
     ],
     "factor": 1.0
   },
   "convergence": {
-    "score_pct": 76.3,
-    "std_dev": 6.42,
-    "badge": "🟢 높은 합의 (76.3%)",
+    "score_pct": 75.5,
+    "std_dev": 6.69,
+    "badge": "🟢 높은 합의 (75.5%)",
     "message_kr": "13인 AI 전문가들의 의견이 한 방향으로 수렴했습니다 (켈리 비중 100% 신뢰).",
     "factor": 1.0
   },
   "final_allocation": {
-    "raw_kelly_pct": 28,
+    "raw_kelly_pct": 27,
     "reflection_factor": 0.88,
     "atr_factor": 1.0,
-    "atr_ratio": 1.13,
+    "atr_ratio": 1.15,
     "bottleneck_name": "오답반성",
     "bottleneck_factor": 0.88,
-    "adjusted_deploy_pct": 25,
-    "formula_kr": "켈리 28% × 최강 브레이크 [오답반성 88%] = 최종 참고 비중 25% (중복 감속 제거)"
+    "adjusted_deploy_pct": 24,
+    "formula_kr": "켈리 27% × 최강 브레이크 [오답반성 88%] = 최종 참고 비중 24% (중복 감속 제거)"
   }
 }

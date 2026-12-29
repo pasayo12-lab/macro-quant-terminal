@@ -1,67 +1,67 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-30 01:38:11 KST",
+  "updated_at": "2026-12-30 07:46:11 KST",
   "ok_count": 17,
   "total_steps": 17,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 13.39,
+      "elapsed_s": 16.12,
       "error": null
     },
     {
       "step": "build_macro_features",
       "status": "OK",
-      "elapsed_s": 0.08,
+      "elapsed_s": 0.09,
       "error": null
     },
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 28.92,
+      "elapsed_s": 29.62,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 0.26,
+      "elapsed_s": 0.62,
       "error": null
     },
     {
       "step": "engine5_expert_league",
       "status": "OK",
-      "elapsed_s": 38.19,
+      "elapsed_s": 40.58,
       "error": null
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.07,
+      "elapsed_s": 0.15,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 11.4,
+      "elapsed_s": 12.4,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 1.62,
+      "elapsed_s": 2.06,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.47,
+      "elapsed_s": 0.64,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.31,
+      "elapsed_s": 0.38,
       "error": null
     },
     {
@@ -73,7 +73,7 @@
     {
       "step": "macro_v39d_pack",
       "status": "OK",
-      "elapsed_s": 1.26,
+      "elapsed_s": 0.95,
       "error": null
     },
     {
@@ -91,7 +91,7 @@
     {
       "step": "narrative_refiner",
       "status": "OK",
-      "elapsed_s": 2.16,
+      "elapsed_s": 2.12,
       "error": null
     },
     {
@@ -103,7 +103,7 @@
     {
       "step": "build_command_center",
       "status": "OK",
-      "elapsed_s": 0.04,
+      "elapsed_s": 0.05,
       "error": null
     }
   ]
