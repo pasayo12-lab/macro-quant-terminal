@@ -13,6 +13,7 @@ Patch v1.1 — Weekly Autonomous Evolution & Adversarial Detector ("스스로 �
 """
 
 from datetime import datetime, timedelta
+from itertools import combinations
 import json
 import random
 from typing import Dict, List, Tuple
@@ -29,6 +30,7 @@ from sklearn.preprocessing import StandardScaler
 from config import DATA_DIR, STATE_DIR, TERMINAL_VERSION
 from features_and_labels import build_macro_features, build_target_features_and_labels
 from pipeline_utils import load_json_safe, write_json_atomic
+from reality_verifier import ROUND_TRIP_COST_1X, audit_5d_trades
 
 warnings.filterwarnings("ignore")
 
@@ -260,6 +262,133 @@ def _build_critical_edge_mask(qqq_close: pd.Series, df: pd.DataFrame, eval_start
     return relaxed
 
 
+def _evaluate_cpcv(
+    g: dict,
+    X: pd.DataFrame,
+    y_5d: pd.Series,
+    n_blocks: int = 6,
+    k_test: int = 2,
+    purge: int = 6,
+    embargo: int = 6,
+) -> Dict[str, object]:
+    """
+    v4.3.0 Combinatorial Purged Cross-Validation (CPCV, C(6,2)=15 folds).
+    Strictly purges 6 trading days before and embargoes 6 trading days after each test block
+    to prevent 5D-label overlap leakage, and computes Probability of Backtest Overfitting (PBO).
+    """
+    cols = _pick_group_cols(X, g["feature_group"])
+    n_total = len(X)
+    win_start = max(200, n_total - 755)
+    win_end = n_total - 5
+    if win_end - win_start < 360:
+        return {"folds": 0, "mean_bss": 0.0, "min_bss": 0.0, "pbo_pct": 50.0, "passed": True}
+
+    idx_arr = np.arange(win_start, win_end)
+    blocks = np.array_split(idx_arr, n_blocks)
+    y_vals = y_5d.values
+    fold_bss: List[float] = []
+
+    for test_ids in combinations(range(n_blocks), k_test):
+        test_mask = np.zeros(n_total, dtype=bool)
+        excl_mask = np.zeros(n_total, dtype=bool)
+        for bi in test_ids:
+            b_idx = blocks[bi]
+            if len(b_idx) == 0:
+                continue
+            b0, b1 = int(b_idx[0]), int(b_idx[-1])
+            test_mask[b0 : b1 + 1] = True
+            excl_mask[max(win_start, b0 - purge) : min(win_end, b1 + embargo + 1)] = True
+
+        train_mask = np.zeros(n_total, dtype=bool)
+        train_mask[win_start:win_end] = True
+        train_mask &= ~excl_mask
+        train_mask &= ~np.isnan(y_vals)
+
+        valid_test = test_mask & (~np.isnan(y_vals))
+        if train_mask.sum() < 160 or valid_test.sum() < 30:
+            continue
+
+        model = _build_from_genome(g)
+        try:
+            model.fit(X.iloc[train_mask][cols], y_vals[train_mask].astype(int))
+            p_te = np.clip(model.predict_proba(X.iloc[valid_test][cols])[:, 1], 0.12, 0.88)
+            y_te = y_vals[valid_test]
+            brier = float(np.mean((p_te - y_te) ** 2))
+            bss = ((0.25 - brier) / 0.25) * 100.0
+            fold_bss.append(round(bss, 2))
+        except Exception:
+            continue
+
+    if not fold_bss:
+        return {"folds": 0, "mean_bss": 0.0, "min_bss": 0.0, "pbo_pct": 50.0, "passed": True}
+
+    mean_bss = round(float(np.mean(fold_bss)), 2)
+    min_bss = round(float(np.min(fold_bss)), 2)
+    # PBO proxy: % of combinatorial folds where out-of-sample BSS <= 0 (worse than coin flip)
+    pbo_pct = round(float(np.mean([b <= 0.0 for b in fold_bss]) * 100.0), 1)
+    return {
+        "folds": len(fold_bss),
+        "mean_bss": mean_bss,
+        "min_bss": min_bss,
+        "pbo_pct": pbo_pct,
+        "passed": bool(pbo_pct <= 45.0),
+    }
+
+
+def _anti_reward_hacking_audit(p_arr: np.ndarray, ret_5d_eval: np.ndarray, hit_5d: float) -> Tuple[float, List[str], float]:
+    """
+    v4.3.0 Anti-Reward-Hacking Guard:
+    1) Constant-bias / always-bullish collapse penalty
+    2) Reckless overconfidence calibration penalty
+    3) Friction-adjusted 5D net PnL collapse penalty (0.20% round-trip)
+    """
+    valid = ~np.isnan(p_arr)
+    pv = p_arr[valid]
+    penalty = 0.0
+    flags: List[str] = []
+
+    if len(pv) >= 20:
+        p_std = float(np.std(pv))
+        bull_frac = float(np.mean(pv >= 0.5))
+        if p_std < 0.025 or bull_frac > 0.92 or bull_frac < 0.08:
+            penalty += 1.2
+            flags.append("한방향 편향")
+        mean_conf = float(np.mean(np.abs(pv - 0.5)))
+        if mean_conf > 0.28 and hit_5d < 56.0:
+            penalty += 0.6
+            flags.append("과신 보정")
+
+    trade_rets = []
+    for idx_t in range(0, len(p_arr), 5):
+        if not np.isnan(p_arr[idx_t]) and not np.isnan(ret_5d_eval[idx_t]) and p_arr[idx_t] >= 0.52:
+            trade_rets.append(float(ret_5d_eval[idx_t]))
+    rv = audit_5d_trades(trade_rets, ROUND_TRIP_COST_1X)
+    net_pnl = float(rv.get("net_closed_pnl_pct") or 0.0)
+    gross_pnl = float(rv.get("closed_pnl_pct") or 0.0)
+    if gross_pnl > 0.0 and net_pnl <= 0.0:
+        penalty += 0.8
+        flags.append("마찰 적자반전")
+
+    return round(penalty, 2), flags, round(net_pnl, 1)
+
+
+def _classify_4_regimes(qqq_close: pd.Series, vix_s: pd.Series) -> np.ndarray:
+    ma60 = qqq_close.rolling(60, min_periods=20).mean()
+    out = []
+    for p, m, v in zip(qqq_close.values, ma60.values, vix_s.values):
+        if np.isnan(m) or np.isnan(v):
+            out.append("횡보·혼조")
+        elif p < m or v >= 28.0:
+            out.append("약세·공포")
+        elif v >= 20.0:
+            out.append("변동성 경계")
+        elif p >= m and v < 20.0:
+            out.append("상승 추세")
+        else:
+            out.append("횡보·혼조")
+    return np.array(out, dtype=object)
+
+
 def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Dict:
     fetched_ts = datetime.now().strftime("%Y-%m-%d %H:%M KST")
     if df is None:
@@ -347,8 +476,13 @@ def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Di
     eval_records = []
     prob_matrix = []
     y_eval_arr = y_5d.values[eval_start:eval_end]
+    ret_5d_eval = ret_5d.values[eval_start:eval_end]
+    reg4_full = _classify_4_regimes(qqq_close, vix_s)
+    reg4_eval = reg4_full[eval_start:eval_end]
+    today_reg4 = str(reg4_full[-1])
     for c in unique_cands:
         p_arr, hit, bss, sec_bss, today_p = _evaluate_genome_walkforward(c, X_qqq, y_5d, weak_mask, eval_start, eval_end)
+        rh_pen, rh_flags, net_5d_pnl = _anti_reward_hacking_audit(p_arr, ret_5d_eval, hit)
         crit_bss = None
         crit_hit = None
         cm = crit_mask_eval & (~np.isnan(p_arr)) & (~np.isnan(y_eval_arr))
@@ -366,13 +500,16 @@ def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Di
                 "sec_weakness_bss": sec_bss,
                 "critical_edge_bss": crit_bss,
                 "critical_edge_hit_pct": crit_hit,
+                "reward_hack_penalty": rh_pen,
+                "reward_hack_flags": rh_flags,
+                "net_5d_pnl_pct": net_5d_pnl,
                 "today_p5_up_pct": today_p,
                 "p_arr": p_arr,
             }
         )
         prob_matrix.append(p_arr)
 
-    # v2.0: GRPO over SEC-weighted Brier Skill + KL-Divergence Anchor + Diversity Bonus
+    # v2.0 + v4.3.0: GRPO over SEC-weighted Brier Skill + KL Anchor + Diversity - Anti-Reward-Hacking Penalty
     valid_mat = np.clip(np.nan_to_num(np.vstack(prob_matrix), nan=0.5), 0.05, 0.95)
     mean_vec = np.mean(valid_mat, axis=0)
     anchor_vec = valid_mat[0]
@@ -394,7 +531,7 @@ def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Di
         rec["grpo_adv"] = grpo_adv
         rec["kl_penalty"] = kl_pen
         rec["diversity_bonus"] = div_bonus
-        rec["fitness_score"] = round(grpo_adv * 2.0 + div_bonus - kl_pen, 2)
+        rec["fitness_score"] = round(grpo_adv * 2.0 + div_bonus - kl_pen - rec["reward_hack_penalty"], 2)
 
     # Update DGM Multi-Champion Archive Tree (top elite per unique feature_group archetype, max 4)
     best_by_group = {}
@@ -415,10 +552,39 @@ def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Di
     if save_state:
         write_json_atomic(ARCHIVE_PATH, dgm_archive)
 
-    # Hall-of-Fame Guard + v3.9.3 Critical Edge-Case Regression Gate
+    # Hall-of-Fame Guard + v3.9.3 Critical Edge Regression + v4.3.0 CPCV 15-Fold Overfit Shield
     champ_rec = eval_records[0]
     best_rec = max(eval_records, key=lambda r: r["fitness_score"])
     worst_rec = min(eval_records, key=lambda r: r["fitness_score"])
+
+    champ_cpcv = _evaluate_cpcv(champ_rec["genome"], X_qqq, y_5d)
+    best_cpcv = champ_cpcv if best_rec["label"] == champ_rec["label"] else _evaluate_cpcv(best_rec["genome"], X_qqq, y_5d)
+    cpcv_passed = bool(
+        best_cpcv["passed"] and best_cpcv["mean_bss"] >= champ_cpcv["mean_bss"] - 0.5
+    )
+
+    # v4.3.0 4-Regime Router: pick best-performing model per market regime
+    regime_router_map = {}
+    for rname in ("상승 추세", "변동성 경계", "약세·공포", "횡보·혼조"):
+        rm = reg4_eval == rname
+        n_rm = int(rm.sum())
+        if n_rm < 10:
+            continue
+        best_r = None
+        for rec in eval_records:
+            pa = rec["p_arr"]
+            vm = rm & (~np.isnan(pa)) & (~np.isnan(y_eval_arr))
+            if int(vm.sum()) < 8:
+                continue
+            pv_r, yv_r = pa[vm], y_eval_arr[vm]
+            brier_r = float(np.mean((pv_r - yv_r) ** 2))
+            bss_r = round(((0.25 - brier_r) / 0.25) * 100.0, 2)
+            hit_r = round(float(np.mean((pv_r >= 0.5) == (yv_r == 1.0)) * 100.0), 1)
+            if best_r is None or bss_r > best_r["bss"]:
+                best_r = {"label": rec["label"], "hit_pct": hit_r, "bss": bss_r, "samples": int(vm.sum()), "today_p5_up_pct": rec["today_p5_up_pct"]}
+        if best_r:
+            regime_router_map[rname] = best_r
+    today_routed = regime_router_map.get(today_reg4) or {"label": champ_rec["label"], "hit_pct": champ_rec["hit_5d_1y_pct"], "bss": champ_rec["brier_skill_5d"], "samples": 0}
 
     champ_crit = champ_rec.get("critical_edge_bss")
     best_crit = best_rec.get("critical_edge_bss")
@@ -430,11 +596,15 @@ def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Di
         and best_rec["fitness_score"] > champ_rec["fitness_score"] + 0.15
         and best_rec["brier_skill_5d"] >= champ_rec["brier_skill_5d"] - 0.5
     )
-    promoted = would_promote and critical_regression_passed
+    promoted = would_promote and critical_regression_passed and cpcv_passed
     if promoted:
         new_gen = cur_gen + 1
         winner = best_rec
-        outcome_kr = f"🧬 Gen {new_gen} 승격! [{winner['label']}] (GRPO {winner['grpo_adv']:+.2f}σ · 엣지회귀 통과 · 1년 적중 {winner['hit_5d_1y_pct']}%)"
+        outcome_kr = f"🧬 Gen {new_gen} 승격! [{winner['label']}] (GRPO {winner['grpo_adv']:+.2f}σ · CPCV PBO {best_cpcv['pbo_pct']}% · 엣지회귀 통과)"
+    elif would_promote and not cpcv_passed:
+        new_gen = max(1, cur_gen)
+        winner = champ_rec
+        outcome_kr = f"🛡️ Gen {new_gen} 과적합 차단! [{best_rec['label']}] CPCV 15폴드 탈락 (PBO {best_cpcv['pbo_pct']}% · 평균 BSS {best_cpcv['mean_bss']})"
     elif would_promote and not critical_regression_passed:
         new_gen = max(1, cur_gen)
         winner = champ_rec
@@ -526,6 +696,18 @@ def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Di
             "best_edge_bss": best_crit,
             "passed": critical_regression_passed,
             "rule_kr": "과거 치명적 스트레스·함정 구간에서 챔피언 대비 BSS -0.5pt 이상 방어 시에만 승격 통과",
+        },
+        "overfit_shield_v43": {
+            "cpcv_folds": best_cpcv["folds"],
+            "champ_cpcv": champ_cpcv,
+            "best_cpcv": best_cpcv,
+            "cpcv_passed": cpcv_passed,
+            "reward_hack_flagged_count": sum(1 for r in eval_records if r.get("reward_hack_flags")),
+            "winner_reward_hack_flags": winner.get("reward_hack_flags") or [],
+            "winner_net_5d_pnl_pct": winner.get("net_5d_pnl_pct", 0.0),
+            "today_regime_4": today_reg4,
+            "today_routed_model": today_routed,
+            "regime_router": regime_router_map,
         },
         "failure_journal_active_count": len(journal_entries),
         "skipped_known_failures": skipped_known_failures,

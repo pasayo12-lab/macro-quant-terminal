@@ -317,20 +317,33 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
     if reg_gate:
         g_passed = bool(reg_gate.get("passed"))
         gate_txt = (
-            f'{"🟢 통과" if g_passed else "🛡️ 승격 차단"} · '
+            f'{"통과" if g_passed else "승격 차단"} · '
             f'치명적 스트레스 구간 <b>{reg_gate.get("edge_days", 0)}일</b> '
             f'(도전자 BSS {reg_gate.get("best_edge_bss", "-")} vs 챔피언 {reg_gate.get("champ_edge_bss", "-")})'
         )
     else:
-        gate_txt = '🛡️ 규칙 대기 중: 과거 치명적 스트레스·함정 구간에서 챔피언 대비 BSS -0.5pt 이상 방어 시에만 진화 승격 통과'
+        gate_txt = '규칙 대기 중: 과거 치명적 스트레스·함정 구간에서 챔피언 대비 BSS -0.5pt 이상 방어 시에만 진화 승격 통과'
+
+    ov = (eng6_evo or {}).get("overfit_shield_v43") or {}
+    if ov:
+        b_cp = ov.get("best_cpcv") or {}
+        rt_mod = ov.get("today_routed_model") or {}
+        ov_txt = (
+            f'CPCV <b>{ov.get("cpcv_folds", 15)}폴드</b> 과적합 확률(PBO) <b>{b_cp.get("pbo_pct", "-")}%</b> '
+            f'(평균 BSS {b_cp.get("mean_bss", "-")}, 최저 {b_cp.get("min_bss", "-")}) · '
+            f'보상해킹 적발 <b>{ov.get("reward_hack_flagged_count", 0)}개</b> · '
+            f'국면 라우터 [{_e(ov.get("today_regime_4", "-"))}] → <b>{_e(rt_mod.get("label", "-"))}</b>'
+        )
+    else:
+        ov_txt = 'CPCV 15폴드(정제 6일·엠바고 6일 · PBO 45% 이하 통과) · 한방향 편향/과신/마찰 적자반전 감점 · 4대 국면 자동 라우터 장착 완료 (다음 주간 진화 실행 시 자동 반영)'
 
     return (
         f'<div class="card" id="byFingerCard">'
         f'<div class="card-hdr">'
-        f'<h2><span class="sec-num">귀속</span>By finger — 모델별 실전 손익(마찰 차감) &amp; 오답 회귀 게이트</h2>'
+        f'<h2><span class="sec-num">귀속</span>By finger — 모델별 실전 손익(마찰 차감) &amp; 과적합 방어막</h2>'
         f'<span class="tag-neu" style="font-size:10.5px;">SIMULATION · 실전 마찰 차감</span>'
         f'</div>'
-        f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 이론상 수익률에 속지 않도록 <b>왕복 수수료·슬리피지(0.20%)를 매 거래마다 강제 차감한 실전 손익(Net PnL)</b>과 마찰 잠식폭을 분리 검증합니다. 아래 오답 회귀 게이트는 과거 크게 흔들린 구간에서도 개선돼야만 새 진화 세대가 승격되도록 막아줍니다.</div>'
+        f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 이론상 수익률에 속지 않도록 <b>왕복 수수료·슬리피지(0.20%)를 매 거래마다 강제 차감한 실전 손익(Net PnL)</b>과 마찰 잠식폭을 분리 검증합니다. 아래 과적합 방어막(CPCV 15폴드 · 보상해킹 방지 · 4대 국면 라우터)은 과거 시험지만 외운 모델의 승격을 원천 차단합니다.</div>'
         f'<div class="subcard" style="margin-bottom:10px;padding:10px 12px;font-size:12px;line-height:1.6;border-left:3px solid var(--accent);">'
         f'{rv_line}'
         f'</div>'
@@ -342,9 +355,10 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
         f'</table>'
         f'</div>'
         f'<div class="subcard" style="margin-top:10px;padding:10px 12px;font-size:12px;line-height:1.55;">'
-        f'<b>🛡️ 치명적 오답 엣지 케이스 자동 회귀 게이트 (failure_journal 연동)</b><br>'
-        f'{gate_txt} · 활성 기각 패턴 <b>{fj_cnt}건</b>{pending_note}'
+        f'<b>과적합 방어막 (v4.3 CPCV · 보상해킹 방지 · 4대 국면 라우터)</b><br>'
+        f'{ov_txt}<br>'
+        f'<span class="muted" style="font-size:11.2px;">오답 회귀 게이트: {gate_txt} · 활성 기각 패턴 <b>{fj_cnt}건</b>{pending_note}</span>'
         f'</div>'
-        f'<div class="sec-src">📡 출처: state/expert_league.json · state/evolution_genome.json · state/failure_journal.json · engine/reality_verifier.py &nbsp;|&nbsp; 🕒 {_e(gen_ts)}</div>'
+        f'<div class="sec-src">출처: state/expert_league.json · state/evolution_genome.json · state/failure_journal.json · engine/reality_verifier.py &nbsp;|&nbsp; 기준: {_e(gen_ts)}</div>'
         f'</div>'
     )
