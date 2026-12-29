@@ -34,7 +34,7 @@ function initChart() {
     layout: ct.layout,
     grid: ct.grid,
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    rightPriceScale: { borderColor: ct.rightPriceScale.borderColor, minimumWidth: 72, scaleMargins: { top: 0.08, bottom: 0.26 } },
+    rightPriceScale: { borderColor: ct.rightPriceScale.borderColor, minimumWidth: 72, alignLabels: true, scaleMargins: { top: 0.08, bottom: 0.26 } },
     timeScale: { borderColor: ct.timeScale.borderColor, rightOffset: 10, barSpacing: 8 },
   };
   chart = LightweightCharts.createChart(container, {
@@ -55,14 +55,14 @@ function initChart() {
     priceScaleId: '',
   });
   volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.79, bottom: 0.0 } });
-  ma5Series = chart.addLineSeries({ title: 'MA5', color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
-  ma20Series = chart.addLineSeries({ title: 'MA20', color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma60Series = chart.addLineSeries({ title: 'MA60', color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma200Series = chart.addLineSeries({ title: 'MA200', color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma5Series = chart.addLineSeries({ color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
+  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
   // v3.8 Bollinger Bands (20, 2σ) — #5 healthy pullback / selloff / weak bounce filter
-  bbUpperSeries = chart.addLineSeries({ title: 'BB+', color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
-  bbMidSeries = chart.addLineSeries({ title: 'BB20', color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
-  bbLowerSeries = chart.addLineSeries({ title: 'BB-', color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbUpperSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbMidSeries = chart.addLineSeries({ color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbLowerSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({

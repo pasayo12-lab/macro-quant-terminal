@@ -8,7 +8,8 @@ Track B (Google Workspace Macro_Bee_Inbox — Manual + External AI Hybrid):
   - Optional BEE_INBOX_URL (Apps Script JSON endpoint or published CSV) with optional
     BEE_INBOX_TOKEN, plus optional local state/bee_inbox_manual.json synced via
     Antigravity Google Sheets/Drive plugins.
-  - Honestly reports track_b_status = "STANDBY" when no external rows are connected.
+  - Honestly reports track_b_status = "STANDBY" (unconfigured), "CONNECTED_EMPTY" (empty sheet),
+    "AUTH_ERROR" (token/API error response), or "FETCH_ERROR" (network/parse failure).
 
 Outputs:
   - state/narrative_feed.json       (public read-only refined feed; visitor AI cost = 0)
@@ -338,6 +339,8 @@ def _collect_track_b() -> tuple[list[dict], str]:
             raw_rows: list[dict] = []
             if stripped.startswith("{") or stripped.startswith("["):
                 parsed = json.loads(stripped)
+                if isinstance(parsed, dict) and parsed.get("error"):
+                    return items, "AUTH_ERROR"
                 if isinstance(parsed, dict):
                     raw_rows = parsed.get("rows") or parsed.get("items") or parsed.get("data") or []
                 elif isinstance(parsed, list):

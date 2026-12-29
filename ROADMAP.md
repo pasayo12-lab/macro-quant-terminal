@@ -55,7 +55,7 @@
 1. **A + B 하이브리드 교차검증 편집국 + 노이즈게이트 3단계 (`#35, #39, #41, #49` — `v3.9.2` 1·2단계 기반 완료):**
    - **방문자 API 비용 0원 원칙:** 일반 방문자는 A와 B가 뒤에서 교차검증해 정제한 최종 결과물(`state/narrative_feed.json`)만 읽기 전용으로 봅니다. *(방문자용 즉석 아티클 해석 창구인 구조 C는 비용 여유·수익화 시점까지 상시 참고 서류함 깊은 곳에 보관)*
    - **Track A (`v3.9.2` ✅ 완료):** 터미널 자체 자동 수집(PC 꺼져도 365일 작동 — 공식 WSJ ZBT · FRED/선물 거시 체제 · 폴리마켓 유동성 기준 · Yahoo RSS) → `🟢 공식 근거` / `🟡 시장 기대` / `🔴 루머 주의` 분류 및 거시 지표 대조 코멘트 + 학습용 `state/narrative_archive.jsonl` 누적.
-   - **Track B (`v3.9.2` ✅ 규격·브릿지 완료, 사용자 연동 대기):** 외부 AI 비서(Gemini Pro·뮤즈 등) + 수동 구글폼 → **Google Sheets `Macro_Bee_Inbox` (7컬럼 규격, 비공개 유지)** → 20줄 Apps Script (`docs/WORKSPACE_BEE_SETUP.md`) → GitHub Actions `BEE_INBOX_URL` 브릿지 + Antigravity Google Sheets/Drive 플러그인 직접 점검 지원.
+   - **Track B (`v3.9.5` ✅ 실연결 완료):** 외부 AI 비서(Gemini Pro·뮤즈 등) + 수동 구글폼 → **Google Sheets `Macro_Bee_Inbox` (7컬럼 규격, 비공개 유지)** → 20줄 Apps Script (`docs/WORKSPACE_BEE_SETUP.md`) → GitHub Actions `BEE_INBOX_URL` 브릿지 + Antigravity Google Sheets/Drive 플러그인 직접 점검 지원.
    - **3단계 (`v4.0+`):** `state/narrative_archive.jsonl`에 쌓인 과거 컨센서스/찌라시 사후 적중률 채점 및 출처별 신뢰 가중치 자동 학습.
 2. **테마 수급 진화 기준서 (`#38, #50, #73` — `v3.9.2` ✅ 완료):**
    - `#38` 벤치마킹: `테마 강도(0~100)` · 합산 거래대금 · `▲/▼ 종목수` · **테마 카드 미니 SVG 스파크라인** · `👑 대장 / 🎯 직접 / 🔗 수혜` 배지 · `JSON 내보내기/가져오기` · `클린 모드`.
@@ -80,7 +80,7 @@
   - **`By finger` 모듈별 성과 귀속표 UI(`#34, #72` — `v3.9.3` ✅ 완료):** 전략/전문가별 승률·`Closed PnL`·`Best/Worst trade` 분리 시각화(`#byFingerCard`).
   - **치명적 오답 엣지 케이스 자동 회귀 테스트셋 (`v3.9.3` ✅ 완료):** `weekly_evolution.py`에 `failure_journal`(`#75`) 연동 스트레스 구간 회귀 게이트(`BSS -0.5pt` 방어) 적용.
   - **안전한 모듈 분할 리팩토링 (`v3.9.3` ✅ 완료):** `web/js/02_chart_and_draw.js` → `02_chart_and_draw.js` + `02a_draw_and_vpvr.js`, 신규 카드 렌더러 `engine/render_sections_v39d.py` 분리.
-  - **PC 교체 대비 로컬 보안/계정 백업 파일(`secrets/`, 비추적) 최신화 점검:** Vercel·Supabase·플러그인 항목이 최신인지 사용자 확인(채팅·Git 미노출).
+  - **PC 교체 대비 로컬 보안/계정 백업 파일(`secrets/`, 비추적) 최신화 점검 (`✅ 2026-12-29 완료`):** Vercel·Supabase·플러그인 항목이 최신인지 사용자 확인(채팅·Git 미노출).
   - **AI 키 운영 정책:** `Gemini + 정량 엔진 자동진단 폴백` 유지, 실제 한도 병목 발생 시에만 무료 백업 키(예: Groq) 검토 안내.
 - **`v4.0` 목표 (명시적 요청 시 오픈):**
   - **현실 마찰 비용 검증기 (`Market Reality Verifier`, `ROADMAP_v1.6.md`):** 왕복 수수료·거래세·슬리피지 강제 차감 및 모의/실체결 괴리 감사.

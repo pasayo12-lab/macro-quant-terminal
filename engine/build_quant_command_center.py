@@ -1800,6 +1800,7 @@ __TERMINAL_CSS__
                 <div class="tv-leg-row" id="t3LegRow">
                   <span><b>RSI-Adaptive T3</b> <span class="muted" style="font-size:10.5px;">[ChartPrime] 14 5 50 0.7 100</span></span>
                   <span id="t3LegVal" style="color:#21b8f3;font-family:'JetBrains Mono',monospace;">-</span>
+                  <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                   <button class="tv-eye-btn" id="eyeT3" onclick="toggleIndicator('t3')" title="Adaptive T3 표시/숨기기">👁</button>
                 </div>
                 <div class="tv-leg-row" style="gap:4px;">
@@ -1809,7 +1810,6 @@ __TERMINAL_CSS__
                   <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                   <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
                   <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
-                  <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                 </div>
                 <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
               </div>
@@ -2418,7 +2418,7 @@ __TERMINAL_CSS__
     </section>
 
     <footer class="legal-footer" id="terminalLegalFooter">
-      <div class="legal-footer-title">🛡️ 법적 고지 및 보안 안전선 (4원칙)</div>
+      <div class="legal-footer-title">🛡️ 법적 고지 및 보안 안전선 (제4원칙)</div>
       <ul class="legal-footer-list">
         <li><b>투자 자문·일임 아님:</b> 본 터미널의 모든 지표·AI 브리핑·통계는 참고용 현황 정보이며, 특정 종목 매수·매도 권유나 리밸런싱 주문 대행이 아닙니다. 최종 투자 판단과 책임은 본인에게 있습니다.</li>
         <li><b>금융사 로그인 정보 미수집:</b> 은행·증권사의 아이디·비밀번호·공동인증서를 절대 요구하거나 서버에 저장하지 않습니다.</li>

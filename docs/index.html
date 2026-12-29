@@ -1681,7 +1681,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.9.4</span>
+      <span class="ver-tag">v3.9.5</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-29</span>
     </div>
@@ -1813,12 +1813,12 @@
       <div class="card" style="margin-bottom:0; border-left: 4px solid #f97316;">
         <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
         <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div></details>
-        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 28.1%) — 대기현금은 현금 유지</div>
-        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 28.1%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요.</div>
+        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 37.9%) — 대기현금은 현금 유지</div>
+        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 37.9%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
-          <span class="pill">나스닥 연변동성 <b>28.1%</b> (기준 18%/28%)</span>
-          <span class="pill">VIX 공포지수 <b>15.4</b> (특급찬스 40+)</span>
-          <span class="pill">고점 대비 <span class='dn'>▼ -10.6%</span></span>
+          <span class="pill">나스닥 연변동성 <b>37.9%</b> (기준 18%/28%)</span>
+          <span class="pill">VIX 공포지수 <b>17.0</b> (특급찬스 40+)</span>
+          <span class="pill">고점 대비 <span class='dn'>▼ -10.7%</span></span>
         </div>
         
         <details class="zbt-inline-strip" id="zbtInlineStrip">
@@ -2176,6 +2176,7 @@
                 <div class="tv-leg-row" id="t3LegRow">
                   <span><b>RSI-Adaptive T3</b> <span class="muted" style="font-size:10.5px;">[ChartPrime] 14 5 50 0.7 100</span></span>
                   <span id="t3LegVal" style="color:#21b8f3;font-family:'JetBrains Mono',monospace;">-</span>
+                  <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                   <button class="tv-eye-btn" id="eyeT3" onclick="toggleIndicator('t3')" title="Adaptive T3 표시/숨기기">👁</button>
                 </div>
                 <div class="tv-leg-row" style="gap:4px;">
@@ -2185,7 +2186,6 @@
                   <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                   <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
                   <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
-                  <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
                 </div>
                 <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
               </div>
@@ -3313,7 +3313,7 @@
     </section>
 
     <footer class="legal-footer" id="terminalLegalFooter">
-      <div class="legal-footer-title">🛡️ 법적 고지 및 보안 안전선 (4원칙)</div>
+      <div class="legal-footer-title">🛡️ 법적 고지 및 보안 안전선 (제4원칙)</div>
       <ul class="legal-footer-list">
         <li><b>투자 자문·일임 아님:</b> 본 터미널의 모든 지표·AI 브리핑·통계는 참고용 현황 정보이며, 특정 종목 매수·매도 권유나 리밸런싱 주문 대행이 아닙니다. 최종 투자 판단과 책임은 본인에게 있습니다.</li>
         <li><b>금융사 로그인 정보 미수집:</b> 은행·증권사의 아이디·비밀번호·공동인증서를 절대 요구하거나 서버에 저장하지 않습니다.</li>
@@ -4104,7 +4104,7 @@ function initChart() {
     layout: ct.layout,
     grid: ct.grid,
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    rightPriceScale: { borderColor: ct.rightPriceScale.borderColor, minimumWidth: 72, scaleMargins: { top: 0.08, bottom: 0.26 } },
+    rightPriceScale: { borderColor: ct.rightPriceScale.borderColor, minimumWidth: 72, alignLabels: true, scaleMargins: { top: 0.08, bottom: 0.26 } },
     timeScale: { borderColor: ct.timeScale.borderColor, rightOffset: 10, barSpacing: 8 },
   };
   chart = LightweightCharts.createChart(container, {
@@ -4125,14 +4125,14 @@ function initChart() {
     priceScaleId: '',
   });
   volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.79, bottom: 0.0 } });
-  ma5Series = chart.addLineSeries({ title: 'MA5', color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
-  ma20Series = chart.addLineSeries({ title: 'MA20', color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma60Series = chart.addLineSeries({ title: 'MA60', color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma200Series = chart.addLineSeries({ title: 'MA200', color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma5Series = chart.addLineSeries({ color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
+  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
   // v3.8 Bollinger Bands (20, 2σ) — #5 healthy pullback / selloff / weak bounce filter
-  bbUpperSeries = chart.addLineSeries({ title: 'BB+', color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
-  bbMidSeries = chart.addLineSeries({ title: 'BB20', color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
-  bbLowerSeries = chart.addLineSeries({ title: 'BB-', color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbUpperSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbMidSeries = chart.addLineSeries({ color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  bbLowerSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({
