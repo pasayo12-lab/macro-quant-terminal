@@ -477,6 +477,141 @@ def _enrich_with_gemini_once(items: list[dict], ctx: dict) -> tuple[list[dict], 
         return items, "quant_rules"
 
 
+BULL_CUES = ("rally", "surge", "beat", "beats", "upgrade", "breakout", "record high", "bull", "상승", "급등", "돌파", "호실적", "강세", "매수")
+BEAR_CUES = ("crash", "plunge", "drop", "miss", "misses", "downgrade", "recession", "selloff", "bear", "폭락", "급락", "하락", "우려", "둔화", "매도", "충격")
+
+
+def _infer_sentiment_dir(title: str) -> int:
+    low = str(title or "").lower()
+    b = sum(1 for k in BULL_CUES if k in low)
+    s = sum(1 for k in BEAR_CUES if k in low)
+    if b > s:
+        return 1
+    if s > b:
+        return -1
+    return 0
+
+
+def _score_archive_and_compute_source_trust() -> dict:
+    """
+    Noise Gate Stage 3 (v4.2.0):
+    1) Score matured (>=5 trading days old) archive items against actual QQQ 5D returns.
+    2) Compute per-channel official ratio, 5D hit rate, and adaptive trust weight (0.30..1.50).
+    """
+    if not ARCHIVE_PATH.exists():
+        return {"total_archived": 0, "scored_5d": 0, "channels": []}
+
+    records: list[dict] = []
+    try:
+        for ln in ARCHIVE_PATH.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            try:
+                records.append(json.loads(ln))
+            except Exception:
+                continue
+    except Exception:
+        return {"total_archived": 0, "scored_5d": 0, "channels": []}
+
+    # Load QQQ daily closes if local/CI market_data.parquet exists
+    qqq_dates: list[str] = []
+    qqq_closes: list[float] = []
+    try:
+        import pandas as pd
+        from config import DATA_DIR
+        mp = DATA_DIR / "market_data.parquet"
+        if mp.exists():
+            df_m = pd.read_parquet(mp)
+            if "QQQ" in df_m.columns:
+                s_q = df_m["QQQ"].dropna()
+                qqq_dates = [str(d.date()) for d in s_q.index]
+                qqq_closes = [float(v) for v in s_q.values]
+    except Exception:
+        pass
+
+    mutated = False
+    if len(qqq_dates) >= 6:
+        import bisect
+        for rec in records:
+            if rec.get("outcome_scored"):
+                continue
+            d_str = str(rec.get("date") or "")[:10]
+            if not d_str:
+                continue
+            pos = bisect.bisect_left(qqq_dates, d_str)
+            if pos + 5 < len(qqq_closes):
+                c0 = qqq_closes[pos]
+                c5 = qqq_closes[pos + 5]
+                if c0 > 0:
+                    ret5 = round((c5 / c0 - 1.0) * 100.0, 2)
+                    sdir = int(rec.get("sentiment_dir") if rec.get("sentiment_dir") is not None else _infer_sentiment_dir(rec.get("title", "")))
+                    rec["sentiment_dir"] = sdir
+                    rec["actual_qqq_5d_pct"] = ret5
+                    rec["outcome_scored"] = True
+                    rec["hit_5d"] = (None if sdir == 0 else bool((sdir > 0) == (ret5 >= 0.0)))
+                    mutated = True
+
+    if mutated:
+        tmp_path = ARCHIVE_PATH.with_suffix(".jsonl.tmp")
+        tmp_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in records[-MAX_ARCHIVE_LINES:]) + "\n", encoding="utf-8")
+        os.replace(tmp_path, ARCHIVE_PATH)
+
+    by_ch: dict[str, dict] = {}
+    scored_total = 0
+    for rec in records:
+        ch = str(rec.get("channel") or "기타").strip()
+        st = by_ch.setdefault(ch, {"channel": ch, "track": rec.get("track", "A"), "total": 0, "official": 0, "rumor": 0, "scored": 0, "hits": 0})
+        st["total"] += 1
+        tl = str(rec.get("trust_level") or "")
+        if tl == "official":
+            st["official"] += 1
+        elif tl == "rumor":
+            st["rumor"] += 1
+        if rec.get("outcome_scored") and rec.get("hit_5d") is not None:
+            st["scored"] += 1
+            scored_total += 1
+            if rec.get("hit_5d"):
+                st["hits"] += 1
+
+    ch_list = []
+    for st in by_ch.values():
+        tot = max(st["total"], 1)
+        off_pct = round(st["official"] / tot * 100.0, 1)
+        rum_pct = round(st["rumor"] / tot * 100.0, 1)
+        hit_pct = round(st["hits"] / st["scored"] * 100.0, 1) if st["scored"] >= 3 else None
+        # Adaptive trust weight (0.30..1.50): rewards official backing & post-hoc 5D hit rate, penalizes rumor noise
+        base_w = 1.0 + (off_pct / 100.0) * 0.35 - (rum_pct / 100.0) * 0.45
+        if hit_pct is not None:
+            base_w += ((hit_pct - 50.0) / 50.0) * 0.35
+        weight = round(max(0.30, min(1.50, base_w)), 2)
+        if st["scored"] < 3:
+            grade = "축적중"
+        elif weight >= 1.10:
+            grade = "A·신뢰"
+        elif weight >= 0.85:
+            grade = "B·보통"
+        else:
+            grade = "C·주의"
+        ch_list.append({
+            "channel": st["channel"],
+            "track": st["track"],
+            "total": st["total"],
+            "official_pct": off_pct,
+            "rumor_pct": rum_pct,
+            "scored_5d": st["scored"],
+            "hit_5d_pct": hit_pct,
+            "trust_weight": weight,
+            "grade": grade,
+        })
+
+    ch_list.sort(key=lambda x: (x["trust_weight"], x["total"]), reverse=True)
+    return {
+        "total_archived": len(records),
+        "scored_5d": scored_total,
+        "channels": ch_list[:10],
+    }
+
+
 def _append_archive(date_str: str, items: list[dict]) -> None:
     existing_lines: list[str] = []
     seen_keys: set[str] = set()
@@ -508,6 +643,7 @@ def _append_archive(date_str: str, items: list[dict]) -> None:
             "trust_level": it["trust_level"],
             "title": it["title"][:120],
             "tickers": it["tickers"],
+            "sentiment_dir": _infer_sentiment_dir(it.get("title", "")),
             "outcome_scored": False,
         }
         existing_lines.append(json.dumps(rec, ensure_ascii=False))
@@ -572,9 +708,11 @@ def run_narrative_refiner() -> dict:
         },
     }
 
-    write_json_atomic(FEED_PATH, feed)
     _append_archive(date_str, enriched)
-    print(f"[NARRATIVE] {summary_kr} | mode={mode}", flush=True)
+    source_trust = _score_archive_and_compute_source_trust()
+    feed["source_trust"] = source_trust
+    write_json_atomic(FEED_PATH, feed)
+    print(f"[NARRATIVE] {summary_kr} | mode={mode} | archive={source_trust['total_archived']} scored5d={source_trust['scored_5d']}", flush=True)
     return feed
 
 

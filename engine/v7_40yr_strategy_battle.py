@@ -466,6 +466,62 @@ def run_14_strategy_battle(df: pd.DataFrame):
         w_t = float(np.clip(0.25 / v_prev, 0.0, 1.0))
     _sim_dca(w, "TQQQ 변동성 25% 타겟팅", "변동성 타겟", "#f472b6", f"TQQQ 목표비중 {int(round(w_t*100))}% (나머지 현금)")
 
+    # Weekly-check mask (last trading day of each ISO week) + ±2% buffer helper (v4.2.0 anti-whipsaw!)
+    is_week_end = np.zeros(n, dtype=bool)
+    wk_nums = idx.isocalendar().week.values
+    is_week_end[:-1] = wk_nums[:-1] != wk_nums[1:]
+    is_week_end[-1] = True
+
+    def _step_vol_buffered(prev_st: int, v_now: float) -> int:
+        # Hysteresis buffer (±2%): prevents daily/weekly chatter around 18% and 28%
+        if prev_st == 2:
+            if v_now >= 0.30: return 0
+            if v_now >= 0.20: return 1
+            return 2
+        if prev_st == 1:
+            if v_now < 0.16: return 2
+            if v_now >= 0.30: return 0
+            return 1
+        # prev_st == 0 (Cash)
+        if v_now < 0.16: return 2
+        if v_now < 0.26: return 1
+        return 0
+
+    # 18. ★ 변동성 2선 · 주간완충 (v4.2.0 실전 마찰 개선)
+    w = np.zeros((n, 5)); st_vb = 1
+    for i in range(n):
+        if st_vb == 2: w[i, 2] = 1.0
+        elif st_vb == 1: w[i, 1] = 1.0
+        else: w[i, 4] = 1.0
+        if is_week_end[i]:
+            st_vb = _step_vol_buffered(st_vb, vol20[i])
+    sig_vb = ["현금 대피 (고변동성)", "QLD 2배 (중간 변동성)", "TQQQ 3배 (저변동성)"][st_vb]
+    _sim_dca(w, "★ 변동성 2선 · 주간완충 (실전개선)", "변동성 방어", "#22d3ee", f"{sig_vb} (주간체크 · 연변동성 {vol20[-1]*100:.0f}%)")
+
+    # 19. ★ 궁극 바벨(30/20) · 주간완충 (v4.2.0 실전 마찰 개선)
+    w = np.zeros((n, 5)); st_hb = 1; vix_hb = 0
+    w1, w2, w3 = 0.30, 0.20, 0.50
+    for i in range(n):
+        if vix_hb == 1 or st_hb == 2:
+            r_tac = r_tqqq[i]; tac_col = 2
+        elif st_hb == 1:
+            r_tac = r_qld[i]; tac_col = 1
+        else:
+            r_tac = r_cash[i]; tac_col = 4
+        w[i, 3] = w1
+        w[i, 1] = w2 + (w3 if tac_col == 1 else 0.0)
+        w[i, 2] = w3 if tac_col == 2 else 0.0
+        w[i, 4] = w3 if tac_col == 4 else 0.0
+        a1 = w1 * (1 + r_schd[i]); a2 = w2 * (1 + r_qld[i]); a3 = w3 * (1 + r_tac)
+        tot = a1 + a2 + a3
+        w1, w2, w3 = (0.30, 0.20, 0.50) if is_rebal_q[i] else (a1/tot, a2/tot, a3/tot)
+        if vix[i] >= 40.0: vix_hb = 1
+        elif vix_hb == 1 and vix[i] <= 22.0: vix_hb = 0
+        if is_week_end[i]:
+            st_hb = _step_vol_buffered(st_hb, vol20[i])
+    tac_b_txt = "VIX40 바닥사냥 TQQQ!" if vix_hb == 1 else ["현금 대피", "QLD 2배", "TQQQ 3배"][st_hb]
+    _sim_dca(w, "★ 궁극 바벨(30/20) · 주간완충 (실전개선)", "하이브리드 추천", "#2dd4bf", f"바벨 유지 + 대기현금 {tac_b_txt} (주간완충)")
+
     # Assign S / A / B / D tiers relative to QQQ & TQQQ Martin Ratio (#56/#58)
     qqq_m = strategies["QQQ (1배) 단순 적립"]["martin_ratio"]
     tqqq_m = strategies["TQQQ (3배) 무한 적립"]["martin_ratio"]

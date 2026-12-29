@@ -1519,6 +1519,31 @@ def build_command_center() -> Path:
           <div class="ng-item-note">{_esc_txt(nit.get('cross_check_note', ''))}</div>
           {f'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">{tks}</div>' if tks else ''}
         </div>""")
+    # v4.2.0 Noise Gate Stage 3: Source trust & 5D post-hoc scoring strip
+    st_trust = eng13_narr.get("source_trust") or {}
+    st_ch = st_trust.get("channels") or []
+    if st_ch:
+        st_rows = "".join(
+            f"<tr><td><b>{_esc_txt(c.get('channel'))}</b> <span class='muted'>({c.get('track','A')})</span></td>"
+            f"<td class='nw'>{c.get('total',0)}건</td>"
+            f"<td class='nw'>{c.get('official_pct',0)}%</td>"
+            f"<td class='nw'>{str(c.get('hit_5d_pct')) + '%' if c.get('hit_5d_pct') is not None else '5일 대기'}</td>"
+            f"<td class='nw'><b>{c.get('trust_weight',1.0):.2f}x</b> ({_esc_txt(c.get('grade','축적중'))})</td></tr>"
+            for c in st_ch[:6]
+        )
+        ng_trust_html = f"""
+      <details class="mini-help" style="margin-top:10px;">
+        <summary>출처별 신뢰 가중치 · 3단계 사후 채점 (누적 {st_trust.get('total_archived',0)}건 · 5일 채점 {st_trust.get('scored_5d',0)}건) ▾</summary>
+        <div class="mini-help-body">
+          <div class="tbl-wrap"><table style="font-size:11.5px;">
+            <tr><th>출처 채널</th><th>누적</th><th>공식비율</th><th>5일 적중</th><th>신뢰 가중치</th></tr>
+            {st_rows}
+          </table></div>
+        </div>
+      </details>"""
+    else:
+        ng_trust_html = f'<div class="muted" style="font-size:11.2px;margin-top:8px;">출처별 5일 사후 적중률 자동 채점(3단계): 아카이브 축적 중 — 5거래일 경과 글부터 자동 채점됩니다.</div>'
+
     if narr_cards_html:
         noise_gate_card_html = f"""
     <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
@@ -1526,13 +1551,14 @@ def build_command_center() -> Path:
         <h2><span class="sec-num">검증</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button type="button" class="radar-fbtn ng-filter-btn active" data-ngf="all" onclick="filterNoiseGate('all')">전체 {len(narr_cards_html)}</button>
-          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">🟢 공식 {narr_counts.get('official', 0)}</button>
-          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="consensus" onclick="filterNoiseGate('consensus')">🟡 기대 {narr_counts.get('consensus', 0)}</button>
-          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">🔴 루머 {narr_counts.get('rumor', 0)}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">공식 {narr_counts.get('official', 0)}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="consensus" onclick="filterNoiseGate('consensus')">기대 {narr_counts.get('consensus', 0)}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">주의 {narr_counts.get('rumor', 0)}</button>
         </div>
       </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 터미널 자체 수집(<b>Track A</b>)과 Google Workspace 꿀벌 우체통(<b>Track B</b>)을 뒤에서 한 번만 교차검증해, 방문자 API 추가 과금(0원) 없이 <b>공식 근거 vs 시장 기대 vs 미확인 루머</b>를 나눠 보여줍니다.</div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 터미널 자체 수집(<b>Track A</b>)과 Google Workspace 외부 피드(<b>Track B</b>)를 뒤에서 한 번만 교차검증해, 방문자 API 추가 과금(0원) 없이 <b>공식 근거 vs 시장 기대 vs 미확인 루머</b>를 나눠 보여줍니다.</div>
       <div class="ng-list">{''.join(narr_cards_html)}</div>
+      {ng_trust_html}
       <div class="sec-src">📡 Track A {eng13_narr.get('track_a_count', 0)}건 · Track B {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_label)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 🕒 {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
     </div>"""
     else:
