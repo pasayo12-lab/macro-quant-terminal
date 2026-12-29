@@ -544,6 +544,7 @@ applyThemeMode(localStorage.getItem('qcc_theme_mode_v2') || 'dark');
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 if (typeof initGlossaryAndDepth === 'function') initGlossaryAndDepth();
 if (typeof initStockAutocompletes === 'function') initStockAutocompletes();
+if (typeof hydrateMorningDecisions === 'function') hydrateMorningDecisions();
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));

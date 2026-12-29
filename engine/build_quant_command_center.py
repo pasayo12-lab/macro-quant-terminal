@@ -113,6 +113,7 @@ def build_command_center() -> Path:
     fj_path = STATE_DIR / "failure_journal.json"
     narr_path = STATE_DIR / "narrative_feed.json"
     deep_macro_path = STATE_DIR / "macro_deep_snapshot.json"
+    morning_path = STATE_DIR / "morning_scan.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
@@ -124,6 +125,7 @@ def build_command_center() -> Path:
     eng12_fj = json.loads(fj_path.read_text(encoding="utf-8")) if fj_path.exists() else {"entries": []}
     eng13_narr = json.loads(narr_path.read_text(encoding="utf-8")) if narr_path.exists() else {}
     eng14_deep = json.loads(deep_macro_path.read_text(encoding="utf-8")) if deep_macro_path.exists() else {}
+    eng15_morning = json.loads(morning_path.read_text(encoding="utf-8")) if morning_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
 
     def _esc_txt(v) -> str:
@@ -1291,6 +1293,7 @@ def build_command_center() -> Path:
             <button type="button" class="hero-basis-chip" onclick="switchTab('part2'); switchMacroSubTab('sentiment');">거시토론 · {_esc_txt(_deb_regime)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="switchTab('part4');">{league_cnt}인 AI리그 · 1위 {_esc_txt(_ace_name_short)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; d.scrollIntoView({{behavior:'smooth',block:'start'}});}}">노이즈게이트 · 공식 {_ng_off}/기대 {_ng_con}/루머 {_ng_rum} ▾</button>
+            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; var m=document.getElementById('morningScanCard'); (m||d).scrollIntoView({{behavior:'smooth',block:'start'}});}}">아침 스캔 · {int(eng15_morning.get('flagged_count') or 0)}종목 ▾</button>
             <button type="button" class="hero-basis-chip" style="margin-left:auto;color:var(--text);" onclick="toggleOrchModal(true)">상세 점검 ↗</button>
           </div>
         </div>
@@ -1568,6 +1571,52 @@ def build_command_center() -> Path:
       <div class="muted" style="font-size:12.5px;">⏳ 초기 노이즈게이트 피드 대기 중입니다. 파이프라인 실행 후 자동 갱신됩니다.</div>
     </div>"""
 
+    # v4.4.0 Post-Close Automatic Anomaly Scanner Card (#67 반자동 체크리스트)
+    m_items = eng15_morning.get("items") or []
+    m_ctx = eng15_morning.get("macro_context") or {}
+    if m_items:
+        m_rows = []
+        for mi in m_items[:8]:
+            mtk = _esc_txt(mi.get("ticker", ""))
+            mname = _esc_txt(mi.get("name", mtk))
+            mret = float(mi.get("ret_1d_pct") or 0.0)
+            mret_cls = "up" if mret >= 0 else "dn"
+            mtag_cls = "tag-up" if mi.get("tone") == "up" else ("tag-dn" if mi.get("tone") == "dn" else "tag-neu")
+            mreasons = " · ".join(_esc_txt(x) for x in (mi.get("reasons") or []))
+            m_rows.append(
+                f"<tr>"
+                f"<td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick=\"openThemeStockChart('{mtk}')\"><b>{mname}</b></button></td>"
+                f"<td class='nw {mret_cls}'>{mret:+.2f}%</td>"
+                f"<td class='nw'>Vol {mi.get('vol_ratio',0)}x · RSI {mi.get('rsi14',50)}</td>"
+                f"<td><span class='{mtag_cls}' style='font-size:10.5px;'>{_esc_txt(mi.get('spot_tag',''))}</span> <span class='muted' style='font-size:11px;'>{mreasons}</span></td>"
+                f"<td class='nw' data-mdec-tk='{mtk}'>"
+                f"<button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick=\"setMorningDecision('{mtk}','watch',this)\">관심</button> "
+                f"<button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick=\"setMorningDecision('{mtk}','hold',this)\">보류</button> "
+                f"<button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick=\"setMorningDecision('{mtk}','pass',this)\">패스</button>"
+                f"</td></tr>"
+            )
+        fg_note = f" · 감정 극단값: <b>{_esc_txt(m_ctx['fear_greed_extreme'])}</b>" if m_ctx.get("fear_greed_extreme") else f" · 공포·탐욕 {m_ctx.get('fear_greed_score','-')}점({_esc_txt(m_ctx.get('fear_greed_label','보통'))})"
+        morning_scan_card_html = f"""
+    <div class="card" id="morningScanCard" style="margin-top:16px;margin-bottom:0;">
+      <div class="card-hdr">
+        <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트 (#67)</h2>
+        <span class="tag-neu" style="font-size:10.5px;">{eng15_morning.get('scanned_count',0)}종목 스캔 · {len(m_items)}종목 포착</span>
+      </div>
+      <div class="explain">장 마감 뒤 이상 거래량(1.6x↑)·RSI 극단값·급변동 종목만 자동 추려냅니다. 아침에 차트를 열어보고 <b>관심 / 보류 / 패스</b>만 내 브라우저에 가볍게 체크해 두세요. (자동 주문 없음 · 텔레그램 알림은 서랍 보관)</div>
+      <div class="muted" style="font-size:11.5px;margin-bottom:8px;">거시 브레이크 경고 <b>{m_ctx.get('circuit_breaker_warnings',0)}개</b>{fg_note}</div>
+      <div class="tbl-wrap"><table style="font-size:12px;">
+        <tr><th class="nw">종목</th><th class="nw">일간</th><th class="nw">거래량 · RSI</th><th>포착 사유</th><th class="nw">내 아침 결정</th></tr>
+        {''.join(m_rows)}
+      </table></div>
+      <div class="sec-src">출처: state/morning_scan.json (docs/static_api/watchlist.json 26종목 기반) &nbsp;|&nbsp; 기준: {_esc_txt(eng15_morning.get('generated_at_kst', gen_ts))}</div>
+    </div>"""
+    else:
+        morning_scan_card_html = """
+    <div class="card" id="morningScanCard" style="margin-top:16px;margin-bottom:0;">
+      <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트 (#67)</h2>
+      <div class="muted" style="font-size:12px;">현재 26개 핵심 종목 중 뚜렷한 이상 거래량·극단값 포착 종목이 없습니다.</div>
+    </div>"""
+
     from render_sections_v39d import render_by_finger_card, render_macro_v39d_split
     macro_4axis_html, macro_val_yc_html = render_macro_v39d_split(eng14_deep, gen_ts)
     by_finger_html = render_by_finger_card(eng5_league, eng6_evo, eng12_fj, gen_ts)
@@ -1710,6 +1759,7 @@ __TERMINAL_CSS__
           <div class="sec-src">📡 출처: {league_cnt}인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
         </div>
         {noise_gate_card_html}
+        {morning_scan_card_html}
       </div>
     </details>
 

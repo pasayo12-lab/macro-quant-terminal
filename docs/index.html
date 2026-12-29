@@ -1965,7 +1965,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v4.3.0</span>
+      <span class="ver-tag">v4.4.0</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-29</span>
     </div>
@@ -2092,6 +2092,7 @@
             <button type="button" class="hero-basis-chip" onclick="switchTab('part2'); switchMacroSubTab('sentiment');">거시토론 · 혼조 ↗</button>
             <button type="button" class="hero-basis-chip" onclick="switchTab('part4');">13인 AI리그 · 1위 변동성 타겟팅 ↗</button>
             <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});}">노이즈게이트 · 공식 3/기대 11/루머 2 ▾</button>
+            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){d.open=true; var m=document.getElementById('morningScanCard'); (m||d).scrollIntoView({behavior:'smooth',block:'start'});}">아침 스캔 · 21종목 ▾</button>
             <button type="button" class="hero-basis-chip" style="margin-left:auto;color:var(--text);" onclick="toggleOrchModal(true)">상세 점검 ↗</button>
           </div>
         </div>
@@ -2298,6 +2299,20 @@
         </div>
       </details>
       <div class="sec-src">📡 Track A 10건 · Track B 6건 (실시간 연동 중) &nbsp;|&nbsp; 검증: 정량 룰 자동 분류 &nbsp;|&nbsp; 기준: 2026-12-30 01:23 KST</div>
+    </div>
+        
+    <div class="card" id="morningScanCard" style="margin-top:16px;margin-bottom:0;">
+      <div class="card-hdr">
+        <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트 (#67)</h2>
+        <span class="tag-neu" style="font-size:10.5px;">26종목 스캔 · 10종목 포착</span>
+      </div>
+      <details class="help-toggle"><summary title="설명 보기"><span class="q-mark">?</span> 설명</summary><div class="explain">장 마감 뒤 이상 거래량(1.6x↑)·RSI 극단값·급변동 종목만 자동 추려냅니다. 아침에 차트를 열어보고 <b>관심 / 보류 / 패스</b>만 내 브라우저에 가볍게 체크해 두세요. (자동 주문 없음 · 텔레그램 알림은 서랍 보관)</div></details>
+      <div class="muted" style="font-size:11.5px;margin-bottom:8px;">거시 브레이크 경고 <b>0개</b> · 공포·탐욕 None점(보통)</div>
+      <div class="tbl-wrap"><table style="font-size:12px;">
+        <tr><th class="nw">종목</th><th class="nw">일간</th><th class="nw">거래량 · RSI</th><th>포착 사유</th><th class="nw">내 아침 결정</th></tr>
+        <tr><td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick="openThemeStockChart('PLTR')"><b>팔란티어</b></button></td><td class='nw up'>+1.09%</td><td class='nw'>Vol 0.23x · RSI 72.4</td><td><span class='tag-dn' style='font-size:10.5px;'>단기 과열 · 흔들림 주의</span> <span class='muted' style='font-size:11px;'>단기 과열 (RSI 72.4 · 20일 +9.6%) · 관심 자리 (68점)</span></td><td class='nw' data-mdec-tk='PLTR'><button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick="setMorningDecision('PLTR','watch',this)">관심</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick="setMorningDecision('PLTR','hold',this)">보류</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick="setMorningDecision('PLTR','pass',this)">패스</button></td></tr><tr><td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick="openThemeStockChart('000660.KS')"><b>SK하이닉스</b></button></td><td class='nw dn'>-3.74%</td><td class='nw'>Vol 0.83x · RSI 39.8</td><td><span class='tag-up' style='font-size:10.5px;'>특이 변동 · 지켜보기</span> <span class='muted' style='font-size:11px;'>고점대비 -60.4% · RSI 39.8 · 일간 급변동 -3.7%</span></td><td class='nw' data-mdec-tk='000660.KS'><button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick="setMorningDecision('000660.KS','watch',this)">관심</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick="setMorningDecision('000660.KS','hold',this)">보류</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick="setMorningDecision('000660.KS','pass',this)">패스</button></td></tr><tr><td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick="openThemeStockChart('GLD')"><b>금 ETF</b></button></td><td class='nw dn'>-0.89%</td><td class='nw'>Vol 0.33x · RSI 34.9</td><td><span class='tag-up' style='font-size:10.5px;'>특이 변동 · 지켜보기</span> <span class='muted' style='font-size:11px;'>RSI 과매도 34.9</span></td><td class='nw' data-mdec-tk='GLD'><button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick="setMorningDecision('GLD','watch',this)">관심</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick="setMorningDecision('GLD','hold',this)">보류</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick="setMorningDecision('GLD','pass',this)">패스</button></td></tr><tr><td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick="openThemeStockChart('AVGO')"><b>브로드컴</b></button></td><td class='nw dn'>-0.22%</td><td class='nw'>Vol 0.13x · RSI 87.3</td><td><span class='tag-dn' style='font-size:10.5px;'>단기 과열 · 흔들림 주의</span> <span class='muted' style='font-size:11px;'>단기 과열 (RSI 87.3 · 20일 +12.3%)</span></td><td class='nw' data-mdec-tk='AVGO'><button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick="setMorningDecision('AVGO','watch',this)">관심</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick="setMorningDecision('AVGO','hold',this)">보류</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick="setMorningDecision('AVGO','pass',this)">패스</button></td></tr><tr><td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick="openThemeStockChart('SOXL')"><b>반도체 3배</b></button></td><td class='nw dn'>-4.78%</td><td class='nw'>Vol 0.29x · RSI 55.8</td><td><span class='tag-dn' style='font-size:10.5px;'>하락 압력 · 방어 점검</span> <span class='muted' style='font-size:11px;'>일간 급변동 -4.8%</span></td><td class='nw' data-mdec-tk='SOXL'><button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick="setMorningDecision('SOXL','watch',this)">관심</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick="setMorningDecision('SOXL','hold',this)">보류</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick="setMorningDecision('SOXL','pass',this)">패스</button></td></tr><tr><td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick="openThemeStockChart('005380.KS')"><b>현대차</b></button></td><td class='nw dn'>-4.75%</td><td class='nw'>Vol 1.27x · RSI 71.5</td><td><span class='tag-dn' style='font-size:10.5px;'>하락 압력 · 방어 점검</span> <span class='muted' style='font-size:11px;'>일간 급변동 -4.8%</span></td><td class='nw' data-mdec-tk='005380.KS'><button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick="setMorningDecision('005380.KS','watch',this)">관심</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick="setMorningDecision('005380.KS','hold',this)">보류</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick="setMorningDecision('005380.KS','pass',this)">패스</button></td></tr><tr><td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick="openThemeStockChart('035420.KS')"><b>네이버</b></button></td><td class='nw dn'>-2.46%</td><td class='nw'>Vol 0.7x · RSI 41.1</td><td><span class='tag-up' style='font-size:10.5px;'>특이 변동 · 지켜보기</span> <span class='muted' style='font-size:11px;'>고점대비 -45.6% · RSI 41.1</span></td><td class='nw' data-mdec-tk='035420.KS'><button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick="setMorningDecision('035420.KS','watch',this)">관심</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick="setMorningDecision('035420.KS','hold',this)">보류</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick="setMorningDecision('035420.KS','pass',this)">패스</button></td></tr><tr><td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick="openThemeStockChart('SOXX')"><b>반도체 ETF</b></button></td><td class='nw dn'>-1.37%</td><td class='nw'>Vol 0.16x · RSI 58.7</td><td><span class='tag-up' style='font-size:10.5px;'>흐름 좋음 · 관심 자리</span> <span class='muted' style='font-size:11px;'>관심 자리 (68점)</span></td><td class='nw' data-mdec-tk='SOXX'><button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='watch' onclick="setMorningDecision('SOXX','watch',this)">관심</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='hold' onclick="setMorningDecision('SOXX','hold',this)">보류</button> <button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick="setMorningDecision('SOXX','pass',this)">패스</button></td></tr>
+      </table></div>
+      <div class="sec-src">출처: state/morning_scan.json (docs/static_api/watchlist.json 26종목 기반) &nbsp;|&nbsp; 기준: 2026-12-30 01:30 KST</div>
     </div>
       </div>
     </details>
@@ -8230,6 +8245,36 @@ function bindWatchlistDragSort(tbody) {
   });
 }
 
+// --- v4.4.0 Morning Scan (#67) Local Decision Toggle (관심/보류/패스 — zero server storage) ---
+const MORNING_DEC_KEY = 'qcc_morning_dec_v1';
+function setMorningDecision(ticker, choice, btnEl) {
+  try {
+    const today = (typeof US_MARKET_CLOSE_DATE !== 'undefined' && US_MARKET_CLOSE_DATE) ? US_MARKET_CLOSE_DATE : 'today';
+    const raw = JSON.parse(localStorage.getItem(MORNING_DEC_KEY) || '{}');
+    const store = (raw && raw.date === today) ? raw : { date: today, map: {} };
+    store.map[ticker] = store.map[ticker] === choice ? '' : choice;
+    localStorage.setItem(MORNING_DEC_KEY, JSON.stringify(store));
+    const cell = btnEl ? btnEl.closest('[data-mdec-tk]') : document.querySelector(`[data-mdec-tk="${ticker}"]`);
+    if (cell) {
+      cell.querySelectorAll('button[data-mdec]').forEach(b => {
+        b.classList.toggle('active', b.dataset.mdec === store.map[ticker]);
+      });
+    }
+  } catch (e) {}
+}
+function hydrateMorningDecisions() {
+  try {
+    const today = (typeof US_MARKET_CLOSE_DATE !== 'undefined' && US_MARKET_CLOSE_DATE) ? US_MARKET_CLOSE_DATE : 'today';
+    const raw = JSON.parse(localStorage.getItem(MORNING_DEC_KEY) || '{}');
+    if (!raw || raw.date !== today || !raw.map) return;
+    Object.entries(raw.map).forEach(([tk, ch]) => {
+      if (!ch) return;
+      const cell = document.querySelector(`[data-mdec-tk="${tk}"]`);
+      if (cell) cell.querySelectorAll('button[data-mdec]').forEach(b => b.classList.toggle('active', b.dataset.mdec === ch));
+    });
+  } catch (e) {}
+}
+
 // --- 3B. PATCH v3.6 WATCHLIST & PORTFOLIO MULTI-SIGNAL RADAR ---
 window._signalRadarCache = new Map();
 let radarFilter = 'signals';
@@ -12375,6 +12420,7 @@ applyThemeMode(localStorage.getItem('qcc_theme_mode_v2') || 'dark');
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 if (typeof initGlossaryAndDepth === 'function') initGlossaryAndDepth();
 if (typeof initStockAutocompletes === 'function') initStockAutocompletes();
+if (typeof hydrateMorningDecisions === 'function') hydrateMorningDecisions();
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));

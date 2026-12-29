@@ -495,6 +495,36 @@ function bindWatchlistDragSort(tbody) {
   });
 }
 
+// --- v4.4.0 Morning Scan (#67) Local Decision Toggle (관심/보류/패스 — zero server storage) ---
+const MORNING_DEC_KEY = 'qcc_morning_dec_v1';
+function setMorningDecision(ticker, choice, btnEl) {
+  try {
+    const today = (typeof US_MARKET_CLOSE_DATE !== 'undefined' && US_MARKET_CLOSE_DATE) ? US_MARKET_CLOSE_DATE : 'today';
+    const raw = JSON.parse(localStorage.getItem(MORNING_DEC_KEY) || '{}');
+    const store = (raw && raw.date === today) ? raw : { date: today, map: {} };
+    store.map[ticker] = store.map[ticker] === choice ? '' : choice;
+    localStorage.setItem(MORNING_DEC_KEY, JSON.stringify(store));
+    const cell = btnEl ? btnEl.closest('[data-mdec-tk]') : document.querySelector(`[data-mdec-tk="${ticker}"]`);
+    if (cell) {
+      cell.querySelectorAll('button[data-mdec]').forEach(b => {
+        b.classList.toggle('active', b.dataset.mdec === store.map[ticker]);
+      });
+    }
+  } catch (e) {}
+}
+function hydrateMorningDecisions() {
+  try {
+    const today = (typeof US_MARKET_CLOSE_DATE !== 'undefined' && US_MARKET_CLOSE_DATE) ? US_MARKET_CLOSE_DATE : 'today';
+    const raw = JSON.parse(localStorage.getItem(MORNING_DEC_KEY) || '{}');
+    if (!raw || raw.date !== today || !raw.map) return;
+    Object.entries(raw.map).forEach(([tk, ch]) => {
+      if (!ch) return;
+      const cell = document.querySelector(`[data-mdec-tk="${tk}"]`);
+      if (cell) cell.querySelectorAll('button[data-mdec]').forEach(b => b.classList.toggle('active', b.dataset.mdec === ch));
+    });
+  } catch (e) {}
+}
+
 // --- 3B. PATCH v3.6 WATCHLIST & PORTFOLIO MULTI-SIGNAL RADAR ---
 window._signalRadarCache = new Map();
 let radarFilter = 'signals';
