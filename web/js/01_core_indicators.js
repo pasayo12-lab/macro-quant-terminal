@@ -496,3 +496,55 @@ function analyzeYahooForWatchlist(res, ticker) {
   };
 }
 
+// --- v4.6.0 (#76) Volatility-Normalized Time-Series Momentum 6-Stage State Machine ---
+// M_t = P_t / P_{t-k} - 1, Z_t = M_t / (sigma_20 * sqrt(k))
+function calcTsMomentum6Stage(candles, k = 20) {
+  if (!candles || candles.length < k + 10) return null;
+  const n = candles.length;
+  const zAt = (endIdx) => {
+    if (endIdx < k + 2) return 0;
+    const pNow = candles[endIdx].close;
+    const pPrev = candles[endIdx - k].close;
+    if (!pPrev || pPrev <= 0) return 0;
+    const mt = pNow / pPrev - 1;
+    const rets = [];
+    for (let i = endIdx - k + 1; i <= endIdx; i++) {
+      const a = candles[i - 1].close, b = candles[i].close;
+      if (a > 0) rets.push(b / a - 1);
+    }
+    const mean = rets.reduce((s, v) => s + v, 0) / Math.max(rets.length, 1);
+    const variance = rets.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(rets.length - 1, 1);
+    const sigma = Math.max(Math.sqrt(variance), 0.004);
+    return mt / (sigma * Math.sqrt(k));
+  };
+  const zNow = zAt(n - 1);
+  const zPrev5 = zAt(n - 6);
+  const pNow = candles[n - 1].close;
+  const pPrev5 = candles[n - 6].close;
+  const dz = zNow - zPrev5;
+
+  let stage = '지속', tone = 'up', detail = '변동성 대비 추세 모멘텀 유지';
+  if (zNow <= -0.5) {
+    stage = '반전·하락'; tone = 'dn'; detail = '변동성 정규화 모멘텀 음수 전환 (하락 압력)';
+  } else if (pNow >= pPrev5 && dz <= -0.30 && zPrev5 >= 0.4) {
+    stage = '힘 빠짐(다이버전스)'; tone = 'neu'; detail = '가격은 버티나 모멘텀 급감 — 추격 주의';
+  } else if (zNow >= 1.5 && dz > 0.25) {
+    stage = '가속'; tone = 'up'; detail = '강한 추세 가속 구간 (추격보다 눌림 확인)';
+  } else if (zNow >= 0.5 && dz > 0) {
+    stage = '매수 구간'; tone = 'up'; detail = '추세 초입·확장 구간 (관심 자리)';
+  } else if (zNow >= 0.5) {
+    stage = '지속'; tone = 'up'; detail = '상승 모멘텀 안정 유지';
+  } else if (Math.abs(zNow) < 0.5 && Math.abs(dz) >= 0.45) {
+    stage = '가짜신호 주의'; tone = 'neu'; detail = '횡보권 급변동 — 방향성 미확인';
+  } else {
+    stage = '중립·대기'; tone = 'neu'; detail = '뚜렷한 시계열 모멘텀 우위 없음';
+  }
+  return {
+    stage,
+    tone,
+    zNow: Math.round(zNow * 100) / 100,
+    zPrev5: Math.round(zPrev5 * 100) / 100,
+    detail,
+  };
+}
+

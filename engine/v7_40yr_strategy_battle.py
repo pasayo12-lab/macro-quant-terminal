@@ -522,6 +522,41 @@ def run_14_strategy_battle(df: pd.DataFrame):
     tac_b_txt = "VIX40 바닥사냥 TQQQ!" if vix_hb == 1 else ["현금 대피", "QLD 2배", "TQQQ 3배"][st_hb]
     _sim_dca(w, "★ 궁극 바벨(30/20) · 주간완충 (실전개선)", "하이브리드 추천", "#2dd4bf", f"바벨 유지 + 대기현금 {tac_b_txt} (주간완충)")
 
+    # 20. QLD VIX 무한매수 (#58 S티어 — 공포 구간 비중 확대, 주간 체크)
+    w = np.zeros((n, 5))
+    w_qld_v = 0.65
+    for i in range(n):
+        w[i, 1] = w_qld_v; w[i, 4] = 1.0 - w_qld_v
+        if is_week_end[i]:
+            if vix[i] >= 30.0: w_qld_v = 1.00
+            elif vix[i] >= 20.0: w_qld_v = 0.85
+            else: w_qld_v = 0.65
+    _sim_dca(w, "QLD VIX 무한매수 (#58 S티어)", "VIX 분할매수", "#a78bfa", f"QLD {int(round(w_qld_v*100))}% + 현금 {int(round((1-w_qld_v)*100))}% (VIX {vix[-1]:.1f})")
+
+    # 21. ★ 트라이팟 2.0 (#58 S티어 — 방어35 + 성장35 + 전술30 3각 배분)
+    w = np.zeros((n, 5)); st_tp = 1
+    w1, w2, w3 = 0.35, 0.35, 0.30
+    for i in range(n):
+        # Leg 1: SCHD 35% (방어) | Leg 2: QQQ/QLD 35% (성장) | Leg 3: TQQQ/Cash 30% (전술)
+        r_leg2 = r_qld[i] if st_tp == 2 else (r_qqq[i] if st_tp == 1 else r_cash[i])
+        r_leg3 = r_tqqq[i] if st_tp == 2 else (r_qqq[i] if st_tp == 1 else r_cash[i])
+        w[i, 3] = w1
+        if st_tp == 2:
+            w[i, 1] = w2; w[i, 2] = w3
+        elif st_tp == 1:
+            w[i, 0] = w2 + w3
+        else:
+            w[i, 4] = w2 + w3
+        a1 = w1 * (1 + r_schd[i]); a2 = w2 * (1 + r_leg2); a3 = w3 * (1 + r_leg3)
+        tot = a1 + a2 + a3
+        w1, w2, w3 = (0.35, 0.35, 0.30) if is_rebal_q[i] else (a1/tot, a2/tot, a3/tot)
+        if is_month_end[i] and not np.isnan(ma200[i]):
+            if p.iloc[i] > ma200[i] and vol20[i] < 0.24: st_tp = 2
+            elif p.iloc[i] > ma200[i] * 0.97: st_tp = 1
+            else: st_tp = 0
+    tp_sig = ["방어(SCHD35+현금65)", "균형(SCHD35+QQQ65)", "공격(SCHD35+QLD35+TQQQ30)"][st_tp]
+    _sim_dca(w, "★ 트라이팟 2.0 (#58 S티어 3각배분)", "거시 추세 배분", "#34d399", tp_sig)
+
     # Assign S / A / B / D tiers relative to QQQ & TQQQ Martin Ratio (#56/#58)
     qqq_m = strategies["QQQ (1배) 단순 적립"]["martin_ratio"]
     tqqq_m = strategies["TQQQ (3배) 무한 적립"]["martin_ratio"]

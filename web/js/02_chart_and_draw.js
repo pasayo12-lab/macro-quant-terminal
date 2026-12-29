@@ -518,10 +518,14 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     const dragTag = volDragVal
       ? `<span class="swing-step" title="${escapeHtml(volDragVal.plainKr)}"><b>드래그(${volDragVal.leverageL}x)</b> <span class="${volDragVal.tone === 'up' ? 'up' : (volDragVal.tone === 'dn' ? 'dn' : 'neu')}" style="font-size:10.8px;">연 ${volDragVal.annualDragPct.toFixed(1)}%</span></span>`
       : '';
-    const tpBtn = scenarioProbVal
-      ? `<button type="button" class="tv-icon-btn" style="height:22px;font-size:10.4px;padding:0 7px;border-color:var(--up);color:var(--up);" onclick="applyQuickTpLinesToChart()" title="ATR 기반 참고 손절·TP1·TP2 선을 차트에 바로 긋습니다">📐 TP1·TP2 선 긋기</button>`
+    const tsMomVal = (typeof calcTsMomentum6Stage === 'function') ? calcTsMomentum6Stage(candles, 20) : null;
+    const tsMomTag = tsMomVal
+      ? `<span class="swing-step" title="${escapeHtml(tsMomVal.detail)} (Z=${tsMomVal.zNow} vs 5봉전 ${tsMomVal.zPrev5})"><b>TS모멘텀</b> <span class="${tsMomVal.tone === 'up' ? 'tag-up' : (tsMomVal.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(tsMomVal.stage)} (${tsMomVal.zNow >= 0 ? '+' : ''}${tsMomVal.zNow})</span></span>`
       : '';
-    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${alignTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
+    const tpBtn = scenarioProbVal
+      ? `<button type="button" class="tv-icon-btn" style="height:22px;font-size:10.4px;padding:0 7px;border-color:var(--up);color:var(--up);" onclick="applyQuickTpLinesToChart()" title="ATR 기반 참고 손절·TP1·TP2 선을 차트에 바로 긋습니다">TP1·TP2 선 긋기</button>`
+      : '';
+    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${tsMomTag}${alignTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
   }
   // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
   let vpvrPocVal = null;
@@ -543,11 +547,13 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
       vpvrPocVal = Number((minP + (pocI + 0.5) * step).toFixed(4));
     }
   }
+  const _tsMomSnap = (typeof calcTsMomentum6Stage === 'function') ? calcTsMomentum6Stage(candles, 20) : null;
   lastChartSnapshot = {
     ticker,
     tf,
     price: Number(last.close),
     retPct: Number(retPct.toFixed(2)),
+    tsMomentum: _tsMomSnap,
     ma5: lastMaSnapshot.ma5 != null ? Number(lastMaSnapshot.ma5.toFixed(4)) : null,
     ma20: lastMaSnapshot.ma20 != null ? Number(lastMaSnapshot.ma20.toFixed(4)) : null,
     ma60: lastMaSnapshot.ma60 != null ? Number(lastMaSnapshot.ma60.toFixed(4)) : null,

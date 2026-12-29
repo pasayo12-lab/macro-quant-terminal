@@ -1990,7 +1990,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v4.5.0</span>
+      <span class="ver-tag">v4.6.0</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-29</span>
     </div>
@@ -2156,7 +2156,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
         <span class="pill">나스닥 연변동성 <b>27.8%</b> (기준 18%/28%)</span>
         <span class="pill">VIX 공포지수(마감) <b>15.61</b> (특급찬스 40+)</span>
-        <span class="pill">고점 대비 <span class='dn'>▼ -10.8%</span></span>
+        <span class="pill">고점 대비 <span class='dn'>▼ -10.7%</span></span>
       </div>
       
         <details class="zbt-inline-strip" id="zbtInlineStrip">
@@ -4448,6 +4448,58 @@ function analyzeYahooForWatchlist(res, ticker) {
     },
   };
 }
+
+// --- v4.6.0 (#76) Volatility-Normalized Time-Series Momentum 6-Stage State Machine ---
+// M_t = P_t / P_{t-k} - 1, Z_t = M_t / (sigma_20 * sqrt(k))
+function calcTsMomentum6Stage(candles, k = 20) {
+  if (!candles || candles.length < k + 10) return null;
+  const n = candles.length;
+  const zAt = (endIdx) => {
+    if (endIdx < k + 2) return 0;
+    const pNow = candles[endIdx].close;
+    const pPrev = candles[endIdx - k].close;
+    if (!pPrev || pPrev <= 0) return 0;
+    const mt = pNow / pPrev - 1;
+    const rets = [];
+    for (let i = endIdx - k + 1; i <= endIdx; i++) {
+      const a = candles[i - 1].close, b = candles[i].close;
+      if (a > 0) rets.push(b / a - 1);
+    }
+    const mean = rets.reduce((s, v) => s + v, 0) / Math.max(rets.length, 1);
+    const variance = rets.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(rets.length - 1, 1);
+    const sigma = Math.max(Math.sqrt(variance), 0.004);
+    return mt / (sigma * Math.sqrt(k));
+  };
+  const zNow = zAt(n - 1);
+  const zPrev5 = zAt(n - 6);
+  const pNow = candles[n - 1].close;
+  const pPrev5 = candles[n - 6].close;
+  const dz = zNow - zPrev5;
+
+  let stage = '지속', tone = 'up', detail = '변동성 대비 추세 모멘텀 유지';
+  if (zNow <= -0.5) {
+    stage = '반전·하락'; tone = 'dn'; detail = '변동성 정규화 모멘텀 음수 전환 (하락 압력)';
+  } else if (pNow >= pPrev5 && dz <= -0.30 && zPrev5 >= 0.4) {
+    stage = '힘 빠짐(다이버전스)'; tone = 'neu'; detail = '가격은 버티나 모멘텀 급감 — 추격 주의';
+  } else if (zNow >= 1.5 && dz > 0.25) {
+    stage = '가속'; tone = 'up'; detail = '강한 추세 가속 구간 (추격보다 눌림 확인)';
+  } else if (zNow >= 0.5 && dz > 0) {
+    stage = '매수 구간'; tone = 'up'; detail = '추세 초입·확장 구간 (관심 자리)';
+  } else if (zNow >= 0.5) {
+    stage = '지속'; tone = 'up'; detail = '상승 모멘텀 안정 유지';
+  } else if (Math.abs(zNow) < 0.5 && Math.abs(dz) >= 0.45) {
+    stage = '가짜신호 주의'; tone = 'neu'; detail = '횡보권 급변동 — 방향성 미확인';
+  } else {
+    stage = '중립·대기'; tone = 'neu'; detail = '뚜렷한 시계열 모멘텀 우위 없음';
+  }
+  return {
+    stage,
+    tone,
+    zNow: Math.round(zNow * 100) / 100,
+    zPrev5: Math.round(zPrev5 * 100) / 100,
+    detail,
+  };
+}
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
 let chart = null, candleSeries = null, volSeries = null, ma5Series = null, ma20Series = null, ma60Series = null, ma200Series = null;
 let bbUpperSeries = null, bbMidSeries = null, bbLowerSeries = null;
@@ -4968,10 +5020,14 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     const dragTag = volDragVal
       ? `<span class="swing-step" title="${escapeHtml(volDragVal.plainKr)}"><b>드래그(${volDragVal.leverageL}x)</b> <span class="${volDragVal.tone === 'up' ? 'up' : (volDragVal.tone === 'dn' ? 'dn' : 'neu')}" style="font-size:10.8px;">연 ${volDragVal.annualDragPct.toFixed(1)}%</span></span>`
       : '';
-    const tpBtn = scenarioProbVal
-      ? `<button type="button" class="tv-icon-btn" style="height:22px;font-size:10.4px;padding:0 7px;border-color:var(--up);color:var(--up);" onclick="applyQuickTpLinesToChart()" title="ATR 기반 참고 손절·TP1·TP2 선을 차트에 바로 긋습니다">📐 TP1·TP2 선 긋기</button>`
+    const tsMomVal = (typeof calcTsMomentum6Stage === 'function') ? calcTsMomentum6Stage(candles, 20) : null;
+    const tsMomTag = tsMomVal
+      ? `<span class="swing-step" title="${escapeHtml(tsMomVal.detail)} (Z=${tsMomVal.zNow} vs 5봉전 ${tsMomVal.zPrev5})"><b>TS모멘텀</b> <span class="${tsMomVal.tone === 'up' ? 'tag-up' : (tsMomVal.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(tsMomVal.stage)} (${tsMomVal.zNow >= 0 ? '+' : ''}${tsMomVal.zNow})</span></span>`
       : '';
-    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${alignTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
+    const tpBtn = scenarioProbVal
+      ? `<button type="button" class="tv-icon-btn" style="height:22px;font-size:10.4px;padding:0 7px;border-color:var(--up);color:var(--up);" onclick="applyQuickTpLinesToChart()" title="ATR 기반 참고 손절·TP1·TP2 선을 차트에 바로 긋습니다">TP1·TP2 선 긋기</button>`
+      : '';
+    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${tsMomTag}${alignTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
   }
   // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
   let vpvrPocVal = null;
@@ -4993,11 +5049,13 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
       vpvrPocVal = Number((minP + (pocI + 0.5) * step).toFixed(4));
     }
   }
+  const _tsMomSnap = (typeof calcTsMomentum6Stage === 'function') ? calcTsMomentum6Stage(candles, 20) : null;
   lastChartSnapshot = {
     ticker,
     tf,
     price: Number(last.close),
     retPct: Number(retPct.toFixed(2)),
+    tsMomentum: _tsMomSnap,
     ma5: lastMaSnapshot.ma5 != null ? Number(lastMaSnapshot.ma5.toFixed(4)) : null,
     ma20: lastMaSnapshot.ma20 != null ? Number(lastMaSnapshot.ma20.toFixed(4)) : null,
     ma60: lastMaSnapshot.ma60 != null ? Number(lastMaSnapshot.ma60.toFixed(4)) : null,
