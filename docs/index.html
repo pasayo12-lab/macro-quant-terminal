@@ -1703,7 +1703,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.9.9</span>
+      <span class="ver-tag">v3.9.10</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-29</span>
     </div>
@@ -4273,16 +4273,28 @@ function syncTimeAxisVisibility() {
   if (macdChart) macdChart.timeScale().applyOptions({ visible: showMacdPane });
 }
 
+let _lastChartWidth = 0;
 function resizeAllCharts() {
   const c = document.getElementById('chartContainer');
   if (!c) return;
   const w = Math.round(c.getBoundingClientRect().width || c.clientWidth || 0);
   if (w <= 0) return;
+  const widthChanged = Math.abs(w - _lastChartWidth) > 20;
+  _lastChartWidth = w;
   if (chart) chart.applyOptions({ width: w, height: c.clientHeight || 530 });
   const rEl = document.getElementById('rsiContainer');
   if (rsiChart && rEl && showRsiPane) rsiChart.applyOptions({ width: w, height: rEl.clientHeight || 115 });
   const mEl = document.getElementById('macdContainer');
   if (macdChart && mEl && showMacdPane) macdChart.applyOptions({ width: w, height: mEl.clientHeight || 142 });
+  // v3.9.10: Re-fit time scale when container width jumps (e.g. 672px -> 1092px on tab switch) so candles fill 100% left-to-right
+  if (widthChanged && chart && typeof lastLoadedCandles !== 'undefined' && lastLoadedCandles.length) {
+    chart.timeScale().fitContent();
+    const vr = chart.timeScale().getVisibleLogicalRange();
+    if (vr) {
+      if (rsiChart) rsiChart.timeScale().setVisibleLogicalRange(vr);
+      if (macdChart) macdChart.timeScale().setVisibleLogicalRange(vr);
+    }
+  }
   requestDrawRender();
 }
 
