@@ -733,6 +733,7 @@ export default async function handler(req, res) {
     }
 
     const userThesis = String(body.userThesis || "").trim().slice(0, 140);
+    const depth = String(body.depth || "beginner").toLowerCase() === "pro" ? "pro" : "beginner";
     const rawHold = (body.holdingMeta && typeof body.holdingMeta === "object") ? body.holdingMeta : null;
     const holdingMeta = rawHold ? {
       pnlPct: Number.isFinite(Number(rawHold.pnlPct)) ? Number(Number(rawHold.pnlPct).toFixed(1)) : 0,
@@ -750,7 +751,7 @@ export default async function handler(req, res) {
 
     const priceBucket = Math.round((price / Math.max(atr14 * 0.25, price * 0.005)));
     const pnlBucket = holdingMeta ? Math.round(holdingMeta.pnlPct / 2) : "n";
-    const cacheKey = `swing|${ticker}|${tf}|${mode}|${priceBucket}|${simpleHash(userThesis)}|${pnlBucket}`;
+    const cacheKey = `swing|${ticker}|${tf}|${mode}|${depth}|${priceBucket}|${simpleHash(userThesis)}|${pnlBucket}`;
     const hit = getCache(cacheKey);
     if (hit && !body.force) {
       return res.status(200).json({ ...hit, cached: true });
@@ -835,8 +836,12 @@ export default async function handler(req, res) {
       userThesis,
     };
 
+    const depthInstruction = depth === "pro"
+      ? "사용자 모드: 실전 — 핵심 수치·손익비·상대강도 중심으로 간결하게 답하세요."
+      : "사용자 모드: 입문 — 전문 용어를 쉬운 일상어로 풀어 친절하게 설명하세요.";
+
     const resG = await callGeminiCascade(apiKey, GEMINI_MODELS, {
-      parts: [{ text: SWING_SYSTEM_PROMPT }, { text: JSON.stringify(userPayload) }],
+      parts: [{ text: SWING_SYSTEM_PROMPT }, { text: depthInstruction }, { text: JSON.stringify(userPayload) }],
       temperature: 0.25,
       maxOutputTokens: 1050,
       timeoutMs: 6500,

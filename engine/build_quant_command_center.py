@@ -93,6 +93,7 @@ def build_command_center() -> Path:
     deb_path = STATE_DIR / "macro_debate.json"
     breadth_path = STATE_DIR / "market_breadth.json"
     fj_path = STATE_DIR / "failure_journal.json"
+    narr_path = STATE_DIR / "narrative_feed.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
@@ -102,7 +103,11 @@ def build_command_center() -> Path:
     eng10_deb = json.loads(deb_path.read_text(encoding="utf-8")) if deb_path.exists() else {}
     eng11_breadth = json.loads(breadth_path.read_text(encoding="utf-8")) if breadth_path.exists() else {}
     eng12_fj = json.loads(fj_path.read_text(encoding="utf-8")) if fj_path.exists() else {"entries": []}
+    eng13_narr = json.loads(narr_path.read_text(encoding="utf-8")) if narr_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
+
+    def _esc_txt(v) -> str:
+        return str(v or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
     # v2.4 Semantic Up/Down Color Helpers (supports both US Green/Red & KR Red/Blue toggle!)
     def _cls_sign(val) -> str:
@@ -418,12 +423,13 @@ def build_command_center() -> Path:
             t_cls = "up" if pm["sentiment_tilt"] > 0.05 else ("dn" if pm["sentiment_tilt"] < -0.05 else "neu")
             impact_badge = "<span class='tag-up'>▲ 주식 호재</span>" if pm["sentiment_tilt"] > 0.05 else ("<span class='tag-dn'>▼ 주식 경계</span>" if pm["sentiment_tilt"] < -0.05 else "<span class='tag-neu'>● 중립 참고</span>")
             vol_k = f"${pm['volume_24h_usd']/1000:,.0f}K"
+            ng_poly = '<span class="ng-badge ng-consensus">🟡 시장 기대</span>' if float(pm.get("volume_24h_usd") or 0) >= 500000 else '<span class="ng-badge ng-rumor">🔴 얇은 호가</span>'
             guide_txt = poly_cat_guide.get(pm["category"], "글로벌 참가자들이 실제 현금을 걸고 예측한 실시간 확률입니다. 24h 거래대금이 클수록 신뢰도가 높습니다.")
             poly_cards.append(f"""
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                 <span class="pill" style="font-size:11px;">{pm['category']} {impact_badge}</span>
-                <span class="muted">24h 베팅액 {vol_k}</span>
+                <div style="display:flex;align-items:center;gap:4px;">{ng_poly}<span class="muted">24h {vol_k}</span></div>
               </div>
               <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">{pm['title']}</div>
               <div class="{t_cls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: {pm['lead_outcome']} ({pm['lead_prob_pct']}%)</div>
@@ -1029,6 +1035,7 @@ def build_command_center() -> Path:
               <a href="https://www.chicagofed.org/research/data/nfci/current-data" target="_blank" style="color:var(--text-2);text-decoration:none;">• 시카고 연은 금융환경지수 (NFCI) ↗</a>
               <a href="https://fred.stlouisfed.org/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 미국 연준 FRED 경제 데이터베이스 ↗</a>
               <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 한국은행 금융·경제 스냅샷 ↗</a>
+              <a href="https://www.bok.or.kr/portal/ecEdu/ecWordDicary/search.do?menuNo=200688" target="_blank" style="color:var(--text-2);text-decoration:none;">• 한국은행 경제금융용어 800선 ↗</a>
             </div>
           </div>
           <div class="subcard">
@@ -1278,7 +1285,7 @@ def build_command_center() -> Path:
         macro_debate_html = f"""
         <div class="card">
           <div class="card-hdr">
-            <h2><span class="sec-num">05</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제</h2>
+            <h2><span class="sec-num">05</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제 <span class="ng-badge ng-official" style="margin-left:6px;vertical-align:middle;">🟢 공식·수치 근거</span></h2>
             <span class="pill" style="border-color:{d_reg.get('color','#f59e0b')};color:{d_reg.get('color','#f59e0b')};font-weight:700;">{d_reg.get('name','-')}</span>
           </div>
           <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국채(2Y·10Y)·금·구리·원유·곡물(옥수수/대두)의 인과 논리를 바탕으로 <b>매파(인플레 경고) · 비둘기파(성장 회복) · 리스크 반증(상관관계 붕괴·ATR)</b> 3명이 억지 합의 없이 독립 토론합니다. (9인 차트 리그와 완전 분리해 '인과 과잉' 차단)</div>
@@ -1407,6 +1414,53 @@ def build_command_center() -> Path:
           </div>
         </details>"""
 
+    # v3.9.2 A+B Hybrid Noise Gate Briefing Card (zero visitor AI cost)
+    narr_items = eng13_narr.get("items") or []
+    narr_counts = eng13_narr.get("counts") or {"official": 0, "consensus": 0, "rumor": 0}
+    narr_tb_status = str(eng13_narr.get("track_b_status") or "STANDBY")
+    narr_mode_lbl = "Gemini 1회 배치 검증" if eng13_narr.get("cross_check_mode") == "gemini" else "정량 룰 자동 분류"
+    narr_cards_html = []
+    for nit in narr_items[:10]:
+        tlv = str(nit.get("trust_level") or "consensus")
+        ng_cls = "ng-official" if tlv == "official" else ("ng-rumor" if tlv == "rumor" else "ng-consensus")
+        trk = "A·자체수집" if nit.get("track") == "A" else "B·워크스페이스"
+        tks = " ".join(f"<button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick=\"openThemeStockChart('{_esc_txt(tk)}')\">{_esc_txt(tk)}</button>" for tk in (nit.get("tickers") or [])[:3])
+        url_str = str(nit.get("url") or "").strip()
+        raw_t = _esc_txt(nit.get("title_ko") or nit.get("title") or "")
+        title_html = f"<a href='{_esc_txt(url_str)}' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>{raw_t} ↗</a>" if url_str.startswith("http") else raw_t
+        narr_cards_html.append(f"""
+        <div class="ng-item" data-ng-level="{_esc_txt(tlv)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge {ng_cls}">{_esc_txt(nit.get('trust_label', '🟡 시장 기대'))}</span>
+            <span class="muted" style="font-size:10.3px;">{trk} · {_esc_txt(nit.get('channel', ''))}</span>
+          </div>
+          <div class="ng-item-title">{title_html}</div>
+          <div class="ng-item-note">{_esc_txt(nit.get('cross_check_note', ''))}</div>
+          {f'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">{tks}</div>' if tks else ''}
+        </div>""")
+    if narr_cards_html:
+        noise_gate_card_html = f"""
+    <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
+      <div class="card-hdr">
+        <h2><span class="sec-num">NG</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="radar-fbtn ng-filter-btn active" data-ngf="all" onclick="filterNoiseGate('all')">전체 {len(narr_cards_html)}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">🟢 공식 {narr_counts.get('official', 0)}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="consensus" onclick="filterNoiseGate('consensus')">🟡 기대 {narr_counts.get('consensus', 0)}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">🔴 루머 {narr_counts.get('rumor', 0)}</button>
+        </div>
+      </div>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 터미널 자체 수집(<b>Track A</b>)과 Google Workspace 꿀벌 우체통(<b>Track B</b>)을 뒤에서 한 번만 교차검증해, 방문자 API 추가 과금(0원) 없이 <b>공식 근거 vs 시장 기대 vs 미확인 루머</b>를 나눠 보여줍니다.</div>
+      <div class="ng-list">{''.join(narr_cards_html)}</div>
+      <div class="sec-src">📡 Track A {eng13_narr.get('track_a_count', 0)}건 · Track B {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_status)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 🕒 {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
+    </div>"""
+    else:
+        noise_gate_card_html = """
+    <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
+      <h2><span class="sec-num">NG</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
+      <div class="muted" style="font-size:12.5px;">⏳ 초기 노이즈게이트 피드 대기 중입니다. 파이프라인 실행 후 자동 갱신됩니다.</div>
+    </div>"""
+
     html = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1436,6 +1490,8 @@ __TERMINAL_CSS__
       <input id="globalSearchInp" type="text" placeholder="종목 검색 (예: NVDA, QQQ, 삼성전자 → 엔터로 차트)" onkeydown="if(event.key==='Enter') runGlobalTickerSearch()" />
     </div>
     <div class="nav-pills">
+      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱</span></button>
+      <button class="nav-pill" id="glossaryBtn" onclick="toggleGlossaryModal(true)" title="한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A"><span class="btn-lbl-long">📖 용어</span><span class="btn-lbl-short">📖</span></button>
       <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">☀️</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
       <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)"><span class="btn-lbl-long">새로고침</span><span class="btn-lbl-short">🔄</span></button>
@@ -1493,6 +1549,15 @@ __TERMINAL_CSS__
       <span class="part-title">오늘의 결론 — 3초 핵심 파악</span>
       <span class="part-line"></span>
     </div>
+    <div class="beginner-guide-strip" id="beginnerGuideStrip">
+      <span>🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)</span>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vix', this)">VIX</button>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('zbt', this)">ZBT</button>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vrp', this)">VRP</button>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vol_drag', this)">변동성 드래그</button>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('noise_gate', this)">노이즈게이트</button>
+      <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">⚡ 실전 모드로 전환</button>
+    </div>
     {orchestrator_html}
     {one_line_html}
     <div class="grid2">
@@ -1529,6 +1594,7 @@ __TERMINAL_CSS__
         <div class="sec-src">📡 출처: {league_cnt}인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
       </div>
     </div>
+    {noise_gate_card_html}
 
     </section>
 
@@ -1552,6 +1618,10 @@ __TERMINAL_CSS__
             <button class="tf-btn active" data-p="5d" onclick="setThemeKrPeriod('5d')">5일 누적</button>
             <button class="tf-btn" data-p="1d" onclick="setThemeKrPeriod('1d')">당일 1일</button>
           </div>
+          <button class="tv-icon-btn" id="btnThemeCleanMode" onclick="toggleThemeCleanMode()" title="상세 막대를 숨겨 한눈에 압축 보기">🧹 클린모드</button>
+          <button class="tv-icon-btn" onclick="exportThemeBoardJson()" title="현재 테마 스냅샷 JSON 내보내기">📤 JSON</button>
+          <button class="tv-icon-btn" onclick="triggerThemeBoardImport()" title="저장한 테마 JSON 불러오기">📥 가져오기</button>
+          <input type="file" id="themeImportInput" accept="application/json,.json" style="display:none;" onchange="handleThemeBoardImport(this)" />
           <button class="tv-icon-btn" onclick="loadThemeMoneyFlow(true)" title="실시간 수급 새로고침">↻ 새로고침</button>
         </div>
       </div>
@@ -1586,6 +1656,10 @@ __TERMINAL_CSS__
         <div class="theme-grid" id="usThemesGrid">
           <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 미국 8대 핵심 테마 자금 흐름 불러오는 중...</div>
         </div>
+      </div>
+
+      <div id="themeQuantScanBox" class="subcard" style="margin-top:14px;padding:12px 14px;">
+        <div class="muted" style="font-size:12px;">🔎 정량 1차 스캔 (선도주 vs 후발주 · 거래대금 Top 30) 준비 중...</div>
       </div>
 
       <div class="sec-src" id="themeSrcFooter">📡 출처: 네이버 금융 공개 수급 + Yahoo Finance 테마 ETF &nbsp;|&nbsp; 탭을 열면 최신 수급을 조회합니다.</div>
@@ -2372,6 +2446,31 @@ __TERMINAL_CSS__
       </div>
     </div>
   </div>
+  <div id="glossaryModal" class="modal-backdrop" onclick="if(event.target===this) toggleGlossaryModal(false)">
+    <div class="modal-card" style="max-width:860px;">
+      <div class="card-hdr" style="margin-bottom:10px;">
+        <h2 style="margin:0;">📖 한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A</h2>
+        <button class="btn dark" onclick="toggleGlossaryModal(false)">✕ 닫기</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <input id="glossarySearchInp" type="text" placeholder="용어·영어·키워드 검색 (예: VIX, ZBT, 역레포, WACC, 드래그)" oninput="renderGlossaryList()" style="flex:1;min-width:200px;padding:7px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:13px;" />
+        <div id="glossaryCatBtns" style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="radar-fbtn active" data-gcat="all" onclick="setGlossaryCat('all')">전체</button>
+          <button type="button" class="radar-fbtn" data-gcat="거시·금리" onclick="setGlossaryCat('거시·금리')">거시·금리</button>
+          <button type="button" class="radar-fbtn" data-gcat="차트·수급" onclick="setGlossaryCat('차트·수급')">차트·수급</button>
+          <button type="button" class="radar-fbtn" data-gcat="실적·가치" onclick="setGlossaryCat('실적·가치')">실적·가치</button>
+          <button type="button" class="radar-fbtn" data-gcat="리스크·전략" onclick="setGlossaryCat('리스크·전략')">리스크·전략</button>
+        </div>
+      </div>
+      <div class="glossary-list" id="glossaryList"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:7px;">💬 자주 묻는 실전 Q&amp;A (API 비용 0원 · 즉시 답변)</div>
+        <div id="glossaryQaBox"></div>
+      </div>
+      <div class="sec-src" style="margin-top:8px;">📡 공식 기준 참고: <a href="https://www.bok.or.kr/portal/ecEdu/ecWordDicary/search.do?menuNo=200688" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">한국은행 경제금융용어 800선 공식 검색 ↗</a></div>
+    </div>
+  </div>
+  <div id="glossaryPopover" role="dialog" aria-label="용어 쉬운 풀이"></div>
 
 <script>
 const DEPLOY_PCT = {deploy_pct};

@@ -1,0 +1,553 @@
+"""
+v3.9.2 (v3.9-C) — A+B Hybrid Narrative Refiner & Noise Gate Engine.
+
+Track A (Terminal Self-Collection — runs 365 days even with PC off):
+  - Existing official quant states (daily_briefing, polymarket_pulse, macro_debate,
+    market_breadth, ohlcv_scan) + Yahoo Finance US headline RSS (fast 5s timeout).
+Track B (Google Workspace Macro_Bee_Inbox — Manual + External AI Hybrid):
+  - Optional BEE_INBOX_URL (Apps Script JSON endpoint or published CSV) with optional
+    BEE_INBOX_TOKEN, plus optional local state/bee_inbox_manual.json synced via
+    Antigravity Google Sheets/Drive plugins.
+  - Honestly reports track_b_status = "STANDBY" when no external rows are connected.
+
+Outputs:
+  - state/narrative_feed.json       (public read-only refined feed; visitor AI cost = 0)
+  - state/narrative_archive.jsonl   (deduplicated learning log for v4.0 source scoring)
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from config import STATE_DIR  # noqa: E402
+from pipeline_utils import load_json_safe, write_json_atomic  # noqa: E402
+
+RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,SOXX,NVDA&region=US&lang=en-US"
+ARCHIVE_PATH = STATE_DIR / "narrative_archive.jsonl"
+FEED_PATH = STATE_DIR / "narrative_feed.json"
+MANUAL_INBOX_PATH = STATE_DIR / "bee_inbox_manual.json"
+MAX_FEED_ITEMS = 12
+MAX_ARCHIVE_LINES = 500
+KST = timezone(timedelta(hours=9))
+
+OFFICIAL_CUES = (
+    "fed ", "fomc", "powell", "cpi", "pce", "gdp", "payroll", "jobs report",
+    "treasury", "bok", "한국은행", "금통위", "재정경제부", "sec ", "bls", "bea",
+    "earnings", "beats", "misses", "reports q", "guidance", "official", "wsj",
+    "fred", "공식", "발표", "실적", "지표",
+)
+RUMOR_CUES = (
+    "rumor", "sources say", "reportedly", "could ", "might ", "may ",
+    "speculat", "weighs", "considers", "talks to", "alleged", "unconfirmed",
+    "찌라시", "루머", "카더라", "가능성", "미확인", "전해졌", "소문", "관측", "썰",
+)
+
+
+def _now_kst() -> datetime:
+    return datetime.now(KST)
+
+
+def _item_id(track: str, title: str, url: str = "") -> str:
+    raw = f"{track}|{title.strip().lower()}|{url.strip().lower()}"
+    return hashlib.sha1(raw.encode("utf-8", errors="ignore")).hexdigest()[:12]
+
+
+def _extract_tickers(text: str) -> list[str]:
+    found = re.findall(r"\b(?:SPY|QQQ|SOXX|SOXL|QLD|TQQQ|NVDA|AMD|TSLA|AAPL|MSFT|META|GOOGL|AMZN|AVGO|PLTR|SCHD|TLT|GLD|IBIT)\b", text.upper())
+    kr = re.findall(r"\b\d{6}(?:\.(?:KS|KQ))?\b", text.upper())
+    out: list[str] = []
+    for tk in found + kr:
+        if tk not in out:
+            out.append(tk)
+    return out[:5]
+
+
+def _http_get_text(url: str, timeout: float = 5.0, headers: dict | None = None) -> str:
+    req_headers = {"User-Agent": "Mozilla/5.0 (MacroQuantTerminal/3.9.2)"}
+    if headers:
+        req_headers.update(headers)
+    req = urllib.request.Request(url, headers=req_headers, method="GET")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+    for enc in ("utf-8", "utf-8-sig", "cp949", "latin-1"):
+        try:
+            return raw.decode(enc)
+        except Exception:
+            continue
+    return raw.decode("utf-8", errors="ignore")
+
+
+def _load_macro_ctx() -> dict:
+    brief = load_json_safe(STATE_DIR / "daily_briefing.json", default={}) or {}
+    poly = load_json_safe(STATE_DIR / "polymarket_pulse.json", default={}) or {}
+    deb = load_json_safe(STATE_DIR / "macro_debate.json", default={}) or {}
+    breadth = load_json_safe(STATE_DIR / "market_breadth.json", default={}) or {}
+    ohlcv = load_json_safe(STATE_DIR / "ohlcv_scan.json", default={}) or {}
+    orch = load_json_safe(STATE_DIR / "orchestrator.json", default={}) or {}
+
+    pulse = ((brief.get("engine1_56asset_ml") or {}).get("macro_pulse")) or {}
+    vix_now = (pulse.get("VIX 공포지수") or {}).get("now")
+    targets = ohlcv.get("targets") or {}
+    qqq_d = ((targets.get("QQQ") or {}).get("daily")) or {}
+    zbt = breadth.get("zbt") or {}
+    cb = orch.get("circuit_breaker") or {}
+    return {
+        "as_of_date": brief.get("us_market_close_date") or "",
+        "vix": vix_now,
+        "qqq_vs_ma200_pct": qqq_d.get("vs_ma200_pct"),
+        "zbt_state": zbt.get("state") or "NO_DATA",
+        "zbt_ema10": zbt.get("ema10"),
+        "zbt_label": zbt.get("label_kr") or "",
+        "poly_up_prob": poly.get("gambler_up_prob_pct"),
+        "poly_risk": poly.get("risk_on_score_0_100"),
+        "poly_markets": poly.get("top_markets") or [],
+        "macro_regime": (deb.get("regime") or {}).get("name") or "",
+        "macro_verdict": (deb.get("debate") or {}).get("verdict_kr") or "",
+        "cb_count": int(cb.get("triggered_count") or 0),
+        "raw_breadth": breadth,
+        "raw_debate": deb,
+        "raw_poly": poly,
+    }
+
+
+def _collect_track_a(ctx: dict) -> list[dict]:
+    now_str = _now_kst().strftime("%Y-%m-%d %H:%M KST")
+    items: list[dict] = []
+
+    # 1. Official Breadth (WSJ NYSE ZBT)
+    bz = (ctx.get("raw_breadth") or {}).get("zbt") or {}
+    if bz.get("state") and bz.get("state") != "NO_DATA":
+        ema_txt = f"{float(bz['ema10']):.3f}" if bz.get("ema10") is not None else "-"
+        days_txt = bz.get("days_collected", 0)
+        items.append({
+            "track": "A",
+            "source_type": "official_quant",
+            "channel": "WSJ NYSE 시장 폭 (ZBT)",
+            "title": f"NYSE ZBT EMA10 {ema_txt} · {bz.get('label_kr', '누적 중')} ({days_txt}일차)",
+            "title_ko": f"공식 거래소 시장 폭(ZBT) EMA10 {ema_txt} — {bz.get('label_kr', '누적 중')}",
+            "raw_text": f"공식 WSJ NYSE/NASDAQ 일봉 기반 ZBT 상태 {bz.get('state')}, 누적 {days_txt}일",
+            "url": "",
+            "timestamp": (ctx.get("raw_breadth") or {}).get("as_of_date") or now_str,
+            "tickers": ["SPY", "QQQ"],
+            "force_trust": "official",
+            "volume_usd": None,
+        })
+
+    # 2. Macro Debate Official Cross-Asset Regime
+    deb = ctx.get("raw_debate") or {}
+    if deb.get("status") == "OK":
+        reg_name = (deb.get("regime") or {}).get("name") or "거시 탐색"
+        verdict = re.sub(r"<[^>]+>", "", str((deb.get("debate") or {}).get("verdict_kr") or "")).strip()
+        items.append({
+            "track": "A",
+            "source_type": "official_quant",
+            "channel": "FRED·선물 교차자산 체제",
+            "title": f"거시 체제 [{reg_name}] — {verdict[:90]}",
+            "title_ko": f"교차자산 거시 체제: {reg_name}" + (f" · {verdict[:65]}" if verdict else ""),
+            "raw_text": verdict,
+            "url": "",
+            "timestamp": deb.get("computed_at") or now_str,
+            "tickers": ["SPY", "TLT", "GLD"],
+            "force_trust": "official",
+            "volume_usd": None,
+        })
+
+    # 3. Polymarket top 3 bets (liquidity distinguishes consensus vs thin rumor)
+    for pm in (ctx.get("poly_markets") or [])[:3]:
+        title = str(pm.get("title") or "").strip()
+        if not title:
+            continue
+        vol = float(pm.get("volume_24h_usd") or 0)
+        lead = str(pm.get("lead_outcome") or "")
+        prob = pm.get("lead_prob_pct", "-")
+        cat = str(pm.get("category") or "거시")
+        interp = re.sub(r"<[^>]+>", "", str(pm.get("interp_kr") or "")).strip()
+        items.append({
+            "track": "A",
+            "source_type": "polymarket",
+            "channel": f"Polymarket ({cat})",
+            "title": f"{title} → {lead} ({prob}%)",
+            "title_ko": f"[{cat}] {title[:55]} → {lead} {prob}%",
+            "raw_text": interp,
+            "url": "",
+            "timestamp": (ctx.get("raw_poly") or {}).get("fetched_at") or now_str,
+            "tickers": _extract_tickers(title),
+            "force_trust": "consensus" if vol >= 500000 else "rumor",
+            "volume_usd": round(vol, 0),
+        })
+
+    # 4. Fast Yahoo Finance RSS Headlines (graceful skip on offline/timeout)
+    try:
+        xml_txt = _http_get_text(RSS_URL, timeout=5.0, headers={"Accept": "application/rss+xml, application/xml, text/xml"})
+        root = ET.fromstring(xml_txt)
+        seen: set[str] = set()
+        rss_added = 0
+        for node in root.findall(".//item"):
+            title = (node.findtext("title") or "").strip()
+            link = (node.findtext("link") or "").strip()
+            pub = (node.findtext("pubDate") or "").strip()
+            if not title or title.lower() in seen:
+                continue
+            seen.add(title.lower())
+            items.append({
+                "track": "A",
+                "source_type": "rss_news",
+                "channel": "Yahoo Finance RSS",
+                "title": title[:160],
+                "title_ko": "",
+                "raw_text": title[:200],
+                "url": link if link.startswith("http") else "",
+                "timestamp": pub[:25] or now_str,
+                "tickers": _extract_tickers(title),
+                "force_trust": None,
+                "volume_usd": None,
+            })
+            rss_added += 1
+            if rss_added >= 5:
+                break
+    except Exception:
+        pass
+
+    return items
+
+
+def _normalize_bee_row(row: dict, default_channel: str = "Macro_Bee_Inbox") -> dict | None:
+    if not isinstance(row, dict):
+        return None
+    # Support both English contract keys and Korean Google Sheet header names
+    def pick(*keys: str) -> str:
+        for k in keys:
+            if k in row and row[k] is not None and str(row[k]).strip():
+                return str(row[k]).strip()
+        return ""
+
+    title = pick("title", "제목", "headline")
+    raw_text = pick("raw_text", "content", "핵심내용", "내용", "summary")
+    if not title and not raw_text:
+        return None
+    if not title:
+        title = raw_text[:80]
+
+    src_raw = pick("source_type", "출처", "source").lower()
+    if any(k in src_raw for k in ("gemini", "제미나이")):
+        src_type = "gemini"
+    elif any(k in src_raw for k in ("muse", "뮤즈")):
+        src_type = "muse"
+    elif any(k in src_raw for k in ("report", "뉴스레터", "리포트", "news")):
+        src_type = "newsletter"
+    elif any(k in src_raw for k in ("manual", "수동", "직접")):
+        src_type = "manual"
+    else:
+        src_type = "external"
+
+    tickers_raw = pick("ticker_tags", "tickers", "관련티커", "티커")
+    if isinstance(row.get("tickers"), list):
+        tickers = [str(t).strip().upper() for t in row["tickers"] if str(t).strip()][:5]
+    elif tickers_raw:
+        tickers = [t.strip().upper() for t in re.split(r"[,\s;/]+", tickers_raw) if t.strip()][:5]
+    else:
+        tickers = _extract_tickers(f"{title} {raw_text}")
+
+    url = pick("url", "link", "링크")
+    return {
+        "track": "B",
+        "source_type": src_type,
+        "channel": pick("channel", "채널명", "채널") or default_channel,
+        "title": title[:160],
+        "title_ko": title[:120],
+        "raw_text": raw_text[:400],
+        "url": url if url.startswith("http") else "",
+        "timestamp": pick("timestamp", "날짜", "date") or _now_kst().strftime("%Y-%m-%d %H:%M KST"),
+        "tickers": tickers,
+        "force_trust": None,
+        "volume_usd": None,
+    }
+
+
+def _collect_track_b() -> tuple[list[dict], str]:
+    items: list[dict] = []
+    sources_used: list[str] = []
+
+    # 1. Local plugin drop file (Antigravity Google Sheets/Drive plugins can write here)
+    if MANUAL_INBOX_PATH.exists():
+        manual_data = load_json_safe(MANUAL_INBOX_PATH, default=[])
+        rows = manual_data.get("rows", []) if isinstance(manual_data, dict) else (manual_data if isinstance(manual_data, list) else [])
+        added = 0
+        for r in rows[:20]:
+            norm = _normalize_bee_row(r, "Workspace 로컬 동기화")
+            if norm:
+                items.append(norm)
+                added += 1
+        if added > 0:
+            sources_used.append(f"로컬시트({added})")
+
+    # 2. Remote Google Apps Script JSON endpoint or published CSV URL
+    inbox_url = os.environ.get("BEE_INBOX_URL", "").strip()
+    inbox_token = os.environ.get("BEE_INBOX_TOKEN", "").strip()
+    if inbox_url and inbox_url.startswith("https://"):
+        req_url = inbox_url
+        if inbox_token and "token=" not in req_url:
+            sep = "&" if "?" in req_url else "?"
+            req_url = f"{req_url}{sep}token={urllib.parse.quote(inbox_token)}"
+        try:
+            headers = {"Accept": "application/json, text/csv"}
+            if inbox_token:
+                headers["X-Bee-Token"] = inbox_token
+            body = _http_get_text(req_url, timeout=6.0, headers=headers)
+            stripped = body.lstrip()
+            raw_rows: list[dict] = []
+            if stripped.startswith("{") or stripped.startswith("["):
+                parsed = json.loads(stripped)
+                if isinstance(parsed, dict):
+                    raw_rows = parsed.get("rows") or parsed.get("items") or parsed.get("data") or []
+                elif isinstance(parsed, list):
+                    raw_rows = parsed
+            else:
+                reader = csv.DictReader(io.StringIO(stripped))
+                raw_rows = list(reader)
+            added = 0
+            for r in raw_rows[:20]:
+                norm = _normalize_bee_row(r, "Macro_Bee_Inbox")
+                if norm:
+                    items.append(norm)
+                    added += 1
+            if added > 0:
+                sources_used.append(f"Google Sheets({added})")
+            else:
+                return items, "CONNECTED_EMPTY"
+        except Exception:
+            if not items:
+                return [], "FETCH_ERROR"
+
+    if items:
+        return items, f"ACTIVE ({', '.join(sources_used)})"
+    return [], "STANDBY"
+
+
+def _build_crosscheck_note(trust_level: str, item: dict, ctx: dict) -> str:
+    bits: list[str] = []
+    vix = ctx.get("vix")
+    q200 = ctx.get("qqq_vs_ma200_pct")
+    cb = ctx.get("cb_count", 0)
+    zbt = ctx.get("zbt_state", "NO_DATA")
+
+    if vix is not None:
+        bits.append(f"VIX {float(vix):.1f}")
+    if q200 is not None:
+        bits.append(f"QQQ 200일선 {float(q200):+.1f}%")
+    if zbt in ("ARMED", "TRIGGERED"):
+        bits.append(f"ZBT {zbt}")
+    if cb >= 2:
+        bits.append(f"경보 {cb}건")
+    snap = " · ".join(bits) if bits else "거시 기준 지표 참고"
+
+    if item.get("source_type") == "polymarket" and item.get("volume_usd") is not None:
+        vol_k = int(round(float(item["volume_usd"]) / 1000.0))
+        if trust_level == "rumor":
+            return f"24h 베팅액 ${vol_k:,}K로 호가가 얇아 과민 해석 주의 ({snap})"
+        return f"실제 자금 ${vol_k:,}K 유입 컨센서스 — {snap}와 나란히 대조"
+    if trust_level == "official":
+        return f"공식 원천·정량 데이터 기반 체크포인트 ({snap})"
+    if trust_level == "rumor":
+        return f"추측·미확인 표현 감지 — {snap} 실제 숫자 변화가 동반되는지 확인 필요"
+    return f"시장 기대·뉴스 흐름 참고 — 단기 추격 전 {snap} 자리 확인"
+
+
+def _classify_trust_and_crosscheck(item: dict, ctx: dict) -> dict:
+    forced = item.get("force_trust")
+    low = f"{item.get('title', '')} {item.get('raw_text', '')}".lower()
+
+    if forced in ("official", "consensus", "rumor"):
+        trust_level = forced
+    elif any(k in low for k in RUMOR_CUES):
+        trust_level = "rumor"
+    elif any(k in low for k in OFFICIAL_CUES):
+        trust_level = "official"
+    else:
+        trust_level = "consensus"
+
+    label_map = {
+        "official": "🟢 공식 근거 확인",
+        "consensus": "🟡 시장 기대·컨센서스",
+        "rumor": "🔴 미확인 루머·과장 주의",
+    }
+    return {
+        "id": _item_id(item["track"], item["title"], item.get("url", "")),
+        "track": item["track"],
+        "source_type": item.get("source_type", "external"),
+        "channel": item.get("channel", ""),
+        "title": item["title"],
+        "title_ko": item.get("title_ko") or item["title"],
+        "trust_level": trust_level,
+        "trust_label": label_map[trust_level],
+        "cross_check_note": _build_crosscheck_note(trust_level, item, ctx),
+        "tickers": item.get("tickers") or [],
+        "url": item.get("url") or "",
+        "timestamp": item.get("timestamp") or "",
+    }
+
+
+def _enrich_with_gemini_once(items: list[dict], ctx: dict) -> tuple[list[dict], str]:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key or not items:
+        return items, "quant_rules"
+
+    sample = [
+        {"idx": idx, "track": x["track"], "title": x["title"], "trust_level": x["trust_level"], "channel": x["channel"]}
+        for idx, x in enumerate(items[:10])
+    ]
+    prompt = (
+        "당신은 뉴스·루머 노이즈게이트 편집장입니다. 투자 권유(사세요/파세요/추천)는 절대 쓰지 말고 "
+        "비자문 '날씨·자리 브리핑' 말투로만 각 항목의 쉬운 한국어 제목과 거시 지표 대조 1줄 코멘트를 JSON으로 작성하세요.\n"
+        f"현재 공식 거시 스냅샷: VIX={ctx.get('vix')}, QQQ_200MA={ctx.get('qqq_vs_ma200_pct')}%, ZBT={ctx.get('zbt_state')}, CB={ctx.get('cb_count')}\n"
+        '출력 형식(JSON만): {"items":[{"idx":0,"title_ko":"쉬운 한글 55자 이내","cross_check_note":"거시 숫자 대조 75자 이내"}]}'
+    )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}, {"text": json.dumps(sample, ensure_ascii=False)}]}],
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 900, "responseMimeType": "application/json"},
+    }
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    try:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=8.0) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [{}])[0].get("text", "")
+        parsed = json.loads(text) if text.strip().startswith("{") else None
+        if not isinstance(parsed, dict) or not isinstance(parsed.get("items"), list):
+            return items, "quant_rules"
+        for row in parsed["items"]:
+            idx = row.get("idx")
+            if isinstance(idx, int) and 0 <= idx < len(items):
+                tko = str(row.get("title_ko") or "").strip()
+                note = str(row.get("cross_check_note") or "").strip()
+                if tko:
+                    items[idx]["title_ko"] = tko[:90]
+                if note:
+                    items[idx]["cross_check_note"] = note[:120]
+        return items, "gemini"
+    except Exception:
+        return items, "quant_rules"
+
+
+def _append_archive(date_str: str, items: list[dict]) -> None:
+    existing_lines: list[str] = []
+    seen_keys: set[str] = set()
+    if ARCHIVE_PATH.exists():
+        try:
+            for ln in ARCHIVE_PATH.read_text(encoding="utf-8").splitlines():
+                if not ln.strip():
+                    continue
+                existing_lines.append(ln)
+                try:
+                    obj = json.loads(ln)
+                    seen_keys.add(f"{obj.get('date')}|{obj.get('id')}")
+                except Exception:
+                    pass
+        except Exception:
+            existing_lines = []
+
+    added = 0
+    for it in items:
+        key = f"{date_str}|{it['id']}"
+        if key in seen_keys:
+            continue
+        rec = {
+            "date": date_str,
+            "id": it["id"],
+            "track": it["track"],
+            "source_type": it["source_type"],
+            "channel": it["channel"],
+            "trust_level": it["trust_level"],
+            "title": it["title"][:120],
+            "tickers": it["tickers"],
+            "outcome_scored": False,
+        }
+        existing_lines.append(json.dumps(rec, ensure_ascii=False))
+        seen_keys.add(key)
+        added += 1
+
+    if added == 0 and ARCHIVE_PATH.exists():
+        return
+    trimmed = existing_lines[-MAX_ARCHIVE_LINES:]
+    tmp_path = ARCHIVE_PATH.with_suffix(".jsonl.tmp")
+    tmp_path.write_text("\n".join(trimmed) + "\n", encoding="utf-8")
+    os.replace(tmp_path, ARCHIVE_PATH)
+
+
+def run_narrative_refiner() -> dict:
+    now = _now_kst()
+    date_str = now.strftime("%Y-%m-%d")
+    ctx = _load_macro_ctx()
+
+    track_a_raw = _collect_track_a(ctx)
+    track_b_raw, track_b_status = _collect_track_b()
+
+    # Combine Track B (external curated/AI leads) + Track A (official/news/poly), deduplicate
+    combined_raw = track_b_raw[:6] + track_a_raw
+    deduped: list[dict] = []
+    seen_ids: set[str] = set()
+    for raw in combined_raw:
+        cid = _item_id(raw["track"], raw["title"], raw.get("url", ""))
+        if cid in seen_ids:
+            continue
+        seen_ids.add(cid)
+        deduped.append(_classify_trust_and_crosscheck(raw, ctx))
+        if len(deduped) >= MAX_FEED_ITEMS:
+            break
+
+    enriched, mode = _enrich_with_gemini_once(deduped, ctx)
+
+    off_cnt = sum(1 for x in enriched if x["trust_level"] == "official")
+    con_cnt = sum(1 for x in enriched if x["trust_level"] == "consensus")
+    rum_cnt = sum(1 for x in enriched if x["trust_level"] == "rumor")
+    tb_cnt = sum(1 for x in enriched if x["track"] == "B")
+    ta_cnt = sum(1 for x in enriched if x["track"] == "A")
+
+    summary_kr = (
+        f"공식 근거 {off_cnt}건 · 시장 기대 {con_cnt}건 · 루머 주의 {rum_cnt}건 "
+        f"(자체 수집 A {ta_cnt}건 / 워크스페이스 B {tb_cnt}건 · {track_b_status})"
+    )
+
+    feed = {
+        "schema_version": "1.0",
+        "generated_at_kst": now.strftime("%Y-%m-%d %H:%M KST"),
+        "track_a_count": ta_cnt,
+        "track_b_count": tb_cnt,
+        "track_b_status": track_b_status,
+        "cross_check_mode": mode,
+        "counts": {"official": off_cnt, "consensus": con_cnt, "rumor": rum_cnt},
+        "summary_kr": summary_kr,
+        "items": enriched,
+        "sources": {
+            "track_a": "WSJ NYSE ZBT · FRED/선물 교차자산 체제 · Polymarket · Yahoo Finance RSS",
+            "track_b": "Google Workspace Macro_Bee_Inbox (수동 구글폼 · Gemini Pro · 뮤즈 Gmail 라벨)",
+        },
+    }
+
+    write_json_atomic(FEED_PATH, feed)
+    _append_archive(date_str, enriched)
+    print(f"[NARRATIVE] {summary_kr} | mode={mode}", flush=True)
+    return feed
+
+
+if __name__ == "__main__":
+    run_narrative_refiner()

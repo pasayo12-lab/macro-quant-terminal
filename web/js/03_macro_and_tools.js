@@ -585,12 +585,15 @@ async function refreshLiveMacroAndPoly(manual = false) {
             const tCls = pm.sentiment_tilt > 0.05 ? 'up' : (pm.sentiment_tilt < -0.05 ? 'dn' : 'neu');
             const badge = pm.sentiment_tilt > 0.05 ? "<span class='tag-up'>▲ 주식 호재</span>" : (pm.sentiment_tilt < -0.05 ? "<span class='tag-dn'>▼ 주식 경계</span>" : "<span class='tag-neu'>● 중립 참고</span>");
             const volK = '$' + Math.round(pm.volume_24h_usd / 1000).toLocaleString() + 'K';
+            const ngBadge = pm.volume_24h_usd >= 500000
+              ? '<span class="ng-badge ng-consensus">🟡 시장 기대</span>'
+              : '<span class="ng-badge ng-rumor">🔴 얇은 호가</span>';
             const gTxt = POLY_GUIDE_JS[pm.category] || '실제 현금이 걸린 글로벌 예측 시장 실시간 확률입니다.';
             return `
               <div class="subcard">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                   <span class="pill" style="font-size:11px;">${pm.category} ${badge}</span>
-                  <span class="muted">24h 베팅액 ${volK}</span>
+                  <div style="display:flex;align-items:center;gap:4px;">${ngBadge}<span class="muted">24h ${volK}</span></div>
                 </div>
                 <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">${pm.title}</div>
                 <div class="${tCls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ${pm.lead_outcome} (${pm.lead_prob_pct}%)</div>
@@ -838,8 +841,21 @@ document.addEventListener('keydown', (e) => {
     toggleLinksModal(false);
     toggleOrchModal(false);
     closeRrPopup();
+    if (typeof toggleGlossaryModal === 'function') toggleGlossaryModal(false);
+    if (typeof closeGlossaryPopover === 'function') closeGlossaryPopover();
   }
 });
+
+function filterNoiseGate(level) {
+  const card = document.getElementById('noiseGateCard');
+  if (!card) return;
+  const lv = level || 'all';
+  card.querySelectorAll('.ng-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.ngf === lv));
+  card.querySelectorAll('.ng-item').forEach(el => {
+    const show = lv === 'all' || el.dataset.ngLevel === lv;
+    el.style.display = show ? 'block' : 'none';
+  });
+}
 
 async function loadLiveBreakingNews() {
   const el = document.getElementById('liveNewsStrip');
@@ -876,8 +892,12 @@ async function loadLiveBreakingNews() {
       const impactHtml = it.impact_note
         ? `<div style="margin-top:3px;padding-left:2px;font-size:11.8px;line-height:1.45;">${biasMap[it.impact_bias] || biasMap.neutral}<span class="muted" style="margin-left:5px;">${escapeHtml(it.impact_note)}</span></div>`
         : '';
+      const ngCls = it.trust_level === 'official' ? 'ng-official' : (it.trust_level === 'rumor' ? 'ng-rumor' : 'ng-consensus');
+      const ngHtml = it.trust_label
+        ? `<span class="ng-badge ${ngCls}" style="margin-right:5px;">${escapeHtml(it.trust_label)}</span>`
+        : '';
       const sepStyle = idx < d.items.length - 1 ? 'margin-bottom:8px;padding-bottom:7px;border-bottom:1px dashed var(--border);' : 'margin-bottom:2px;';
-      return `<div style="${sepStyle}line-height:1.45;"><span style="color:${tagClr};font-weight:600;margin-right:6px;">[${escapeHtml(it.tag || '속보')}]</span>${titleHtml}${impactHtml}</div>`;
+      return `<div style="${sepStyle}line-height:1.45;">${ngHtml}<span style="color:${tagClr};font-weight:600;margin-right:6px;">[${escapeHtml(it.tag || '속보')}]</span>${titleHtml}${impactHtml}</div>`;
     }).join('');
     el.innerHTML = `<details class="mini-help" style="margin-top:0;"><summary style="color:${d.shock_count > 0 ? '#e5a93c' : 'var(--text-2)'};">${summaryTxt}</summary><div class="mini-help-body">${rows}</div></details>`;
   } catch (e) {

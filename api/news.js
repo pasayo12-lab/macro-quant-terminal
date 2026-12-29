@@ -72,6 +72,27 @@ const SHOCK_RULES = [
   { tag: "⚡ 급락·경보", words: ["crash", "plunge", "selloff", "sell-off", "slump", "tumble", "panic"] },
 ];
 
+const OFFICIAL_CUES = [
+  "fed", "fomc", "cpi", "pce", "gdp", "payroll", "jobs report",
+  "treasury", "bok", "한국은행", "reports q", "earnings", "beats",
+  "misses", "sec", "official", "bls", "bea", "fred",
+];
+const RUMOR_CUES = [
+  "rumor", "sources say", "reportedly", "could", "might", "may ",
+  "speculat", "weighs", "considers", "talks to", "alleged",
+];
+
+function classifyNewsTrust(title) {
+  const low = String(title || "").toLowerCase();
+  if (RUMOR_CUES.some((k) => low.includes(k))) {
+    return { trust_level: "rumor", trust_label: "🔴 미확인·추측" };
+  }
+  if (OFFICIAL_CUES.some((k) => low.includes(k))) {
+    return { trust_level: "official", trust_label: "🟢 공식·수치" };
+  }
+  return { trust_level: "consensus", trust_label: "🟡 시장 기대" };
+}
+
 export default async function handler(req, res) {
   applyCorsAndSecurityHeaders(req, res, "GET, OPTIONS");
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -123,8 +144,10 @@ export default async function handler(req, res) {
     const enriched = await enrichHeadlinesWithGemini(top4);
     const finalItems = top4.map((it, idx) => {
       const e = enriched ? enriched.get(idx) : null;
+      const trust = classifyNewsTrust(it.title);
       return {
         ...it,
+        ...trust,
         title_ko: e ? e.title_ko : "",
         impact_bias: e ? e.impact_bias : "neutral",
         impact_note: e ? e.impact_note : "",

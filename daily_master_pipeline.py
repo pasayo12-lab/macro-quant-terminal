@@ -254,6 +254,7 @@ def run_master_pipeline():
     run_step_guarded("macro_economist_debate", lambda: __import__("macro_economist_debate").run_macro_economist_debate(), health_log=health_log)
     run_step_guarded("reflection_memory", lambda: __import__("reflection_memory").run_reflection_memory(), health_log=health_log)
     run_step_guarded("orchestrator", lambda: __import__("orchestrator").run_orchestrator(), health_log=health_log)
+    run_step_guarded("narrative_refiner", lambda: __import__("narrative_refiner").run_narrative_refiner(), health_log=health_log)
     run_step_guarded("build_command_center", lambda: __import__("build_quant_command_center").build_command_center(), health_log=health_log)
 
     write_json_atomic(STATE_DIR / "pipeline_health.json", {

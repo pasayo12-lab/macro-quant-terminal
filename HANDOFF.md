@@ -19,14 +19,14 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.9.1`)
-- **Version:** `v3.9.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.9.1` (`v3.9-B` 차트 · 스윙 멘토링 심화 팩 — 독립 2종목 맞대결, 스킬랩, 컨디션 칩, 정배열·`TP1/TP2`·참고 확률, 일봉 캔들, 1x/2x/3x 변동성 드래그 멘토링)
+## 2. 현재 라이브 스냅샷 (`v3.9.2`)
+- **Version:** `v3.9.2` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9.2` (`v3.9-C` A+B 노이즈게이트 · 테마 진화 · `입문/실전` 설명 깊이 & 한은 800선 용어사전)
 - **Pipeline Health (`2026-12-29 08:27 KST`):** `state/pipeline_health.json` **`14/14` 전 단계 `OK`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 **`2/10일`** 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어** 확인 완료 · `failure_journal.json` 주간 진화 전 미생성(정상)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · API 전종 OK)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
 - **Supabase:** `macro-quant-terminal` (ref `yugmefcgtawwtgfxvmpj`, `ap-northeast-2`, owner-only RLS, `public.rls_auto_enable()` 실행 권한 회수 완료 → `SECURITY DEFINER` 경고 **0건**)
-- **Installed Plugins:** `find-skills`, `github`, `supabase`, `vercel-plugin`, `lightweight-charts`, `web-design-guidelines`
+- **Installed Plugins:** `find-skills`, `github`, `supabase`, `vercel-plugin`, `lightweight-charts`, `web-design-guidelines`, `gdrive`, `gsheets`
 - **Workspace Skill:** `.agents/skills/release-terminal/SKILL.md`
 - **Study Archive:** `D:\ai study\macroeconomy` (**75개 파일** — `#27` 오캡처 사진 2026-12-29 삭제 완료) · 마스터 매트릭스: `C:\Users\park\.gemini\antigravity\brain\8e6ade26-8853-4feb-a328-6a0aae9cc8ba\study_review_matrix.md`
 
@@ -90,11 +90,10 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - **주식 분석 5대 스킬 나머지(`#68` 2·3·5위):** 어닝스 요약 · 간이 DCF · 산업→수혜주 리서치 웹 UI 완료 *(원할 시 AGY 전용 스킬 병행)*
 - **일봉 캔들 패턴 해설(`#70`)**, **상단 시장 컨디션 칩 · 정배열 점수 · `TP1/TP2` 분할선 · 상·하방 시나리오 참고 확률(`#36~37`)**, **현물(`1x`) 포함 변동성 드래그 기반 보유 vs 재진입 멘토링(`#74`)** 완료 → 다음 차례 **`v3.9-C`**
 
-### `v3.9-C` — 테마 진화 · 꿀벌 노이즈게이트 · 설명 깊이 팩
-- **노이즈게이트 1단계 UI:** 폴리마켓·공식뉴스·한은/연준에 "근거 있음 vs 미확인 루머" 라벨
-- **꿀벌 수집 파이프라인 설계(`#35,#39,#41,#49`):** 외부 AI 비서(뮤즈·피클·듀엣 등) → **Google Workspace(Drive/Sheets 플러그인) 스테이킹 폴더·시트 규격** → Antigravity 정제 → `state/narrative_feed.json`
-- **테마 보드 진화(`#38,#50,#73`):** `테마 강도`·합산 거래대금·**미니 스파크라인**·대장/직접수혜/수혜·`JSON`/클린모드 + **거래대금 Top 30·3거래일 지속성·Top 3 선도주 vs 후발주 병렬 비교** + AI 쉬운 해설
-- **초보자/고수 설명 깊이 이원화(`#11~12,#16,#69`):** `입문/실전` 말투·깊이 스위치 + 1줄 요약→클릭 드릴다운 + 한은 800선 쉬운 툴팁·Q&A *(지속 심사숙고)*
+### `v3.9-C` (`✅ v3.9.2 완료`) — 테마 진화 · 꿀벌 노이즈게이트 · 설명 깊이 팩
+- **A+B 하이브리드 노이즈게이트 (`engine/narrative_refiner.py`, `docs/WORKSPACE_BEE_SETUP.md`, `#noiseGateCard`):** Track A 자체 공식 수집 + Track B Google Sheets `Macro_Bee_Inbox` 브릿지(미연결 시 `STANDBY` 정직 표기), 방문자 AI 추가 과금 0원, `state/narrative_archive.jsonl` 학습 로그 누적, 뉴스·폴리마켓·거시토론 신뢰 배지 적용 완료 *(방문자용 즉석 해석 창구인 구조 C는 서랍 깊은 곳에 보관)*.
+- **테마 보드 진화 (`#38,#50,#73`):** `POST /api/themes` AI 해설 다중화(`12/12` 라우트 한도 유지), `테마 강도(0~100)`·미니 SVG 스파크라인·3일 지속성·거래대금·역할 배지(`👑 대장/🎯 직접/🔗 수혜`)·`JSON` 백업/복원·`🧹 클린모드`·`거래대금 Top 30`·`선도주 vs 후발주` 병렬 비교(`2종목 맞대결` 1클릭 연결) 완료.
+- **초보자/고수 설명 깊이 이원화 (`#11~12,#16,#69`):** 상단 `🌱 입문 / ⚡ 실전` 스위치(`04c_glossary_and_depth.js`) + **한은 경제금융용어 800선** 48개 핵심 풀이 팝오버·검색 사전·Q&A 8종(0원) 완료 → 다음 차례 **`v3.9-D`**.
 
 ### `v3.9-D` — 거시 · AI 리그 · 검증 · 구조 정제 팩
 - 미국 4대 거시 축 2×2(`#14~15`), S&P500 vs EPS(`#40`), **엔캐리 청산 정량 프록시(`#41`)**

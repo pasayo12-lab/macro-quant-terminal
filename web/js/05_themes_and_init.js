@@ -49,11 +49,15 @@ function runGlobalTickerSearch() {
   loadChart(norm);
 }
 
-// --- 9. PATCH v3.4 KR & US THEME MONEY FLOW / SUPPLY-DEMAND BOARD ---
+// --- 9. PATCH v3.9.2 (v3.9-C) KR & US THEME MONEY FLOW / EVOLUTION / QUANT SCAN ---
 let themeFlowData = null;
 let themeMarketFilter = 'all';
 let themeKrPeriod = '5d';
 let themeLoading = false;
+let themeCleanMode = (() => { try { return localStorage.getItem('qcc_theme_clean_v1') === '1'; } catch (e) { return false; } })();
+let themeQuantSubTab = 'leaders';
+let themePins = (() => { try { const a = JSON.parse(localStorage.getItem('qcc_theme_pins_v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+const themeAiCache = new Map();
 
 function fmtEok(v) {
   if (v == null || !Number.isFinite(Number(v))) return '-';
@@ -61,6 +65,155 @@ function fmtEok(v) {
   const cls = n > 0 ? 'up' : (n < 0 ? 'dn' : 'neu');
   const sgn = n > 0 ? '+' : '';
   return `<span class="${cls}">${sgn}${n.toLocaleString('ko-KR')}억</span>`;
+}
+
+function renderMiniSparklineSvg(vals, strokeColor) {
+  const arr = Array.isArray(vals) ? vals.map(Number).filter(n => Number.isFinite(n) && n > 0) : [];
+  if (arr.length < 2) return '';
+  const mn = Math.min(...arr);
+  const mx = Math.max(...arr);
+  const span = Math.max(mx - mn, mn * 0.002, 1e-6);
+  const w = 68, h = 22, pad = 2;
+  const pts = arr.map((v, i) => {
+    const x = ((i / (arr.length - 1)) * (w - pad * 2) + pad).toFixed(1);
+    const y = (h - pad - ((v - mn) / span) * (h - pad * 2)).toFixed(1);
+    return `${x},${y}`;
+  }).join(' ');
+  const col = strokeColor || (arr[arr.length - 1] >= arr[0] ? 'var(--up)' : 'var(--down)');
+  return `<svg class="theme-spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
+
+function roleBadgeHtml(role) {
+  if (role === 'leader') return '<span class="role-badge role-leader">👑 대장</span>';
+  if (role === 'direct') return '<span class="role-badge role-direct">🎯 직접</span>';
+  return '<span class="role-badge role-benefit">🔗 수혜</span>';
+}
+
+function toggleThemeCleanMode() {
+  themeCleanMode = !themeCleanMode;
+  try { localStorage.setItem('qcc_theme_clean_v1', themeCleanMode ? '1' : '0'); } catch (e) {}
+  applyThemeCleanModeUi();
+}
+
+function applyThemeCleanModeUi() {
+  const card = document.getElementById('themeFlowCard');
+  if (card) card.classList.toggle('theme-clean-mode', themeCleanMode);
+  const btn = document.getElementById('btnThemeCleanMode');
+  if (btn) {
+    btn.classList.toggle('active', themeCleanMode);
+    btn.textContent = themeCleanMode ? '🧹 클린모드 ON' : '🧹 클린모드';
+  }
+}
+
+function setThemeQuantSubTab(tab) {
+  themeQuantSubTab = tab === 'top30' ? 'top30' : 'leaders';
+  if (themeFlowData) renderThemeQuantScan(themeFlowData);
+}
+
+function exportThemeBoardJson() {
+  if (!themeFlowData) {
+    alert('먼저 테마 수급 데이터를 불러온 뒤 내보내기를 눌러주세요.');
+    return;
+  }
+  const payload = {
+    schema: 'macro_quant_theme_snapshot_v1',
+    exported_at: new Date().toISOString(),
+    pins: themePins,
+    clean_mode: themeCleanMode,
+    data: themeFlowData,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `quant_themes_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function triggerThemeBoardImport() {
+  const inp = document.getElementById('themeImportInput');
+  if (inp) { inp.value = ''; inp.click(); }
+}
+
+function handleThemeBoardImport(fileInput) {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      const d = parsed && parsed.data ? parsed.data : parsed;
+      if (!d || (!Array.isArray(d.kr_themes) && !Array.isArray(d.us_themes))) {
+        throw new Error('올바른 테마 JSON 형식이 아닙니다.');
+      }
+      if (Array.isArray(parsed.pins)) {
+        themePins = parsed.pins.slice(0, 20);
+        try { localStorage.setItem('qcc_theme_pins_v1', JSON.stringify(themePins)); } catch (e) {}
+      }
+      themeFlowData = { status: 'OK', ...d };
+      renderThemeMoneyFlow(themeFlowData);
+      const ftr = document.getElementById('themeSrcFooter');
+      if (ftr) ftr.innerHTML = `📥 로컬 JSON 스냅샷 불러오기 완료 (${escapeHtml(file.name)}) · 최신 실시간 조회는 ↻ 새로고침`;
+    } catch (e) {
+      alert('JSON 가져오기 실패: ' + (e.message || '파일 형식 확인'));
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function openDuelFromTheme(a, b) {
+  switchTab('part3');
+  if (typeof jumpFromSkillToCompare === 'function') {
+    jumpFromSkillToCompare(a, b);
+  }
+}
+
+async function requestThemeAiExplain(market, idx) {
+  if (!themeFlowData) return;
+  const list = market === 'us' ? themeFlowData.us_themes : themeFlowData.kr_themes;
+  const theme = Array.isArray(list) ? list[idx] : null;
+  const outEl = document.getElementById(`themeAiOut_${market}_${idx}`);
+  if (!theme || !outEl) return;
+
+  const depth = (typeof getDepthMode === 'function') ? getDepthMode() : 'beginner';
+  const cacheKey = `${market}|${theme.name}|${depth}|${theme.strength_score ?? theme.flow_score ?? 0}`;
+  outEl.style.display = 'block';
+
+  const renderBox = (j) => {
+    const modeLbl = j.mode === 'ai' ? 'AI 해설' : '정량 규칙 해설';
+    outEl.innerHTML = `
+      <div class="theme-ai-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <b style="color:var(--primary);font-size:11.6px;">${escapeHtml(j.weather_badge || '⛅ 순환 점검')}</b>
+          <span class="muted" style="font-size:10.2px;">${modeLbl} · ${depth === 'pro' ? '실전' : '입문'}</span>
+        </div>
+        <div style="font-size:11.9px;color:var(--text);line-height:1.45;">${escapeHtml(j.summary || '')}</div>
+        ${j.leader_note ? `<div style="font-size:11.4px;color:var(--text-2);margin-top:3px;line-height:1.4;">${escapeHtml(j.leader_note)}</div>` : ''}
+        ${j.risk_note ? `<div class="muted" style="font-size:11px;margin-top:3px;line-height:1.4;">⚠️ ${escapeHtml(j.risk_note)}</div>` : ''}
+      </div>`;
+  };
+
+  if (themeAiCache.has(cacheKey)) {
+    renderBox(themeAiCache.get(cacheKey));
+    return;
+  }
+
+  outEl.innerHTML = '<div class="theme-ai-box muted" style="font-size:11.5px;">⏳ 테마 흐름·대장주 해설 생성 중...</div>';
+  try {
+    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    const r = await fetch(`${base}/api/themes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'explain', market, theme, depth }),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (!j || j.status !== 'OK') throw new Error(j.error || '해설 오류');
+    themeAiCache.set(cacheKey, j);
+    renderBox(j);
+  } catch (e) {
+    outEl.innerHTML = `<div class="theme-ai-box dn" style="font-size:11.4px;">⚠️ 해설 요청 실패 (${escapeHtml(e.message || '지연')})</div>`;
+  }
 }
 
 function setThemeMarketFilter(mkt) {
@@ -107,8 +260,77 @@ async function loadThemeMoneyFlow(force = false) {
   }
 }
 
+function renderThemeQuantScan(d) {
+  const box = document.getElementById('themeQuantScanBox');
+  if (!box) return;
+  const isLeaders = themeQuantSubTab !== 'top30';
+  const lvl = Array.isArray(d.leader_vs_laggard) ? d.leader_vs_laggard : [];
+  const top30 = Array.isArray(d.kr_top30_turnover) ? d.kr_top30_turnover : [];
+
+  let bodyHtml = '';
+  if (isLeaders) {
+    if (!lvl.length) {
+      bodyHtml = '<div class="muted" style="font-size:12px;">선도주 vs 후발주 비교 데이터가 아직 없습니다.</div>';
+    } else {
+      bodyHtml = `<div class="theme-quant-grid">${lvl.map(row => {
+        const lRet = row.leader && row.leader.ret_5d_pct != null ? `${row.leader.ret_5d_pct >= 0 ? '+' : ''}${row.leader.ret_5d_pct}%` : '-';
+        const gRet = row.laggard && row.laggard.ret_5d_pct != null ? `${row.laggard.ret_5d_pct >= 0 ? '+' : ''}${row.laggard.ret_5d_pct}%` : '-';
+        const mktTag = row.market === 'us' ? '🇺🇸' : '🇰🇷';
+        const lTk = (row.leader && row.leader.ticker) || '';
+        const gTk = (row.laggard && row.laggard.ticker) || '';
+        const spreadTxt = row.spread_5d_pct != null ? `<span class="pill" style="font-size:10.5px;padding:1px 6px;">격차 ${row.spread_5d_pct >= 0 ? '+' : ''}${row.spread_5d_pct}%p</span>` : '';
+        return `
+          <div class="subcard" style="padding:10px 11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <b style="font-size:12.5px;color:var(--text);">${mktTag} ${row.icon || ''} ${escapeHtml(row.theme_name)}</b>
+              <div style="display:flex;gap:4px;align-items:center;">${spreadTxt}<span class="pill" style="font-size:10.5px;padding:1px 6px;">강도 ${row.strength_score ?? '-'}</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.6px;margin-bottom:6px;">
+              <span>👑 <b>${escapeHtml((row.leader && row.leader.name) || '-')}</b> <span class="up">${lRet}</span></span>
+              <span class="muted">vs</span>
+              <span>🔗 <b>${escapeHtml((row.laggard && row.laggard.name) || '-')}</b> <span class="muted">${gRet}</span></span>
+            </div>
+            <div class="muted" style="font-size:11px;margin-bottom:6px;">${escapeHtml(row.note_kr || '')}</div>
+            ${lTk && gTk ? `<button type="button" class="radar-fbtn" onclick="openDuelFromTheme('${lTk}', '${gTk}')">⚖️ 2종목 맞대결 열기</button>` : ''}
+          </div>`;
+      }).join('')}</div>`;
+    }
+  } else {
+    if (!top30.length) {
+      bodyHtml = '<div class="muted" style="font-size:12px;">네이버 거래대금 상위 데이터를 일시 수신하지 못했습니다 (새로고침 재시도).</div>';
+    } else {
+      const rows = top30.map((s, idx) => {
+        const cCls = s.change_rate >= 0 ? 'up' : 'dn';
+        const pxTxt = s.close > 0 ? `${Number(s.close).toLocaleString('ko-KR')}원` : '-';
+        const tvTxt = s.turnover_eok != null ? `${Number(s.turnover_eok).toLocaleString('ko-KR')}억` : '-';
+        return `<tr class="w-row" style="cursor:pointer;" onclick="openThemeStockChart('${s.ticker}')"><td class="nw">${idx + 1}</td><td class="nw"><b style="color:var(--primary);">${escapeHtml(s.name)}</b></td><td class="nw">${pxTxt}</td><td class="nw ${cCls}">${s.change_rate >= 0 ? '+' : ''}${Number(s.change_rate).toFixed(2)}%</td><td class="nw"><b>${tvTxt}</b></td></tr>`;
+      }).join('');
+      bodyHtml = `
+        <div class="tbl-wrap" style="max-height:320px;overflow:auto;">
+          <table style="font-size:11.8px;">
+            <tr><th class="nw">#</th><th class="nw">종목명 (클릭 시 차트)</th><th class="nw">현재가</th><th class="nw">등락률</th><th class="nw">거래대금</th></tr>
+            ${rows}
+          </table>
+        </div>`;
+    }
+  }
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
+      <b style="font-size:13.2px;color:var(--text);">🔎 정량 1차 스캔 — 선도주·후발주 &amp; 거래대금 Top 30</b>
+      <div class="tf-group">
+        <button type="button" class="tf-btn ${isLeaders ? 'active' : ''}" onclick="setThemeQuantSubTab('leaders')">Top 선도 vs 후발</button>
+        <button type="button" class="tf-btn ${!isLeaders ? 'active' : ''}" onclick="setThemeQuantSubTab('top30')">거래대금 Top 30 (${top30.length})</button>
+      </div>
+    </div>
+    ${bodyHtml}`;
+}
+
 function renderThemeMoneyFlow(d) {
+  applyThemeCleanModeUi();
   const fmtBizDate = (s) => /^\d{8}$/.test(String(s || '')) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : String(s || '');
+  const isPro = (typeof getDepthMode === 'function') ? getDepthMode() === 'pro' : false;
+
   // KR Market KOSPI / KOSDAQ Investor Cards
   const mBox = document.getElementById('krMarketFlowBox');
   if (mBox && d.kr_market) {
@@ -130,40 +352,64 @@ function renderThemeMoneyFlow(d) {
     mBox.innerHTML = renderMktCard('코스피 (KOSPI)', d.kr_market.kospi) + renderMktCard('코스닥 (KOSDAQ)', d.kr_market.kosdaq);
   }
 
-  // KR 8 Themes Grid
+  // KR 8 Themes Grid (with Strength Score, Sparkline, Turnover, Breadth, 3D Persistence, Roles & AI button)
   const krGrid = document.getElementById('krThemesGrid');
   if (krGrid && Array.isArray(d.kr_themes)) {
     const is1d = themeKrPeriod === '1d';
-    const sortedKr = [...d.kr_themes].sort((a, b) => ((is1d ? b.smart_1d : b.smart_5d) ?? -1e9) - ((is1d ? a.smart_1d : a.smart_5d) ?? -1e9));
-    krGrid.innerHTML = sortedKr.map(t => {
+    const sortedKr = [...d.kr_themes].sort((a, b) => (b.strength_score ?? -1) - (a.strength_score ?? -1));
+    krGrid.innerHTML = sortedKr.map((t, idx) => {
       if (t.status !== 'OK') return `<div class="theme-card"><b>${t.icon} ${escapeHtml(t.name)}</b><div class="dn" style="font-size:12px;margin-top:6px;">수급 조회 실패</div></div>`;
       const f = is1d ? t.foreign_1d : t.foreign_5d;
       const inst = is1d ? t.inst_1d : t.inst_5d;
       const r = is1d ? t.retail_1d : t.retail_5d;
       const ret = is1d ? t.ret_1d_pct : t.ret_5d_pct;
       const verd = is1d ? t.verdict_1d : t.verdict_5d;
+      const score = t.strength_score ?? 50;
+      const sCol = score >= 62 ? 'var(--up)' : (score <= 42 ? 'var(--down)' : 'var(--warn)');
+      const sparkSvg = renderMiniSparklineSvg(t.spark_5d, ret >= 0 ? 'var(--up)' : 'var(--down)');
+      const tvTxt = t.total_turnover_eok != null ? `거래대금 ${Number(t.total_turnover_eok).toLocaleString('ko-KR')}억` : '';
+      const persTxt = t.persistence_3d != null ? `3일 지속 ${t.persistence_3d}/3` : '';
+      const bfTxt = (t.rise_count != null && t.fall_count != null) ? `▲${t.rise_count}/▼${t.fall_count}` : '';
       const maxAbs = Math.max(10, Math.abs(f), Math.abs(inst), Math.abs(r));
       const barRow = (lbl, val) => {
         const w = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
         const bg = val >= 0 ? 'var(--up)' : 'var(--down)';
         return `<div class="flow-bar-row"><span class="muted">${lbl}</span><div class="flow-bar-track"><div class="flow-bar-fill" style="width:${w}%;background:${bg};"></div></div><div style="text-align:right;">${fmtEok(val)}</div></div>`;
       };
+      const origIdx = d.kr_themes.indexOf(t);
       const chips = (t.stocks || []).map(s => {
         const sr = is1d ? s.ret_1d_pct : s.ret_5d_pct;
-        const rHtml = (sr != null && !s.error) ? `<span class="${sr >= 0 ? 'up' : 'dn'}" style="font-size:11px;">${sr >= 0 ? '+' : ''}${sr.toFixed(1)}%</span>` : '';
-        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${escapeHtml(s.name)} ${rHtml}</button>`;
+        const rHtml = (sr != null && !s.error) ? `<span class="${sr >= 0 ? 'up' : 'dn'}" style="font-size:10.8px;">${sr >= 0 ? '+' : ''}${sr.toFixed(1)}%</span>` : '';
+        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${roleBadgeHtml(s.role)} ${escapeHtml(s.name)} ${rHtml}</button>`;
       }).join('');
       const retCls = ret >= 0 ? 'up' : 'dn';
       return `
         <div class="theme-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-            <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="${retCls}" style="font-size:12px;">${ret >= 0 ? '▲ +' : '▼ '}${ret.toFixed(2)}%</span></b>
-            <span class="${verd.cls}" style="font-size:11px;">${verd.label}</span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <div>
+              <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="${retCls}" style="font-size:12px;">${ret >= 0 ? '▲ +' : '▼ '}${ret.toFixed(2)}%</span></b>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
+                <span class="pill" style="padding:1px 6px;color:${sCol};border-color:${sCol};font-weight:700;">강도 ${score}</span>
+                ${bfTxt ? `<span class="muted">${bfTxt}</span>` : ''}
+                ${persTxt ? `<span class="muted">${persTxt}</span>` : ''}
+                ${(isPro || !themeCleanMode) && tvTxt ? `<span class="muted">${tvTxt}</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+              <span class="${verd.cls}" style="font-size:10.8px;">${verd.label}</span>
+              ${sparkSvg}
+            </div>
           </div>
-          ${barRow('외국인', f)}
-          ${barRow('기관', inst)}
-          ${barRow('개인', r)}
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--border);">${chips}</div>
+          <div class="theme-detail-bars">
+            ${barRow('외국인', f)}
+            ${barRow('기관', inst)}
+            ${barRow('개인', r)}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">${chips}</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:10.8px;" onclick="requestThemeAiExplain('kr', ${origIdx >= 0 ? origIdx : idx})">✨ AI 쉬운 해설</button>
+          </div>
+          <div id="themeAiOut_kr_${origIdx >= 0 ? origIdx : idx}" style="display:none;margin-top:6px;"></div>
         </div>`;
     }).join('');
   }
@@ -191,40 +437,57 @@ function renderThemeMoneyFlow(d) {
   }
   const usGrid = document.getElementById('usThemesGrid');
   if (usGrid && Array.isArray(d.us_themes)) {
-    usGrid.innerHTML = d.us_themes.map(t => {
+    usGrid.innerHTML = d.us_themes.map((t, idx) => {
       if (t.status !== 'OK') return `<div class="theme-card"><b>${t.icon} ${escapeHtml(t.name)} (${t.etf})</b><div class="dn" style="font-size:12px;margin-top:6px;">조회 실패</div></div>`;
       const fCol = t.flow_score >= 60 ? 'var(--up)' : (t.flow_score <= 42 ? 'var(--down)' : 'var(--warn)');
+      const sparkSvg = renderMiniSparklineSvg(t.spark_10d, t.ret_5d_pct >= 0 ? 'var(--up)' : 'var(--down)');
       const chips = (t.stocks || []).map(s => {
-        const lblHtml = s.name === s.ticker ? escapeHtml(s.ticker) : `${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${s.ticker}</span>`;
-        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${lblHtml}</button>`;
+        const lblHtml = s.name === s.ticker ? escapeHtml(s.ticker) : `${escapeHtml(s.name)} <span class="muted" style="font-size:10.2px;">${s.ticker}</span>`;
+        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${roleBadgeHtml(s.role)} ${lblHtml}</button>`;
       }).join('');
       const r5Cls = t.ret_5d_pct >= 0 ? 'up' : 'dn';
       const r20Cls = t.ret_20d_pct >= 0 ? 'up' : 'dn';
       const rsCls = t.rs_vs_spy_5d >= 0 ? 'up' : 'dn';
+      const tvTxt = t.turnover_1d_musd != null ? `거래대금 $${Number(t.turnover_1d_musd).toLocaleString('en-US')}M` : '';
+      const persTxt = t.persistence_3d != null ? `3일 지속 ${t.persistence_3d}/3` : '';
       return `
         <div class="theme-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="muted" style="font-size:11px;">(${t.etf})</span></b>
-            <span class="${t.verdict.cls}" style="font-size:11px;">${t.verdict.label}</span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <div>
+              <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="muted" style="font-size:11px;">(${t.etf})</span></b>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
+                <span class="pill" style="padding:1px 6px;color:${fCol};border-color:${fCol};font-weight:700;">강도 ${t.flow_score}</span>
+                ${persTxt ? `<span class="muted">${persTxt}</span>` : ''}
+                ${(isPro || !themeCleanMode) && tvTxt ? `<span class="muted">${tvTxt}</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+              <span class="${t.verdict.cls}" style="font-size:10.8px;">${t.verdict.label}</span>
+              ${sparkSvg}
+            </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:4px;">
-            <span class="muted">자금 유입 강도</span>
-            <b style="font-family:'JetBrains Mono',monospace;color:${fCol};">${t.flow_score} / 100</b>
+          <div class="theme-detail-bars">
+            <div class="flow-bar-track" style="height:7px;margin-bottom:7px;"><div class="flow-bar-fill" style="width:${t.flow_score}%;background:${fCol};"></div></div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;font-size:11.5px;margin-bottom:7px;">
+              <span>5일 <span class="${r5Cls}">${t.ret_5d_pct >= 0 ? '+' : ''}${t.ret_5d_pct}%</span></span>
+              <span>20일 <span class="${r20Cls}">${t.ret_20d_pct >= 0 ? '+' : ''}${t.ret_20d_pct}%</span></span>
+              <span>상대강도 <span class="${rsCls}">${t.rs_vs_spy_5d >= 0 ? '+' : ''}${t.rs_vs_spy_5d}%p</span></span>
+              <span>거래량 <b>${t.vol_ratio_20d}x</b></span>
+            </div>
           </div>
-          <div class="flow-bar-track" style="height:8px;margin-bottom:8px;"><div class="flow-bar-fill" style="width:${t.flow_score}%;background:${fCol};"></div></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11.6px;margin-bottom:8px;">
-            <span>5일 <span class="${r5Cls}">${t.ret_5d_pct >= 0 ? '+' : ''}${t.ret_5d_pct}%</span></span>
-            <span>20일 <span class="${r20Cls}">${t.ret_20d_pct >= 0 ? '+' : ''}${t.ret_20d_pct}%</span></span>
-            <span>상대강도 <span class="${rsCls}">${t.rs_vs_spy_5d >= 0 ? '+' : ''}${t.rs_vs_spy_5d}%p</span></span>
-            <span>거래량 <b>${t.vol_ratio_20d}x</b></span>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px dashed var(--border);">
+          <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:8px;border-top:1px dashed var(--border);">
             <button type="button" class="theme-chip" style="border-color:var(--primary);color:var(--primary);" onclick="openThemeStockChart('${t.etf}')">📊 ${t.etf}</button>
             ${chips}
           </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:10.8px;" onclick="requestThemeAiExplain('us', ${idx})">✨ AI 쉬운 해설</button>
+          </div>
+          <div id="themeAiOut_us_${idx}" style="display:none;margin-top:6px;"></div>
         </div>`;
     }).join('');
   }
+
+  renderThemeQuantScan(d);
 
   const ftr = document.getElementById('themeSrcFooter');
   if (ftr) {
@@ -246,7 +509,7 @@ async function openHotThemeStocks(themeNo, themeName) {
     const chips = (stocks || []).map(s => {
       const cCls = s.change_rate >= 0 ? 'up' : 'dn';
       const pxTxt = s.close > 0 ? `${Number(s.close).toLocaleString('ko-KR')}원` : '';
-      return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${pxTxt}</span> <span class="${cCls}" style="font-size:11px;">${s.change_rate >= 0 ? '+' : ''}${Number(s.change_rate).toFixed(2)}%</span></button>`;
+      return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${roleBadgeHtml(s.role)} ${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${pxTxt}</span> <span class="${cCls}" style="font-size:11px;">${s.change_rate >= 0 ? '+' : ''}${Number(s.change_rate).toFixed(2)}%</span></button>`;
     }).join('');
     drawer.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
@@ -278,6 +541,7 @@ async function openHotThemeStocks(themeNo, themeName) {
 window._lazyDone = { chart: false, watchlist: false, portfolio: false };
 applyThemeMode(localStorage.getItem('qcc_theme_mode_v2') || 'dark');
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
+if (typeof initGlossaryAndDepth === 'function') initGlossaryAndDepth();
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));

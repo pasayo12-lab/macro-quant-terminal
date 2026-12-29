@@ -1488,13 +1488,158 @@
     .skill-ctrl-row input { width: 100%; min-width: 0; font-size: 14px; }
     .chart-sub-btn { flex: 1; text-align: center; padding: 6px 8px; font-size: 11.4px; }
   }
+  /* --- v3.9.2 (v3.9-C) A+B Noise Gate, Theme Evolution, Beginner/Pro Depth & BoK Glossary --- */
+  .ng-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10.2px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .ng-official { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+  .ng-consensus { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+  .ng-rumor { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+  body:not(.dark-theme) .ng-official { color: #047857; background: rgba(16, 185, 129, 0.12); }
+  body:not(.dark-theme) .ng-consensus { color: #b45309; background: rgba(245, 158, 11, 0.12); }
+  body:not(.dark-theme) .ng-rumor { color: #b91c1c; background: rgba(239, 68, 68, 0.10); }
+  .ng-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ng-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  .ng-item-title {
+    font-size: 12.6px;
+    font-weight: 650;
+    color: var(--text);
+    line-height: 1.42;
+    margin: 4px 0 3px 0;
+  }
+  .ng-item-note {
+    font-size: 11.4px;
+    color: var(--text-2);
+    line-height: 1.4;
+  }
+  .theme-spark { display: block; opacity: 0.92; }
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 9.8px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 4px;
+    margin-right: 2px;
+  }
+  .role-leader { background: rgba(250, 204, 21, 0.16); color: #facc15; }
+  .role-direct { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+  .role-benefit { background: rgba(148, 163, 184, 0.16); color: var(--text-2); }
+  body:not(.dark-theme) .role-leader { color: #a16207; }
+  body:not(.dark-theme) .role-direct { color: #0369a1; }
+  .theme-ai-box {
+    background: var(--surface-2);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .theme-clean-mode .theme-detail-bars { display: none; }
+  .theme-clean-mode .theme-card { padding: 10px 12px; }
+  .theme-quant-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .beginner-guide-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    font-size: 12.2px;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+  body.depth-pro .beginner-guide-strip { display: none; }
+  .gloss-term {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 11.4px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .gloss-term:hover { border-color: var(--primary); background: var(--primary-bg); }
+  #glossaryPopover {
+    display: none;
+    position: fixed;
+    z-index: 120;
+    background: var(--surface);
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+    padding: 11px 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    max-width: calc(100vw - 24px);
+  }
+  .glossary-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .glossary-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .glossary-qa-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  .glossary-qa-item summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--text);
+  }
+  .glossary-qa-body {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  @media (max-width: 768px) {
+    .ng-list, .theme-quant-grid, .glossary-list { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body class="dark-theme">
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.9.1</span>
+      <span class="ver-tag">v3.9.2</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-28</span>
     </div>
@@ -1503,6 +1648,8 @@
       <input id="globalSearchInp" type="text" placeholder="종목 검색 (예: NVDA, QQQ, 삼성전자 → 엔터로 차트)" onkeydown="if(event.key==='Enter') runGlobalTickerSearch()" />
     </div>
     <div class="nav-pills">
+      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱</span></button>
+      <button class="nav-pill" id="glossaryBtn" onclick="toggleGlossaryModal(true)" title="한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A"><span class="btn-lbl-long">📖 용어</span><span class="btn-lbl-short">📖</span></button>
       <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">☀️</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
       <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)"><span class="btn-lbl-long">새로고침</span><span class="btn-lbl-short">🔄</span></button>
@@ -1560,6 +1707,15 @@
       <span class="part-title">오늘의 결론 — 3초 핵심 파악</span>
       <span class="part-line"></span>
     </div>
+    <div class="beginner-guide-strip" id="beginnerGuideStrip">
+      <span>🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)</span>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vix', this)">VIX</button>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('zbt', this)">ZBT</button>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vrp', this)">VRP</button>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('vol_drag', this)">변동성 드래그</button>
+      <button type="button" class="gloss-term" onclick="showGlossaryPopover('noise_gate', this)">노이즈게이트</button>
+      <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">⚡ 실전 모드로 전환</button>
+    </div>
     
         <div class="card clickable" style="margin-bottom:16px;border-left:4px solid var(--warn);" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
           <div class="card-hdr" style="margin-bottom:10px;">
@@ -1615,12 +1771,12 @@
       <div class="card" style="margin-bottom:0; border-left: 4px solid #f97316;">
         <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
         <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div></details>
-        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 28.1%) — 대기현금은 현금 유지</div>
-        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 28.1%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요.</div>
+        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">🟠 방어 모드 (출렁임 심함 · 연변동성 37.9%) — 대기현금은 현금 유지</div>
+        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">지금은 변동성이 37.9%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
-          <span class="pill">나스닥 연변동성 <b>28.1%</b> (기준 18%/28%)</span>
-          <span class="pill">VIX 공포지수 <b>15.4</b> (특급찬스 40+)</span>
-          <span class="pill">고점 대비 <span class='dn'>▼ -10.6%</span></span>
+          <span class="pill">나스닥 연변동성 <b>37.9%</b> (기준 18%/28%)</span>
+          <span class="pill">VIX 공포지수 <b>17.0</b> (특급찬스 40+)</span>
+          <span class="pill">고점 대비 <span class='dn'>▼ -10.7%</span></span>
         </div>
         
         <details class="zbt-inline-strip" id="zbtInlineStrip">
@@ -1674,6 +1830,111 @@
         <div class="sec-src">📡 출처: 10인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: 2026-12-29 16:19 KST</div>
       </div>
     </div>
+    
+    <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
+      <div class="card-hdr">
+        <h2><span class="sec-num">NG</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="radar-fbtn ng-filter-btn active" data-ngf="all" onclick="filterNoiseGate('all')">전체 10</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">🟢 공식 3</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="consensus" onclick="filterNoiseGate('consensus')">🟡 기대 5</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">🔴 루머 2</button>
+        </div>
+      </div>
+      <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 터미널 자체 수집(<b>Track A</b>)과 Google Workspace 꿀벌 우체통(<b>Track B</b>)을 뒤에서 한 번만 교차검증해, 방문자 API 추가 과금(0원) 없이 <b>공식 근거 vs 시장 기대 vs 미확인 루머</b>를 나눠 보여줍니다.</div></details>
+      <div class="ng-list">
+        <div class="ng-item" data-ng-level="official">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-official">🟢 공식 근거 확인</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · WSJ NYSE 시장 폭 (ZBT)</span>
+          </div>
+          <div class="ng-item-title">공식 거래소 시장 폭(ZBT) EMA10 0.728 — 공식 NYSE 일봉 누적 중 (2/10일) · 대용 추정 없음</div>
+          <div class="ng-item-note">공식 원천·정량 데이터 기반 체크포인트 (VIX 15.4 · QQQ 200일선 -1.2%)</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('SPY')">SPY</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('QQQ')">QQQ</button></div>
+        </div>
+        <div class="ng-item" data-ng-level="official">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-official">🟢 공식 근거 확인</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · FRED·선물 교차자산 체제</span>
+          </div>
+          <div class="ng-item-title">교차자산 거시 체제: 🟡 긴축·전환기 혼조 (방향성 탐색) · 🦅 매파 경계(74.7점)가 비둘기파(36.7점)를 앞섬 → 낙관 편향 교정(보수적 분할 대응 권장)</div>
+          <div class="ng-item-note">공식 원천·정량 데이터 기반 체크포인트 (VIX 15.4 · QQQ 200일선 -1.2%)</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('SPY')">SPY</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('TLT')">TLT</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('GLD')">GLD</button></div>
+        </div>
+        <div class="ng-item" data-ng-level="consensus">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · Polymarket (연준/금리)</span>
+          </div>
+          <div class="ng-item-title">[연준/금리] Fed Decision in January? → 25 bps increase 87.5%</div>
+          <div class="ng-item-note">실제 자금 $1,992K 유입 컨센서스 — VIX 15.4 · QQQ 200일선 -1.2%와 나란히 대조</div>
+          
+        </div>
+        <div class="ng-item" data-ng-level="consensus">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · Polymarket (크립토 위험선호)</span>
+          </div>
+          <div class="ng-item-title">[크립토 위험선호] What price will Bitcoin hit in 2026? → ↑ 55,000 3.1%</div>
+          <div class="ng-item-note">실제 자금 $954K 유입 컨센서스 — VIX 15.4 · QQQ 200일선 -1.2%와 나란히 대조</div>
+          
+        </div>
+        <div class="ng-item" data-ng-level="rumor">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · Polymarket (금융/AI)</span>
+          </div>
+          <div class="ng-item-title">[금융/AI] Which AI companies default before 2028? → Nscale 30.5%</div>
+          <div class="ng-item-note">24h 베팅액 $97K로 호가가 얇아 과민 해석 주의 (VIX 15.4 · QQQ 200일선 -1.2%)</div>
+          
+        </div>
+        <div class="ng-item" data-ng-level="consensus">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · Yahoo Finance RSS</span>
+          </div>
+          <div class="ng-item-title"><a href='https://stocktwits.com/news-articles/markets/equity/beth-kindig-google-rivaling-nvidia-2027-ai-chip-race-bigger-threat-micron-focus/cNdw1b7Raay?.tsrc=rss' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Beth Kindig Sees Google Rivaling Nvidia In 2027 AI Chip Race — But Sees A Bigger Threat Putting Micron In Focus ↗</a></div>
+          <div class="ng-item-note">시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.4 · QQQ 200일선 -1.2% 자리 확인</div>
+          
+        </div>
+        <div class="ng-item" data-ng-level="consensus">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · Yahoo Finance RSS</span>
+          </div>
+          <div class="ng-item-title"><a href='https://www.fool.com/investing/2026/12/29/prediction-a-usd5-000-investment-in-nvidia-made-now-will-be-worth-this-much-by-the-end-of-2027-in-a-best-case-scenario/?.tsrc=rss' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Prediction: A $5,000 Investment in Nvidia Made Now Will Be Worth This Much by the End of 2027 in a Best-Case Scenario ↗</a></div>
+          <div class="ng-item-note">시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.4 · QQQ 200일선 -1.2% 자리 확인</div>
+          
+        </div>
+        <div class="ng-item" data-ng-level="official">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-official">🟢 공식 근거 확인</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · Yahoo Finance RSS</span>
+          </div>
+          <div class="ng-item-title"><a href='https://www.fool.com/investing/2026/12/29/prediction-spacex-stock-will-beat-the-s-and-p-500-in-2027-here-s-why/?.tsrc=rss' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Prediction: SpaceX Stock Will Beat the S&amp;P 500 in 2027. Here's Why ↗</a></div>
+          <div class="ng-item-note">공식 원천·정량 데이터 기반 체크포인트 (VIX 15.4 · QQQ 200일선 -1.2%)</div>
+          
+        </div>
+        <div class="ng-item" data-ng-level="consensus">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · Yahoo Finance RSS</span>
+          </div>
+          <div class="ng-item-title"><a href='https://stocktwits.com/news-articles/markets/equity/nvidia-s-jensen-huang-and-wife-give-away-132-m-in-shares-for-charity/cNdwKorRaaU?.tsrc=rss' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Nvidia’s Jensen Huang And Wife Give Away $132M In Shares For Charity ↗</a></div>
+          <div class="ng-item-note">시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.4 · QQQ 200일선 -1.2% 자리 확인</div>
+          
+        </div>
+        <div class="ng-item" data-ng-level="rumor">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span>
+            <span class="muted" style="font-size:10.3px;">A·자체수집 · Yahoo Finance RSS</span>
+          </div>
+          <div class="ng-item-title"><a href='https://www.fool.com/investing/2026/12/28/nvidia-is-down-over-20-for-2026-the-s-and-p-500-is-up-8-here-s-what-usd10-000-in-each-could-be-worth-in-2030/?.tsrc=rss' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Nvidia Is Down Over 20% for 2026. The S&amp;P 500 Is Up 8%. Here's What $10,000 in Each Could Be Worth in 2030. ↗</a></div>
+          <div class="ng-item-note">추측·미확인 표현 감지 — VIX 15.4 · QQQ 200일선 -1.2% 실제 숫자 변화가 동반되는지 확인 필요</div>
+          
+        </div></div>
+      <div class="sec-src">📡 Track A 10건 · Track B 0건 (STANDBY) &nbsp;|&nbsp; 검증: 정량 룰 자동 분류 &nbsp;|&nbsp; 🕒 2026-12-29 16:30 KST</div>
+    </div>
 
     </section>
 
@@ -1697,6 +1958,10 @@
             <button class="tf-btn active" data-p="5d" onclick="setThemeKrPeriod('5d')">5일 누적</button>
             <button class="tf-btn" data-p="1d" onclick="setThemeKrPeriod('1d')">당일 1일</button>
           </div>
+          <button class="tv-icon-btn" id="btnThemeCleanMode" onclick="toggleThemeCleanMode()" title="상세 막대를 숨겨 한눈에 압축 보기">🧹 클린모드</button>
+          <button class="tv-icon-btn" onclick="exportThemeBoardJson()" title="현재 테마 스냅샷 JSON 내보내기">📤 JSON</button>
+          <button class="tv-icon-btn" onclick="triggerThemeBoardImport()" title="저장한 테마 JSON 불러오기">📥 가져오기</button>
+          <input type="file" id="themeImportInput" accept="application/json,.json" style="display:none;" onchange="handleThemeBoardImport(this)" />
           <button class="tv-icon-btn" onclick="loadThemeMoneyFlow(true)" title="실시간 수급 새로고침">↻ 새로고침</button>
         </div>
       </div>
@@ -1731,6 +1996,10 @@
         <div class="theme-grid" id="usThemesGrid">
           <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 미국 8대 핵심 테마 자금 흐름 불러오는 중...</div>
         </div>
+      </div>
+
+      <div id="themeQuantScanBox" class="subcard" style="margin-top:14px;padding:12px 14px;">
+        <div class="muted" style="font-size:12px;">🔎 정량 1차 스캔 (선도주 vs 후발주 · 거래대금 Top 30) 준비 중...</div>
       </div>
 
       <div class="sec-src" id="themeSrcFooter">📡 출처: 네이버 금융 공개 수급 + Yahoo Finance 테마 ETF &nbsp;|&nbsp; 탭을 열면 최신 수급을 조회합니다.</div>
@@ -2660,7 +2929,7 @@
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                 <span class="pill" style="font-size:11px;">연준/금리 <span class='tag-dn'>▼ 주식 경계</span></span>
-                <span class="muted">24h 베팅액 $1,992K</span>
+                <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대</span><span class="muted">24h $1,992K</span></div>
               </div>
               <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Fed Decision in January?</div>
               <div class="dn" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: 25 bps increase (87.5%)</div>
@@ -2674,7 +2943,7 @@
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                 <span class="pill" style="font-size:11px;">크립토 위험선호 <span class='tag-dn'>▼ 주식 경계</span></span>
-                <span class="muted">24h 베팅액 $954K</span>
+                <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대</span><span class="muted">24h $954K</span></div>
               </div>
               <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">What price will Bitcoin hit in 2026?</div>
               <div class="dn" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ↑ 55,000 (3.1%)</div>
@@ -2688,7 +2957,7 @@
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                 <span class="pill" style="font-size:11px;">금융/AI <span class='tag-up'>▲ 주식 호재</span></span>
-                <span class="muted">24h 베팅액 $97K</span>
+                <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $97K</span></div>
               </div>
               <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Which AI companies default before 2028?</div>
               <div class="up" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: Nscale (30.5%)</div>
@@ -2702,7 +2971,7 @@
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                 <span class="pill" style="font-size:11px;">연준/금리 <span class='tag-neu'>● 중립 참고</span></span>
-                <span class="muted">24h 베팅액 $67K</span>
+                <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $67K</span></div>
               </div>
               <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">How many Fed rate cuts in 2026?</div>
               <div class="neu" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: 0 (0 bps) (99.9%)</div>
@@ -2716,7 +2985,7 @@
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                 <span class="pill" style="font-size:11px;">거시/지정학 <span class='tag-neu'>● 중립 참고</span></span>
-                <span class="muted">24h 베팅액 $41K</span>
+                <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $41K</span></div>
               </div>
               <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Canadian unwrought aluminum duty rate on December 31, 2027?</div>
               <div class="neu" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: >40-50% (42.5%)</div>
@@ -2730,7 +2999,7 @@
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                 <span class="pill" style="font-size:11px;">거시/지정학 <span class='tag-neu'>● 중립 참고</span></span>
-                <span class="muted">24h 베팅액 $25K</span>
+                <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $25K</span></div>
               </div>
               <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Largest Company end of December 2026?</div>
               <div class="neu" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: Apple (99.5%)</div>
@@ -2748,7 +3017,7 @@
     
         <div class="card">
           <div class="card-hdr">
-            <h2><span class="sec-num">05</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제</h2>
+            <h2><span class="sec-num">05</span>거시경제학자 3인 논리 토론 &amp; 교차자산 체제 <span class="ng-badge ng-official" style="margin-left:6px;vertical-align:middle;">🟢 공식·수치 근거</span></h2>
             <span class="pill" style="border-color:#f59e0b;color:#f59e0b;font-weight:700;">🟡 긴축·전환기 혼조 (방향성 탐색)</span>
           </div>
           <details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">👉 <b>이 카드 읽는 법:</b> 미국채(2Y·10Y)·금·구리·원유·곡물(옥수수/대두)의 인과 논리를 바탕으로 <b>매파(인플레 경고) · 비둘기파(성장 회복) · 리스크 반증(상관관계 붕괴·ATR)</b> 3명이 억지 합의 없이 독립 토론합니다. (9인 차트 리그와 완전 분리해 '인과 과잉' 차단)</div></details>
@@ -3029,6 +3298,7 @@
               <a href="https://www.chicagofed.org/research/data/nfci/current-data" target="_blank" style="color:var(--text-2);text-decoration:none;">• 시카고 연은 금융환경지수 (NFCI) ↗</a>
               <a href="https://fred.stlouisfed.org/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 미국 연준 FRED 경제 데이터베이스 ↗</a>
               <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--text-2);text-decoration:none;">• 한국은행 금융·경제 스냅샷 ↗</a>
+              <a href="https://www.bok.or.kr/portal/ecEdu/ecWordDicary/search.do?menuNo=200688" target="_blank" style="color:var(--text-2);text-decoration:none;">• 한국은행 경제금융용어 800선 ↗</a>
             </div>
           </div>
           <div class="subcard">
@@ -3221,6 +3491,31 @@
       </div>
     </div>
   </div>
+  <div id="glossaryModal" class="modal-backdrop" onclick="if(event.target===this) toggleGlossaryModal(false)">
+    <div class="modal-card" style="max-width:860px;">
+      <div class="card-hdr" style="margin-bottom:10px;">
+        <h2 style="margin:0;">📖 한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A</h2>
+        <button class="btn dark" onclick="toggleGlossaryModal(false)">✕ 닫기</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <input id="glossarySearchInp" type="text" placeholder="용어·영어·키워드 검색 (예: VIX, ZBT, 역레포, WACC, 드래그)" oninput="renderGlossaryList()" style="flex:1;min-width:200px;padding:7px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:13px;" />
+        <div id="glossaryCatBtns" style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="radar-fbtn active" data-gcat="all" onclick="setGlossaryCat('all')">전체</button>
+          <button type="button" class="radar-fbtn" data-gcat="거시·금리" onclick="setGlossaryCat('거시·금리')">거시·금리</button>
+          <button type="button" class="radar-fbtn" data-gcat="차트·수급" onclick="setGlossaryCat('차트·수급')">차트·수급</button>
+          <button type="button" class="radar-fbtn" data-gcat="실적·가치" onclick="setGlossaryCat('실적·가치')">실적·가치</button>
+          <button type="button" class="radar-fbtn" data-gcat="리스크·전략" onclick="setGlossaryCat('리스크·전략')">리스크·전략</button>
+        </div>
+      </div>
+      <div class="glossary-list" id="glossaryList"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:7px;">💬 자주 묻는 실전 Q&amp;A (API 비용 0원 · 즉시 답변)</div>
+        <div id="glossaryQaBox"></div>
+      </div>
+      <div class="sec-src" style="margin-top:8px;">📡 공식 기준 참고: <a href="https://www.bok.or.kr/portal/ecEdu/ecWordDicary/search.do?menuNo=200688" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">한국은행 경제금융용어 800선 공식 검색 ↗</a></div>
+    </div>
+  </div>
+  <div id="glossaryPopover" role="dialog" aria-label="용어 쉬운 풀이"></div>
 
 <script>
 const DEPLOY_PCT = 0;
@@ -7614,12 +7909,15 @@ async function refreshLiveMacroAndPoly(manual = false) {
             const tCls = pm.sentiment_tilt > 0.05 ? 'up' : (pm.sentiment_tilt < -0.05 ? 'dn' : 'neu');
             const badge = pm.sentiment_tilt > 0.05 ? "<span class='tag-up'>▲ 주식 호재</span>" : (pm.sentiment_tilt < -0.05 ? "<span class='tag-dn'>▼ 주식 경계</span>" : "<span class='tag-neu'>● 중립 참고</span>");
             const volK = '$' + Math.round(pm.volume_24h_usd / 1000).toLocaleString() + 'K';
+            const ngBadge = pm.volume_24h_usd >= 500000
+              ? '<span class="ng-badge ng-consensus">🟡 시장 기대</span>'
+              : '<span class="ng-badge ng-rumor">🔴 얇은 호가</span>';
             const gTxt = POLY_GUIDE_JS[pm.category] || '실제 현금이 걸린 글로벌 예측 시장 실시간 확률입니다.';
             return `
               <div class="subcard">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                   <span class="pill" style="font-size:11px;">${pm.category} ${badge}</span>
-                  <span class="muted">24h 베팅액 ${volK}</span>
+                  <div style="display:flex;align-items:center;gap:4px;">${ngBadge}<span class="muted">24h ${volK}</span></div>
                 </div>
                 <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">${pm.title}</div>
                 <div class="${tCls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ${pm.lead_outcome} (${pm.lead_prob_pct}%)</div>
@@ -7867,8 +8165,21 @@ document.addEventListener('keydown', (e) => {
     toggleLinksModal(false);
     toggleOrchModal(false);
     closeRrPopup();
+    if (typeof toggleGlossaryModal === 'function') toggleGlossaryModal(false);
+    if (typeof closeGlossaryPopover === 'function') closeGlossaryPopover();
   }
 });
+
+function filterNoiseGate(level) {
+  const card = document.getElementById('noiseGateCard');
+  if (!card) return;
+  const lv = level || 'all';
+  card.querySelectorAll('.ng-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.ngf === lv));
+  card.querySelectorAll('.ng-item').forEach(el => {
+    const show = lv === 'all' || el.dataset.ngLevel === lv;
+    el.style.display = show ? 'block' : 'none';
+  });
+}
 
 async function loadLiveBreakingNews() {
   const el = document.getElementById('liveNewsStrip');
@@ -7905,8 +8216,12 @@ async function loadLiveBreakingNews() {
       const impactHtml = it.impact_note
         ? `<div style="margin-top:3px;padding-left:2px;font-size:11.8px;line-height:1.45;">${biasMap[it.impact_bias] || biasMap.neutral}<span class="muted" style="margin-left:5px;">${escapeHtml(it.impact_note)}</span></div>`
         : '';
+      const ngCls = it.trust_level === 'official' ? 'ng-official' : (it.trust_level === 'rumor' ? 'ng-rumor' : 'ng-consensus');
+      const ngHtml = it.trust_label
+        ? `<span class="ng-badge ${ngCls}" style="margin-right:5px;">${escapeHtml(it.trust_label)}</span>`
+        : '';
       const sepStyle = idx < d.items.length - 1 ? 'margin-bottom:8px;padding-bottom:7px;border-bottom:1px dashed var(--border);' : 'margin-bottom:2px;';
-      return `<div style="${sepStyle}line-height:1.45;"><span style="color:${tagClr};font-weight:600;margin-right:6px;">[${escapeHtml(it.tag || '속보')}]</span>${titleHtml}${impactHtml}</div>`;
+      return `<div style="${sepStyle}line-height:1.45;">${ngHtml}<span style="color:${tagClr};font-weight:600;margin-right:6px;">[${escapeHtml(it.tag || '속보')}]</span>${titleHtml}${impactHtml}</div>`;
     }).join('');
     el.innerHTML = `<details class="mini-help" style="margin-top:0;"><summary style="color:${d.shock_count > 0 ? '#e5a93c' : 'var(--text-2)'};">${summaryTxt}</summary><div class="mini-help-body">${rows}</div></details>`;
   } catch (e) {
@@ -10548,6 +10863,242 @@ async function loadPortfolioHoldingNews(force = false) {
     if (btn) { btn.disabled = false; btn.textContent = '↻ 보유종목 뉴스 요약'; }
   }
 }
+// --- v3.9.2 (v3.9-C) Beginner/Pro Explanation Depth & BoK 800 Economic Glossary ---
+const DEPTH_STORAGE_KEY = 'qcc_depth_mode_v1';
+let currentGlossaryCat = 'all';
+let glossaryPopoverTermId = '';
+
+const BOK_GLOSSARY_DATA = [
+  // 거시·금리
+  { id: 'vix', term: 'VIX (공포지수)', en: 'Volatility Index', cat: '거시·금리', bok: false, easy: '앞으로 한 달간 미국 증시가 얼마나 출렁일지 시장이 느끼는 긴장 온도계입니다.', pro: '20 미만 평온, 20~30 경계, 30+ 변동성 확대, 40+ 과거 투매·극단 공포 구간 참고.' },
+  { id: 'vrp', term: 'VRP (공포 프리미엄)', en: 'Variance Risk Premium', cat: '거시·금리', bok: false, easy: '시장에 낀 실제 흔들림 대비 사람들이 보험료를 얼마나 비싸게 쳐주고 있는지 보여줍니다.', pro: 'VIX(내재) − 실현변동성(HV20). 양수가 지나치게 크면 과도한 공포 반영, 음수는 충격 가속 구간.' },
+  { id: 'zbt', term: 'ZBT (츠바이크 브레드스)', en: 'Zweig Breadth Thrust', cat: '차트·수급', bok: false, easy: '하락하던 시장에서 오르는 종목 비율이 10일 안에 확 뒤집히는 강력한 출발 신호입니다.', pro: 'NYSE 상승/(상승+하락)의 10일 EMA가 0.40 미만 → 10거래일 내 0.615 이상 돌파 시 발동.' },
+  { id: 'term_spread', term: '장단기 금리차', en: 'Yield Curve (10Y-2Y)', cat: '거시·금리', bok: true, easy: '10년짜리 금리에서 2년짜리 금리를 뺀 값으로, 경기 둔화 걱정이 큰지 확인합니다.', pro: '역전(음수) 후 다시 양수로 가파르게 올라오는(불 스티프닝) 구간에서 실제 경기 충격 빈도 주의.' },
+  { id: 'hy_oas', term: '하이일드 스프레드', en: 'HY OAS', cat: '거시·금리', bok: true, easy: '신용이 약한 기업들이 돈을 빌릴 때 국채보다 얼마나 더 높은 이자를 내는지 뜻합니다.', pro: '3% 안팎 안정, 4.5%↑ 신용 경계, 6%↑ 시스템 리스크·서킷브레이커 구간 점검.' },
+  { id: 'reverse_repo', term: '역레포 (RRP)', en: 'Overnight Reverse Repo', cat: '거시·금리', bok: true, easy: '은행·머니마켓펀드가 남는 현금을 연준에 하루 맡겨두고 받는 안전 금고입니다.', pro: 'RRP 잔액 급감은 시중 유동성 버퍼가 줄어들고 있음을 시사하며 단기금리 변동성을 키움.' },
+  { id: 'tapering', term: '테이퍼링', en: 'Tapering', cat: '거시·금리', bok: true, easy: '중앙은행이 시장에 돈을 풀던 수도꼭지를 한꺼번에 잠그지 않고 서서히 줄이는 것입니다.', pro: '실제 긴축(금리인상·QT) 이전 유동성 기대를 꺾어 장기금리와 성장주 밸류에이션에 부담.' },
+  { id: 'qt', term: '양적긴축 (QT)', en: 'Quantitative Tightening', cat: '거시·금리', bok: true, easy: '중앙은행이 갖고 있던 채권이 만기 될 때 다시 사지 않고 시중 돈을 회수하는 정책입니다.', pro: '연준 대차대조표 축소 속도와 재무부 일반계정(TGA)·RRP 변화를 합산해 순유동성 체크.' },
+  { id: 'qe', term: '양적완화 (QE)', en: 'Quantitative Easing', cat: '거시·금리', bok: true, easy: '금리를 더 내리기 어려울 때 중앙은행이 직접 채권을 사서 돈을 푸는 정책입니다.', pro: '실질금리 하락 및 위험자산 멀티플 확장에 우호적이나 물가 반등 리스크 동반.' },
+  { id: 'base_rate', term: '기준금리', en: 'Policy Base Rate', cat: '거시·금리', bok: true, easy: '나라의 모든 예금·대출·채권 이자의 출발점이 되는 중앙은행 대표 금리입니다.', pro: '시장 가격은 현재 금리보다 CME FedWatch의 6~12개월 선행 인하/동결 경로를 선반영.' },
+  { id: 'cpi', term: '소비자물가지수 (CPI)', en: 'Consumer Price Index', cat: '거시·금리', bok: true, easy: '우리가 평소 사는 물건·서비스 가격이 작년보다 얼마나 올랐는지 잰 물가 성적표입니다.', pro: '헤드라인보다 주거비·서비스를 포함한 근원(Core) CPI의 MoM 연율 추세가 금리 경로 핵심.' },
+  { id: 'pce', term: '개인소비지출 (PCE)', en: 'Personal Consumption Expenditures', cat: '거시·금리', bok: true, easy: '연준이 금리를 정할 때 CPI보다 더 꼼꼼히 보는 공식 물가 지표입니다.', pro: '대체 소비효과를 반영하며, 연준 목표치 2.0% 대비 근원 PCE 추세가 핵심 점검 포인트.' },
+  { id: 'nfp', term: '비농업 고용 (NFP)', en: 'Non-Farm Payrolls', cat: '거시·금리', bok: true, easy: '미국에서 농업을 뺀 회사들이 한 달 동안 새로 뽑은 일자리 수입니다.', pro: '헤드라인 수치뿐 아니라 실업률, 시간당 평균임금 상승률, 전월 수정치 3종 동시 확인.' },
+  { id: 'stagflation', term: '스태그플레이션', en: 'Stagflation', cat: '거시·금리', bok: true, easy: '경기는 식어서 힘든데 물가만 계속 오르는 가장 까다로운 경제 날씨입니다.', pro: '주식·채권 동반 약세 위험이 커 현금·실물·원자재·달러 방어 비중 점검 구간.' },
+  { id: 'dxy', term: '달러 인덱스 (DXY)', en: 'US Dollar Index', cat: '거시·금리', bok: true, easy: '유로·엔화 등 주요 6개 통화 대비 미국 달러의 힘을 한 숫자로 나타냅니다.', pro: '강달러 급등 시 신흥국·원자재·미국 다국적 빅테크 매출 환산에 단기 부담.' },
+  { id: 'carry_trade', term: '엔캐리 트레이드', en: 'Yen Carry Trade', cat: '거시·금리', bok: true, easy: '이자가 싼 엔화를 빌려 수익이 높은 미국 주식 등에 투자하는 자금 흐름입니다.', pro: '일본 금리 인상·미일 금리차 축소·USD/JPY 급락 시 글로벌 위험자산 동반 청산 경보.' },
+  { id: 'real_rate', term: '실질금리', en: 'Real Interest Rate', cat: '거시·금리', bok: true, easy: '명목 금리에서 물가 상승률을 뺀, 내 돈의 진짜 구매력 이자입니다.', pro: 'TIPS 10년물 상승은 금(Gold)과 고PER 성장주의 할인율 압박 요인으로 작동.' },
+  { id: 'soft_landing', term: '연착륙 (소프트랜딩)', en: 'Soft Landing', cat: '거시·금리', bok: true, easy: '물가는 잡으면서도 실업이 크게 늘지 않고 경기가 살며시 내려앉는 이상적 흐름입니다.', pro: '물가 둔화 + 고용 안정 + 기업 EPS 유지 조합이 확인될 때 추세 지속에 유리.' },
+  { id: 'nfci', term: '금융환경지수 (NFCI)', en: 'National Financial Conditions Index', cat: '거시·금리', bok: true, easy: '시중에 돈이 잘 돌고 편안한지(음수), 꽉 막혀 빡빡한지(양수) 봅니다.', pro: '시카고 연은 발표. 0 이상 상승 돌파 시 신용·유동성 경색 압력 확인.' },
+  { id: 'bok_800', term: '한은 경제금융용어 800선', en: 'BoK Glossary', cat: '거시·금리', bok: true, easy: '한국은행이 일반 국민도 경제를 쉽게 읽도록 정리해 공개한 대표 용어 사전입니다.', pro: '본 터미널 용어사전의 공식 거시 용어 풀이 기준이며, 하단 링크로 원문 전체 검색 가능.' },
+
+  // 차트·수급
+  { id: 'ma', term: '이동평균선 (MA)', en: 'Moving Average', cat: '차트·수급', bok: false, easy: '최근 5일·20일·60일·200일 평균 가격을 이어 시장의 큰 물결을 보는 선입니다.', pro: 'MA20 단기 생명선, MA60 수급선, MA200 장기 추세 기준선. 역배열 시 반등 저항 주의.' },
+  { id: 'alignment', term: '정배열 / 역배열', en: 'MA Alignment', cat: '차트·수급', bok: false, easy: '짧은 선(5일)이 긴 선(20·60·200일) 위에 차례로 서 있으면 힘이 좋은 정배열입니다.', pro: '정배열 점수 높을수록 추세 지속 확률 우위; 역배열에서 급등은 기술적 반등인지 거래량 확인.' },
+  { id: 'rsi', term: 'RSI (상대강도지수)', en: 'Relative Strength Index', cat: '차트·수급', bok: false, easy: '최근 오른 힘과 내린 힘을 0~100점으로 재서 너무 급하게 올랐는지/내렸는지 봅니다.', pro: '30 이하 과매도, 70 이상 단기 과열. 강한 상승장에서는 50~80 밴드 유지 가능.' },
+  { id: 'macd', term: 'MACD (추세 오실레이터)', en: 'MACD', cat: '차트·수급', bok: false, easy: '단기와 중기 가격 흐름의 차이를 그려 추세가 붙는지 식는지 확인합니다.', pro: '0선 돌파와 히스토그램 가속/감속(4색) 조합으로 다이버전스 및 모멘텀 약화 점검.' },
+  { id: 'bb', term: '볼린저밴드 (20, 2σ)', en: 'Bollinger Bands', cat: '차트·수급', bok: false, easy: '가격이 평소 움직이는 울타리(상·하단)를 만들어 벗어나거나 좁아지는 구간을 봅니다.', pro: '거래량과 결합: 하단+거래량 폭증은 투매, 중심선 지지+저거래량 눌림은 건강한 조정 참고.' },
+  { id: 'vpvr', term: 'VPVR · POC (매물대)', en: 'Volume Profile Visible Range', cat: '차트·수급', bok: false, easy: '가격대별로 거래가 가장 많이 터진 자리(POC)를 가로 막대로 보여줍니다.', pro: 'POC는 강력한 자석/지지·저항 역할. 거래량이 얇은 구간(LVN)은 가격이 빠르게 통과.' },
+  { id: 'atr', term: 'ATR (평균진폭)', en: 'Average True Range', cat: '차트·수급', bok: false, easy: '한 종목이 하루에 평균적으로 위아래 얼마나 크게 흔들리는지 재는 자입니다.', pro: '손절폭(1.5~2 ATR)과 변동성 정규화 비중 산정의 핵심 기준으로 사용.' },
+  { id: 'smart_money', term: '외인·기관 쌍끌이', en: 'Dual Institutional Buying', cat: '차트·수급', bok: false, easy: '외국인과 기관투자자가 같은 날·같은 주에 동시에 주식을 사들이는 힘찬 수급입니다.', pro: '1일 반짝 매수보다 3~5일 연속 순매수 + 거래대금 지속성이 동반될 때 신뢰도 상승.' },
+  { id: 'turnover', term: '거래대금', en: 'Trading Value', cat: '차트·수급', bok: false, easy: '단순 주식 수가 아니라 그날 실제로 오간 돈의 총액입니다. 시장의 진짜 관심 크기입니다.', pro: '테마 1차 스캔 시 거래대금 Top 30과 3거래일 지속성으로 단발성 급등을 필터링.' },
+  { id: 'rs', term: '상대강도 (RS)', en: 'Relative Strength vs Benchmark', cat: '차트·수급', bok: false, easy: '시장(S&P500)보다 더 잘 버티고 더 많이 오르는지 겨루는 체력 비교 점수입니다.', pro: '지수가 쉬는 날 덜 빠지고 먼저 고점을 돌파하는 선도 섹터·대장주 발굴에 핵심.' },
+  { id: 'leader', term: '대장주 / 직접수혜 / 후발주', en: 'Theme Hierarchy', cat: '차트·수급', bok: false, easy: '테마에서 가장 먼저·가장 강하게 달리는 1등이 대장주, 뒤따라오는 종목이 후발주입니다.', pro: '대장주와 후발주 격차가 크게 벌어지면 소외주 추격보다 대장주 지지 확인이 보수적.' },
+  { id: 'candle', term: '일봉 캔들 패턴', en: 'Daily Candlestick Pattern', cat: '차트·수급', bok: false, easy: '하루 동안의 시가·고가·저가·종가에 담긴 사는 사람과 파는 사람의 줄다리기 흔적입니다.', pro: '단독 패턴보다 위치(지지/저항·20일선) 및 거래량 배수(1.5x+)와 함께 해석.' },
+
+  // 실적·가치
+  { id: 'eps', term: 'EPS (주당순이익)', en: 'Earnings Per Share', cat: '실적·가치', bok: true, easy: '회사가 1년(또는 분기) 동안 번 순이익을 주식 수로 나눈 1주당 성적입니다.', pro: '주가(S&P500) 상승이 멀티플 확장인지 실제 EPS 성장 뒷받침인지 장기 비교 필수.' },
+  { id: 'per', term: 'PER (주가수익비율)', en: 'Price-to-Earnings Ratio', cat: '실적·가치', bok: true, easy: '지금 주가가 1년 버는 돈의 몇 배인지 보여줍니다. 낮을수록 이익 대비 싼 편입니다.', pro: '성장률(PEG), 실질금리, 과거 5년 평균 및 동종 업계와 나란히 비교해야 왜곡 방지.' },
+  { id: 'pbr', term: 'PBR (주가순자산비율)', en: 'Price-to-Book Ratio', cat: '실적·가치', bok: true, easy: '회사가 가진 순재산(장부가) 대비 주가가 몇 배인지 보여줍니다.', pro: '1 미만이면 청산가치 이하이나, ROE가 낮으면 만성 저평가(밸류트랩) 가능성 점검.' },
+  { id: 'roe', term: 'ROE (자기자본이익률)', en: 'Return on Equity', cat: '실적·가치', bok: true, easy: '주주 돈으로 1년 동안 몇 %나 수익을 남겼는지 보여주는 장사 실력입니다.', pro: '부채 레버리지로 부풀려진 ROE인지, 영업이익률·현금흐름이 뒷받침되는지 함께 체크.' },
+  { id: 'dcf', term: 'DCF (현금흐름할인법)', en: 'Discounted Cash Flow', cat: '실적·가치', bok: true, easy: '회사가 앞으로 벌 현금을 오늘 가치로 돌려 적정 몸값을 어림하는 계산법입니다.', pro: '성장률·할인율(WACC) 가정 1%p 차이에도 값이 크게 바뀌어 3×3 민감도 표로 확인.' },
+  { id: 'wacc', term: 'WACC (가중평균자본비용)', en: 'Weighted Average Cost of Capital', cat: '실적·가치', bok: true, easy: '회사가 사업을 굴리려고 조달한 돈에 대해 매년 감당해야 하는 평균 이자·기대수익 비용입니다.', pro: '금리 상승기엔 WACC 상승으로 먼 미래 현금흐름의 현재가치가 빠르게 할인됨.' },
+  { id: 'fcf', term: 'FCF (잉여현금흐름)', en: 'Free Cash Flow', cat: '실적·가치', bok: false, easy: '벌어들인 현금에서 공장·설비 유지비를 빼고 진짜 주머니에 남는 현금입니다.', pro: '배당·자사주 매입·부채 상환의 실탄. 회계상 순이익과 괴리가 크면 이익의 질 의심.' },
+  { id: 'guidance', term: '가이던스', en: 'Earnings Guidance', cat: '실적·가치', bok: false, easy: '회사가 직접 "다음 분기·올해는 이 정도 벌 것 같아요"라고 제시하는 예상치입니다.', pro: '이미 지난 실적(Actual) 서프라이즈보다 다음 분기 가이던스 변화가 주가 방향 결정.' },
+
+  // 리스크·전략
+  { id: 'vol_drag', term: '변동성 드래그', en: 'Volatility Drag (-0.5·L²·σ²)', cat: '리스크·전략', bok: false, easy: '주가가 올랐다 내렸다 제자리로 흔들릴 때 복리 수익률이 조용히 깎여 나가는 현상입니다.', pro: '현물(1x)도 존재하며 2배(4배 잠식)·3배(9배 잠식) 레버리지는 횡보장 손실 가속.' },
+  { id: 'mdd', term: 'MDD (최대낙폭)', en: 'Maximum Drawdown', cat: '리스크·전략', bok: false, easy: '가장 높았던 꼭대기에서 가장 깊었던 바닥까지 계좌가 얼마나 빠졌는지 보여줍니다.', pro: '-50% 하락 후 원금 복구에는 +100% 상승이 필요. 전략 평가 시 수익률과 반드시 병렬 확인.' },
+  { id: 'ulcer', term: 'Martin / Ulcer Index', en: 'Pain-Adjusted Return', cat: '리스크·전략', bok: false, easy: '얼마나 깊고 오래 물려 있었는지(마음고생)까지 고려해 수익의 질을 매기는 점수입니다.', pro: '40년 전략 배틀 v2 핵심 지표. 높은 수익률보다 낮고 짧은 낙폭 구간을 높게 평가.' },
+  { id: 'rr', term: '손익비 (1:2 RR)', en: 'Risk-Reward Ratio', cat: '리스크·전략', bok: false, easy: '틀렸을 때 잃는 폭(1)보다 맞았을 때 노리는 폭(2)이 몇 배인지 따지는 약속입니다.', pro: '1:2 손익비 기준 이론상 손익분기 승률은 33.3% (+ 수수료·슬리피지 감안 필요).' },
+  { id: 'rebalancing', term: '리밸런싱', en: 'Portfolio Rebalancing', cat: '리스크·전략', bok: true, easy: '많이 오른 자산은 조금 덜어내고 덜 오른 자산을 채워 처음 정한 비율로 맞추는 것입니다.', pro: '변동성 구간에서 자동적인 고점 축소·저점 보충 효과(바벨 전략의 핵심 규율).' },
+  { id: 'hhi', term: 'HHI (집중도 지수)', en: 'Herfindahl-Hirschman Index', cat: '리스크·전략', bok: true, easy: '내 계좌가 한 종목·한 업종에 얼마나 쏠려 있는지 숫자로 재는 편식 점수입니다.', pro: '높을수록 단일 이벤트 충격에 취약. 2,500+ 고집중 구간은 비중 분산 점검 권장.' },
+  { id: 'slippage', term: '슬리피지', en: 'Slippage', cat: '리스크·전략', bok: false, easy: '내가 생각한 가격과 실제로 체결된 가격 사이에 생기는 작은 틈(비용)입니다.', pro: '거래량이 얇은 종목·장초반 변동성 구간에서 확대. 실전 백테스트 시 반드시 차감.' },
+  { id: 'noise_gate', term: '노이즈게이트', en: 'Noise Gate Verification', cat: '리스크·전략', bok: false, easy: '소문·과장된 제목을 걸러내고 공식 숫자와 맞는지 먼저 확인해 주는 거름망입니다.', pro: '🟢 공식 근거 / 🟡 시장 기대 / 🔴 미확인 루머 3단계로 분류해 감정적 추격을 방지.' },
+];
+
+const GLOSSARY_QA_ITEMS = [
+  { q: 'VIX가 30을 넘으면 무조건 위험한 건가요?', a: '단기 흔들림이 커진 "비가 많이 오는 날씨"라는 뜻입니다. 다만 과거 데이터상 VIX가 급등하고 VIX/VIX3M 비율이 1.0을 넘는 극단적 공포 구간은 하락이 끝자락에 가까웠던 경우도 많았습니다. 한 번에 움직이기보다 분할 관찰과 현금 여력 점검이 먼저입니다.' },
+  { q: '1배 현물 종목에도 "변동성 드래그"가 생기나요?', a: '네, 생깁니다. 예: 100원이 +20% 오르면 120원이 되고, 다음 날 -20% 내리면 96원이 됩니다. 레버리지(2x·3x)는 그 잠식이 4배·9배로 훨씬 빨라질 뿐, 현물(1x)도 추세 없이 위아래 흔들리기만 하면 복리 효율이 떨어집니다.' },
+  { q: '외국인·기관 "쌍끌이"가 나오면 바로 믿어도 되나요?', a: '하루짜리 쌍끌이는 선물·지수 편입 등 일시적 이벤트일 수 있습니다. 테마 보드의 "3거래일 지속성"과 거래대금 Top 30 여부를 함께 보고, 추세가 이어지는지 확인하는 게 훨씬 안전합니다.' },
+  { q: 'ZBT(0.40 → 0.615)는 왜 중요한가요?', a: '바닥권 공포가 끝날 때 대형주 몇 개가 아니라 시장 전체 종목이 한꺼번에 살아나는지 확인하는 공식 거래소 지표입니다. 1943~2025년 20회 발동 사례에서는 중장기 상승 전환 확률이 높았지만, 100% 보장은 아니므로 참고 지표로 씁니다.' },
+  { q: '하이일드 스프레드가 올라가면 주식과 무슨 상관인가요?', a: '신용이 약한 기업들의 이자 부담이 커진다는 뜻입니다. 기업 부도 우려가 번지면 주식 시장도 함께 흔들릴 가능성이 높아, 본 터미널에서는 서킷브레이커 체크 항목 중 하나로 감시합니다.' },
+  { q: 'DCF 적정주가는 왜 정답이 아닌가요?', a: 'DCF는 "앞으로 몇 % 성장할지(가정)"와 "할인율(WACC)"에 따라 값이 크게 달라집니다. 그래서 본 터미널은 사실(현재 가격·매출)과 가정을 분리해 보여주고, 3×3 민감도 표로 최악·기본·낙관 범위를 함께 보도록 설계했습니다.' },
+  { q: '입문 모드와 실전 모드는 데이터가 다른가요?', a: '아니요, 100% 같은 공식 데이터입니다. "입문"은 1줄 쉬운 요약과 용어 가이드를 먼저 펼쳐 부담을 줄여주고, "실전"은 설명 배너를 접고 수치·손익비·상대강도 중심으로 간결하게 보여줍니다.' },
+  { q: '노이즈게이트의 "🔴 미확인 루머"는 무조건 가짜인가요?', a: '아닙니다. "관계자에 따르면", "가능성" 같은 추측성 표현이나 거래액이 얇은 베팅처럼 아직 공식 숫자·공시로 확인되지 않았다는 뜻입니다. 진짜 뉴스로 확정되기 전에는 VIX·200일선 같은 실제 가격 반응을 확인하라는 주의 표시입니다.' },
+];
+
+function getDepthMode() {
+  try {
+    const saved = localStorage.getItem(DEPTH_STORAGE_KEY);
+    return saved === 'pro' ? 'pro' : 'beginner';
+  } catch (e) {
+    return 'beginner';
+  }
+}
+
+function applyDepthMode(mode) {
+  const m = mode === 'pro' ? 'pro' : 'beginner';
+  document.body.classList.toggle('depth-beginner', m === 'beginner');
+  document.body.classList.toggle('depth-pro', m === 'pro');
+  const btn = document.getElementById('depthModeBtn');
+  if (btn) {
+    btn.innerHTML = m === 'pro'
+      ? '<span class="btn-lbl-long">⚡ 실전</span><span class="btn-lbl-short">⚡</span>'
+      : '<span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱</span>';
+    btn.title = m === 'pro'
+      ? '현재: 실전 모드 (원시 지표·수치 집중) — 클릭 시 입문 모드로 전환'
+      : '현재: 입문 모드 (쉬운 1줄 풀이·용어 가이드 표시) — 클릭 시 실전 모드로 전환';
+  }
+  if (typeof themeFlowData !== 'undefined' && themeFlowData && typeof renderThemeMoneyFlow === 'function') {
+    renderThemeMoneyFlow(themeFlowData);
+  }
+}
+
+function toggleDepthMode() {
+  const next = getDepthMode() === 'pro' ? 'beginner' : 'pro';
+  try { localStorage.setItem(DEPTH_STORAGE_KEY, next); } catch (e) {}
+  applyDepthMode(next);
+}
+
+function renderGlossaryChip(termId, displayLabel) {
+  const item = BOK_GLOSSARY_DATA.find((x) => x.id === termId);
+  if (!item) return escapeHtml(displayLabel || termId);
+  const lbl = escapeHtml(displayLabel || item.term);
+  return `<button type="button" class="gloss-term" onclick="showGlossaryPopover('${item.id}', this)" title="${escapeHtml(item.easy)}">${lbl}</button>`;
+}
+
+function showGlossaryPopover(termId, anchorEl) {
+  const pop = document.getElementById('glossaryPopover');
+  const item = BOK_GLOSSARY_DATA.find((x) => x.id === termId);
+  if (!pop || !item) return;
+
+  if (glossaryPopoverTermId === termId && pop.style.display === 'block') {
+    closeGlossaryPopover();
+    return;
+  }
+  glossaryPopoverTermId = termId;
+
+  const isPro = getDepthMode() === 'pro';
+  const bokBadge = item.bok ? '<span class="pill" style="font-size:10px;padding:1px 6px;">한은 800선</span>' : '<span class="pill" style="font-size:10px;padding:1px 6px;">퀀트 핵심</span>';
+  pop.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+      <b style="font-size:13px;color:var(--text);">${escapeHtml(item.term)}</b>
+      <div style="display:flex;align-items:center;gap:4px;">${bokBadge}<button type="button" class="tv-icon-btn" style="height:20px;padding:0 6px;font-size:10.5px;" onclick="closeGlossaryPopover()">✕</button></div>
+    </div>
+    <div style="font-size:12.4px;color:var(--text-2);line-height:1.5;margin-bottom:6px;">${escapeHtml(item.easy)}</div>
+    <div style="font-size:11.6px;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;line-height:1.45;">
+      <b style="color:${isPro ? 'var(--primary)' : 'var(--text-2)'};">⚡ 실전 기준:</b> ${escapeHtml(item.pro)}
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+      <button type="button" class="radar-fbtn" onclick="closeGlossaryPopover();toggleGlossaryModal(true, '${escapeHtml(item.term.split(' ')[0])}')">📖 용어사전 전체보기 ↗</button>
+    </div>
+  `;
+  pop.style.display = 'block';
+
+  if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+    const rect = anchorEl.getBoundingClientRect();
+    const popW = Math.min(340, window.innerWidth - 24);
+    pop.style.width = popW + 'px';
+    const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left));
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const top = spaceBelow > 190 ? rect.bottom + 6 : Math.max(12, rect.top - 175);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+}
+
+function closeGlossaryPopover() {
+  const pop = document.getElementById('glossaryPopover');
+  if (pop) pop.style.display = 'none';
+  glossaryPopoverTermId = '';
+}
+
+function setGlossaryCat(cat) {
+  currentGlossaryCat = cat || 'all';
+  document.querySelectorAll('#glossaryCatBtns .radar-fbtn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.gcat === currentGlossaryCat);
+  });
+  renderGlossaryList();
+}
+
+function renderGlossaryList() {
+  const listEl = document.getElementById('glossaryList');
+  const qaEl = document.getElementById('glossaryQaBox');
+  const inp = document.getElementById('glossarySearchInp');
+  if (!listEl) return;
+
+  const q = String(inp ? inp.value : '').trim().toLowerCase();
+  const filtered = BOK_GLOSSARY_DATA.filter((it) => {
+    if (currentGlossaryCat !== 'all' && it.cat !== currentGlossaryCat) return false;
+    if (!q) return true;
+    return [it.term, it.en, it.cat, it.easy, it.pro].some((s) => String(s || '').toLowerCase().includes(q));
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="subcard muted" style="text-align:center;">일치하는 용어가 없습니다. 다른 키워드(예: VIX, 금리, EPS, 드래그)로 검색해 보세요.</div>';
+  } else {
+    listEl.innerHTML = filtered.map((it) => `
+      <div class="glossary-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <b style="font-size:13.2px;color:var(--text);">${escapeHtml(it.term)} <span class="muted" style="font-size:11px;font-weight:500;">${escapeHtml(it.en)}</span></b>
+          <div style="display:flex;gap:4px;">
+            <span class="pill" style="font-size:10px;padding:1px 6px;">${escapeHtml(it.cat)}</span>
+            ${it.bok ? '<span class="tag-up" style="font-size:10px;">한은 800선</span>' : ''}
+          </div>
+        </div>
+        <div style="font-size:12.4px;color:var(--text-2);line-height:1.5;">🌱 ${escapeHtml(it.easy)}</div>
+        <div class="muted" style="font-size:11.6px;line-height:1.45;margin-top:3px;">⚡ <b>실전 기준:</b> ${escapeHtml(it.pro)}</div>
+      </div>
+    `).join('');
+  }
+
+  if (qaEl) {
+    const qaFiltered = q
+      ? GLOSSARY_QA_ITEMS.filter((x) => (x.q + x.a).toLowerCase().includes(q))
+      : GLOSSARY_QA_ITEMS;
+    qaEl.innerHTML = qaFiltered.map((x) => `
+      <details class="glossary-qa-item">
+        <summary>${escapeHtml(x.q)}</summary>
+        <div class="glossary-qa-body">${escapeHtml(x.a)}</div>
+      </details>
+    `).join('') || '<div class="muted" style="font-size:12px;">검색어와 일치하는 Q&amp;A가 없습니다.</div>';
+  }
+}
+
+function toggleGlossaryModal(open, initialQuery = '') {
+  const modal = document.getElementById('glossaryModal');
+  if (!modal) return;
+  modal.classList.toggle('open', Boolean(open));
+  if (open) {
+    closeGlossaryPopover();
+    const inp = document.getElementById('glossarySearchInp');
+    if (inp) {
+      inp.value = String(initialQuery || '');
+      setTimeout(() => inp.focus(), 60);
+    }
+    setGlossaryCat('all');
+  }
+}
+
+function initGlossaryAndDepth() {
+  applyDepthMode(getDepthMode());
+  document.addEventListener('click', (e) => {
+    const pop = document.getElementById('glossaryPopover');
+    if (!pop || pop.style.display !== 'block') return;
+    if (pop.contains(e.target) || (e.target && e.target.closest && e.target.closest('.gloss-term'))) return;
+    closeGlossaryPopover();
+  });
+}
 function getChartThemeOpts() {
   const isDark = document.body.classList.contains('dark-theme');
   return {
@@ -10599,11 +11150,15 @@ function runGlobalTickerSearch() {
   loadChart(norm);
 }
 
-// --- 9. PATCH v3.4 KR & US THEME MONEY FLOW / SUPPLY-DEMAND BOARD ---
+// --- 9. PATCH v3.9.2 (v3.9-C) KR & US THEME MONEY FLOW / EVOLUTION / QUANT SCAN ---
 let themeFlowData = null;
 let themeMarketFilter = 'all';
 let themeKrPeriod = '5d';
 let themeLoading = false;
+let themeCleanMode = (() => { try { return localStorage.getItem('qcc_theme_clean_v1') === '1'; } catch (e) { return false; } })();
+let themeQuantSubTab = 'leaders';
+let themePins = (() => { try { const a = JSON.parse(localStorage.getItem('qcc_theme_pins_v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+const themeAiCache = new Map();
 
 function fmtEok(v) {
   if (v == null || !Number.isFinite(Number(v))) return '-';
@@ -10611,6 +11166,155 @@ function fmtEok(v) {
   const cls = n > 0 ? 'up' : (n < 0 ? 'dn' : 'neu');
   const sgn = n > 0 ? '+' : '';
   return `<span class="${cls}">${sgn}${n.toLocaleString('ko-KR')}억</span>`;
+}
+
+function renderMiniSparklineSvg(vals, strokeColor) {
+  const arr = Array.isArray(vals) ? vals.map(Number).filter(n => Number.isFinite(n) && n > 0) : [];
+  if (arr.length < 2) return '';
+  const mn = Math.min(...arr);
+  const mx = Math.max(...arr);
+  const span = Math.max(mx - mn, mn * 0.002, 1e-6);
+  const w = 68, h = 22, pad = 2;
+  const pts = arr.map((v, i) => {
+    const x = ((i / (arr.length - 1)) * (w - pad * 2) + pad).toFixed(1);
+    const y = (h - pad - ((v - mn) / span) * (h - pad * 2)).toFixed(1);
+    return `${x},${y}`;
+  }).join(' ');
+  const col = strokeColor || (arr[arr.length - 1] >= arr[0] ? 'var(--up)' : 'var(--down)');
+  return `<svg class="theme-spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
+
+function roleBadgeHtml(role) {
+  if (role === 'leader') return '<span class="role-badge role-leader">👑 대장</span>';
+  if (role === 'direct') return '<span class="role-badge role-direct">🎯 직접</span>';
+  return '<span class="role-badge role-benefit">🔗 수혜</span>';
+}
+
+function toggleThemeCleanMode() {
+  themeCleanMode = !themeCleanMode;
+  try { localStorage.setItem('qcc_theme_clean_v1', themeCleanMode ? '1' : '0'); } catch (e) {}
+  applyThemeCleanModeUi();
+}
+
+function applyThemeCleanModeUi() {
+  const card = document.getElementById('themeFlowCard');
+  if (card) card.classList.toggle('theme-clean-mode', themeCleanMode);
+  const btn = document.getElementById('btnThemeCleanMode');
+  if (btn) {
+    btn.classList.toggle('active', themeCleanMode);
+    btn.textContent = themeCleanMode ? '🧹 클린모드 ON' : '🧹 클린모드';
+  }
+}
+
+function setThemeQuantSubTab(tab) {
+  themeQuantSubTab = tab === 'top30' ? 'top30' : 'leaders';
+  if (themeFlowData) renderThemeQuantScan(themeFlowData);
+}
+
+function exportThemeBoardJson() {
+  if (!themeFlowData) {
+    alert('먼저 테마 수급 데이터를 불러온 뒤 내보내기를 눌러주세요.');
+    return;
+  }
+  const payload = {
+    schema: 'macro_quant_theme_snapshot_v1',
+    exported_at: new Date().toISOString(),
+    pins: themePins,
+    clean_mode: themeCleanMode,
+    data: themeFlowData,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `quant_themes_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function triggerThemeBoardImport() {
+  const inp = document.getElementById('themeImportInput');
+  if (inp) { inp.value = ''; inp.click(); }
+}
+
+function handleThemeBoardImport(fileInput) {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      const d = parsed && parsed.data ? parsed.data : parsed;
+      if (!d || (!Array.isArray(d.kr_themes) && !Array.isArray(d.us_themes))) {
+        throw new Error('올바른 테마 JSON 형식이 아닙니다.');
+      }
+      if (Array.isArray(parsed.pins)) {
+        themePins = parsed.pins.slice(0, 20);
+        try { localStorage.setItem('qcc_theme_pins_v1', JSON.stringify(themePins)); } catch (e) {}
+      }
+      themeFlowData = { status: 'OK', ...d };
+      renderThemeMoneyFlow(themeFlowData);
+      const ftr = document.getElementById('themeSrcFooter');
+      if (ftr) ftr.innerHTML = `📥 로컬 JSON 스냅샷 불러오기 완료 (${escapeHtml(file.name)}) · 최신 실시간 조회는 ↻ 새로고침`;
+    } catch (e) {
+      alert('JSON 가져오기 실패: ' + (e.message || '파일 형식 확인'));
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function openDuelFromTheme(a, b) {
+  switchTab('part3');
+  if (typeof jumpFromSkillToCompare === 'function') {
+    jumpFromSkillToCompare(a, b);
+  }
+}
+
+async function requestThemeAiExplain(market, idx) {
+  if (!themeFlowData) return;
+  const list = market === 'us' ? themeFlowData.us_themes : themeFlowData.kr_themes;
+  const theme = Array.isArray(list) ? list[idx] : null;
+  const outEl = document.getElementById(`themeAiOut_${market}_${idx}`);
+  if (!theme || !outEl) return;
+
+  const depth = (typeof getDepthMode === 'function') ? getDepthMode() : 'beginner';
+  const cacheKey = `${market}|${theme.name}|${depth}|${theme.strength_score ?? theme.flow_score ?? 0}`;
+  outEl.style.display = 'block';
+
+  const renderBox = (j) => {
+    const modeLbl = j.mode === 'ai' ? 'AI 해설' : '정량 규칙 해설';
+    outEl.innerHTML = `
+      <div class="theme-ai-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <b style="color:var(--primary);font-size:11.6px;">${escapeHtml(j.weather_badge || '⛅ 순환 점검')}</b>
+          <span class="muted" style="font-size:10.2px;">${modeLbl} · ${depth === 'pro' ? '실전' : '입문'}</span>
+        </div>
+        <div style="font-size:11.9px;color:var(--text);line-height:1.45;">${escapeHtml(j.summary || '')}</div>
+        ${j.leader_note ? `<div style="font-size:11.4px;color:var(--text-2);margin-top:3px;line-height:1.4;">${escapeHtml(j.leader_note)}</div>` : ''}
+        ${j.risk_note ? `<div class="muted" style="font-size:11px;margin-top:3px;line-height:1.4;">⚠️ ${escapeHtml(j.risk_note)}</div>` : ''}
+      </div>`;
+  };
+
+  if (themeAiCache.has(cacheKey)) {
+    renderBox(themeAiCache.get(cacheKey));
+    return;
+  }
+
+  outEl.innerHTML = '<div class="theme-ai-box muted" style="font-size:11.5px;">⏳ 테마 흐름·대장주 해설 생성 중...</div>';
+  try {
+    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    const r = await fetch(`${base}/api/themes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'explain', market, theme, depth }),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (!j || j.status !== 'OK') throw new Error(j.error || '해설 오류');
+    themeAiCache.set(cacheKey, j);
+    renderBox(j);
+  } catch (e) {
+    outEl.innerHTML = `<div class="theme-ai-box dn" style="font-size:11.4px;">⚠️ 해설 요청 실패 (${escapeHtml(e.message || '지연')})</div>`;
+  }
 }
 
 function setThemeMarketFilter(mkt) {
@@ -10657,8 +11361,77 @@ async function loadThemeMoneyFlow(force = false) {
   }
 }
 
+function renderThemeQuantScan(d) {
+  const box = document.getElementById('themeQuantScanBox');
+  if (!box) return;
+  const isLeaders = themeQuantSubTab !== 'top30';
+  const lvl = Array.isArray(d.leader_vs_laggard) ? d.leader_vs_laggard : [];
+  const top30 = Array.isArray(d.kr_top30_turnover) ? d.kr_top30_turnover : [];
+
+  let bodyHtml = '';
+  if (isLeaders) {
+    if (!lvl.length) {
+      bodyHtml = '<div class="muted" style="font-size:12px;">선도주 vs 후발주 비교 데이터가 아직 없습니다.</div>';
+    } else {
+      bodyHtml = `<div class="theme-quant-grid">${lvl.map(row => {
+        const lRet = row.leader && row.leader.ret_5d_pct != null ? `${row.leader.ret_5d_pct >= 0 ? '+' : ''}${row.leader.ret_5d_pct}%` : '-';
+        const gRet = row.laggard && row.laggard.ret_5d_pct != null ? `${row.laggard.ret_5d_pct >= 0 ? '+' : ''}${row.laggard.ret_5d_pct}%` : '-';
+        const mktTag = row.market === 'us' ? '🇺🇸' : '🇰🇷';
+        const lTk = (row.leader && row.leader.ticker) || '';
+        const gTk = (row.laggard && row.laggard.ticker) || '';
+        const spreadTxt = row.spread_5d_pct != null ? `<span class="pill" style="font-size:10.5px;padding:1px 6px;">격차 ${row.spread_5d_pct >= 0 ? '+' : ''}${row.spread_5d_pct}%p</span>` : '';
+        return `
+          <div class="subcard" style="padding:10px 11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <b style="font-size:12.5px;color:var(--text);">${mktTag} ${row.icon || ''} ${escapeHtml(row.theme_name)}</b>
+              <div style="display:flex;gap:4px;align-items:center;">${spreadTxt}<span class="pill" style="font-size:10.5px;padding:1px 6px;">강도 ${row.strength_score ?? '-'}</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.6px;margin-bottom:6px;">
+              <span>👑 <b>${escapeHtml((row.leader && row.leader.name) || '-')}</b> <span class="up">${lRet}</span></span>
+              <span class="muted">vs</span>
+              <span>🔗 <b>${escapeHtml((row.laggard && row.laggard.name) || '-')}</b> <span class="muted">${gRet}</span></span>
+            </div>
+            <div class="muted" style="font-size:11px;margin-bottom:6px;">${escapeHtml(row.note_kr || '')}</div>
+            ${lTk && gTk ? `<button type="button" class="radar-fbtn" onclick="openDuelFromTheme('${lTk}', '${gTk}')">⚖️ 2종목 맞대결 열기</button>` : ''}
+          </div>`;
+      }).join('')}</div>`;
+    }
+  } else {
+    if (!top30.length) {
+      bodyHtml = '<div class="muted" style="font-size:12px;">네이버 거래대금 상위 데이터를 일시 수신하지 못했습니다 (새로고침 재시도).</div>';
+    } else {
+      const rows = top30.map((s, idx) => {
+        const cCls = s.change_rate >= 0 ? 'up' : 'dn';
+        const pxTxt = s.close > 0 ? `${Number(s.close).toLocaleString('ko-KR')}원` : '-';
+        const tvTxt = s.turnover_eok != null ? `${Number(s.turnover_eok).toLocaleString('ko-KR')}억` : '-';
+        return `<tr class="w-row" style="cursor:pointer;" onclick="openThemeStockChart('${s.ticker}')"><td class="nw">${idx + 1}</td><td class="nw"><b style="color:var(--primary);">${escapeHtml(s.name)}</b></td><td class="nw">${pxTxt}</td><td class="nw ${cCls}">${s.change_rate >= 0 ? '+' : ''}${Number(s.change_rate).toFixed(2)}%</td><td class="nw"><b>${tvTxt}</b></td></tr>`;
+      }).join('');
+      bodyHtml = `
+        <div class="tbl-wrap" style="max-height:320px;overflow:auto;">
+          <table style="font-size:11.8px;">
+            <tr><th class="nw">#</th><th class="nw">종목명 (클릭 시 차트)</th><th class="nw">현재가</th><th class="nw">등락률</th><th class="nw">거래대금</th></tr>
+            ${rows}
+          </table>
+        </div>`;
+    }
+  }
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
+      <b style="font-size:13.2px;color:var(--text);">🔎 정량 1차 스캔 — 선도주·후발주 &amp; 거래대금 Top 30</b>
+      <div class="tf-group">
+        <button type="button" class="tf-btn ${isLeaders ? 'active' : ''}" onclick="setThemeQuantSubTab('leaders')">Top 선도 vs 후발</button>
+        <button type="button" class="tf-btn ${!isLeaders ? 'active' : ''}" onclick="setThemeQuantSubTab('top30')">거래대금 Top 30 (${top30.length})</button>
+      </div>
+    </div>
+    ${bodyHtml}`;
+}
+
 function renderThemeMoneyFlow(d) {
+  applyThemeCleanModeUi();
   const fmtBizDate = (s) => /^\d{8}$/.test(String(s || '')) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : String(s || '');
+  const isPro = (typeof getDepthMode === 'function') ? getDepthMode() === 'pro' : false;
+
   // KR Market KOSPI / KOSDAQ Investor Cards
   const mBox = document.getElementById('krMarketFlowBox');
   if (mBox && d.kr_market) {
@@ -10680,40 +11453,64 @@ function renderThemeMoneyFlow(d) {
     mBox.innerHTML = renderMktCard('코스피 (KOSPI)', d.kr_market.kospi) + renderMktCard('코스닥 (KOSDAQ)', d.kr_market.kosdaq);
   }
 
-  // KR 8 Themes Grid
+  // KR 8 Themes Grid (with Strength Score, Sparkline, Turnover, Breadth, 3D Persistence, Roles & AI button)
   const krGrid = document.getElementById('krThemesGrid');
   if (krGrid && Array.isArray(d.kr_themes)) {
     const is1d = themeKrPeriod === '1d';
-    const sortedKr = [...d.kr_themes].sort((a, b) => ((is1d ? b.smart_1d : b.smart_5d) ?? -1e9) - ((is1d ? a.smart_1d : a.smart_5d) ?? -1e9));
-    krGrid.innerHTML = sortedKr.map(t => {
+    const sortedKr = [...d.kr_themes].sort((a, b) => (b.strength_score ?? -1) - (a.strength_score ?? -1));
+    krGrid.innerHTML = sortedKr.map((t, idx) => {
       if (t.status !== 'OK') return `<div class="theme-card"><b>${t.icon} ${escapeHtml(t.name)}</b><div class="dn" style="font-size:12px;margin-top:6px;">수급 조회 실패</div></div>`;
       const f = is1d ? t.foreign_1d : t.foreign_5d;
       const inst = is1d ? t.inst_1d : t.inst_5d;
       const r = is1d ? t.retail_1d : t.retail_5d;
       const ret = is1d ? t.ret_1d_pct : t.ret_5d_pct;
       const verd = is1d ? t.verdict_1d : t.verdict_5d;
+      const score = t.strength_score ?? 50;
+      const sCol = score >= 62 ? 'var(--up)' : (score <= 42 ? 'var(--down)' : 'var(--warn)');
+      const sparkSvg = renderMiniSparklineSvg(t.spark_5d, ret >= 0 ? 'var(--up)' : 'var(--down)');
+      const tvTxt = t.total_turnover_eok != null ? `거래대금 ${Number(t.total_turnover_eok).toLocaleString('ko-KR')}억` : '';
+      const persTxt = t.persistence_3d != null ? `3일 지속 ${t.persistence_3d}/3` : '';
+      const bfTxt = (t.rise_count != null && t.fall_count != null) ? `▲${t.rise_count}/▼${t.fall_count}` : '';
       const maxAbs = Math.max(10, Math.abs(f), Math.abs(inst), Math.abs(r));
       const barRow = (lbl, val) => {
         const w = Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100));
         const bg = val >= 0 ? 'var(--up)' : 'var(--down)';
         return `<div class="flow-bar-row"><span class="muted">${lbl}</span><div class="flow-bar-track"><div class="flow-bar-fill" style="width:${w}%;background:${bg};"></div></div><div style="text-align:right;">${fmtEok(val)}</div></div>`;
       };
+      const origIdx = d.kr_themes.indexOf(t);
       const chips = (t.stocks || []).map(s => {
         const sr = is1d ? s.ret_1d_pct : s.ret_5d_pct;
-        const rHtml = (sr != null && !s.error) ? `<span class="${sr >= 0 ? 'up' : 'dn'}" style="font-size:11px;">${sr >= 0 ? '+' : ''}${sr.toFixed(1)}%</span>` : '';
-        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${escapeHtml(s.name)} ${rHtml}</button>`;
+        const rHtml = (sr != null && !s.error) ? `<span class="${sr >= 0 ? 'up' : 'dn'}" style="font-size:10.8px;">${sr >= 0 ? '+' : ''}${sr.toFixed(1)}%</span>` : '';
+        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${roleBadgeHtml(s.role)} ${escapeHtml(s.name)} ${rHtml}</button>`;
       }).join('');
       const retCls = ret >= 0 ? 'up' : 'dn';
       return `
         <div class="theme-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-            <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="${retCls}" style="font-size:12px;">${ret >= 0 ? '▲ +' : '▼ '}${ret.toFixed(2)}%</span></b>
-            <span class="${verd.cls}" style="font-size:11px;">${verd.label}</span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <div>
+              <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="${retCls}" style="font-size:12px;">${ret >= 0 ? '▲ +' : '▼ '}${ret.toFixed(2)}%</span></b>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
+                <span class="pill" style="padding:1px 6px;color:${sCol};border-color:${sCol};font-weight:700;">강도 ${score}</span>
+                ${bfTxt ? `<span class="muted">${bfTxt}</span>` : ''}
+                ${persTxt ? `<span class="muted">${persTxt}</span>` : ''}
+                ${(isPro || !themeCleanMode) && tvTxt ? `<span class="muted">${tvTxt}</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+              <span class="${verd.cls}" style="font-size:10.8px;">${verd.label}</span>
+              ${sparkSvg}
+            </div>
           </div>
-          ${barRow('외국인', f)}
-          ${barRow('기관', inst)}
-          ${barRow('개인', r)}
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--border);">${chips}</div>
+          <div class="theme-detail-bars">
+            ${barRow('외국인', f)}
+            ${barRow('기관', inst)}
+            ${barRow('개인', r)}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">${chips}</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:10.8px;" onclick="requestThemeAiExplain('kr', ${origIdx >= 0 ? origIdx : idx})">✨ AI 쉬운 해설</button>
+          </div>
+          <div id="themeAiOut_kr_${origIdx >= 0 ? origIdx : idx}" style="display:none;margin-top:6px;"></div>
         </div>`;
     }).join('');
   }
@@ -10741,40 +11538,57 @@ function renderThemeMoneyFlow(d) {
   }
   const usGrid = document.getElementById('usThemesGrid');
   if (usGrid && Array.isArray(d.us_themes)) {
-    usGrid.innerHTML = d.us_themes.map(t => {
+    usGrid.innerHTML = d.us_themes.map((t, idx) => {
       if (t.status !== 'OK') return `<div class="theme-card"><b>${t.icon} ${escapeHtml(t.name)} (${t.etf})</b><div class="dn" style="font-size:12px;margin-top:6px;">조회 실패</div></div>`;
       const fCol = t.flow_score >= 60 ? 'var(--up)' : (t.flow_score <= 42 ? 'var(--down)' : 'var(--warn)');
+      const sparkSvg = renderMiniSparklineSvg(t.spark_10d, t.ret_5d_pct >= 0 ? 'var(--up)' : 'var(--down)');
       const chips = (t.stocks || []).map(s => {
-        const lblHtml = s.name === s.ticker ? escapeHtml(s.ticker) : `${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${s.ticker}</span>`;
-        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${lblHtml}</button>`;
+        const lblHtml = s.name === s.ticker ? escapeHtml(s.ticker) : `${escapeHtml(s.name)} <span class="muted" style="font-size:10.2px;">${s.ticker}</span>`;
+        return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${roleBadgeHtml(s.role)} ${lblHtml}</button>`;
       }).join('');
       const r5Cls = t.ret_5d_pct >= 0 ? 'up' : 'dn';
       const r20Cls = t.ret_20d_pct >= 0 ? 'up' : 'dn';
       const rsCls = t.rs_vs_spy_5d >= 0 ? 'up' : 'dn';
+      const tvTxt = t.turnover_1d_musd != null ? `거래대금 $${Number(t.turnover_1d_musd).toLocaleString('en-US')}M` : '';
+      const persTxt = t.persistence_3d != null ? `3일 지속 ${t.persistence_3d}/3` : '';
       return `
         <div class="theme-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="muted" style="font-size:11px;">(${t.etf})</span></b>
-            <span class="${t.verdict.cls}" style="font-size:11px;">${t.verdict.label}</span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <div>
+              <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="muted" style="font-size:11px;">(${t.etf})</span></b>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
+                <span class="pill" style="padding:1px 6px;color:${fCol};border-color:${fCol};font-weight:700;">강도 ${t.flow_score}</span>
+                ${persTxt ? `<span class="muted">${persTxt}</span>` : ''}
+                ${(isPro || !themeCleanMode) && tvTxt ? `<span class="muted">${tvTxt}</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+              <span class="${t.verdict.cls}" style="font-size:10.8px;">${t.verdict.label}</span>
+              ${sparkSvg}
+            </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:4px;">
-            <span class="muted">자금 유입 강도</span>
-            <b style="font-family:'JetBrains Mono',monospace;color:${fCol};">${t.flow_score} / 100</b>
+          <div class="theme-detail-bars">
+            <div class="flow-bar-track" style="height:7px;margin-bottom:7px;"><div class="flow-bar-fill" style="width:${t.flow_score}%;background:${fCol};"></div></div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;font-size:11.5px;margin-bottom:7px;">
+              <span>5일 <span class="${r5Cls}">${t.ret_5d_pct >= 0 ? '+' : ''}${t.ret_5d_pct}%</span></span>
+              <span>20일 <span class="${r20Cls}">${t.ret_20d_pct >= 0 ? '+' : ''}${t.ret_20d_pct}%</span></span>
+              <span>상대강도 <span class="${rsCls}">${t.rs_vs_spy_5d >= 0 ? '+' : ''}${t.rs_vs_spy_5d}%p</span></span>
+              <span>거래량 <b>${t.vol_ratio_20d}x</b></span>
+            </div>
           </div>
-          <div class="flow-bar-track" style="height:8px;margin-bottom:8px;"><div class="flow-bar-fill" style="width:${t.flow_score}%;background:${fCol};"></div></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11.6px;margin-bottom:8px;">
-            <span>5일 <span class="${r5Cls}">${t.ret_5d_pct >= 0 ? '+' : ''}${t.ret_5d_pct}%</span></span>
-            <span>20일 <span class="${r20Cls}">${t.ret_20d_pct >= 0 ? '+' : ''}${t.ret_20d_pct}%</span></span>
-            <span>상대강도 <span class="${rsCls}">${t.rs_vs_spy_5d >= 0 ? '+' : ''}${t.rs_vs_spy_5d}%p</span></span>
-            <span>거래량 <b>${t.vol_ratio_20d}x</b></span>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px dashed var(--border);">
+          <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:8px;border-top:1px dashed var(--border);">
             <button type="button" class="theme-chip" style="border-color:var(--primary);color:var(--primary);" onclick="openThemeStockChart('${t.etf}')">📊 ${t.etf}</button>
             ${chips}
           </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:10.8px;" onclick="requestThemeAiExplain('us', ${idx})">✨ AI 쉬운 해설</button>
+          </div>
+          <div id="themeAiOut_us_${idx}" style="display:none;margin-top:6px;"></div>
         </div>`;
     }).join('');
   }
+
+  renderThemeQuantScan(d);
 
   const ftr = document.getElementById('themeSrcFooter');
   if (ftr) {
@@ -10796,7 +11610,7 @@ async function openHotThemeStocks(themeNo, themeName) {
     const chips = (stocks || []).map(s => {
       const cCls = s.change_rate >= 0 ? 'up' : 'dn';
       const pxTxt = s.close > 0 ? `${Number(s.close).toLocaleString('ko-KR')}원` : '';
-      return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${pxTxt}</span> <span class="${cCls}" style="font-size:11px;">${s.change_rate >= 0 ? '+' : ''}${Number(s.change_rate).toFixed(2)}%</span></button>`;
+      return `<button type="button" class="theme-chip" onclick="openThemeStockChart('${s.ticker}')">${roleBadgeHtml(s.role)} ${escapeHtml(s.name)} <span class="muted" style="font-size:10.5px;">${pxTxt}</span> <span class="${cCls}" style="font-size:11px;">${s.change_rate >= 0 ? '+' : ''}${Number(s.change_rate).toFixed(2)}%</span></button>`;
     }).join('');
     drawer.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
@@ -10828,6 +11642,7 @@ async function openHotThemeStocks(themeNo, themeName) {
 window._lazyDone = { chart: false, watchlist: false, portfolio: false };
 applyThemeMode(localStorage.getItem('qcc_theme_mode_v2') || 'dark');
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
+if (typeof initGlossaryAndDepth === 'function') initGlossaryAndDepth();
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));

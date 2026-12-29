@@ -1475,3 +1475,148 @@
     .skill-ctrl-row input { width: 100%; min-width: 0; font-size: 14px; }
     .chart-sub-btn { flex: 1; text-align: center; padding: 6px 8px; font-size: 11.4px; }
   }
+  /* --- v3.9.2 (v3.9-C) A+B Noise Gate, Theme Evolution, Beginner/Pro Depth & BoK Glossary --- */
+  .ng-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10.2px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .ng-official { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+  .ng-consensus { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+  .ng-rumor { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+  body:not(.dark-theme) .ng-official { color: #047857; background: rgba(16, 185, 129, 0.12); }
+  body:not(.dark-theme) .ng-consensus { color: #b45309; background: rgba(245, 158, 11, 0.12); }
+  body:not(.dark-theme) .ng-rumor { color: #b91c1c; background: rgba(239, 68, 68, 0.10); }
+  .ng-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ng-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  .ng-item-title {
+    font-size: 12.6px;
+    font-weight: 650;
+    color: var(--text);
+    line-height: 1.42;
+    margin: 4px 0 3px 0;
+  }
+  .ng-item-note {
+    font-size: 11.4px;
+    color: var(--text-2);
+    line-height: 1.4;
+  }
+  .theme-spark { display: block; opacity: 0.92; }
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 9.8px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 4px;
+    margin-right: 2px;
+  }
+  .role-leader { background: rgba(250, 204, 21, 0.16); color: #facc15; }
+  .role-direct { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+  .role-benefit { background: rgba(148, 163, 184, 0.16); color: var(--text-2); }
+  body:not(.dark-theme) .role-leader { color: #a16207; }
+  body:not(.dark-theme) .role-direct { color: #0369a1; }
+  .theme-ai-box {
+    background: var(--surface-2);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .theme-clean-mode .theme-detail-bars { display: none; }
+  .theme-clean-mode .theme-card { padding: 10px 12px; }
+  .theme-quant-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .beginner-guide-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    font-size: 12.2px;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+  body.depth-pro .beginner-guide-strip { display: none; }
+  .gloss-term {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 11.4px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .gloss-term:hover { border-color: var(--primary); background: var(--primary-bg); }
+  #glossaryPopover {
+    display: none;
+    position: fixed;
+    z-index: 120;
+    background: var(--surface);
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+    padding: 11px 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    max-width: calc(100vw - 24px);
+  }
+  .glossary-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .glossary-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .glossary-qa-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  .glossary-qa-item summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--text);
+  }
+  .glossary-qa-body {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  @media (max-width: 768px) {
+    .ng-list, .theme-quant-grid, .glossary-list { grid-template-columns: 1fr; }
+  }
