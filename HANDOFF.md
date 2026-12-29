@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.9.5`)
-- **Version:** `v3.9.5` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.9.5` (Track B `Macro_Bee_Inbox` 실연결 · `AUTH_ERROR` 정직 표기 · 차트 우측 축 라벨/줄바꿈/푸터 `제4원칙` 다듬기)
+## 2. 현재 라이브 스냅샷 (`v3.9.6`)
+- **Version:** `v3.9.6` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9.6` (일반 모드 `MA20/60/200` 우측 축 배지 숨김으로 가격축 겹침 해소 — 값은 범례에 유지, 클린 스윙/S·R·RR 라벨 유지)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-29 17:57 KST`, CI `52485909734`) · **AI 리그 13인 실전 반영** *(현재 1위: `변동성 타겟팅`)* · **Track B 실연결(`CONNECTED_EMPTY`)** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -37,7 +37,8 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
-| **`v3.9.5`** | *(HEAD)* | Track B `Macro_Bee_Inbox` 실연결(토큰 게이트 검증·Secrets·`CONNECTED_EMPTY`), `AUTH_ERROR` 상태 분리, 차트 우측 축 라벨 정리(`title` 제거+`alignLabels`), `#t3LenBadge` legend 이동, 푸터 `(제4원칙)` 표기, `secrets/` 비민감 인벤토리 최신화 |
+| **`v3.9.6`** | *(HEAD)* | 차트 우측 가격축 정리: 일반 모드 `MA20/60/200` 끝값 배지 숨김(값은 `#maLegLabel` 범례에 유지, 클린 스윙 `MA5/20/60` 및 S/R·RR 가격선 라벨 유지) |
+| **`v3.9.5`** | `0a8b6bf` | Track B `Macro_Bee_Inbox` 실연결(토큰 게이트 검증·Secrets·`CONNECTED_EMPTY`), `AUTH_ERROR` 상태 분리, 차트 우측 축 라벨 정리(`title` 제거+`alignLabels`), `#t3LenBadge` legend 이동, 푸터 `(제4원칙)` 표기, `secrets/` 비민감 인벤토리 최신화 |
 | **`v3.9.4`** | `4e9c429` | 전수 감사 · 파이프라인 병목/잼/재실행 결함 수정(`data_collector`/`v6_64yr`/`macro_v39d_pack`/`narrative_refiner`/`weekly_evolution.yml`), 4원칙 비자문 말투 최종 정리, `verify_terminal.py` 강화, 문서/롤백 인벤토리 완전 동기화 |
 | **`v3.9.3`** | `1f66933` | `v3.9-D`: 공식 미국 4대 축 2×2 · S&P500 vs EPS · 엔캐리(일본 재무성 JGB) · AI 리그 13인 & `By finger` · 오답 회귀 게이트 · CODEF/쿠콘 조사 · `02a`/`render_sections_v39d.py` 분할 |
 | **`v3.9.2`** | `0b1f925` | `v3.9-C`: A+B 하이브리드 노이즈게이트(`narrative_refiner.py`) · 테마 보드 진화(`POST /api/themes`, 스파크라인/Top 30/선도 vs 후발) · `🌱 입문 / ⚡ 실전` & 한은 800선 사전 |
@@ -55,8 +56,8 @@
 | *이전 태그* | — | `v3.5.3`, `v3.5.2`, `v3.5.1`, `v3.5` (및 초기 `v1.0`~`v3.4.2`) |
 
 ### B. 로컬 스크래치 사전 백업 폴더
-- **현재 세션 (`v3.9.5`):** `C:\Users\park\.gemini\antigravity\brain\6d180380-42f7-4199-8e25-f952564b8db3\scratch\`
-  - 보유 백업본: `backup_v3.9.4` (9개)
+- **현재 세션 (`v3.9.5 ~ v3.9.6`):** `C:\Users\park\.gemini\antigravity\brain\6d180380-42f7-4199-8e25-f952564b8db3\scratch\`
+  - 보유 백업본: `backup_v3.9.4` (9개) · `backup_v3.9.5` (5개)
 - **이전 세션 (`v3.8.1 ~ v3.9.4`):** `C:\Users\park\.gemini\antigravity\brain\1c4a995e-9f85-420a-87f8-c4ca5b77f852\scratch\`
   - 보유 백업본: `backup_v3.8_doc_sync` (4개) · `backup_v3.8.1` (12개) · `backup_v3.9` (11개) · `backup_v3.9.1` (10개) · `backup_v3.9.2` (14개) · `backup_v3.9.3` (14개) · `backup_v3.9.4` (22개)
 - **이전 세션 (`v3.5.2 ~ v3.8`):** `C:\Users\park\.gemini\antigravity\brain\8e6ade26-8853-4feb-a328-6a0aae9cc8ba\scratch\`

@@ -56,9 +56,10 @@ function initChart() {
   });
   volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.79, bottom: 0.0 } });
   ma5Series = chart.addLineSeries({ color: '#e2e8f0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, visible: false });
-  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
-  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: showMaLines });
+  // v3.9.6: normal-mode MA values live in #maLegLabel legend; axis badges hidden to avoid collisions
+  ma20Series = chart.addLineSeries({ color: '#e2b93b', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
+  ma60Series = chart.addLineSeries({ color: '#5b9bd5', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
+  ma200Series = chart.addLineSeries({ color: '#d96b83', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false, visible: showMaLines });
   // v3.8 Bollinger Bands (20, 2σ) — #5 healthy pullback / selloff / weak bounce filter
   bbUpperSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
   bbMidSeries = chart.addLineSeries({ color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
@@ -215,9 +216,10 @@ function applyCleanSwingVisuals(triggerResize = true) {
     }
   } else {
     if (ma5Series) ma5Series.applyOptions({ visible: false, lastValueVisible: false });
-    if (ma20Series) ma20Series.applyOptions({ visible: showMaLines, lineWidth: 1.4, lastValueVisible: showMaLines });
-    if (ma60Series) ma60Series.applyOptions({ visible: showMaLines, lineWidth: 1.4, lastValueVisible: showMaLines });
-    if (ma200Series) ma200Series.applyOptions({ visible: showMaLines, lineWidth: 1.8, lastValueVisible: showMaLines });
+    // v3.9.6: normal-mode MA values live in #maLegLabel legend; axis badges hidden to avoid collisions
+    if (ma20Series) ma20Series.applyOptions({ visible: showMaLines, lineWidth: 1.4, lastValueVisible: false });
+    if (ma60Series) ma60Series.applyOptions({ visible: showMaLines, lineWidth: 1.4, lastValueVisible: false });
+    if (ma200Series) ma200Series.applyOptions({ visible: showMaLines, lineWidth: 1.8, lastValueVisible: false });
     [t3MainSeries, t3SigSeries, t3CloudSeries, t3LowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showT3Lines }); });
     if (t3MainSeries) t3MainSeries.setMarkers(showT3Lines ? lastLoadedT3Markers : []);
     if (t3Lr) t3Lr.classList.toggle('tv-leg-off', !showT3Lines);
