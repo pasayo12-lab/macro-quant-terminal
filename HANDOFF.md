@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.9.7`)
-- **Version:** `v3.9.7` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.9.7` (뮤즈 모바일 평가 1단계 개선: 실전 모드 탈출구 · VIX 단일화 · 개발용어 제거 · 한글 카테고리 배지 · 모바일 차트 범례 분리)
+## 2. 현재 라이브 스냅샷 (`v3.9.8`)
+- **Version:** `v3.9.8` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9.8` (모바일 차트 `#drawCanvas` S/R 오버레이 정렬 핫픽스 — `.tv-legend-stack`과 100% 분리)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-29 17:57 KST`, CI `52485909734`) · **AI 리그 13인 실전 반영** *(현재 1위: `변동성 타겟팅`)* · **Track B 실연결(`CONNECTED_EMPTY`)** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -37,7 +37,8 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
-| **`v3.9.7`** | *(HEAD)* | 뮤즈 모바일 평가 1단계: 모바일 실전 모드 갇힘 해결(`#depthModeBtn` 상시 노출+1줄 복귀 바), VIX 단일화(신호등/시황/VRP 마감 통일+티커 `LIVE 실시간`), `CONNECTED_EMPTY`/`NaN` 한글화, 중복 섹션번호→한글 배지 통일, 모바일 차트 범례 상단 분리 |
+| **`v3.9.8`** | *(HEAD)* | 모바일 차트 `#drawCanvas`(S/R·VPVR·작도) 정렬 핫픽스: `.tv-legend-stack`을 `.chart-main-wrap` 밖(`.tv-center`)으로 분리해 모바일 범례와 S/R 선 겹침 완전 제거 |
+| **`v3.9.7`** | `7b445d8` | 뮤즈 모바일 평가 1단계: 모바일 실전 모드 갇힘 해결(`#depthModeBtn` 상시 노출+1줄 복귀 바), VIX 단일화(신호등/시황/VRP 마감 통일+티커 `LIVE 실시간`), `CONNECTED_EMPTY`/`NaN` 한글화, 중복 섹션번호→한글 배지 통일, 모바일 차트 범례 상단 분리 |
 | **`v3.9.6`** | `7a8bc28` | 차트 우측 가격축 정리: 일반 모드 `MA20/60/200` 끝값 배지 숨김(값은 `#maLegLabel` 범례에 유지, 클린 스윙 `MA5/20/60` 및 S/R·RR 가격선 라벨 유지) |
 | **`v3.9.5`** | `0a8b6bf` | Track B `Macro_Bee_Inbox` 실연결(토큰 게이트 검증·Secrets·`CONNECTED_EMPTY`), `AUTH_ERROR` 상태 분리, 차트 우측 축 라벨 정리(`title` 제거+`alignLabels`), `#t3LenBadge` legend 이동, 푸터 `(제4원칙)` 표기, `secrets/` 비민감 인벤토리 최신화 |
 | **`v3.9.4`** | `4e9c429` | 전수 감사 · 파이프라인 병목/잼/재실행 결함 수정(`data_collector`/`v6_64yr`/`macro_v39d_pack`/`narrative_refiner`/`weekly_evolution.yml`), 4원칙 비자문 말투 최종 정리, `verify_terminal.py` 강화, 문서/롤백 인벤토리 완전 동기화 |

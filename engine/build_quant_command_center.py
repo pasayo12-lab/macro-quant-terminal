@@ -1816,31 +1816,31 @@ __TERMINAL_CSS__
             </button>
           </div>
           <div class="tv-center">
-            <div class="chart-main-wrap">
-              <div class="tv-legend-stack">
-                <div class="tv-leg-row">
-                  <div class="chart-hud" id="chartHud">QQQ · 마우스를 올리면 시·고·저·종·T3가 실시간 표시됩니다</div>
-                </div>
-                <div class="tv-leg-row" id="maLegRow">
-                  <span id="maLegLabel" style="display:inline-flex;align-items:center;gap:5px;"><span style="font-weight:700;">MA</span> <span style="color:#e2b93b;">20</span> <span style="color:#5b9bd5;">60</span> <span style="color:#d96b83;">200</span></span>
-                  <button class="tv-eye-btn" id="eyeMa" onclick="toggleIndicator('ma')" title="이평선 표시/숨기기">👁</button>
-                </div>
-                <div class="tv-leg-row" id="t3LegRow">
-                  <span><b>RSI-Adaptive T3</b> <span class="muted" style="font-size:10.5px;">[ChartPrime] 14 5 50 0.7 100</span></span>
-                  <span id="t3LegVal" style="color:#21b8f3;font-family:'JetBrains Mono',monospace;">-</span>
-                  <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
-                  <button class="tv-eye-btn" id="eyeT3" onclick="toggleIndicator('t3')" title="Adaptive T3 표시/숨기기">👁</button>
-                </div>
-                <div class="tv-leg-row" style="gap:4px;">
-                  <button class="ind-btn active" id="btnRsi" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('rsi')">RSI(14)</button>
-                  <button class="ind-btn active" id="btnMacd" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('macd')">MACD(4색)</button>
-                  <button class="ind-btn" id="btnVpvr" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('vpvr')" title="보이는 구간 거래량 매물대(VPVR) + POC 표시">매물대(VPVR)</button>
-                  <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
-                  <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
-                  <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
-                </div>
-                <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
+            <div class="tv-legend-stack">
+              <div class="tv-leg-row">
+                <div class="chart-hud" id="chartHud">QQQ · 마우스를 올리면 시·고·저·종·T3가 실시간 표시됩니다</div>
               </div>
+              <div class="tv-leg-row" id="maLegRow">
+                <span id="maLegLabel" style="display:inline-flex;align-items:center;gap:5px;"><span style="font-weight:700;">MA</span> <span style="color:#e2b93b;">20</span> <span style="color:#5b9bd5;">60</span> <span style="color:#d96b83;">200</span></span>
+                <button class="tv-eye-btn" id="eyeMa" onclick="toggleIndicator('ma')" title="이평선 표시/숨기기">👁</button>
+              </div>
+              <div class="tv-leg-row" id="t3LegRow">
+                <span><b>RSI-Adaptive T3</b> <span class="muted" style="font-size:10.5px;">[ChartPrime] 14 5 50 0.7 100</span></span>
+                <span id="t3LegVal" style="color:#21b8f3;font-family:'JetBrains Mono',monospace;">-</span>
+                <span id="t3LenBadge" class="muted" style="font-size:10.5px;margin-left:4px;">Len: -</span>
+                <button class="tv-eye-btn" id="eyeT3" onclick="toggleIndicator('t3')" title="Adaptive T3 표시/숨기기">👁</button>
+              </div>
+              <div class="tv-leg-row" style="gap:4px;">
+                <button class="ind-btn active" id="btnRsi" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('rsi')">RSI(14)</button>
+                <button class="ind-btn active" id="btnMacd" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('macd')">MACD(4색)</button>
+                <button class="ind-btn" id="btnVpvr" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('vpvr')" title="보이는 구간 거래량 매물대(VPVR) + POC 표시">매물대(VPVR)</button>
+                <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
+                <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
+                <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
+              </div>
+              <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
+            </div>
+            <div class="chart-main-wrap">
               <div class="t3-float-box" id="t3FloatBox">
                 <div style="color:#21b8f3;">▼50</div>
                 <div>RSI Adaptive Len: <b id="t3FloatLen" style="color:var(--text);">-</b></div>
