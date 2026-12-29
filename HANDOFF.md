@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.8.1`)
-- **Version:** `v3.8.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.8.1` (ZBT 인라인+AI 통합 · 4원칙 최하단 푸터 · 「날씨·자리 브리핑」 톤)
+## 2. 현재 라이브 스냅샷 (`v3.9`)
+- **Version:** `v3.9` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9` (`v3.9-A` Read-Only 통합 자산 어댑터 A/B + 스냅샷 Diff/복기 + 보유종목 통합 뉴스 AI 비서)
 - **Pipeline Health (`2026-12-29 08:27 KST`):** `state/pipeline_health.json` **`14/14` 전 단계 `OK`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 **`2/10일`** 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어** 확인 완료 · `failure_journal.json` 주간 진화 전 미생성(정상)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · API 전종 OK)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -82,13 +82,8 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - `state/pipeline_health.json` (현재 `14/14 OK` 유지 여부)
 - `state/failure_journal.json` (주간 진화 후 기각 기록 정상 적재 여부)
 
-### `v3.9-A` — ★ Read-Only 통합 자산 조회 (주식+현금+보험) & 보유종목 AI 비서 팩
-> **법적·보안 절대 원칙 (4원칙 · `ROADMAP.md` 참조):**
-> - **매매 아님:** 토스·뱅크샐러드형 **읽기 전용 통합 자산 조회** (자동매매는 `v4.0+` 본인 로컬 Self-Use 트랙 분리).
-> - **금지:** 금융사 ID/PW·인증서 수집 및 무단 스크래핑, 무등록 1:1 유료 투자자문·일임, 제3자 서버 API 키 보관.
-1. **`UnifiedWealthSchema` + 어댑터 A (카카오페이증권·토스·은행 현금·보험):** Zero-Storage 캡처/CSV 스캔 + **스냅샷 Diff** (주식 수량·평단·현금·보험 변화 자동 감지)
-2. **어댑터 B (KIS·키움 REST API 등 공식 Open API 지원 증권사):** 사용자 본인 **"조회 전용(주문 권한 체크 해제)"** 키 브라우저 로컬 저장(BYOK) + **조회 URL 화이트리스트 Stateless Vercel 프록시**(주문 URL 원천 차단 · 키 로그 0바이트) + 암호화 JSON 백업
-3. **`failure_journal` 직접투자 복기(2축) 연동** + **`내계좌` 통합 뉴스 AI 비서 피드(`#1`)** *(ZBT `BRAIN_CTX`/AI 연동은 `v3.8.1` 완료)*
+### `v3.9-A` (`✅ v3.9 완료`) — Read-Only 통합 자산 조회 & 보유종목 AI 비서
+- `UnifiedWealthSchema` + 어댑터 A(카카오페이·토스·은행·보험 Zero-Storage 캡처/CSV + 스냅샷 Diff) + 어댑터 B(KIS·키움 조회전용 BYOK + 주문 URL 원천 차단 Stateless 프록시 + AES-GCM 암호화 백업) + `failure_journal` 2축 복기 + `내계좌` 보유종목 통합 뉴스 AI 비서(`#1`) 완료.
 
 ### `v3.9-B` — 차트 · 스윙 멘토링 심화 팩
 - **`차트` 탭 독립 `2종목 맞대결 비교` + AI 첨언(`#68` 4위)** (`AI 멘토링` 하위 X)

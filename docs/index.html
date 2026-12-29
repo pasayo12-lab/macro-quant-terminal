@@ -1278,13 +1278,69 @@
   @media (max-width: 768px) {
     .legal-footer { margin-bottom: 84px; padding: 12px 13px; font-size: 11.1px; }
   }
+  /* v3.9 Read-Only Unified Wealth Drawer, BYOK & Holding News Assistant */
+  .wealth-subsec {
+    padding: 9px 0;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .wealth-subsec input,
+  .wealth-subsec select {
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+  }
+  .wealth-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 10px;
+  }
+  .wealth-bar {
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .byok-warn {
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.30);
+    font-size: 11.2px;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+  .diff-chip {
+    display: inline-block;
+    padding: 2px 7px;
+    margin: 2px 4px 2px 0;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .pf-news-item {
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    line-height: 1.45;
+  }
+  .pf-news-item:last-child { border-bottom: none; padding-bottom: 0; }
+  @media (max-width: 768px) {
+    .wealth-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body class="dark-theme">
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v3.8.1</span>
+      <span class="ver-tag">v3.9</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-28</span>
     </div>
@@ -1887,13 +1943,100 @@
            ondrop="handleScreenshotDrop(event)"
            style="border:1px dashed var(--border-strong);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:rgba(38,166,154,0.04);cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;transition:border-color 0.15s;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <b style="font-size:13.5px;color:var(--text);">📸 계좌 캡처 자동 등록</b>
-          <span class="muted" id="pfScanStatus" style="font-size:12px;">최대 5장 · Ctrl+V · 분석 후 즉시 폐기</span>
+          <b style="font-size:13.5px;color:var(--text);">📸 계좌·재산 자동 등록</b>
+          <span class="muted" id="pfScanStatus" style="font-size:12px;">카카오페이·토스·은행·보험 캡처(최대 5장)/CSV · 분석 후 즉시 폐기</span>
         </div>
-        <span class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;">+ 캡처 업로드</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn dark" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="event.stopPropagation(); document.getElementById('pfCsvInput').click();">📄 CSV 불러오기</button>
+          <span class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;">+ 캡처 업로드</span>
+        </div>
         <input id="pfFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="if(this.files&&this.files.length) handleScreenshotFiles(this.files); this.value='';">
+        <input id="pfCsvInput" type="file" accept=".csv,.txt" style="display:none;" onchange="if(this.files&&this.files[0]) handlePortfolioCsvFile(this.files[0]); this.value='';">
       </div>
       <div id="pfScanPreview" style="display:none;margin-bottom:12px;"></div>
+
+      <details class="zbt-inline-strip" id="pfWealthDrawer" style="margin:0 0 12px 0;">
+        <summary>
+          <span>💼 통합 재산 원장(현금·보험) · 스냅샷 Diff/복기 · 조회전용 개인 API(BYOK) · 암호화 백업</span>
+          <span class="muted" style="font-size:10.8px;">열기 ▾</span>
+        </summary>
+        <div class="zbt-inline-body">
+          <div class="wealth-subsec" id="pfWealthPanel">
+            <div style="font-weight:700;color:var(--text);margin-bottom:6px;">① 통합 재산 현황 (주식 + 현금·예적금 + 보험 · 브라우저 로컬 보관)</div>
+            <div id="pfWealthSummaryBar" class="wealth-bar">재산 데이터를 입력하면 주식·현금·보험 합산 현황이 표시됩니다.</div>
+            <div class="wealth-grid" style="margin-top:8px;">
+              <div>
+                <div class="muted" style="font-size:11px;margin-bottom:4px;">💵 현금 · 예적금 · 예수금 추가</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <input id="wlCashLbl" type="text" maxlength="32" placeholder="예: 카카오페이 예수금" style="flex:1;min-width:120px;">
+                  <input id="wlCashAmtMan" type="number" step="any" min="0" placeholder="금액(만원)" style="width:92px;">
+                  <button type="button" class="pf-mini-btn" onclick="addCashAccount()">+ 현금</button>
+                </div>
+              </div>
+              <div>
+                <div class="muted" style="font-size:11px;margin-bottom:4px;">🛡️ 보험 추가 (저축성 환급금 합산 / 보장성 월납 관리)</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <input id="wlInsName" type="text" maxlength="40" placeholder="보험명" style="flex:1;min-width:100px;">
+                  <select id="wlInsCat" style="width:76px;"><option value="저축성">저축성</option><option value="보장성">보장성</option></select>
+                  <input id="wlInsSurMan" type="number" step="any" min="0" placeholder="환급(만원)" style="width:82px;">
+                  <input id="wlInsMonMan" type="number" step="any" min="0" placeholder="월납(만원)" style="width:82px;">
+                  <button type="button" class="pf-mini-btn" onclick="addInsuranceItem()">+ 보험</button>
+                </div>
+              </div>
+            </div>
+            <div id="pfWealthLists" style="margin-top:7px;"></div>
+          </div>
+
+          <div class="wealth-subsec" id="pfDiffPanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <b style="color:var(--text);">② 스냅샷 변화 감지(Diff) &amp; 직접투자 복기 일지</b>
+              <button type="button" class="pf-mini-btn" onclick="captureWealthSnapshot(false)">📸 현재 스냅샷 저장 &amp; 비교</button>
+            </div>
+            <div id="pfDiffOut" class="muted" style="font-size:11.3px;margin-bottom:7px;">스캔/등록 후 자동 또는 수동으로 스냅샷을 남기면 수량·평단·현금 변화가 감지됩니다.</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <input id="pfJournalNote" type="text" maxlength="160" placeholder="복기 메모 (예: 급등 추격 후 흔들림 — 다음엔 지지 확인 우선)" style="flex:1;min-width:180px;" onkeydown="if(event.key==='Enter') saveManualJournalEntry()">
+              <button type="button" class="pf-mini-btn" onclick="saveManualJournalEntry()">📝 복기 기록</button>
+            </div>
+            <div id="pfJournalList" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="wealth-subsec" id="pfByokPanel">
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">③ 개인 조회전용 API 연동 (BYOK · 한국투자증권 KIS / 키움 REST)</div>
+            <div class="byok-warn">⚠️ 반드시 <b>"주문 권한 체크 해제(조회 전용)"</b> 키만 사용하세요. 키는 <b>브라우저 로컬(LocalStorage)에만 저장</b>되며 개발자 서버 DB에는 0바이트도 저장되지 않습니다. (주문 URL 원천 차단 · 카카오페이·토스·은행·보험은 위 캡처/CSV 이용)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">
+              <select id="byokBroker" style="width:128px;">
+                <option value="kis">한국투자증권(KIS)</option>
+                <option value="kiwoom">키움증권(REST)</option>
+              </select>
+              <select id="byokMode" style="width:90px;">
+                <option value="real">실전조회</option>
+                <option value="paper">모의조회</option>
+              </select>
+              <input id="byokAccNo" type="text" maxlength="14" placeholder="한투 계좌 8자리-01" style="width:142px;">
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+              <input id="byokAppKey" type="text" placeholder="조회전용 App Key" style="flex:1;min-width:150px;" autocomplete="off">
+              <input id="byokAppSecret" type="password" placeholder="조회전용 Secret Key" style="flex:1;min-width:150px;" autocomplete="off">
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px;">
+              <button type="button" class="btn" style="padding:5px 11px;font-size:11.8px;" onclick="syncFromByokBroker()">🔄 조회전용 잔고 불러오기</button>
+              <button type="button" class="pf-mini-btn" onclick="clearByokKeys()">🗑️ 로컬 키 삭제</button>
+              <span id="byokStatus" class="muted" style="font-size:11px;"></span>
+            </div>
+          </div>
+
+          <div class="wealth-subsec" style="border-bottom:none;padding-bottom:2px;margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <b style="color:var(--text);">④ 기기 이동용 암호화 백업 (AES-GCM 256)</b>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pf-mini-btn" onclick="exportEncryptedWealthBackup()">🔐 암호화 파일 내보내기</button>
+                <button type="button" class="pf-mini-btn" onclick="document.getElementById('pfBackupImportInp').click()">📂 암호화 파일 복원</button>
+                <input id="pfBackupImportInp" type="file" accept=".json" style="display:none;" onchange="if(this.files&&this.files[0]) importEncryptedWealthBackup(this.files[0]); this.value='';">
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
 
       <div class="calc-grid" style="grid-template-columns: 1.2fr 0.8fr 1fr 0.7fr auto; align-items: end; margin-bottom:12px;">
         <div>
@@ -1946,6 +2089,13 @@
 
       <div class="subcard" id="pfAiAdvice" style="font-size:13.5px;line-height:1.65;">
         <span class="muted">🤖 종목을 1개 이상 추가하시면 오늘 시장 안전 점검 결과 + 내 보유 종목 차트 + 선택한 헷징 방식에 맞춘 종합 조언이 자동으로 표시됩니다.</span>
+      </div>
+      <div class="subcard" id="pfHoldingNewsBox" style="margin-top:10px;padding:11px 13px;font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <b style="color:var(--text);font-size:12.8px;">📰 내 보유종목 통합 뉴스 AI 비서</b>
+          <button type="button" class="pf-mini-btn" id="btnPfHoldingNews" onclick="loadPortfolioHoldingNews(true)">↻ 보유종목 뉴스 요약</button>
+        </div>
+        <div id="pfHoldingNewsOut" class="muted" style="font-size:12px;margin-top:6px;">보유 종목이 등록되면 <b>[보유종목 뉴스 요약]</b>을 눌러 핵심 소식과 시장 분위기를 한 화면에 확인하세요.</div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
         <span class="muted" id="pfFxNote" style="font-size:11.5px;">💱 원/달러 환율 자동 반영 · 개인정보 수집 없음</span>
@@ -6903,6 +7053,8 @@ function loadLocalPortfolio() {
     }
   } catch (e) {}
   applyPortfolioInputs();
+  if (typeof loadWealthLedger === 'function') loadWealthLedger();
+  if (typeof loadByokInputs === 'function') loadByokInputs();
 }
 
 function applyPortfolioInputs() {
@@ -7148,6 +7300,9 @@ function removePortfolioHolding(tk) {
 
 // --- 8B. PATCH v3.1 ACCOUNT SCREENSHOT AI AUTO-IMPORTER (GEMINI VISION + LOCAL OCR FALLBACK) ---
 let scannedCandidates = [];
+let scannedCashItems = [];
+let scannedInsuranceItems = [];
+let scannedByokCashKrw = null;
 
 function compressImageToBase64(file, maxW = 1280, maxH = 2200, quality = 0.88) {
   return new Promise((resolve, reject) => {
@@ -7174,13 +7329,16 @@ function compressImageToBase64(file, maxW = 1280, maxH = 2200, quality = 0.88) {
   });
 }
 
-function renderScanPreview(list, engineLabel) {
+function renderScanPreview(list, engineLabel, extra = {}) {
   scannedCandidates = list || [];
+  scannedCashItems = Array.isArray(extra.cash_items) ? extra.cash_items : [];
+  scannedInsuranceItems = Array.isArray(extra.insurance_items) ? extra.insurance_items : [];
+  scannedByokCashKrw = (typeof extra.byok_cash_krw === 'number' && extra.byok_cash_krw > 0) ? Math.round(extra.byok_cash_krw) : null;
   const box = document.getElementById('pfScanPreview');
   if (!box) return;
-  if (!scannedCandidates.length) {
+  if (!scannedCandidates.length && !scannedCashItems.length && !scannedInsuranceItems.length && !scannedByokCashKrw) {
     box.style.display = 'block';
-    box.innerHTML = `<div class="subcard" style="border-color:rgba(239,83,80,0.4);"><span class="dn">⚠️ 스크린샷에서 종목·수량·평단가를 찾지 못했습니다.</span> <span class="muted">글자가 잘 보이도록 보유 종목 화면만 캡처해서 다시 올려보세요.</span></div>`;
+    box.innerHTML = `<div class="subcard" style="border-color:rgba(239,83,80,0.4);"><span class="dn">⚠️ 인식된 종목·현금·보험 항목이 없습니다.</span> <span class="muted">글자가 잘 보이도록 보유 화면을 캡처하거나 CSV 형식을 확인해 주세요.</span></div>`;
     return;
   }
   const rowsHtml = scannedCandidates.map((it, idx) => {
@@ -7188,33 +7346,43 @@ function renderScanPreview(list, engineLabel) {
     return `
     <tr>
       <td><input type="checkbox" id="scChk_${idx}" checked></td>
-      <td><input id="scTk_${idx}" value="${normalizeTicker(it.ticker || it.name_kr || '')}" style="width:102px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
+      <td><input id="scTk_${idx}" value="${escapeHtml(normalizeTicker(it.ticker || it.name_kr || ''))}" style="width:102px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
       <td><input id="scQty_${idx}" type="number" step="any" value="${it.qty}" style="width:76px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
       <td><input id="scAvg_${idx}" type="number" step="any" value="${it.avg_price}" style="width:98px;padding:5px 7px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.5px;"></td>
       <td><select id="scCur_${idx}" style="padding:5px 6px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12px;"><option value="KRW" ${cur==='KRW'?'selected':''}>원(KRW)</option><option value="USD" ${cur==='USD'?'selected':''}>달러($)</option></select></td>
-      <td class="muted" style="font-size:11.5px;">${it.name_kr || ''}</td>
+      <td class="muted" style="font-size:11.5px;">${escapeHtml(it.name_kr || '')}</td>
     </tr>`;
   }).join('');
+  const extraParts = [];
+  if (scannedByokCashKrw) extraParts.push(`💵 예수금 <b>${scannedByokCashKrw.toLocaleString('ko-KR')}원</b> 함께 반영 예정`);
+  if (scannedCashItems.length) extraParts.push(`💵 현금·예적금 <b>${scannedCashItems.length}건</b> 감지 (${scannedCashItems.map(c => `${escapeHtml(c.label)} ${Math.round(c.amount_krw/10000).toLocaleString()}만`).join(', ')})`);
+  if (scannedInsuranceItems.length) extraParts.push(`🛡️ 보험 <b>${scannedInsuranceItems.length}건</b> 감지 (${scannedInsuranceItems.map(x => `${escapeHtml(x.name)}`).join(', ')})`);
+  const extraHtml = extraParts.length ? `<div class="muted" style="font-size:11.5px;margin-top:6px;padding:6px 9px;border-radius:6px;background:var(--surface);border:1px solid var(--border);">${extraParts.join('<br>')}</div>` : '';
+  const summaryCnt = `${scannedCandidates.length}종목${scannedCashItems.length ? ` · 현금 ${scannedCashItems.length}` : ''}${scannedInsuranceItems.length ? ` · 보험 ${scannedInsuranceItems.length}` : ''}`;
   box.style.display = 'block';
   box.innerHTML = `
     <div class="subcard" style="border-color:var(--up-bd);">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-        <b style="font-size:13.5px;color:var(--text);">✨ ${scannedCandidates.length}개 종목 인식 완료 <span class="pill" style="font-size:11px;margin-left:4px;">${engineLabel}</span></b>
+        <b style="font-size:13.5px;color:var(--text);">✨ ${summaryCnt} 인식 완료 <span class="pill" style="font-size:11px;margin-left:4px;">${escapeHtml(engineLabel)}</span></b>
         <div style="display:flex;gap:6px;">
-          <button class="btn" style="padding:5px 12px;font-size:12.5px;" onclick="applyScannedHoldings()">✅ 선택 종목 한 번에 계좌 등록</button>
+          <button class="btn" style="padding:5px 12px;font-size:12.5px;" onclick="applyScannedHoldings()">✅ 선택 항목 한 번에 등록</button>
           <button class="btn dark" style="padding:5px 10px;font-size:12px;" onclick="document.getElementById('pfScanPreview').style.display='none'">닫기</button>
         </div>
       </div>
-      <div class="muted" style="font-size:11.5px;margin-bottom:8px;">티커·수량·평단가·통화(원/$)를 1초 확인한 뒤 <b>[한 번에 계좌 등록]</b>을 눌러주세요.</div>
+      ${scannedCandidates.length ? `<div class="muted" style="font-size:11.5px;margin-bottom:8px;">티커·수량·평단가·통화(원/$)를 1초 확인한 뒤 <b>[한 번에 등록]</b>을 눌러주세요. (이전 상태와 자동 Diff 비교)</div>
       <div class="tbl-wrap"><table>
         <tr><th>선택</th><th>티커</th><th>수량(주)</th><th>평단가</th><th>평단 통화</th><th>인식 종목명</th></tr>
         ${rowsHtml}
-      </table></div>
+      </table></div>` : ''}
+      ${extraHtml}
     </div>
   `;
 }
 
 function applyScannedHoldings() {
+  if (typeof captureWealthSnapshot === 'function' && (pfState.holdings.length || (wealthLedger.cash_accounts && wealthLedger.cash_accounts.length)) && !(wealthLedger.snapshots && wealthLedger.snapshots.length)) {
+    captureWealthSnapshot(true);
+  }
   let added = 0;
   for (let i = 0; i < scannedCandidates.length; i++) {
     const chk = document.getElementById('scChk_' + i);
@@ -7230,14 +7398,51 @@ function applyScannedHoldings() {
     if (idx >= 0) {
       if (pfState.holdings[idx].thesis) item.thesis = String(pfState.holdings[idx].thesis).slice(0, 140);
       pfState.holdings[idx] = item;
-    } else if (pfState.holdings.length < 25) pfState.holdings.push(item);
+    } else if (pfState.holdings.length < 30) pfState.holdings.push(item);
     added++;
   }
+  let extraApplied = false;
+  if (scannedByokCashKrw && scannedByokCashKrw > 0) {
+    pfState.cash_krw = scannedByokCashKrw;
+    const cmEl = document.getElementById('pfCashMan');
+    if (cmEl) cmEl.value = Math.round(scannedByokCashKrw / 10000);
+    extraApplied = true;
+  }
+  if (scannedCashItems.length && typeof wealthLedger === 'object') {
+    for (const c of scannedCashItems) {
+      const idx = wealthLedger.cash_accounts.findIndex(x => x.label === c.label);
+      if (idx >= 0) wealthLedger.cash_accounts[idx].amount_krw = c.amount_krw;
+      else if (wealthLedger.cash_accounts.length < 20) wealthLedger.cash_accounts.push({ label: c.label, amount_krw: c.amount_krw });
+    }
+    const totCash = wealthLedger.cash_accounts.reduce((a, b) => a + (Number(b.amount_krw) || 0), 0);
+    if (totCash > 0) {
+      pfState.cash_krw = Math.round(totCash);
+      const cmEl = document.getElementById('pfCashMan');
+      if (cmEl) cmEl.value = Math.round(totCash / 10000);
+    }
+    saveWealthLedger();
+    extraApplied = true;
+  }
+  if (scannedInsuranceItems.length && typeof wealthLedger === 'object') {
+    for (const ins of scannedInsuranceItems) {
+      const idx = wealthLedger.insurances.findIndex(x => x.name === ins.name);
+      if (idx >= 0) wealthLedger.insurances[idx] = { ...ins };
+      else if (wealthLedger.insurances.length < 20) wealthLedger.insurances.push({ ...ins });
+    }
+    saveWealthLedger();
+    extraApplied = true;
+  }
+  scannedCashItems = [];
+  scannedInsuranceItems = [];
+  scannedByokCashKrw = null;
   const box = document.getElementById('pfScanPreview');
   if (box) box.style.display = 'none';
-  if (added > 0) {
+  if (added > 0 || extraApplied) {
+    if (typeof captureWealthSnapshot === 'function') captureWealthSnapshot(true);
     persistPortfolio();
     refreshPortfolioSandbox();
+    if (typeof renderWealthSummary === 'function') renderWealthSummary();
+    if (typeof renderDiffAndJournal === 'function') renderDiffAndJournal();
   }
 }
 
@@ -7271,6 +7476,8 @@ async function handleScreenshotFiles(fileList) {
     let usedEngine = 'Gemini Vision';
     const errors = [];
     let results = [];
+    let cashMerged = [];
+    let insMerged = [];
 
     if (totalLen <= 3_500_000) {
       // v3.7.2: Single batch request sends system prompt once (~70% token & ~80% RPM savings)
@@ -7286,6 +7493,8 @@ async function handleScreenshotFiles(fileList) {
         if (j && j.status === 'OK') {
           if (j.model) usedEngine = `Gemini Vision (${j.model} · 1회 배치)`;
           results = [j.holdings || []];
+          if (Array.isArray(j.cash_items)) cashMerged.push(...j.cash_items);
+          if (Array.isArray(j.insurance_items)) insMerged.push(...j.insurance_items);
         } else {
           errors.push((j && j.error) ? j.error : '인식 실패');
         }
@@ -7301,6 +7510,8 @@ async function handleScreenshotFiles(fileList) {
         const j = await r.json();
         if (j && j.status === 'OK') {
           if (j.model) usedEngine = `Gemini Vision (${j.model})`;
+          if (Array.isArray(j.cash_items)) cashMerged.push(...j.cash_items);
+          if (Array.isArray(j.insurance_items)) insMerged.push(...j.insurance_items);
           return j.holdings || [];
         }
         errors.push((j && j.error) ? j.error : '인식 실패');
@@ -7317,12 +7528,12 @@ async function handleScreenshotFiles(fileList) {
       }
     }
     const merged = Array.from(mergedMap.values());
-    if (!merged.length && errors.length) {
-      if (st) st.innerHTML = `<span class="dn">⚠️ Gemini Vision 인식 실패 (${errors[0]}) — 잠시 후 다시 시도해 주세요.</span>`;
+    if (!merged.length && !cashMerged.length && !insMerged.length && errors.length) {
+      if (st) st.innerHTML = `<span class="dn">⚠️ Gemini Vision 인식 실패 (${escapeHtml(errors[0])}) — 잠시 후 다시 시도해 주세요.</span>`;
       return;
     }
-    renderScanPreview(merged, `${usedEngine} · ${imgs.length}장 병합`);
-    if (st) st.innerHTML = `✅ <b>${usedEngine}</b> ${imgs.length}장 분석·중복 제거 완료 (${merged.length}개 종목)! 확인 후 한 번에 등록하세요.`;
+    renderScanPreview(merged, `${usedEngine} · ${imgs.length}장 병합`, { cash_items: cashMerged, insurance_items: insMerged });
+    if (st) st.innerHTML = `✅ <b>${escapeHtml(usedEngine)}</b> ${imgs.length}장 분석 완료 (종목 ${merged.length} · 현금 ${cashMerged.length} · 보험 ${insMerged.length})! 확인 후 등록하세요.`;
   } catch (err) {
     if (st) st.innerHTML = '<span class="dn">⚠️ 이미지 분석 중 오류가 발생했습니다. 다시 시도해 주세요.</span>';
   }
@@ -7643,6 +7854,8 @@ function renderPortfolioTableAndAdvice() {
     <div id="pfDeepAiOut" style="margin-top:10px;">${keepDeepHtml}</div>
   `;
   renderPortfolioXray(sorted.filter(it => !it.error), totalValKrw, usdKrw);
+  if (typeof renderWealthSummary === 'function') renderWealthSummary();
+  if (typeof renderDiffAndJournal === 'function') renderDiffAndJournal();
 }
 
 // --- 8A-2. PATCH v3.6 PORTFOLIO RISK X-RAY & STRESS TEST ---
@@ -8589,6 +8802,523 @@ async function renderRrReviewBoard(forceFetch = false) {
     body.innerHTML = `<div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div><div class="tbl-wrap"><table style="font-size:12.5px;"><thead><tr><th>종목 · 봉</th><th>기준가</th><th>2R 목표 / 1R 지지</th><th>현재가</th><th>자동 채점</th><th>삭제</th></tr></thead><tbody>${trHtml}</tbody></table></div>`;
   } finally {
     rrReviewLoading = false;
+  }
+}
+
+
+// --- 8E. PATCH v3.9 READ-ONLY UNIFIED WEALTH LEDGER, CSV, SNAPSHOT DIFF, BYOK & HOLDING NEWS ---
+const PF_WEALTH_KEY = 'qcc_wealth_ledger_v1';
+const PF_BYOK_KEY = 'qcc_byok_broker_v1';
+const PF_NEWS_CACHE_KEY = 'qcc_pf_news_cache_v1';
+
+let wealthLedger = { cash_accounts: [], insurances: [], snapshots: [], journal: [] };
+
+function loadWealthLedger() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PF_WEALTH_KEY) || 'null');
+    if (raw && typeof raw === 'object') {
+      wealthLedger = {
+        cash_accounts: Array.isArray(raw.cash_accounts) ? raw.cash_accounts.slice(0, 20) : [],
+        insurances: Array.isArray(raw.insurances) ? raw.insurances.slice(0, 20) : [],
+        snapshots: Array.isArray(raw.snapshots) ? raw.snapshots.slice(-12) : [],
+        journal: Array.isArray(raw.journal) ? raw.journal.slice(-40) : [],
+      };
+    }
+  } catch (e) {}
+  renderWealthSummary();
+  renderDiffAndJournal();
+}
+
+function saveWealthLedger() {
+  try { localStorage.setItem(PF_WEALTH_KEY, JSON.stringify(wealthLedger)); } catch (e) {}
+}
+
+function getWealthTotals() {
+  const cashAccSum = (wealthLedger.cash_accounts || []).reduce((a, b) => a + (Math.max(0, Number(b.amount_krw) || 0)), 0);
+  const cashTotalKrw = cashAccSum > 0 ? cashAccSum : Math.max(0, Number(pfState.cash_krw) || 0);
+  const insTotalKrw = (wealthLedger.insurances || []).reduce((a, b) => a + (Math.max(0, Number(b.surrender_krw) || 0)), 0);
+  const insMonthlyKrw = (wealthLedger.insurances || []).reduce((a, b) => a + (Math.max(0, Number(b.monthly_krw) || 0)), 0);
+  return { cashTotalKrw, insTotalKrw, insMonthlyKrw };
+}
+
+function addCashAccount() {
+  const lEl = document.getElementById('wlCashLbl');
+  const aEl = document.getElementById('wlCashAmtMan');
+  const label = String(lEl ? lEl.value : '').trim().slice(0, 32);
+  const amtMan = Number(aEl ? aEl.value : 0);
+  if (!label || !(amtMan >= 0)) {
+    alert('계좌명과 금액(만원)을 입력해 주세요.');
+    return;
+  }
+  const amount_krw = Math.round(amtMan * 10000);
+  const idx = wealthLedger.cash_accounts.findIndex(x => x.label === label);
+  if (idx >= 0) wealthLedger.cash_accounts[idx].amount_krw = amount_krw;
+  else if (wealthLedger.cash_accounts.length < 20) wealthLedger.cash_accounts.push({ label, amount_krw });
+  const totCash = wealthLedger.cash_accounts.reduce((a, b) => a + (Number(b.amount_krw) || 0), 0);
+  pfState.cash_krw = Math.round(totCash);
+  const cmEl = document.getElementById('pfCashMan');
+  if (cmEl) cmEl.value = Math.round(totCash / 10000);
+  if (lEl) lEl.value = '';
+  if (aEl) aEl.value = '';
+  saveWealthLedger();
+  persistPortfolio();
+  renderWealthSummary();
+  if (pfLastAnalyzed.length) renderPortfolioTableAndAdvice();
+}
+
+function removeCashAccount(idx) {
+  wealthLedger.cash_accounts.splice(idx, 1);
+  if (wealthLedger.cash_accounts.length > 0) {
+    const totCash = wealthLedger.cash_accounts.reduce((a, b) => a + (Number(b.amount_krw) || 0), 0);
+    pfState.cash_krw = Math.round(totCash);
+    const cmEl = document.getElementById('pfCashMan');
+    if (cmEl) cmEl.value = Math.round(totCash / 10000);
+  }
+  saveWealthLedger();
+  persistPortfolio();
+  renderWealthSummary();
+  if (pfLastAnalyzed.length) renderPortfolioTableAndAdvice();
+}
+
+function addInsuranceItem() {
+  const nEl = document.getElementById('wlInsName');
+  const cEl = document.getElementById('wlInsCat');
+  const sEl = document.getElementById('wlInsSurMan');
+  const mEl = document.getElementById('wlInsMonMan');
+  const name = String(nEl ? nEl.value : '').trim().slice(0, 40);
+  const category = (cEl && cEl.value === '보장성') ? '보장성' : '저축성';
+  const surrender_krw = Math.max(0, Math.round((Number(sEl ? sEl.value : 0) || 0) * 10000));
+  const monthly_krw = Math.max(0, Math.round((Number(mEl ? mEl.value : 0) || 0) * 10000));
+  if (!name || (surrender_krw === 0 && monthly_krw === 0)) {
+    alert('보험명과 해약환급금 또는 월 납입보험료(만원)를 입력해 주세요.');
+    return;
+  }
+  const idx = wealthLedger.insurances.findIndex(x => x.name === name);
+  const row = { name, category, surrender_krw, monthly_krw };
+  if (idx >= 0) wealthLedger.insurances[idx] = row;
+  else if (wealthLedger.insurances.length < 20) wealthLedger.insurances.push(row);
+  if (nEl) nEl.value = '';
+  if (sEl) sEl.value = '';
+  if (mEl) mEl.value = '';
+  saveWealthLedger();
+  renderWealthSummary();
+}
+
+function removeInsuranceItem(idx) {
+  wealthLedger.insurances.splice(idx, 1);
+  saveWealthLedger();
+  renderWealthSummary();
+}
+
+function renderWealthSummary() {
+  const bar = document.getElementById('pfWealthSummaryBar');
+  const lists = document.getElementById('pfWealthLists');
+  if (!bar || !lists) return;
+  const stockValKrw = pfLastAnalyzed.filter(x => !x.error).reduce((a, b) => a + (Number(b.valKrw) || 0), 0);
+  const { cashTotalKrw, insTotalKrw, insMonthlyKrw } = getWealthTotals();
+  const grand = stockValKrw + cashTotalKrw + insTotalKrw;
+  const fmtMan = (v) => `${Math.round(v / 10000).toLocaleString('ko-KR')}만 원`;
+  const pct = (v) => grand > 0 ? `${((v / grand) * 100).toFixed(1)}%` : '0%';
+  bar.innerHTML = grand > 0
+    ? `<b>총 파악 재산: ${fmtMan(grand)}</b> &nbsp;·&nbsp; 📈 주식 <b>${fmtMan(stockValKrw)}</b> (${pct(stockValKrw)}) &nbsp;·&nbsp; 💵 현금·예적금 <b>${fmtMan(cashTotalKrw)}</b> (${pct(cashTotalKrw)}) &nbsp;·&nbsp; 🛡️ 보험 환급금 <b>${fmtMan(insTotalKrw)}</b> (${pct(insTotalKrw)})${insMonthlyKrw > 0 ? ` <span class="muted">(월납 ${fmtMan(insMonthlyKrw)})</span>` : ''}`
+    : '재산 데이터를 입력하면 주식·현금·보험 합산 현황이 표시됩니다.';
+
+  const cashHtml = (wealthLedger.cash_accounts || []).map((c, i) =>
+    `<span class="diff-chip">💵 ${escapeHtml(c.label)} <b>${fmtMan(c.amount_krw)}</b> <a href="#" style="color:var(--down);text-decoration:none;margin-left:3px;" onclick="removeCashAccount(${i});return false;">×</a></span>`
+  ).join('');
+  const insHtml = (wealthLedger.insurances || []).map((x, i) =>
+    `<span class="diff-chip">🛡️ [${escapeHtml(x.category)}] ${escapeHtml(x.name)}${x.surrender_krw ? ` 환급 <b>${fmtMan(x.surrender_krw)}</b>` : ''}${x.monthly_krw ? ` 월 ${fmtMan(x.monthly_krw)}` : ''} <a href="#" style="color:var(--down);text-decoration:none;margin-left:3px;" onclick="removeInsuranceItem(${i});return false;">×</a></span>`
+  ).join('');
+  lists.innerHTML = (cashHtml || insHtml) ? `${cashHtml}${insHtml}` : '<span class="muted" style="font-size:11px;">등록된 현금 계좌·보험이 없습니다.</span>';
+}
+
+// --- Client-Side CSV Parser (Zero bytes sent to server) ---
+function parseCsvLine(line) {
+  const out = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQ = !inQ; continue; }
+    if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+async function handlePortfolioCsvFile(file) {
+  const st = document.getElementById('pfScanStatus');
+  try {
+    const buf = await file.arrayBuffer();
+    let txt = new TextDecoder('utf-8').decode(buf);
+    if (!/(종목|티커|수량|평단|매입|ticker|symbol|qty|shares|avg)/i.test(txt)) {
+      try { txt = new TextDecoder('euc-kr').decode(buf); } catch (_e) {}
+    }
+    const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) {
+      if (st) st.innerHTML = '<span class="dn">⚠️ CSV 행이 부족합니다. (헤더 + 1개 이상 종목 필요)</span>';
+      return;
+    }
+    const hdr = parseCsvLine(lines[0]).map(h => h.replace(/\s+/g, '').toLowerCase());
+    const findCol = (re) => hdr.findIndex(h => re.test(h));
+    const cTk = findCol(/티커|종목코드|ticker|symbol|code/);
+    const cNm = findCol(/종목명|상품명|name|stock/);
+    const cQty = findCol(/수량|잔고|보유수량|qty|shares|quantity/);
+    const cAvg = findCol(/평단|매입가|매입단가|평균단가|avg|cost|price/);
+    const cCur = findCol(/통화|화폐|currency|cur/);
+
+    if ((cTk < 0 && cNm < 0) || cQty < 0 || cAvg < 0) {
+      if (st) st.innerHTML = '<span class="dn">⚠️ CSV 열을 찾지 못했습니다. (필수: 종목/티커, 수량, 평단/매입단가)</span>';
+      return;
+    }
+    const parsed = [];
+    const seen = new Set();
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCsvLine(lines[i]);
+      const rawTk = cTk >= 0 ? cols[cTk] : '';
+      const rawNm = cNm >= 0 ? cols[cNm] : rawTk;
+      const tk = normalizeTicker(rawTk || rawNm || '');
+      const qty = Number(String(cols[cQty] || '0').replace(/[,주\s]/g, ''));
+      const avgRaw = String(cols[cAvg] || '0');
+      const avg_price = Number(avgRaw.replace(/[,$원₩\s]/g, ''));
+      if (!tk || !(qty > 0) || !(avg_price > 0) || seen.has(tk)) continue;
+      seen.add(tk);
+      const curRaw = cCur >= 0 ? String(cols[cCur] || '') : '';
+      const avg_currency = (/usd|\$/i.test(curRaw) || avgRaw.includes('$')) ? 'USD' : 'KRW';
+      parsed.push({ ticker: tk, name_kr: String(rawNm || tk).slice(0, 50), qty, avg_price, avg_currency });
+      if (parsed.length >= 30) break;
+    }
+    renderScanPreview(parsed, 'CSV 로컬 파싱 (서버 전송 0B)');
+    if (st) st.innerHTML = `✅ CSV <b>${parsed.length}개 종목</b> 로컬 분석 완료 (서버 전송 없음)! 확인 후 등록하세요.`;
+  } catch (e) {
+    if (st) st.innerHTML = '<span class="dn">⚠️ CSV 읽기 실패: 파일 인코딩을 확인해 주세요.</span>';
+  }
+}
+
+// --- Snapshot Diff & Direct-Investment Reflection Journal (failure_journal 2nd axis) ---
+function computeWealthDiff(prevSnap, nextSnap) {
+  if (!prevSnap || !nextSnap) return [];
+  const diffs = [];
+  const pMap = new Map((prevSnap.holdings || []).map(h => [h.ticker, h]));
+  const nMap = new Map((nextSnap.holdings || []).map(h => [h.ticker, h]));
+  for (const [tk, nh] of nMap.entries()) {
+    const ph = pMap.get(tk);
+    const label = nh.name_kr || tk;
+    if (!ph) {
+      diffs.push(`🟢 신규 편입: ${label} ${nh.qty}주`);
+    } else {
+      const dq = nh.qty - ph.qty;
+      if (Math.abs(dq) >= 0.0001) {
+        diffs.push(dq > 0 ? `▲ 추가 매수: ${label} +${Number(dq.toFixed(4))}주` : `▼ 부분 축소: ${label} ${Number(dq.toFixed(4))}주`);
+      }
+      if (ph.avg_price > 0 && Math.abs(nh.avg_price - ph.avg_price) / ph.avg_price >= 0.005) {
+        diffs.push(`⚖️ 평단 변동: ${label} ${ph.avg_price}→${nh.avg_price}`);
+      }
+    }
+  }
+  for (const [tk, ph] of pMap.entries()) {
+    if (!nMap.has(tk)) diffs.push(`⚪ 전량 청산: ${ph.name_kr || tk} (${ph.qty}주)`);
+  }
+  const dc = (Number(nextSnap.cash_krw) || 0) - (Number(prevSnap.cash_krw) || 0);
+  if (Math.abs(dc) >= 10000) {
+    diffs.push(`💵 현금 변동: ${dc > 0 ? '+' : ''}${Math.round(dc / 10000).toLocaleString('ko-KR')}만 원`);
+  }
+  const di = (Number(nextSnap.ins_krw) || 0) - (Number(prevSnap.ins_krw) || 0);
+  if (Math.abs(di) >= 10000) {
+    diffs.push(`🛡️ 보험 환급 변동: ${di > 0 ? '+' : ''}${Math.round(di / 10000).toLocaleString('ko-KR')}만 원`);
+  }
+  return diffs;
+}
+
+function captureWealthSnapshot(autoFromScan = false) {
+  const { cashTotalKrw, insTotalKrw } = getWealthTotals();
+  const snap = {
+    ts: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    holdings: (pfState.holdings || []).map(h => ({ ticker: h.ticker, name_kr: h.name_kr || h.ticker, qty: Number(h.qty) || 0, avg_price: Number(h.avg_price) || 0 })),
+    cash_krw: Math.round(cashTotalKrw),
+    ins_krw: Math.round(insTotalKrw),
+    regime: (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX.macro_regime) ? BRAIN_CTX.macro_regime : '',
+  };
+  const prev = wealthLedger.snapshots.length ? wealthLedger.snapshots[wealthLedger.snapshots.length - 1] : null;
+  const diffs = prev ? computeWealthDiff(prev, snap) : [];
+  if (autoFromScan && prev && diffs.length === 0) return;
+  wealthLedger.snapshots.push(snap);
+  if (wealthLedger.snapshots.length > 12) wealthLedger.snapshots = wealthLedger.snapshots.slice(-12);
+  if (diffs.length > 0) {
+    wealthLedger.journal.push({
+      ts: snap.ts,
+      kind: 'DIFF',
+      regime: snap.regime,
+      note: diffs.slice(0, 5).join(' · '),
+    });
+    if (wealthLedger.journal.length > 40) wealthLedger.journal = wealthLedger.journal.slice(-40);
+  }
+  saveWealthLedger();
+  renderDiffAndJournal();
+}
+
+function saveManualJournalEntry() {
+  const el = document.getElementById('pfJournalNote');
+  const note = String(el ? el.value : '').trim().slice(0, 160);
+  if (!note) return;
+  wealthLedger.journal.push({
+    ts: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    kind: 'NOTE',
+    regime: (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX.macro_regime) ? BRAIN_CTX.macro_regime : '',
+    note,
+  });
+  if (wealthLedger.journal.length > 40) wealthLedger.journal = wealthLedger.journal.slice(-40);
+  if (el) el.value = '';
+  saveWealthLedger();
+  renderDiffAndJournal();
+}
+
+function deleteJournalEntry(idx) {
+  wealthLedger.journal.splice(idx, 1);
+  saveWealthLedger();
+  renderDiffAndJournal();
+}
+
+function renderDiffAndJournal() {
+  const diffEl = document.getElementById('pfDiffOut');
+  const jEl = document.getElementById('pfJournalList');
+  if (diffEl) {
+    const snaps = wealthLedger.snapshots || [];
+    if (snaps.length >= 2) {
+      const diffs = computeWealthDiff(snaps[snaps.length - 2], snaps[snaps.length - 1]);
+      diffEl.innerHTML = diffs.length
+        ? `최근 비교 (${escapeHtml(snaps[snaps.length - 2].ts)} → ${escapeHtml(snaps[snaps.length - 1].ts)}):<br>${diffs.map(d => `<span class="diff-chip">${escapeHtml(d)}</span>`).join('')}`
+        : `최근 스냅샷(${escapeHtml(snaps[snaps.length - 1].ts)}) 기준 이전과 변동 없음`;
+    } else if (snaps.length === 1) {
+      diffEl.textContent = `기준 스냅샷 1건 저장됨 (${snaps[0].ts}) — 다음 변경/스캔 시 변화가 자동 비교됩니다.`;
+    } else {
+      diffEl.textContent = '스캔/등록 후 자동 또는 수동으로 스냅샷을 남기면 수량·평단·현금 변화가 감지됩니다.';
+    }
+  }
+  if (jEl) {
+    const rows = (wealthLedger.journal || []).slice(-6).reverse();
+    jEl.innerHTML = rows.length
+      ? rows.map((r, rIdx) => {
+          const origIdx = wealthLedger.journal.length - 1 - rIdx;
+          const badge = r.kind === 'DIFF' ? 'tag-neu' : 'pill';
+          return `<div style="font-size:11.2px;margin-top:4px;display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
+            <span><span class="${badge}" style="font-size:9.8px;padding:1px 5px;">${r.kind === 'DIFF' ? '변화' : '복기'}</span> <span class="muted">${escapeHtml(r.ts)}${r.regime ? ` · ${escapeHtml(r.regime)}` : ''}</span> ${escapeHtml(r.note)}</span>
+            <a href="#" style="color:var(--muted);text-decoration:none;" onclick="deleteJournalEntry(${origIdx});return false;">×</a>
+          </div>`;
+        }).join('')
+      : '<span class="muted" style="font-size:10.8px;">아직 복기 기록이 없습니다.</span>';
+  }
+}
+
+// --- Adapter B: Read-Only BYOK Broker Client (LocalStorage only, never sent to Supabase) ---
+function loadByokInputs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PF_BYOK_KEY) || 'null');
+    if (!saved) return;
+    if (document.getElementById('byokBroker')) document.getElementById('byokBroker').value = saved.broker || 'kis';
+    if (document.getElementById('byokMode')) document.getElementById('byokMode').value = saved.mode || 'real';
+    if (document.getElementById('byokAccNo')) document.getElementById('byokAccNo').value = saved.accountNo || '';
+    if (document.getElementById('byokAppKey')) document.getElementById('byokAppKey').value = saved.appKey || '';
+    if (document.getElementById('byokAppSecret')) document.getElementById('byokAppSecret').value = saved.appSecret || '';
+  } catch (e) {}
+}
+
+function clearByokKeys() {
+  try { localStorage.removeItem(PF_BYOK_KEY); } catch (e) {}
+  ['byokAppKey', 'byokAppSecret', 'byokAccNo'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const st = document.getElementById('byokStatus');
+  if (st) st.textContent = '로컬에 저장된 API 키를 완전히 삭제했습니다.';
+}
+
+async function syncFromByokBroker() {
+  const broker = document.getElementById('byokBroker')?.value || 'kis';
+  const mode = document.getElementById('byokMode')?.value || 'real';
+  const accRaw = String(document.getElementById('byokAccNo')?.value || '').trim();
+  const appKey = String(document.getElementById('byokAppKey')?.value || '').trim();
+  const appSecret = String(document.getElementById('byokAppSecret')?.value || '').trim();
+  const st = document.getElementById('byokStatus');
+  if (!appKey || !appSecret) {
+    if (st) st.innerHTML = '<span class="dn">조회전용 App Key / Secret Key를 입력해 주세요.</span>';
+    return;
+  }
+  const [accNoPart, prdtPart] = accRaw.split('-');
+  const accountNo = String(accNoPart || '').replace(/[^0-9]/g, '').slice(0, 8);
+  const accountPrdtCd = String(prdtPart || '01').replace(/[^0-9]/g, '').slice(0, 2) || '01';
+  try {
+    localStorage.setItem(PF_BYOK_KEY, JSON.stringify({ broker, mode, accountNo: accRaw, appKey, appSecret }));
+  } catch (e) {}
+  if (st) st.textContent = '⏳ 조회전용 잔고를 불러오는 중... (키 서버 미저장)';
+  try {
+    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    const r = await fetch(`${base}/api/broker-proxy`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ broker, mode, appKey, appSecret, accountNo, accountPrdtCd, market: 'all' }),
+    });
+    const j = await r.json();
+    if (!j || j.status !== 'OK') {
+      if (st) st.innerHTML = `<span class="dn">⚠️ ${escapeHtml((j && j.error) || '잔고 조회 실패')}</span>`;
+      return;
+    }
+    const label = broker === 'kiwoom' ? '키움 조회전용 API' : '한투(KIS) 조회전용 API';
+    renderScanPreview(j.holdings || [], label, { byok_cash_krw: Number(j.cash_krw) || 0 });
+    if (st) st.innerHTML = `<span class="up">✅ ${escapeHtml(j.note || '조회 완료')}</span>`;
+  } catch (e) {
+    if (st) st.innerHTML = '<span class="dn">⚠️ 네트워크 오류: 잠시 후 다시 시도해 주세요.</span>';
+  }
+}
+
+// --- AES-GCM-256 Encrypted Backup / Restore (Zero central key storage) ---
+function bytesToB64(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+  return btoa(s);
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function deriveAesKey(passphrase, salt) {
+  const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+async function exportEncryptedWealthBackup() {
+  if (!window.crypto || !crypto.subtle) {
+    alert('이 브라우저에서는 암호화 백업을 지원하지 않습니다 (HTTPS 환경 필요).');
+    return;
+  }
+  const pw = prompt('백업 파일 암호화 비밀번호를 입력해 주세요 (최소 6자 · 분실 시 복구 불가):');
+  if (!pw || pw.length < 6) { alert('비밀번호는 최소 6자 이상이어야 합니다.'); return; }
+  const incByok = confirm('브라우저에 저장된 조회전용 API 키(BYOK)도 암호화해 함께 백업할까요?');
+  const payload = {
+    version: 'v3.9',
+    exported_at: new Date().toISOString(),
+    pfState,
+    wealthLedger,
+    byok: incByok ? JSON.parse(localStorage.getItem(PF_BYOK_KEY) || 'null') : null,
+  };
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAesKey(pw, salt);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(payload))));
+  const envelope = { alg: 'AES-GCM-256+PBKDF2', salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(cipher) };
+  const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `quant_wealth_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+async function importEncryptedWealthBackup(file) {
+  try {
+    const envelope = JSON.parse(await file.text());
+    if (!envelope || !envelope.salt || !envelope.iv || !envelope.data) {
+      alert('유효한 암호화 백업 파일이 아닙니다.');
+      return;
+    }
+    const pw = prompt('백업 파일 복호화 비밀번호를 입력해 주세요:');
+    if (!pw) return;
+    const key = await deriveAesKey(pw, b64ToBytes(envelope.salt));
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(envelope.iv) }, key, b64ToBytes(envelope.data));
+    const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+    if (parsed.pfState && typeof parsed.pfState === 'object') {
+      pfState = { ...pfState, ...parsed.pfState };
+      applyPortfolioInputs();
+      persistPortfolio();
+    }
+    if (parsed.wealthLedger && typeof parsed.wealthLedger === 'object') {
+      wealthLedger = {
+        cash_accounts: Array.isArray(parsed.wealthLedger.cash_accounts) ? parsed.wealthLedger.cash_accounts : [],
+        insurances: Array.isArray(parsed.wealthLedger.insurances) ? parsed.wealthLedger.insurances : [],
+        snapshots: Array.isArray(parsed.wealthLedger.snapshots) ? parsed.wealthLedger.snapshots : [],
+        journal: Array.isArray(parsed.wealthLedger.journal) ? parsed.wealthLedger.journal : [],
+      };
+      saveWealthLedger();
+    }
+    if (parsed.byok && typeof parsed.byok === 'object') {
+      localStorage.setItem(PF_BYOK_KEY, JSON.stringify(parsed.byok));
+      loadByokInputs();
+    }
+    renderWealthSummary();
+    renderDiffAndJournal();
+    refreshPortfolioSandbox();
+    alert('암호화 백업 복원이 완료되었습니다!');
+  } catch (e) {
+    alert('복호화 실패: 비밀번호가 다르거나 파일이 손상되었습니다.');
+  }
+}
+
+// --- Integrated Portfolio Holdings News AI Assistant (#1) ---
+async function loadPortfolioHoldingNews(force = false) {
+  const out = document.getElementById('pfHoldingNewsOut');
+  const btn = document.getElementById('btnPfHoldingNews');
+  if (!out) return;
+  const srcList = pfLastAnalyzed.filter(x => !x.error).length ? pfLastAnalyzed.filter(x => !x.error) : (pfState.holdings || []);
+  if (!srcList.length) {
+    out.innerHTML = '<span class="muted">먼저 보유 종목을 1개 이상 등록해 주세요.</span>';
+    return;
+  }
+  const holdingsPayload = srcList.slice(0, 8).map(h => ({
+    ticker: h.resolved || h.ticker,
+    name_kr: h.name_kr || h.ticker,
+  }));
+  const sig = holdingsPayload.map(x => String(x.ticker || '').toUpperCase()).sort().join(',');
+  let j = null;
+  if (!force) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(PF_NEWS_CACHE_KEY) || 'null');
+      if (saved && saved.sig === sig && Date.now() - saved.ts < 900000 && saved.data && saved.data.status === 'OK') {
+        j = { ...saved.data, cached: true };
+      }
+    } catch (_e) {}
+  }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 요약 중...'; }
+  out.innerHTML = '<span class="muted">⏳ 보유종목 최근 뉴스를 모아 쉽게 요약하는 중입니다...</span>';
+  try {
+    if (!j) {
+      const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+      const r = await fetch(`${base}/api/holding-news`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ holdings: holdingsPayload, force: Boolean(force) }),
+      });
+      j = await r.json();
+      if (j && j.status === 'OK' && j.translated) {
+        try { sessionStorage.setItem(PF_NEWS_CACHE_KEY, JSON.stringify({ sig, ts: Date.now(), data: j })); } catch (_se) {}
+      }
+    }
+    if (!j || j.status !== 'OK') throw new Error((j && j.error) || '뉴스 조회 오류');
+    const biasMap = {
+      bullish: '<span class="tag-up" style="font-size:10px;padding:1px 5px;">▲ 우호</span>',
+      bearish: '<span class="tag-dn" style="font-size:10px;padding:1px 5px;">▼ 경계</span>',
+      mixed: '<span class="tag-neu" style="font-size:10px;padding:1px 5px;">⚖️ 혼조</span>',
+      neutral: '<span class="pill" style="font-size:10px;padding:1px 5px;">● 참고</span>',
+    };
+    const listHtml = (j.items || []).map(it => {
+      const safeTk = String(it.ticker || '').replace(/'/g, '');
+      const titleTxt = it.title_ko ? `${escapeHtml(it.title_ko)} <span class="muted" style="font-size:10.8px;">(${escapeHtml(it.title)})</span>` : escapeHtml(it.title);
+      const linkHtml = it.link ? `<a href="${escapeHtml(it.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;">${titleTxt} ↗</a>` : titleTxt;
+      return `<div class="pf-news-item">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="pf-mini-btn" style="font-weight:700;color:var(--primary);" onclick="openHoldingMentor('${safeTk}')">${escapeHtml(it.name || it.ticker)}</button>
+          ${biasMap[it.impact_bias] || biasMap.neutral}
+          <span style="font-size:12px;">${linkHtml}</span>
+        </div>
+        ${it.impact_note ? `<div class="muted" style="font-size:11px;margin-top:2px;">→ ${escapeHtml(it.impact_note)}</div>` : ''}
+      </div>`;
+    }).join('');
+    out.innerHTML = `<div style="font-size:12.4px;color:var(--text);margin-bottom:6px;font-weight:600;">🌤️ ${escapeHtml(j.portfolio_brief || '')}${j.cached ? ' <span class="muted" style="font-size:10.5px;">· 캐시</span>' : ''}</div>${listHtml || '<span class="muted">표시할 최근 뉴스가 없습니다.</span>'}`;
+  } catch (e) {
+    out.innerHTML = `<span class="dn">⚠️ 보유종목 뉴스 요약 실패: ${escapeHtml(e.message || '잠시 후 다시 시도해 주세요')}</span>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '↻ 보유종목 뉴스 요약'; }
   }
 }
 function getChartThemeOpts() {

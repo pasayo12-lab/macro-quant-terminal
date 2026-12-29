@@ -250,7 +250,7 @@ def check_state_invariants() -> list[str]:
 def check_security_and_json() -> list[str]:
     """Patch v3.8: verify POST AI API CORS lockdown, vercel.json headers, and valid state JSONs."""
     errors: list[str] = []
-    strict_apis = ["stock-mentor.js", "portfolio-coach.js", "parse-screenshot.js"]
+    strict_apis = ["stock-mentor.js", "portfolio-coach.js", "parse-screenshot.js", "broker-proxy.js", "holding-news.js"]
     for name in strict_apis:
         p = PROJECT_DIR / "api" / name
         if not p.exists():
@@ -263,6 +263,13 @@ def check_security_and_json() -> list[str]:
             errors.append(f"[security] api/{name} missing applyCorsAndSecurityHeaders()")
         if "createRateLimiter" not in txt:
             errors.append(f"[security] api/{name} missing createRateLimiter()")
+
+    bp = PROJECT_DIR / "api" / "broker-proxy.js"
+    if bp.exists():
+        btxt = bp.read_text(encoding="utf-8")
+        for forbidden in ("order-cash", "order-rvsecncl", "TTTC0802U", "TTTC0801U", "kt10000", "kt10001"):
+            if forbidden in btxt:
+                errors.append(f"[security] api/broker-proxy.js contains forbidden order endpoint/tr_id: {forbidden}")
 
     vj = PROJECT_DIR / "vercel.json"
     if vj.exists():

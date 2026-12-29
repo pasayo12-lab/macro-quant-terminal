@@ -1,36 +1,43 @@
 /**
- * Patch v3.7.2 — Ultra-Token-Efficient Multi-Image Brokerage Screenshot Parser (/api/parse-screenshot)
- * - Uses process.env.GEMINI_API_KEY via x-goog-api-key header (zero secrets in repo).
- * - Uses gemini-3.5-flash-lite first (highest free-tier quota & lowest token cost), falls back to gemini-3.5-flash / 2.5-flash.
- * - Supports single-call multi-image batch ({ images: [{ imageBase64, mimeType }] }, up to 5 screenshots in 1 Gemini call
- *   = ~70% input token & ~80% RPM savings) plus legacy single-image { imageBase64, mimeType }.
- * - Images are discarded immediately after parsing (0 bytes stored).
+ * Patch v3.9 — Read-Only Multi-Asset Vision Parser (/api/parse-screenshot)
+ * - Supports KakaoPay Securities (fractional shares, mixed KRW/USD avg price, cash),
+ *   Toss, Kiwoom, KIS, Samsung, Mirae, NH, Webull, Robinhood, bank cash & insurance summary screens.
+ * - Single-call multi-image batch (up to 5 screenshots in 1 Gemini call).
+ * - Zero-byte retention: images are parsed in memory and discarded immediately.
+ * - Strict Origin Allowlist (403) + IP rate limit (10/10m).
  */
 import { applyCorsAndSecurityHeaders, createRateLimiter, callGeminiCascade, parseJsonSafe } from "./_shared.js";
 
 const checkScreenshotRateLimit = createRateLimiter(10, 10 * 60 * 1000);
 
-const SYSTEM_PROMPT = `You extract stock holdings from a brokerage account screenshot (Korean or US apps like Toss, Kiwoom, KIS, Samsung, Mirae, NH, Webull, Robinhood).
+const SYSTEM_PROMPT = `You extract read-only wealth data from Korean/US financial app screenshots (KakaoPay Securities, Toss, Kiwoom, KIS, Samsung, Mirae, NH, Webull, Robinhood, bank deposit/cash accounts, insurance summary apps).
 Return ONLY valid JSON with this exact schema:
-{"holdings":[{"ticker":"QLD","name_kr":"QLD","qty":33.83,"avg_price":121549,"avg_currency":"KRW"}]}
+{"holdings":[{"ticker":"QLD","name_kr":"QLD","qty":33.83,"avg_price":121549,"avg_currency":"KRW"}],"cash_items":[{"label":"카카오페이증권 예수금","amount_krw":1200000}],"insurance_items":[{"name":"삼성생명 저축보험","category":"저축성","surrender_krw":5000000,"monthly_krw":200000}]}
 
 CRITICAL Rules:
-- ticker: Standard Yahoo Finance ticker.
-  * For US stocks/ETFs use exact uppercase symbol (e.g. NVDA, TSLA, QQQ, SPY, SOXL, QLD, SCHD, GSIT, OPEN, DVLT, RAM, BTQ).
-  * NEVER substitute a different company's ticker! If a name starts with an uppercase ticker like "BTQ 테크놀로지스", use "BTQ" (NOT BTBT). If "GSI 테크놀로지", use "GSIT". If "오픈도어 테크놀로지스", use "OPEN".
-  * For Korean stocks use 6-digit code + ".KS" (KOSPI) or ".KQ" (KOSDAQ) if known (e.g. 삼성전자 -> 005930.KS, SK하이닉스 -> 000660.KS, HL만도 -> 204320.KS, 삼성SDI -> 006400.KS, 네이버 -> 035420.KS, 현대차 -> 005380.KS); otherwise put the exact Korean stock name.
-- name_kr: Exact stock display name shown on the screenshot (e.g. "HL만도", "삼성SDI", "BTQ 테크놀로지스", "오픈도어 테크놀로지스", "QLD").
-- qty: positive number of shares held (decimals like 33.83 or 0.0001 allowed).
-- avg_price: positive average purchase price per share (strip commas and currency symbols).
-- avg_currency: VERY IMPORTANT! Look at the unit next to avg_price (or the $ / 원 toggle at top). If the screenshot shows "원" next to the average price (e.g. "내 평균 121,549원" even for US stocks like QLD or TSLA!), you MUST set avg_currency to "KRW". Only set "USD" when the average price is clearly in US dollars (e.g. "$77.81" or "$512.50").
-- Skip items that have NO average purchase price shown (e.g. warrants with only share count and no price).
-- Ignore totals, cash balances, headers, profit/loss columns, and personal account numbers.
-- If no valid holdings are found, return {"holdings":[]}.`;
+1. holdings (stocks/ETFs):
+   - ticker: Standard Yahoo Finance ticker. For US stocks/ETFs use exact uppercase symbol (e.g. NVDA, TSLA, QQQ, SPY, SOXL, QLD, SCHD, GSIT, OPEN, BTQ). NEVER substitute a different company's ticker!
+   - For Korean stocks use 6-digit code + ".KS" (KOSPI) or ".KQ" (KOSDAQ) if known (e.g. 삼성전자 -> 005930.KS, SK하이닉스 -> 000660.KS, HL만도 -> 204320.KS, 삼성SDI -> 006400.KS, 네이버 -> 035420.KS, 현대차 -> 005380.KS); otherwise put the exact Korean stock name.
+   - name_kr: Exact stock display name shown on the screenshot.
+   - qty: positive number of shares held (KakaoPay/Toss fractional decimals like 0.0001 or 33.83 allowed).
+   - avg_price: positive average purchase price per share (strip commas/currency symbols).
+   - avg_currency: Check the unit next to avg_price (or the $ / 원 toggle). If shown in "원" (e.g. "내 평균 121,549원" even for US stocks like QLD/TSLA), set avg_currency to "KRW". Only set "USD" when clearly in US dollars (e.g. "$77.81").
+   - Skip items with NO average purchase price shown.
+2. cash_items (optional — bank deposits, savings, brokerage 예수금/예치금, MMF/CMA cash):
+   - Only include explicit cash/deposit balances clearly visible in KRW (strip commas/원). If none shown, return [].
+3. insurance_items (optional — insurance summary screens):
+   - name: concise insurer + product name (never copy policy numbers or resident IDs!).
+   - category: "저축성" (savings/annuity/cash-value) or "보장성" (protection/health/term).
+   - surrender_krw: surrender value / 해약환급금 / 적립금 in KRW if visible (else 0).
+   - monthly_krw: monthly premium / 월 납입보험료 in KRW if visible (else 0).
+   - If none shown, return [].
+4. Privacy rule: IGNORE personal names, account numbers, policy numbers, phone numbers, and resident IDs completely.`;
 
 export default async function handler(req, res) {
   if (!applyCorsAndSecurityHeaders(req, res, "POST, OPTIONS", { strictOrigin: true })) {
     return res.status(403).json({ status: "ERROR", error: "허용되지 않은 출처(Origin)입니다." });
   }
+  res.setHeader("Cache-Control", "no-store");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ status: "ERROR", error: "POST only" });
   if (!checkScreenshotRateLimit(req)) {
@@ -62,14 +69,14 @@ export default async function handler(req, res) {
     }
 
     const parts = [
-      { text: SYSTEM_PROMPT + (imgList.length > 1 ? "\nMultiple screenshots are attached; merge ALL holdings into one JSON array and deduplicate identical tickers." : "") },
+      { text: SYSTEM_PROMPT + (imgList.length > 1 ? "\nMultiple screenshots are attached; merge holdings, cash_items, and insurance_items into one JSON object and deduplicate identical items." : "") },
       ...imgList.map((x) => ({ inline_data: { mime_type: x.mime, data: x.b64 } })),
     ];
     const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"];
     const resG = await callGeminiCascade(apiKey, models, {
       parts,
       temperature: 0,
-      maxOutputTokens: imgList.length > 1 ? 1100 : 700,
+      maxOutputTokens: imgList.length > 1 ? 1300 : 850,
       timeoutMs: 9000,
     });
 
@@ -88,18 +95,50 @@ export default async function handler(req, res) {
         seen.add(key);
         cleaned.push({
           ticker,
-          name_kr: String(h.name_kr || ticker).trim(),
+          name_kr: String(h.name_kr || ticker).trim().slice(0, 50),
           qty,
           avg_price,
           avg_currency: String(h.avg_currency || h.currency || "KRW").toUpperCase() === "USD" ? "USD" : "KRW",
         });
         if (cleaned.length >= 25) break;
       }
+
+      const rawCash = Array.isArray(parsed?.cash_items) ? parsed.cash_items : [];
+      const cashSeen = new Set();
+      const cashItems = [];
+      for (const c of rawCash) {
+        const label = String(c?.label || "현금·예수금").trim().slice(0, 40);
+        const amount_krw = Math.round(Number(String(c?.amount_krw || 0).replace(/[,$원₩\s]/g, "")));
+        if (!label || !(amount_krw > 0)) continue;
+        const ck = `${label}|${amount_krw}`;
+        if (cashSeen.has(ck)) continue;
+        cashSeen.add(ck);
+        cashItems.push({ label, amount_krw });
+        if (cashItems.length >= 15) break;
+      }
+
+      const rawIns = Array.isArray(parsed?.insurance_items) ? parsed.insurance_items : [];
+      const insSeen = new Set();
+      const insuranceItems = [];
+      for (const ins of rawIns) {
+        const name = String(ins?.name || "").trim().slice(0, 50);
+        const category = String(ins?.category || "") === "저축성" ? "저축성" : "보장성";
+        const surrender_krw = Math.max(0, Math.round(Number(String(ins?.surrender_krw || 0).replace(/[,$원₩\s]/g, "")) || 0));
+        const monthly_krw = Math.max(0, Math.round(Number(String(ins?.monthly_krw || 0).replace(/[,$원₩\s]/g, "")) || 0));
+        if (!name || (surrender_krw === 0 && monthly_krw === 0)) continue;
+        if (insSeen.has(name)) continue;
+        insSeen.add(name);
+        insuranceItems.push({ name, category, surrender_krw, monthly_krw });
+        if (insuranceItems.length >= 15) break;
+      }
+
       return res.status(200).json({
         status: "OK",
         model: resG.model,
         batch_size: imgList.length,
         holdings: cleaned,
+        cash_items: cashItems,
+        insurance_items: insuranceItems,
       });
     }
 
@@ -108,6 +147,6 @@ export default async function handler(req, res) {
     }
     return res.status(200).json({ status: "ERROR", error: resG.lastErr || "AI 인식 실패" });
   } catch (err) {
-    return res.status(200).json({ status: "ERROR", error: String(err) });
+    return res.status(200).json({ status: "ERROR", error: "이미지 분석 처리 중 오류가 발생했습니다." });
   }
 }

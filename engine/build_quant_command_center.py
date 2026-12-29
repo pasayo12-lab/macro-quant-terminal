@@ -1889,13 +1889,100 @@ __TERMINAL_CSS__
            ondrop="handleScreenshotDrop(event)"
            style="border:1px dashed var(--border-strong);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:rgba(38,166,154,0.04);cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;transition:border-color 0.15s;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <b style="font-size:13.5px;color:var(--text);">📸 계좌 캡처 자동 등록</b>
-          <span class="muted" id="pfScanStatus" style="font-size:12px;">최대 5장 · Ctrl+V · 분석 후 즉시 폐기</span>
+          <b style="font-size:13.5px;color:var(--text);">📸 계좌·재산 자동 등록</b>
+          <span class="muted" id="pfScanStatus" style="font-size:12px;">카카오페이·토스·은행·보험 캡처(최대 5장)/CSV · 분석 후 즉시 폐기</span>
         </div>
-        <span class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;">+ 캡처 업로드</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn dark" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="event.stopPropagation(); document.getElementById('pfCsvInput').click();">📄 CSV 불러오기</button>
+          <span class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;">+ 캡처 업로드</span>
+        </div>
         <input id="pfFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="if(this.files&&this.files.length) handleScreenshotFiles(this.files); this.value='';">
+        <input id="pfCsvInput" type="file" accept=".csv,.txt" style="display:none;" onchange="if(this.files&&this.files[0]) handlePortfolioCsvFile(this.files[0]); this.value='';">
       </div>
       <div id="pfScanPreview" style="display:none;margin-bottom:12px;"></div>
+
+      <details class="zbt-inline-strip" id="pfWealthDrawer" style="margin:0 0 12px 0;">
+        <summary>
+          <span>💼 통합 재산 원장(현금·보험) · 스냅샷 Diff/복기 · 조회전용 개인 API(BYOK) · 암호화 백업</span>
+          <span class="muted" style="font-size:10.8px;">열기 ▾</span>
+        </summary>
+        <div class="zbt-inline-body">
+          <div class="wealth-subsec" id="pfWealthPanel">
+            <div style="font-weight:700;color:var(--text);margin-bottom:6px;">① 통합 재산 현황 (주식 + 현금·예적금 + 보험 · 브라우저 로컬 보관)</div>
+            <div id="pfWealthSummaryBar" class="wealth-bar">재산 데이터를 입력하면 주식·현금·보험 합산 현황이 표시됩니다.</div>
+            <div class="wealth-grid" style="margin-top:8px;">
+              <div>
+                <div class="muted" style="font-size:11px;margin-bottom:4px;">💵 현금 · 예적금 · 예수금 추가</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <input id="wlCashLbl" type="text" maxlength="32" placeholder="예: 카카오페이 예수금" style="flex:1;min-width:120px;">
+                  <input id="wlCashAmtMan" type="number" step="any" min="0" placeholder="금액(만원)" style="width:92px;">
+                  <button type="button" class="pf-mini-btn" onclick="addCashAccount()">+ 현금</button>
+                </div>
+              </div>
+              <div>
+                <div class="muted" style="font-size:11px;margin-bottom:4px;">🛡️ 보험 추가 (저축성 환급금 합산 / 보장성 월납 관리)</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <input id="wlInsName" type="text" maxlength="40" placeholder="보험명" style="flex:1;min-width:100px;">
+                  <select id="wlInsCat" style="width:76px;"><option value="저축성">저축성</option><option value="보장성">보장성</option></select>
+                  <input id="wlInsSurMan" type="number" step="any" min="0" placeholder="환급(만원)" style="width:82px;">
+                  <input id="wlInsMonMan" type="number" step="any" min="0" placeholder="월납(만원)" style="width:82px;">
+                  <button type="button" class="pf-mini-btn" onclick="addInsuranceItem()">+ 보험</button>
+                </div>
+              </div>
+            </div>
+            <div id="pfWealthLists" style="margin-top:7px;"></div>
+          </div>
+
+          <div class="wealth-subsec" id="pfDiffPanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <b style="color:var(--text);">② 스냅샷 변화 감지(Diff) &amp; 직접투자 복기 일지</b>
+              <button type="button" class="pf-mini-btn" onclick="captureWealthSnapshot(false)">📸 현재 스냅샷 저장 &amp; 비교</button>
+            </div>
+            <div id="pfDiffOut" class="muted" style="font-size:11.3px;margin-bottom:7px;">스캔/등록 후 자동 또는 수동으로 스냅샷을 남기면 수량·평단·현금 변화가 감지됩니다.</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <input id="pfJournalNote" type="text" maxlength="160" placeholder="복기 메모 (예: 급등 추격 후 흔들림 — 다음엔 지지 확인 우선)" style="flex:1;min-width:180px;" onkeydown="if(event.key==='Enter') saveManualJournalEntry()">
+              <button type="button" class="pf-mini-btn" onclick="saveManualJournalEntry()">📝 복기 기록</button>
+            </div>
+            <div id="pfJournalList" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="wealth-subsec" id="pfByokPanel">
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">③ 개인 조회전용 API 연동 (BYOK · 한국투자증권 KIS / 키움 REST)</div>
+            <div class="byok-warn">⚠️ 반드시 <b>"주문 권한 체크 해제(조회 전용)"</b> 키만 사용하세요. 키는 <b>브라우저 로컬(LocalStorage)에만 저장</b>되며 개발자 서버 DB에는 0바이트도 저장되지 않습니다. (주문 URL 원천 차단 · 카카오페이·토스·은행·보험은 위 캡처/CSV 이용)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">
+              <select id="byokBroker" style="width:128px;">
+                <option value="kis">한국투자증권(KIS)</option>
+                <option value="kiwoom">키움증권(REST)</option>
+              </select>
+              <select id="byokMode" style="width:90px;">
+                <option value="real">실전조회</option>
+                <option value="paper">모의조회</option>
+              </select>
+              <input id="byokAccNo" type="text" maxlength="14" placeholder="한투 계좌 8자리-01" style="width:142px;">
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+              <input id="byokAppKey" type="text" placeholder="조회전용 App Key" style="flex:1;min-width:150px;" autocomplete="off">
+              <input id="byokAppSecret" type="password" placeholder="조회전용 Secret Key" style="flex:1;min-width:150px;" autocomplete="off">
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px;">
+              <button type="button" class="btn" style="padding:5px 11px;font-size:11.8px;" onclick="syncFromByokBroker()">🔄 조회전용 잔고 불러오기</button>
+              <button type="button" class="pf-mini-btn" onclick="clearByokKeys()">🗑️ 로컬 키 삭제</button>
+              <span id="byokStatus" class="muted" style="font-size:11px;"></span>
+            </div>
+          </div>
+
+          <div class="wealth-subsec" style="border-bottom:none;padding-bottom:2px;margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <b style="color:var(--text);">④ 기기 이동용 암호화 백업 (AES-GCM 256)</b>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pf-mini-btn" onclick="exportEncryptedWealthBackup()">🔐 암호화 파일 내보내기</button>
+                <button type="button" class="pf-mini-btn" onclick="document.getElementById('pfBackupImportInp').click()">📂 암호화 파일 복원</button>
+                <input id="pfBackupImportInp" type="file" accept=".json" style="display:none;" onchange="if(this.files&&this.files[0]) importEncryptedWealthBackup(this.files[0]); this.value='';">
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
 
       <div class="calc-grid" style="grid-template-columns: 1.2fr 0.8fr 1fr 0.7fr auto; align-items: end; margin-bottom:12px;">
         <div>
@@ -1948,6 +2035,13 @@ __TERMINAL_CSS__
 
       <div class="subcard" id="pfAiAdvice" style="font-size:13.5px;line-height:1.65;">
         <span class="muted">🤖 종목을 1개 이상 추가하시면 오늘 시장 안전 점검 결과 + 내 보유 종목 차트 + 선택한 헷징 방식에 맞춘 종합 조언이 자동으로 표시됩니다.</span>
+      </div>
+      <div class="subcard" id="pfHoldingNewsBox" style="margin-top:10px;padding:11px 13px;font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <b style="color:var(--text);font-size:12.8px;">📰 내 보유종목 통합 뉴스 AI 비서</b>
+          <button type="button" class="pf-mini-btn" id="btnPfHoldingNews" onclick="loadPortfolioHoldingNews(true)">↻ 보유종목 뉴스 요약</button>
+        </div>
+        <div id="pfHoldingNewsOut" class="muted" style="font-size:12px;margin-top:6px;">보유 종목이 등록되면 <b>[보유종목 뉴스 요약]</b>을 눌러 핵심 소식과 시장 분위기를 한 화면에 확인하세요.</div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
         <span class="muted" id="pfFxNote" style="font-size:11.5px;">💱 원/달러 환율 자동 반영 · 개인정보 수집 없음</span>
