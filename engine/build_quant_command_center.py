@@ -230,14 +230,16 @@ def build_command_center() -> Path:
     twins_up_cnt = sum(1 for r in twins_1y if r > 0)
     twins_1y_prob = int(round((twins_up_cnt / len(twins_1y)) * 100)) if twins_1y else 60
 
-    # OHLCV Scan Cards
+    # OHLCV Scan Cards + v3.9.1 market condition snapshot for chart top chip
     ohlcv_cards = []
     ohlcv_path = STATE_DIR / "ohlcv_scan.json"
+    scan_targets = {}
     if ohlcv_path.exists():
         try:
             scan = json.loads(ohlcv_path.read_text(encoding="utf-8"))
+            scan_targets = scan.get("targets") or {}
             for tk, lbl in [("SPY", "S&P 500 (SPY)"), ("QQQ", "나스닥 (QQQ · QLD용)"), ("SOXX", "반도체 (SOXX · SOXL용)")]:
-                tinfo = scan.get("targets", {}).get(tk)
+                tinfo = scan_targets.get(tk)
                 if not tinfo:
                     continue
                 d, w = tinfo["daily"], tinfo["weekly"]
@@ -1331,6 +1333,28 @@ def build_command_center() -> Path:
     es_z = bes.get("zbt_avg_pct") or {"1M": 4.9, "3M": 8.0, "6M": 15.2, "12M": 23.4}
     es_w = bes.get("zbt_win_rate_pct") or {"1M": 95.0, "3M": 80.0, "6M": 100.0, "12M": 100.0}
     es_b = bes.get("baseline_avg_pct") or {"1M": 0.7, "3M": 2.2, "6M": 4.5, "12M": 9.2}
+    qqq_scan_daily = (scan_targets.get("QQQ") or {}).get("daily") or {}
+    spy_scan_daily = (scan_targets.get("SPY") or {}).get("daily") or {}
+    qqq_vs_ma200_pct = qqq_scan_daily.get("vs_ma200_pct")
+    spy_vs_ma200_pct = spy_scan_daily.get("vs_ma200_pct")
+    qqq_close_val = (scan_targets.get("QQQ") or {}).get("close")
+    mkt_cond_cls = "tag-neu"
+    mkt_cond_lbl = "⛅ 시장 컨디션 점검"
+    if int((eng8_orch.get("circuit_breaker") or {}).get("triggered_count") or 0) >= 2:
+        mkt_cond_cls, mkt_cond_lbl = "tag-dn", f"🌧️ 거시 경보 {int((eng8_orch.get('circuit_breaker') or {}).get('triggered_count') or 0)}개 · 방어 점검"
+    elif qqq_vs_ma200_pct is not None:
+        qv = float(qqq_vs_ma200_pct)
+        if qv >= 2.0:
+            mkt_cond_cls, mkt_cond_lbl = "tag-up", "☀️ 상승 진행 구간 (200일선 위)"
+        elif qv <= -5.0:
+            mkt_cond_cls, mkt_cond_lbl = "tag-dn", "🌧️ 하락 압력 구간 (200일선 아래)"
+        elif qv >= 0:
+            mkt_cond_cls, mkt_cond_lbl = "tag-neu", "⛅ 200일선 위 숨고르기"
+        else:
+            mkt_cond_cls, mkt_cond_lbl = "tag-neu", "⛅ 200일선 부근 쉬어가는 구간"
+    mkt_q_txt = f"QQQ 200일선 대비 <b>{float(qqq_vs_ma200_pct):+.1f}%</b>" if qqq_vs_ma200_pct is not None else "QQQ 200일선 참고"
+    mkt_s_txt = f" · SPY <b>{float(spy_vs_ma200_pct):+.1f}%</b>" if spy_vs_ma200_pct is not None else ""
+    mkt_z_txt = ' · <span class="up">⚡ ZBT 강세 초입</span>' if zbt_state == "TRIGGERED" else (' · <span class="neu">⚡ ZBT 임박</span>' if zbt_state == "ARMED" else "")
     brain_ctx = {
         "evo_gen": int(eng6_evo.get("generation") or 1),
         "evo_champ_label": str((eng6_evo.get("champion_summary") or {}).get("label") or ""),
@@ -1352,6 +1376,9 @@ def build_command_center() -> Path:
         "zbt_label": str(bz.get("label_kr") or ""),
         "vrp_spread_pct": vrp_info.get("spread_pct"),
         "vrp_label": str(vrp_info.get("label_kr") or ""),
+        "qqq_vs_ma200_pct": float(qqq_vs_ma200_pct) if qqq_vs_ma200_pct is not None else None,
+        "spy_vs_ma200_pct": float(spy_vs_ma200_pct) if spy_vs_ma200_pct is not None else None,
+        "qqq_close": float(qqq_close_val) if qqq_close_val is not None else None,
     }
     brain_ctx_json = json.dumps(brain_ctx, ensure_ascii=False)
     orch_cb_cnt = int(eng8_orch.get("circuit_breaker", {}).get("triggered_count", 0)) if eng8_orch.get("status") == "OK" else 0
@@ -1586,8 +1613,19 @@ __TERMINAL_CSS__
           <button class="btn dark" onclick="loadChart('000660.KS', this)">SK하이닉스</button>
         </div>
       </div>
+      <div class="chart-subnav" id="chartSubNav" role="tablist" aria-label="차트 탭 하위 메뉴">
+        <button type="button" class="chart-sub-btn active" data-sub="chart" onclick="switchChartSubTab('chart')">📈 차트 · 스윙</button>
+        <button type="button" class="chart-sub-btn" data-sub="compare" onclick="switchChartSubTab('compare')">⚖️ 2종목 맞대결 비교</button>
+        <button type="button" class="chart-sub-btn" data-sub="research" onclick="switchChartSubTab('research')">🔬 펀더멘털 · 스킬랩</button>
+      </div>
+      <div id="chartSubChart">
       <div class="explain">👉 <b>트레이딩뷰급 작도 &amp; 영구 저장:</b> 왼쪽 툴바로 <b>추세선 · 연장선 · 수평선 · 피보나치 · 박스 · 메모 · 측정자</b>를 직접 그어보세요! <b>🧲 자석 모드</b>를 켜두면 캔들의 고가·저가·종가에 착 달라붙습니다. 작도선은 <b>종목·봉별 자동 저장</b>되며, <b>구글 로그인 시 PC와 폰에 영구 동기화</b>됩니다. (단축키: <code>Ctrl+Z</code> 되돌리기 · <code>Delete</code> 삭제 · <code>Esc</code> 취소)</div>
       <div class="chart-shell">
+        <div class="chart-mkt-bar" id="chartMktConditionBar">
+          <span class="{mkt_cond_cls}" style="font-size:10.8px;padding:2px 7px;font-weight:700;">{mkt_cond_lbl}</span>
+          <span>{mkt_q_txt}{mkt_s_txt}</span>
+          <span class="muted">· 거시 {brain_ctx['macro_regime']}</span>{mkt_z_txt}
+        </div>
         <div class="tv-topbar">
           <div class="tv-tb-group">
             <input id="tvSymInput" class="tv-sym-inp" type="text" value="QQQ" placeholder="티커/한글명" title="종목 입력 후 Enter" onkeydown="if(event.key==='Enter') jumpChartSymbol()" />
@@ -1762,6 +1800,74 @@ __TERMINAL_CSS__
         </div>
       </div>
       <div class="grid3" style="margin-top:14px;">{''.join(ohlcv_cards)}</div>
+      </div>
+
+      <div id="chartSubCompare" style="display:none;">
+        <div class="explain">👉 <b>독립 2종목 맞대결 비교(#68 4위):</b> 두 종목의 <b>1년 누적 수익률 곡선 · 정배열 점수 · 최대낙폭(MDD) · 변동성 드래그(#74) · 상관계수</b>를 나란히 비교하고 AI 객관 첨언을 받을 수 있습니다.</div>
+        <div class="skill-ctrl-row">
+          <input id="cmpTickerA" type="text" placeholder="종목 A (예: NVDA, 삼성전자)" onkeydown="if(event.key==='Enter') runTwoStockDuel()" />
+          <span class="muted" style="font-weight:700;font-size:12px;">VS</span>
+          <input id="cmpTickerB" type="text" placeholder="종목 B (예: AMD, SK하이닉스)" onkeydown="if(event.key==='Enter') runTwoStockDuel()" />
+          <button type="button" class="btn" style="padding:6px 13px;font-size:12px;" onclick="runTwoStockDuel()">⚖️ 맞대결 실행</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 4px 0;">
+          <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setComparePreset('005930.KS','000660.KS')">삼성전자 vs SK하이닉스</button>
+          <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setComparePreset('NVDA','AMD')">NVDA vs AMD</button>
+          <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setComparePreset('QQQ','SPY')">QQQ vs SPY</button>
+          <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setComparePreset('QLD','QQQ')">QLD vs QQQ</button>
+          <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setComparePreset('SCHD','QQQ')">SCHD vs QQQ</button>
+        </div>
+        <div id="cmpDuelOut" style="margin-top:8px;">
+          <div class="muted" style="font-size:12px;padding:12px 0;">위 종목 두 개를 입력하거나 빠른 맞대결 버튼을 눌러 비교를 시작하세요.</div>
+        </div>
+        <div id="cmpDuelAiOut" style="display:none;margin-top:9px;"></div>
+      </div>
+
+      <div id="chartSubResearch" style="display:none;">
+        <div class="skill-subtabs" id="researchSkillNav">
+          <button type="button" class="tv-icon-btn active" data-skill="earnings" onclick="switchResearchSkillTab('earnings')">📑 어닝스 요약 (#68-2)</button>
+          <button type="button" class="tv-icon-btn" data-skill="dcf" onclick="switchResearchSkillTab('dcf')">🧮 간이 DCF (#68-3)</button>
+          <button type="button" class="tv-icon-btn" data-skill="industry" onclick="switchResearchSkillTab('industry')">🏭 산업→수혜주 (#68-5)</button>
+        </div>
+
+        <div id="earnSkillPane">
+          <div class="skill-ctrl-row">
+            <input id="earnTickerInp" type="text" placeholder="종목 티커/한글명 (예: NVDA, MSFT)" onkeydown="if(event.key==='Enter') runEarningsSkill()" />
+            <button type="button" class="btn" id="btnEarnSkill" style="padding:6px 12px;font-size:12px;" onclick="runEarningsSkill()">📑 어닝스 요약</button>
+          </div>
+          <textarea id="earnMemoInp" rows="2" maxlength="400" class="skill-textarea" placeholder="(선택) 어닝콜/실적 기사 메모를 붙여넣으면 함께 요약합니다. 숫자는 지어내지 않으며 메모는 저장하지 않습니다."></textarea>
+          <div id="earnSkillOut" style="margin-top:8px;"><div class="muted" style="font-size:12px;">티커를 넣고 실행하면 최근 영문 속보 · 캘린더 예상치 · 주가 위치 기준으로 핵심만 정리합니다.</div></div>
+        </div>
+
+        <div id="dcfSkillPane" style="display:none;">
+          <div class="dcf-controls">
+            <label>종목 <input id="dcfTickerInp" type="text" value="QQQ" style="width:92px;" /></label>
+            <button type="button" class="tv-icon-btn" style="height:28px;padding:0 9px;font-size:11.2px;" onclick="syncDcfFromChart()">↻ 현재가 불러오기</button>
+            <label>현재가(사실) <input id="dcfPriceInp" type="number" step="0.01" oninput="recalcDcfModel()" style="width:88px;" /></label>
+            <label>주당 FCF(가정) <input id="dcfFcfInp" type="number" step="0.01" oninput="recalcDcfModel()" style="width:84px;" /></label>
+            <label>5년 성장률% <input id="dcfGrowthInp" type="number" step="0.5" value="10" oninput="recalcDcfModel()" style="width:68px;" /></label>
+            <label>할인율 WACC% <input id="dcfWaccInp" type="number" step="0.5" value="9.5" oninput="recalcDcfModel()" style="width:68px;" /></label>
+            <label>영구성장률% <input id="dcfTermInp" type="number" step="0.2" value="2.5" oninput="recalcDcfModel()" style="width:64px;" /></label>
+          </div>
+          <div id="dcfMatrixOut" style="margin-top:9px;"><div class="muted" style="font-size:12px;"><b>현재가 불러오기</b>를 누르면 예시 FCF(<code>현재가 ÷ 25</code>, 수정 권장)로 보수·기본·낙관 3시나리오와 3×3 민감도 표를 즉시 계산합니다.</div></div>
+          <div id="dcfAiOut" style="display:none;margin-top:9px;"></div>
+        </div>
+
+        <div id="indSkillPane" style="display:none;">
+          <div class="skill-ctrl-row">
+            <input id="indTopicInp" type="text" maxlength="80" placeholder="산업·테마 입력 (예: AI 반도체 HBM, 데이터센터 전력, 휴머노이드 로봇)" onkeydown="if(event.key==='Enter') runIndustrySkill()" />
+            <button type="button" class="btn" id="btnIndSkill" style="padding:6px 12px;font-size:12px;" onclick="runIndustrySkill()">🏭 수혜주 리서치</button>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 6px 0;">
+            <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setIndustryPreset('AI 반도체 HBM')">AI 반도체·HBM</button>
+            <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setIndustryPreset('데이터센터 전력 원전')">데이터센터 전력·원전</button>
+            <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setIndustryPreset('피지컬 AI 로봇')">피지컬 AI·로봇</button>
+            <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setIndustryPreset('방산 수출')">방산·수출</button>
+            <button type="button" class="tv-icon-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="setIndustryPreset('비만치료제 바이오')">비만·바이오</button>
+          </div>
+          <div id="indResearchOut" style="margin-top:6px;"><div class="muted" style="font-size:12px;">관심 산업을 선택하면 병목 구간과 국내·해외 관련 티커를 한눈에 정리합니다 (클릭 시 차트·맞대결 이동).</div></div>
+        </div>
+      </div>
       <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉·월봉 OHLCV + Supabase 클라우드 작도 동기화(RLS 본인 전용) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts}</div>
     </div>
 

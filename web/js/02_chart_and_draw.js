@@ -425,7 +425,38 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
   }
 
   sumEl.innerHTML = `<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;"><span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine}</span><span style="white-space:nowrap;">${brainCrossNote}</span></span>`;
-  // v3.7 Deterministic 3-step swing strip: BIAS -> SETUP -> ACTION (#70)
+  // v3.9.1 Deterministic swing enrichments (#36~37, #70 daily candle, #74 volatility drag 1x/2x/3x)
+  const atr14Val = calcATR14(candles, 0.04);
+  const alignScoreVal = (typeof calcAlignmentScore === 'function')
+    ? calcAlignmentScore(last.close, lastMaSnapshot.ma5, lastMaSnapshot.ma20, lastMaSnapshot.ma60, lastMaSnapshot.ma200)
+    : null;
+  const candlePatternVal = (typeof detectDailyCandlePattern === 'function')
+    ? detectDailyCandlePattern(candles)
+    : null;
+  let _pfHoldMetaForDrag = null;
+  if (typeof pfLastAnalyzed !== 'undefined' && Array.isArray(pfLastAnalyzed)) {
+    const _hit = pfLastAnalyzed.find(x => x && !x.error && (x.resolved === ticker || x.ticker === ticker));
+    if (_hit) _pfHoldMetaForDrag = { isLev: Boolean(_hit.isLev) };
+  }
+  const volDragVal = (typeof calcVolatilityDragProfile === 'function')
+    ? calcVolatilityDragProfile(ticker, candles, _pfHoldMetaForDrag)
+    : null;
+  const scenarioProbVal = (typeof calcScenarioProbabilities === 'function')
+    ? calcScenarioProbabilities({
+        price: last.close,
+        atr14: atr14Val,
+        align: alignScoreVal,
+        rsi14: rsiVal,
+        t3Bull,
+        aboveT3,
+        hNow,
+        hPrev,
+        brain: BRAIN_CTX,
+      })
+    : null;
+  if (typeof renderChartMarketConditionBar === 'function') renderChartMarketConditionBar();
+
+  // v3.7 Deterministic 3-step swing strip: BIAS -> SETUP -> ACTION + v3.9.1 enrichments
   const stripEl = document.getElementById('chartSwingStrip');
   if (stripEl) {
     const m5 = lastMaSnapshot.ma5, m20 = lastMaSnapshot.ma20, m60 = lastMaSnapshot.ma60;
@@ -449,10 +480,24 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     const bbTag = (showBB && lastBollingerVolRegime)
       ? `<span class="swing-step bb-regime-chip"><b>BB+거래량</b> <span class="${lastBollingerVolRegime.includes('건강한') ? 'tag-up' : (lastBollingerVolRegime.includes('출하') ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(lastBollingerVolRegime)}</span></span>`
       : '';
-    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${bbTag}`;
+    const alignTag = alignScoreVal
+      ? `<span class="swing-step" title="단기 ${alignScoreVal.short} / 중기 ${alignScoreVal.mid} / 장기 ${alignScoreVal.long}"><b>정배열</b> <span class="${alignScoreVal.badgeCls}" style="font-size:10.5px;padding:1px 6px;">${alignScoreVal.total}점</span></span>`
+      : '';
+    const candleTag = candlePatternVal
+      ? `<span class="swing-step" title="${escapeHtml(candlePatternVal.plainKr)}"><b>캔들</b> <span class="${candlePatternVal.tone === 'up' ? 'tag-up' : (candlePatternVal.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(candlePatternVal.name)}</span></span>`
+      : '';
+    const probTag = scenarioProbVal
+      ? `<span class="swing-step prob-pill" title="정량 지표 조합 참고 추정치 (예측 보장 아님)"><b>참고</b> <span class="up">상 ${scenarioProbVal.up}%</span> · <span class="muted">횡 ${scenarioProbVal.flat}%</span> · <span class="dn">하 ${scenarioProbVal.dn}%</span></span>`
+      : '';
+    const dragTag = volDragVal
+      ? `<span class="swing-step" title="${escapeHtml(volDragVal.plainKr)}"><b>드래그(${volDragVal.leverageL}x)</b> <span class="${volDragVal.tone === 'up' ? 'up' : (volDragVal.tone === 'dn' ? 'dn' : 'neu')}" style="font-size:10.8px;">연 ${volDragVal.annualDragPct.toFixed(1)}%</span></span>`
+      : '';
+    const tpBtn = scenarioProbVal
+      ? `<button type="button" class="tv-icon-btn" style="height:22px;font-size:10.4px;padding:0 7px;border-color:var(--up);color:var(--up);" onclick="applyQuickTpLinesToChart()" title="ATR 기반 참고 손절·TP1·TP2 선을 차트에 바로 긋습니다">📐 TP1·TP2 선 긋기</button>`
+      : '';
+    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${alignTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
   }
   // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
-  const atr14Val = calcATR14(candles, 0.04);
   let vpvrPocVal = null;
   if (candles.length >= 10 && volumes && volumes.length) {
     const vSlice = candles.slice(-Math.min(120, candles.length));
@@ -489,23 +534,27 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     atr14: Number(atr14Val.toFixed(4)),
     vpvrPoc: vpvrPocVal,
     bollingerVolRegime: lastBollingerVolRegime || '',
+    candlePattern: candlePatternVal,
+    alignScore: alignScoreVal,
+    scenarioProb: scenarioProbVal,
+    volDrag: volDragVal,
     srLevels: (cachedAutoSR || []).map(s => ({ kind: s.label || s.kind || '', price: Number(s.price) })).slice(0, 6),
   };
   detEl.innerHTML = `
     <div class="chart-ai-item">
-      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들 · Adaptive T3 추세</div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들(${candlePatternVal ? escapeHtml(candlePatternVal.name) : '-'}) · Adaptive T3</div>
       <div>${tfInfo.barWord} <span class="${retCls}">${retPct >= 0 ? '▲ +' : '▼ '}${retPct.toFixed(2)}%</span> (${candleDesc})</div>
-      <div class="muted" style="font-size:11.5px;margin-top:2px;">T3 추세: <span class="${t3Bull ? 'up' : 'dn'}">${t3Bull ? '상승(시안)' : '하락(주황)'}</span> · 현재가 T3 ${aboveT3 ? '위' : '아래'}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">${candlePatternVal ? escapeHtml(candlePatternVal.plainKr) : ''} T3 추세: <span class="${t3Bull ? 'up' : 'dn'}">${t3Bull ? '상승(시안)' : '하락(주황)'}</span></div>
     </div>
     <div class="chart-ai-item">
-      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">② 거래량 (수급 힘)</div>
-      <div>20봉 평균 대비 ${volDesc}</div>
-      <div class="muted" style="font-size:11.5px;margin-top:2px;">${vRatio >= 1.2 ? '의미 있는 자금이 실린 움직임' : '거래량이 적어 가짜 반등·흔들림 주의'}</div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">② 거래량 · 정배열 체력</div>
+      <div>20봉 평균 대비 ${volDesc}${alignScoreVal ? ` · 정배열 <b>${alignScoreVal.total}점</b>` : ''}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">${alignScoreVal ? `단기 ${alignScoreVal.short} · 중기 ${alignScoreVal.mid} · 장기 ${alignScoreVal.long} / ` : ''}${vRatio >= 1.2 ? '자금이 실린 움직임' : '거래 한산 · 흔들림 주의'}</div>
     </div>
     <div class="chart-ai-item">
-      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">③ RSI · MACD 타이밍</div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">③ RSI · MACD · 변동성 드래그(#74)</div>
       <div>RSI ${rsiDesc} · MACD <span class="${macdCls}">${macdState}</span></div>
-      <div class="muted" style="font-size:11.5px;margin-top:2px;">${macdHint} (Adaptive Len ${t3Data.lastLen || '-'})</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">${volDragVal ? escapeHtml(volDragVal.plainKr) : `${macdHint} (Adaptive Len ${t3Data.lastLen || '-'})`}</div>
     </div>
     <div class="chart-ai-item" style="border-color:rgba(133,134,255,0.28);">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">④ 통합 AI 두뇌 교차 검증 (Gen ${BRAIN_CTX.evo_gen})</div>
@@ -1450,13 +1499,28 @@ function renderSingleDrawing(ctx, d, plotW, plotH, isSel, isDark) {
     ctx.lineWidth = 1.2;
     ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(xL, c1.y); ctx.lineTo(xR, c1.y); ctx.stroke();
+
+    // v3.9.1 TP1 (1st split target dashed line inside reward box)
+    const tp1P = Number(d.tp1Price || (d.rrMeta && d.rrMeta.tp1Price) || (d.p1.price + (d.p3.price - d.p1.price) * 0.55));
+    const tp1Y = (tp1P > d.p1.price && tp1P < d.p3.price) ? candleSeries.priceToCoordinate(tp1P) : null;
+    if (tp1Y != null) {
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xL, tp1Y); ctx.lineTo(xR, tp1Y); ctx.stroke();
+    }
     ctx.setLineDash([]);
 
     ctx.font = 'bold 10.2px "JetBrains Mono", monospace';
     ctx.textBaseline = 'middle';
-    const lx = Math.max(4, Math.min(plotW - 140, xL + 6));
+    const lx = Math.max(4, Math.min(plotW - 150, xL + 6));
     ctx.fillStyle = '#089981';
-    ctx.fillText(`목표 +${rewPct.toFixed(1)}% (${formatChartPrice(d.p3.price)})`, lx, Math.max(10, Math.min(plotH - 10, c3.y + 11)));
+    ctx.fillText(`TP2 +${rewPct.toFixed(1)}% (${formatChartPrice(d.p3.price)})`, lx, Math.max(10, Math.min(plotH - 10, c3.y + 11)));
+    if (tp1Y != null && Math.abs(tp1Y - c3.y) > 18 && Math.abs(tp1Y - c1.y) > 16) {
+      const tp1Pct = d.p1.price ? ((tp1P / d.p1.price) - 1) * 100 : 0;
+      ctx.fillStyle = '#10b981';
+      ctx.fillText(`TP1 +${tp1Pct.toFixed(1)}% (${formatChartPrice(tp1P)})`, lx, tp1Y - 8);
+    }
     ctx.fillStyle = isDark ? '#f5f7fa' : '#1f2428';
     ctx.fillText(`진입 ${formatChartPrice(d.p1.price)} · 1:${ratio.toFixed(1)}`, lx, Math.max(12, Math.min(plotH - 12, c1.y - 10)));
     ctx.fillStyle = '#f23645';
@@ -2126,8 +2190,11 @@ function stepRadarChart(delta) {
   loadChart(q[nextIdx], null, true);
 }
 
-function applyMentorRrToChart(entry, stop, target) {
-  const eP = Number(entry), sP = Number(stop), tP = Number(target);
+function applyMentorRrToChart(entry, stop, tp1OrTarget, maybeTp2) {
+  const eP = Number(entry), sP = Number(stop);
+  const hasFour = maybeTp2 != null && Number(maybeTp2) > 0;
+  const tp1P = hasFour ? Number(tp1OrTarget) : Number((eP + (Number(tp1OrTarget) - eP) * 0.55).toFixed(4));
+  const tP = hasFour ? Number(maybeTp2) : Number(tp1OrTarget);
   if (!(eP > 0 && sP > 0 && tP > eP && sP < eP) || !lastLoadedCandles.length) return;
   const key = getDrawKey(currentChartTicker, currentTimeframe);
   const lastBar = lastLoadedCandles[lastLoadedCandles.length - 1];
@@ -2140,6 +2207,7 @@ function applyMentorRrToChart(entry, stop, target) {
     tf: currentTimeframe,
     entryPrice: eP,
     stopPrice: sP,
+    tp1Price: tp1P > eP && tp1P < tP ? tp1P : null,
     targetPrice: tP,
     createdAt: new Date().toISOString().slice(0, 10),
     isKR,
@@ -2150,6 +2218,7 @@ function applyMentorRrToChart(entry, stop, target) {
     id: setupId,
     type: 'rr',
     color: '#089981',
+    tp1Price: rrMeta.tp1Price,
     p1: { time: lastBar.time, futureBars: 0, price: eP },
     p2: { time: lastBar.time, futureBars: 14, price: sP },
     p3: { time: lastBar.time, futureBars: 14, price: tP },
@@ -2159,7 +2228,7 @@ function applyMentorRrToChart(entry, stop, target) {
   requestDrawRender();
   if (typeof renderRrReviewBoard === 'function') renderRrReviewBoard(false);
   const stEl = document.getElementById('chartStatus');
-  if (stEl) stEl.innerHTML = `<span class="up">✅ AI 멘토링 타점이 차트 1:2 RR 작도선에 적용되었습니다!</span>`;
+  if (stEl) stEl.innerHTML = `<span class="up">✅ 참고 손절 · TP1 · TP2 분할선이 차트에 적용되었습니다!</span>`;
 }
 
 async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = false) {
@@ -2258,7 +2327,13 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
     const t1 = Number(sp.target_1 || 0);
     const t2 = Number(sp.target_2 || 0);
     const rrBtn = (eP > 0 && sP > 0 && t2 > eP && sP < eP)
-      ? `<button type="button" class="tv-icon-btn" style="height:24px;font-size:10.8px;padding:0 8px;margin-top:6px;border-color:var(--up);color:var(--up);" onclick="applyMentorRrToChart(${eP}, ${sP}, ${t2})">📐 차트 1:2 RR 작도선에 적용</button>`
+      ? `<button type="button" class="tv-icon-btn" style="height:24px;font-size:10.8px;padding:0 8px;margin-top:6px;border-color:var(--up);color:var(--up);" onclick="applyMentorRrToChart(${eP}, ${sP}, ${t1}, ${t2})">📐 차트 TP1·TP2 분할선 적용</button>`
+      : '';
+    const candleBlock = m.candle_note
+      ? `<div style="margin-top:5px;font-size:11.5px;color:var(--text-2);">🕯️ <b>일봉 캔들(#70):</b> ${escapeHtml(m.candle_note)}</div>`
+      : '';
+    const dragBlock = m.hold_vs_reentry_note
+      ? `<div class="drag-note-box">⚖️ <b>변동성 드래그 · 보유 vs 재진입(#74):</b> ${escapeHtml(m.hold_vs_reentry_note)}</div>`
       : '';
     const modeTag = mode === 'holding' ? `보유 진단 (${holdingMeta.pnlPct >= 0 ? '+' : ''}${holdingMeta.pnlPct}%)` : '신규·스윙 진입 점검';
     const cacheTag = j.cached ? ' · 캐시' : '';
@@ -2284,9 +2359,10 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
             <b style="color:var(--text);display:block;margin-bottom:3px;">① 단기·중기 스윙 시나리오</b>
             <div style="font-size:11.6px;margin-bottom:4px;font-family:'JetBrains Mono',monospace;">
               진입: <b>${escapeHtml(sp.entry_zone || fmtPx(eP))}</b><br>
-              <span class="dn">손절 ${fmtPx(sP)}</span> · <span class="up">1차 ${fmtPx(t1)}</span> · <span class="up">2차 ${fmtPx(t2)}</span>
+              <span class="dn">손절 ${fmtPx(sP)}</span> · <span class="up">TP1 ${fmtPx(t1)}</span> · <span class="up">TP2 ${fmtPx(t2)}</span>
             </div>
             <div class="muted" style="font-size:11.7px;">${escapeHtml(sp.summary || '')}</div>
+            ${candleBlock}
             ${rrBtn}
           </div>
           <div class="mentor-block">
@@ -2295,6 +2371,7 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
             <div style="font-size:11.6px;" class="muted">📰 ${escapeHtml(m.news_summary || '')}</div>
           </div>
         </div>
+        ${dragBlock}
         <div style="margin-top:8px;padding:7px 10px;border-radius:7px;background:rgba(242,54,69,0.08);border:1px solid rgba(242,54,69,0.28);font-size:11.8px;color:var(--text);">
           <b class="dn">🛡️ 반대 논리 · 무효화 조건:</b> ${escapeHtml(m.devil_advocate || '')}
         </div>

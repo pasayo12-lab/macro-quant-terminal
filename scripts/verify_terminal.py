@@ -248,8 +248,11 @@ def check_state_invariants() -> list[str]:
 
 
 def check_security_and_json() -> list[str]:
-    """Patch v3.8: verify POST AI API CORS lockdown, vercel.json headers, and valid state JSONs."""
+    """Patch v3.8/v3.9.1: verify POST AI API CORS lockdown, Vercel 12-route limit, vercel.json headers, and valid state JSONs."""
     errors: list[str] = []
+    api_routes = [p for p in (PROJECT_DIR / "api").glob("*.js") if not p.name.startswith("_")]
+    if len(api_routes) > 12:
+        errors.append(f"[vercel_limit] api/ has {len(api_routes)} serverless routes (Hobby plan max is 12)")
     strict_apis = ["stock-mentor.js", "portfolio-coach.js", "parse-screenshot.js", "broker-proxy.js", "holding-news.js"]
     for name in strict_apis:
         p = PROJECT_DIR / "api" / name

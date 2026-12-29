@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.9`)
-- **Version:** `v3.9` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.9` (`v3.9-A` Read-Only 통합 자산 어댑터 A/B + 스냅샷 Diff/복기 + 보유종목 통합 뉴스 AI 비서)
+## 2. 현재 라이브 스냅샷 (`v3.9.1`)
+- **Version:** `v3.9.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9.1` (`v3.9-B` 차트 · 스윙 멘토링 심화 팩 — 독립 2종목 맞대결, 스킬랩, 컨디션 칩, 정배열·`TP1/TP2`·참고 확률, 일봉 캔들, 1x/2x/3x 변동성 드래그 멘토링)
 - **Pipeline Health (`2026-12-29 08:27 KST`):** `state/pipeline_health.json` **`14/14` 전 단계 `OK`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 **`2/10일`** 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어** 확인 완료 · `failure_journal.json` 주간 진화 전 미생성(정상)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · API 전종 OK)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -85,11 +85,10 @@ git checkout v3.7.2 -- engine/orchestrator.py
 ### `v3.9-A` (`✅ v3.9 완료`) — Read-Only 통합 자산 조회 & 보유종목 AI 비서
 - `UnifiedWealthSchema` + 어댑터 A(카카오페이·토스·은행·보험 Zero-Storage 캡처/CSV + 스냅샷 Diff) + 어댑터 B(KIS·키움 조회전용 BYOK + 주문 URL 원천 차단 Stateless 프록시 + AES-GCM 암호화 백업) + `failure_journal` 2축 복기 + `내계좌` 보유종목 통합 뉴스 AI 비서(`#1`) 완료.
 
-### `v3.9-B` — 차트 · 스윙 멘토링 심화 팩
-- **`차트` 탭 독립 `2종목 맞대결 비교` + AI 첨언(`#68` 4위)** (`AI 멘토링` 하위 X)
-- **주식 분석 5대 스킬 나머지(`#68` 2·3·5위):** 어닝스 요약 · 간이 DCF · 산업→수혜주 리서치 *(웹 기능 + 원할 시 AGY 전용 스킬 병행)*
-- **일봉 캔들 패턴 해설(`#70`)**, **상단 시장 컨디션 칩 · 정배열 점수 · `TP1/TP2` 분할선 · 상·하방 시나리오 확률(`#36~37`)**
-- **현물(`1x`) 포함 변동성 드래그($-\frac{1}{2}\sigma^2$) 기반 보유 vs 매도 후 재진입 멘토링(`#74`)**
+### `v3.9-B` (`✅ v3.9.1 완료`) — 차트 · 스윙 멘토링 심화 팩
+- **`차트` 탭 독립 `2종목 맞대결 비교` + AI 첨언(`#68` 4위)** (`AI 멘토링` 하위 X) 완료
+- **주식 분석 5대 스킬 나머지(`#68` 2·3·5위):** 어닝스 요약 · 간이 DCF · 산업→수혜주 리서치 웹 UI 완료 *(원할 시 AGY 전용 스킬 병행)*
+- **일봉 캔들 패턴 해설(`#70`)**, **상단 시장 컨디션 칩 · 정배열 점수 · `TP1/TP2` 분할선 · 상·하방 시나리오 참고 확률(`#36~37`)**, **현물(`1x`) 포함 변동성 드래그 기반 보유 vs 재진입 멘토링(`#74`)** 완료 → 다음 차례 **`v3.9-C`**
 
 ### `v3.9-C` — 테마 진화 · 꿀벌 노이즈게이트 · 설명 깊이 팩
 - **노이즈게이트 1단계 UI:** 폴리마켓·공식뉴스·한은/연준에 "근거 있음 vs 미확인 루머" 라벨
