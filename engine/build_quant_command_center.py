@@ -1288,6 +1288,11 @@ def build_command_center() -> Path:
               <div class="hero-v2-kpi-sub {_ace5_cls}">{_ace5_sub}</div>
             </div>
           </div>
+          <div class="hero-next-event" id="heroNextEvent" onclick="event.stopPropagation(); jumpToCalendarCard();" role="button" tabindex="0">
+            <span class="hero-ne-lbl">NEXT EVENT</span>
+            <span id="heroNextEventTxt" class="muted">주요 거시 일정 확인 중...</span>
+            <span class="hero-ne-arrow">캘린더 ↗</span>
+          </div>
           <div class="hero-basis-bar" onclick="event.stopPropagation()">
             <span class="muted" style="font-size:11.2px;font-weight:650;">근거 연결:</span>
             <button type="button" class="hero-basis-chip" onclick="switchTab('part2'); switchMacroSubTab('sentiment');">거시토론 · {_esc_txt(_deb_regime)} ↗</button>
@@ -1705,7 +1710,7 @@ __TERMINAL_CSS__
     <!-- PART 1: EXECUTIVE VERDICT -->
     <section class="tab-panel active" data-tab="part1">
     <div class="part-hdr" id="part1" style="margin-top:4px;">
-      <span class="part-badge">PART 1</span>
+      <span class="part-badge">01 BRIEFING</span>
       <span class="part-title">오늘의 결론 — 3초 핵심 파악</span>
       <span class="part-line"></span>
     </div>
@@ -1768,7 +1773,7 @@ __TERMINAL_CSS__
     <!-- PART 6 (v3.4): KR & US THEME MONEY FLOW / SUPPLY-DEMAND BOARD -->
     <section class="tab-panel" data-tab="part6">
     <div class="part-hdr" id="part6" style="margin-top:4px;">
-      <span class="part-badge">THEME FLOW</span>
+      <span class="part-badge">02 THEME</span>
       <span class="part-title">한·미 테마별 돈의 흐름 — 수급 쏠림 &amp; 관련주 보드</span>
       <span class="part-line"></span>
     </div>
@@ -1836,7 +1841,7 @@ __TERMINAL_CSS__
     <!-- PART 3: INTERACTIVE CHART & WATCHLIST -->
     <section class="tab-panel" data-tab="part3">
     <div class="part-hdr" id="part3" style="margin-top:4px;">
-      <span class="part-badge">PART 3</span>
+      <span class="part-badge">03 CHART</span>
       <span class="part-title">차트 & 내 관심 종목 — 지금 들어갈 자리인가?</span>
       <span class="part-line"></span>
     </div>
@@ -2187,7 +2192,7 @@ __TERMINAL_CSS__
     <!-- PART 5: FINAL ACTION — PORTFOLIO SANDBOX + LOSS-RECOVERY HEDGE COACH + ACCOUNT CALCULATOR -->
     <section class="tab-panel" data-tab="part5">
     <div class="part-hdr" id="part5" style="margin-top:4px;">
-      <span class="part-badge">PART 5</span>
+      <span class="part-badge">04 ACCOUNT</span>
       <span class="part-title">내 계좌 샌드박스 &amp; AI 맞춤 코치</span>
       <span class="part-line"></span>
     </div>
@@ -2469,7 +2474,7 @@ __TERMINAL_CSS__
     <!-- PART 2: MACRO & GAMBLER CONSENSUS -->
     <section class="tab-panel" data-tab="part2">
     <div class="part-hdr" id="part2" style="margin-top:4px;">
-      <span class="part-badge">PART 2</span>
+      <span class="part-badge">05 MACRO</span>
       <span class="part-title">지금 세상과 돈의 흐름 — 거시경제 &amp; 시장 심리</span>
       <span class="part-line"></span>
     </div>
@@ -2539,7 +2544,7 @@ __TERMINAL_CSS__
     <!-- PART 4: AI PROOF & HISTORICAL BACKBONE -->
     <section class="tab-panel" data-tab="part4">
     <div class="part-hdr" id="part4" style="margin-top:4px;">
-      <span class="part-badge">PART 4</span>
+      <span class="part-badge">06 AI LEAGUE</span>
       <span class="part-title">AI 심층 검증 & 역사적 근거 — 믿을 만한가?</span>
       <span class="part-line"></span>
     </div>
@@ -2681,10 +2686,16 @@ __TERMINAL_JS__
         html,
         flags=re.DOTALL,
     )
-    # Institutional copy polish & quiet source footers (v4.1 — zero logic changes)
+    # Institutional copy polish, quiet source footers & decorative emoji strip across all 6 tabs (v4.1 -> v4.5)
     html = html.replace("📡 출처:", "출처:").replace("🕒 수집시각:", "수집:").replace("🕒 계산시각:", "계산:").replace("🕒 생성시각:", "기준:").replace("🕒 ", "기준: ")
     html = html.replace("폴리마켓 도박사", "폴리마켓 예측").replace("도박사 상승 우세 확률", "예측 시장 상승 확률").replace("도박사 지표", "예측 시장 지표")
     html = html.replace("꿀벌 우체통", "외부 피드").replace("DGM 4인 명예의 전당", "DGM 4인 진화 아카이브")
+    for _emo in (
+        "🔥 ", "📈 ", "⚖️ ", "🔬 ", "🧹 ", "📤 ", "📥 ", "⏳ ", "🔎 ", "📅 ",
+        "🚨 ", "💰 ", "📊 ", "🔍 ", "📐 ", "📖 ", "💬 ", "🛡️ ", "🧬 ", "🎲 ",
+        "🌍 ", "🏦 ", "📰 ", "⚡ ", "🌱 ", "🇰🇷 ", "🇺🇸 ", "🤖 ", "📝 ", "🔗 ",
+    ):
+        html = html.replace(_emo, "")
     css_text, js_text = _load_web_assets()
     html = html.replace("__TERMINAL_CSS__", css_text, 1)
     html = html.replace("__TERMINAL_JS__", js_text, 1)

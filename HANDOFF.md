@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v4.4.0`)
-- **Version:** `v4.4.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v4.4.0` (`v4.0` 3단계 **반자동 징검다리 `#67` 장후 자동 스캔 · 아침 관심/보류/패스 웹 체크리스트** 완료 · 텔레그램 알림 & 한투 로컬 모의투자는 `ROADMAP.md` 서랍에 공식 보류)
+## 2. 현재 라이브 스냅샷 (`v4.5.0`)
+- **Version:** `v4.5.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v4.5.0` (**팩 1 완료:** 뮤즈 UI 완전 마감 — 첫 화면 `NEXT EVENT` D-Day 스트립 · `01~06` 순차 섹션 번호 통일 · 전 6개 탭 잔여 이모지 정리)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -37,7 +37,8 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
-| **`v4.4.0`** | *(HEAD)* | `v4.0` 3단계 **장후 자동 스캔 `#67`**(`engine/morning_scanner.py` + `state/morning_scan.json` + `#morningScanCard` 아침 `관심/보류/패스` 로컬 체크리스트 + 히어로 칩). 텔레그램 연동은 서랍 보관(`ROADMAP.md` 기록) |
+| **`v4.5.0`** | *(HEAD)* | 팩 1 완료: 첫 화면 히어로 `NEXT EVENT` D-Day 스트립(`/api/calendar` 실시간 연동) · `01 BRIEFING ~ 06 AI LEAGUE` 순차 번호 통일 · 6개 탭 잔여 장식 이모지 전면 정리 |
+| **`v4.4.0`** | `287e2a3` | `v4.0` 3단계 **장후 자동 스캔 `#67`**(`engine/morning_scanner.py` + `state/morning_scan.json` + `#morningScanCard` 아침 `관심/보류/패스` 로컬 체크리스트 + 히어로 칩). 텔레그램 연동은 서랍 보관(`ROADMAP.md` 기록) |
 | **`v4.3.0`** | `448be8d` | `v4.0` 2단계 **과적합 방어막**(`engine/weekly_evolution.py`): CPCV 15폴드(정제6일·엠바고6일·PBO 45% 컷) + 보상해킹 방지(한방향 편향·과신·마찰 적자반전 감점) + 4대 국면 라우터 + `#byFingerCard` 요약 패널 |
 | **`v4.2.0`** | `310990f` | 40년 배틀 주간완충 실전개선 2종 추가(`변동성2선` 실전 `1,004.9억→2,931.3억` +192%, `궁극바벨` `1,311.1억→1,859.1억`) + 노이즈게이트 3단계 출처별 5일 사후 적중률·신뢰 가중치 자동 학습 + `.github/ISSUE_TEMPLATE/ai_qa_report.md` |
 | **`v4.1.3`** | `f059596` | 관심종목 표(`#watchBody`) 마우스 드래그 앤 드롭 순서 변경(`⋮⋮` 핸들 + 드롭 가이드선 + 로컬/클라우드 자동 저장 + 차트 사이드바 즉시 동기화) 및 코스닥(`.KQ`) 원화 표기 보정 |

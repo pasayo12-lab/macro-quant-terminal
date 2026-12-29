@@ -1491,6 +1491,21 @@ function renderMacroCalendar() {
   const highSoon = allEv.find(e => e.impact === 3 && calcKstDDay(e.utc_ms) >= 0);
   const nearD = highSoon ? calcKstDDay(highSoon.utc_ms) : 99;
 
+  // 0) Hero Card Next Event Strip (v4.5.0 Muse Spec)
+  const heroNeTxt = document.getElementById('heroNextEventTxt');
+  if (heroNeTxt) {
+    const nextEv = allEv.find(e => calcKstDDay(e.utc_ms) >= 0) || allEv[0];
+    if (nextEv) {
+      const dd = calcKstDDay(nextEv.utc_ms);
+      const dTxt = dd <= 0 ? 'D-Day' : `D-${dd}`;
+      const dCls = dd <= 2 ? 'dn' : (dd <= 7 ? 'neu' : 'up');
+      const shortDate = String(nextEv.kst_label || '').slice(0, 10);
+      heroNeTxt.innerHTML = `<b style="color:var(--text);">${escapeHtml(nextEv.title || nextEv.type)}</b> <span class="${dCls}" style="font-family:'JetBrains Mono',monospace;margin:0 4px;">${dTxt}</span> <span class="muted">${escapeHtml(shortDate)}</span>`;
+    } else {
+      heroNeTxt.textContent = '예정된 주요 거시 이벤트 없음';
+    }
+  }
+
   // 1) Compact Briefing Strip (PART 1)
   const miniEl = document.getElementById('macroCalMiniStrip');
   if (miniEl) {

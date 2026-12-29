@@ -1821,6 +1821,31 @@
     margin-bottom: 3px;
   }
   .hero-v2-kpi-sub { font-size: 11.5px; font-weight: 600; }
+  .hero-next-event {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .hero-next-event:hover { border-color: var(--border-strong); }
+  .hero-ne-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .hero-ne-arrow { margin-left: auto; font-size: 11px; color: var(--text-3); font-weight: 600; }
   @media (max-width: 768px) {
     .hero-verdict { padding: 16px 16px 14px 16px; }
     .hero-v2-main { grid-template-columns: 1.18fr 0.88fr; gap: 14px; }
