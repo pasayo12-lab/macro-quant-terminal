@@ -1,6 +1,6 @@
 # Macro Quant Terminal — Session Handoff (`HANDOFF.md`)
 
-> **내일 새 대화 시작 방법:** 안티그라비티에서 `+`(새 대화) 클릭 → **`HANDOFF.md 보고 이어서 작업하자`** 입력  
+> **내일 새 대화 시작 방법:** 안티그라비티에서 `+`(새 대화) 클릭 → **`AGENTS.md`, `HANDOFF.md`, `ROADMAP.md`, `DECISION_LOG.md` 읽고 이어서 작업하자** 입력  
 > *(작업 폴더 `C:\Users\park\.gemini\antigravity\scratch\macro-valley-model` 열기 권장 — `AGENTS.md`와 `.agents/skills/release-terminal/` 자동 로드)*
 
 ---
@@ -20,7 +20,8 @@
 
 ## 2. 현재 라이브 스냅샷 (`v3.8`)
 - **Version:** `v3.8` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `6315a70` / `v3.8` (문서 업데이트 커밋 추가)
+- **Branch / Commit / Tag:** `main` / `b4454fb` (최신 Actions 자동갱신) / `v3.8` (`6315a70`, 이후 문서·의도 원장 동기화)
+- **Pipeline Health (`2026-12-29 08:27 KST`):** `state/pipeline_health.json` **`14/14` 전 단계 `OK`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 **`2/10일`** 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어** 확인 완료 · `failure_journal.json` 주간 진화 전 미생성(정상)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · API 전종 OK)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
 - **Supabase:** `macro-quant-terminal` (ref `yugmefcgtawwtgfxvmpj`, `ap-northeast-2`, owner-only RLS, `public.rls_auto_enable()` 실행 권한 회수 완료 → `SECURITY DEFINER` 경고 **0건**)
@@ -73,43 +74,41 @@ git checkout v3.7.2 -- engine/orchestrator.py
 
 ---
 
-## 5. 내일 새 대화 상세 작업 방향 (`v3.9` 실행 순서)
+## 5. 다음 새 대화 상세 작업 방향 (`v3.9-A ~ D` 4팩 실행 순서 — `ROADMAP.md` 100% 동기화)
 
-### Priority 0 — 1분 헬스체크 (맨 먼저 확인)
-- GitHub Actions 정기 실행 이후 최신 상태 파일 점검:
-  - `state/market_breadth.json` (WSJ 공식 NYSE 일봉이 `1/10일` 이상 정상 누적 중인지)
-  - `state/pipeline_health.json` (모든 단계 `OK`, 잼/크래시 없음)
-  - `state/failure_journal.json` (주간 진화 후 기각 기록 정상 적재)
-  - `docs/40yr_strategy_battle.html` (17전략 + `Martin/UPI` + `S/A/B/D` 티어 반영 여부)
+### Priority 0 — 1분 헬스체크 (매 새 세션 확인)
+- `state/market_breadth.json` (WSJ 공식 NYSE 일봉 정상 누적 여부 — 현재 `2/10일`)
+- `state/pipeline_health.json` (현재 `14/14 OK` 유지 여부)
+- `state/failure_journal.json` (주간 진화 후 기각 기록 정상 적재 여부)
 
-### Priority 1 — ★ 신규 최우선: 실계좌 스캔 (카카오페이증권 1순위 · 법적 2-트랙 준수)
+### `v3.9-A` — ★ 실계좌 스캔 · 보유종목 AI 비서 · ZBT 연동 팩
 > **법적·보안 절대 원칙 (`ROADMAP.md` 참조):**
-> - **금지:** 신용정보법 위반 ID/PW·인증서 무단 스크래핑, 무등록 1:1 유료 투자자문·무인가 타인 계좌 일임/자동매매(자본시장법 형사처벌), 제3자 서버 API 키 집중 보관(전자금융거래법).
-> - **트랙 A (공개 무료 웹 — 100% 합법 안전선):** Zero-Storage 사용자 직접 캡처/CSV 스캔 + 스냅샷 Diff + 무료 정량 참고 체크리스트 (최종 주문은 사용자가 증권사 앱에서 직접 실행).
-> - **트랙 B (본인 PC 로컬 Self-Use — 100% 합법):** 본인 계좌·본인 자본 공식 Open API(`KIS` 등) 실행 (`SIMULATION → PAPER → Market Reality Verifier → LIVE`). 사업화 시 마이데이터 허가/제휴 + 자문/일임 등록 + 코스콤 로보어드바이저 테스트베드 + 법률 자문 필수.
-1. **1단계 (`v3.9` 즉시 착수 · 무료):** 사용자에게 **민감정보 가린 카카오페이증권 MTS 샘플 스샷 1~2장**(국내/미국/소수점/예수금 화면) 또는 화면 구성을 받아:
-   - `api/parse-screenshot.js`에 **카카오페이증권 전용 파싱 프로파일** 추가(소수점 수량, 원화↔달러 혼용 평단가, 외화/원화 예수금, 배당/손익 정확 분리) + 거래내역 CSV 임포트 검토.
-   - **스냅샷 Diff(차분 비교) 엔진** 추가: 이전 저장 스냅샷 vs 방금 스캔한 실계좌를 자동 비교해 `신규 매수 / 추가 매수 / 부분 매도 / 전량 매도 / 평단 변화`를 자동 감지 → 복기·`failure_journal` 실전 손익 로그 연동.
-   - **실계좌 주문표/리밸런싱 제안서 UI:** AI 멘토·X-Ray·서킷브레이커 결과를 바탕으로 *"카카오페이증권에서 어떤 종목을 몇 주/몇 % 조절하면 좋은지"* 실행 직전 체크리스트 형태로 출력(최종 버튼은 사람이 직접 클릭).
-2. **2단계 (읽기 전용 사전 조사):** 카카오페이증권은 개인용 무료 Open API를 제공하지 않으므로 **공식 금융 마이데이터 / B2B 중계 API (CODEF · 쿠콘 등)** 의 읽기 전용 자동 동기화 비용·허들·보안 요건을 조사해 보고.
-3. **3단계 (`v4.0+`):** 공식 Open API 지원 증권사(한국투자증권 KIS 등, `engine/kis_paper_trader.py`)와 병행해 `SIMULATION → PAPER → 반자동 승인(#67) → LIVE` 전환 설계.
+> - **금지:** 신용정보법 위반 ID/PW·인증서 무단 스크래핑, 무등록 1:1 유료 투자자문·무인가 타인 계좌 일임/자동매매, 제3자 서버 API 키 집중 보관.
+> - **트랙 A (공개 무료 웹 — 100% 합법 안전선):** Zero-Storage 직접 캡처/CSV 스캔 + 스냅샷 Diff + 무료 정량 참고 체크리스트 (최종 주문은 본인 증권사 앱에서 직접 실행).
+> - **트랙 B (본인 PC 로컬 Self-Use — 100% 합법):** 본인 계좌·본인 자본 공식 Open API(`KIS` 등) 실행 (`SIMULATION → PAPER → Market Reality Verifier → LIVE`).
+1. **카카오페이증권 MTS 전용 스캔 프로파일 + CSV 검토 + 스냅샷 Diff 엔진 + 실계좌 주문표** (`api/parse-screenshot.js` + `내계좌`; 민감정보 가린 샘플 스샷 1~2장 확보 시 즉시 정밀화)
+2. **`failure_journal` 직접투자 복기(2축) 연동:** 스냅샷 Diff 및 `1:2` RR 복기 손익을 `failure_journal`에 연결
+3. **`내계좌` 통합 뉴스 AI 비서 피드(`#1`)**
+4. **ZBT `BRAIN_CTX` 연동(`#3, #51~55`):** 공식 NYSE ZBT 임박·발동 신호를 차트 멘토·내계좌 코치 판단 가중치에 반영
 
-### Priority 2 — `내계좌` 통합 뉴스 AI 비서 & 주식 분석 5대 기능 (`#1, #68`)
-- `내계좌` 전체 보유종목 소식·핵심 변화 통합 요약 피드(`#1`)
-- `차트` 탭 내 **독립 `2종목 맞대결 비교` 메뉴 + AI 첨언**(`#68` 4위)
-- **어닝스 요약**(2위), **간이 DCF 적정주가**(3위), **산업→수혜주 리서치**(5위) — 웹 기능 및 필요 시 Antigravity 스킬 병행
+### `v3.9-B` — 차트 · 스윙 멘토링 심화 팩
+- **`차트` 탭 독립 `2종목 맞대결 비교` + AI 첨언(`#68` 4위)** (`AI 멘토링` 하위 X)
+- **주식 분석 5대 스킬 나머지(`#68` 2·3·5위):** 어닝스 요약 · 간이 DCF · 산업→수혜주 리서치 *(웹 기능 + 원할 시 AGY 전용 스킬 병행)*
+- **일봉 캔들 패턴 해설(`#70`)**, **상단 시장 컨디션 칩 · 정배열 점수 · `TP1/TP2` 분할선 · 상·하방 시나리오 확률(`#36~37`)**
+- **현물(`1x`) 포함 변동성 드래그($-\frac{1}{2}\sigma^2$) 기반 보유 vs 매도 후 재진입 멘토링(`#74`)**
 
-### Priority 3 — AI 내러티브 · 찌라시 노이즈게이트 (`#35, #39, #41, #49`)
-- **꿀벌 수집 파이프라인 설계:** 외부/자동 AI 비서들(뮤즈·피클·듀엣 등)이 수집해 **Google Workspace(Drive/Sheets 플러그인)**에 스테이킹한 리포트·컨센서스·SNS 찌라시를 Antigravity/파이프라인이 정제·블러핑 필터링 후 `state/narrative_feed.json`으로 공급하는 자동화 규격 확정.
-- 우선 기존 폴리마켓·공식 뉴스·한은/연준에 **"근거 있음 vs 미확인 루머"** 노이즈 라벨부터 UI에 노출.
+### `v3.9-C` — 테마 진화 · 꿀벌 노이즈게이트 · 설명 깊이 팩
+- **노이즈게이트 1단계 UI:** 폴리마켓·공식뉴스·한은/연준에 "근거 있음 vs 미확인 루머" 라벨
+- **꿀벌 수집 파이프라인 설계(`#35,#39,#41,#49`):** 외부 AI 비서(뮤즈·피클·듀엣 등) → **Google Workspace(Drive/Sheets 플러그인) 스테이킹 폴더·시트 규격** → Antigravity 정제 → `state/narrative_feed.json`
+- **테마 보드 진화(`#38,#50,#73`):** `테마 강도`·합산 거래대금·**미니 스파크라인**·대장/직접수혜/수혜·`JSON`/클린모드 + **거래대금 Top 30·3거래일 지속성·Top 3 선도주 vs 후발주 병렬 비교** + AI 쉬운 해설
+- **초보자/고수 설명 깊이 이원화(`#11~12,#16,#69`):** `입문/실전` 말투·깊이 스위치 + 1줄 요약→클릭 드릴다운 + 한은 800선 쉬운 툴팁·Q&A *(지속 심사숙고)*
 
-### Priority 4 — 거시·차트·리그·테마 정제 & 리팩토링 (여유 시 순차 진행)
-- 테마 보드 진화(`#38, #50, #73`: `테마 강도`, `대장주/직접수혜/수혜주`, `JSON/클린모드`, 상위 30 + 3거래일 지속성 논의)
-- 미국 4대 거시 축 2×2(`#14~15`), 한은 용어 800선 쉬운 툴팁(`#11~12, #16, #69`), S&P500 vs EPS(`#40`), **엔캐리 청산 정량 프록시(`#41`)**
-- **`#56/#58` 기반 AI 리그 전략 편입·대결** + **`By finger` 성과 귀속표 UI(`#34, #72`)** + **치명적 오답 엣지 케이스 자동 회귀셋**
-- 일봉 캔들 패턴 해설(`#70`), 정배열 점수·`TP1/TP2` 분할선(`#36~37`), 현물 포함 변동성 드래그 보유/재진입 판단(`#74`)
-- 대형 파일 분할(`engine/build_quant_command_center.py`, `web/js/02_chart_and_draw.js`) — 기능 안정 시점에 차분히 분리.
-- *(후속 `v4.0` 필수 관문: `Market Reality Verifier` 수수료·거래세·슬리피지 감사 + `CPCV`/보상해킹 방지 점수식/국면 라우터/RD-Agent 독립 실험실)*
+### `v3.9-D` — 거시 · AI 리그 · 검증 · 구조 정제 팩
+- 미국 4대 거시 축 2×2(`#14~15`), S&P500 vs EPS(`#40`), **엔캐리 청산 정량 프록시(`#41`)**
+- **`#56/#58` AI 리그 전략 편입·대결(`HAA`/200일선/변동성 타겟)** + **`By finger` 성과 귀속표 UI(`#34,#72`)** + **치명적 오답 엣지 케이스 자동 회귀셋**
+- **CODEF · 쿠콘 등 공식 마이데이터/B2B 중계 API 읽기 전용 연동 비용·허들 사전 조사**
+- 기능 안정 후 **대형 파일 안전 분할**(`build_quant_command_center.py`, `02_chart_and_draw.js`) + 로컬 `secrets/`(비추적) 최신화 점검
+- *(후속 `v4.0+`: `Market Reality Verifier` · `CPCV`/보상해킹 방지/국면 라우터/RD-Agent · 반자동 승인 `#67` · `KIS` `PAPER → LIVE`)*
 
 ---
 

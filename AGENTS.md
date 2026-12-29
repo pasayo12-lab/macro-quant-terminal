@@ -1,6 +1,6 @@
 # Macro Quant Terminal — Agent Rules (`AGENTS.md`)
 
-Always-on project rules for AI coding agents working in this repository. Keep concise; detailed specs live in `PRD.md`, master plan in `ROADMAP.md`, session state in `HANDOFF.md`, and release runbook in `.agents/skills/release-terminal/SKILL.md`.
+Always-on project rules for AI coding agents working in this repository. Keep concise; detailed specs live in `PRD.md`, master plan in `ROADMAP.md`, chronological user intent ledger in `DECISION_LOG.md`, session state in `HANDOFF.md`, and release runbook in `.agents/skills/release-terminal/SKILL.md`.
 
 ## 0. Three Immutable Product Principles (Top Priority)
 1. **1원칙 — "그래서 수익이 되는가?" (`#71`)**: Every feature, metric, and AI verdict must lead to an actionable decision (매수 · 매도 · 보유 · 대기), never decorative noise.
@@ -38,6 +38,7 @@ Always-on project rules for AI coding agents working in this repository. Keep co
 - **Zero-byte retention**: Sensitive user uploads (e.g., brokerage screenshots) are parsed in memory and discarded immediately.
 - **Token & cost discipline**: Compact LLM prompts, multi-layer caching, Edge CDN `s-maxage`, atomic `state/` JSON.
 - **Partner & coaching tone**: Never silently discard user study material; explain tradeoffs plainly, surface first-principles reverse questions (`#59~66`), and keep responses calm and scannable.
+- **Roadmap drift & pre-alert rule**: Whenever a new constraint, factual error, legal/API limit, or conflict with prior decisions surfaces, **STOP and report it to the user BEFORE changing or skipping any roadmap direction**. Log new user intent, requirements, and agreed direction changes chronologically in `DECISION_LOG.md`.
 - **UI philosophy**: Understated SaveTicker Charcoal + TradingView Obsidian aesthetic. Never add self-congratulatory bragging banners.
 - **Roadmap scope guard**: Stage 3 auto-execution (`engine/kis_paper_trader.py` / Telegram push) waits until explicitly requested.
 
@@ -51,4 +52,4 @@ Must exit `0` with `ALL CHECKS PASSED`. For full release/rebase steps, read `.ag
 ## 6. Proactive Token, `/compact`, Antigravity Tips & Handoff Reminder
 - **Mid-task (`/compact`)**: When a chat grows long (~15+ turns or multiple screenshots), add a 1-line note recommending `/compact` so context stays clean (`#6~7`).
 - **Incremental learning (`#42~47`)**: Share 1 bite-sized practical Antigravity workflow tip at major milestones without overwhelming the user.
-- **Clean milestone (`HANDOFF.md`)**: Refresh `HANDOFF.md` and suggest opening a fresh chat (`+`) with `HANDOFF.md 보고 이어서 작업하자`.
+- **Clean milestone (`HANDOFF.md`)**: Refresh `HANDOFF.md` and `DECISION_LOG.md`, and suggest opening a fresh chat (`+`) that reads `AGENTS.md`, `HANDOFF.md`, `ROADMAP.md`, and `DECISION_LOG.md`.
