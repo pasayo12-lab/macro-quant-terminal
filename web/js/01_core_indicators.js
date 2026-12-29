@@ -548,3 +548,59 @@ function calcTsMomentum6Stage(candles, k = 20) {
   };
 }
 
+// --- v4.7.0 (#70) Rolling AVWAP ±1σ Bounce 4-Stage State Machine (SLOPE -> PULLBACK -> HOLD -> ENTRY) ---
+function calcAvwapBounce4Stage(candles, volumes, win = 20) {
+  if (!candles || candles.length < win + 6 || !volumes || volumes.length < win + 6) return null;
+  const n = candles.length;
+  const avwapAt = (endIdx) => {
+    let sumPV = 0, sumV = 0;
+    for (let i = endIdx - win + 1; i <= endIdx; i++) {
+      const c = candles[i];
+      const typ = (c.high + c.low + c.close) / 3;
+      const v = Math.max(Number((volumes[i] && volumes[i].value) || 0), 1);
+      sumPV += typ * v;
+      sumV += v;
+    }
+    const mean = sumPV / Math.max(sumV, 1);
+    let sumSq = 0;
+    for (let i = endIdx - win + 1; i <= endIdx; i++) {
+      const c = candles[i];
+      const typ = (c.high + c.low + c.close) / 3;
+      const v = Math.max(Number((volumes[i] && volumes[i].value) || 0), 1);
+      sumSq += v * (typ - mean) ** 2;
+    }
+    const sigma = Math.sqrt(sumSq / Math.max(sumV, 1));
+    return { avwap: mean, sigma };
+  };
+  const nowV = avwapAt(n - 1);
+  const prev5V = avwapAt(n - 6);
+  const last = candles[n - 1];
+  const slopeUp = nowV.avwap > prev5V.avwap * 1.003;
+  const slopeDn = nowV.avwap < prev5V.avwap * 0.997;
+  const sigma = Math.max(nowV.sigma, last.close * 0.005);
+  const zDist = (last.close - nowV.avwap) / sigma;
+  const inPullbackZone = last.low <= nowV.avwap + 0.35 * sigma && last.close >= nowV.avwap - 1.0 * sigma;
+  const holding = last.close >= nowV.avwap || (last.close > last.open && last.low <= nowV.avwap);
+
+  let step = 1, label = '기울기 대기', tone = 'neu', detail = 'AVWAP 방향성 탐색 중';
+  if (slopeDn && last.close < nowV.avwap - sigma) {
+    step = 0; label = '하단(-1σ) 이탈'; tone = 'dn'; detail = 'AVWAP 하락·하단 이탈 — 방어 점검';
+  } else if (slopeUp && inPullbackZone && holding) {
+    step = 4; label = '4/4 바운스 관심'; tone = 'up'; detail = '기울기 상승 + AVWAP 눌림 + 지지 마감 충족';
+  } else if (slopeUp && inPullbackZone) {
+    step = 3; label = '3/4 지지 확인 중'; tone = 'neu'; detail = 'AVWAP 눌림 도달 — 지지 마감 확인 필요';
+  } else if (slopeUp && zDist > 1.0) {
+    step = 2; label = '2/4 눌림 대기 (+1σ↑)'; tone = 'neu'; detail = 'AVWAP +1σ 상단 이격 — 추격보다 눌림 대기';
+  } else if (slopeUp) {
+    step = 2; label = '2/4 상승 유지'; tone = 'up'; detail = 'AVWAP 우상향 유지 구간';
+  }
+  return {
+    step,
+    label,
+    tone,
+    avwap: Math.round(nowV.avwap * 100) / 100,
+    zDist: Math.round(zDist * 100) / 100,
+    detail,
+  };
+}
+

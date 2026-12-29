@@ -219,7 +219,7 @@ def render_macro_v39d_split(snap: dict, gen_ts: str) -> tuple[str, str]:
     return full[:idx].strip(), full[idx:].strip()
 
 
-def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen_ts: str) -> str:
+def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen_ts: str, eng16_rdlab: dict = None) -> str:
     lb = (eng5_league or {}).get("leaderboard") or []
     reg_gate = (eng6_evo or {}).get("critical_regression_gate") or {}
     fj_cnt = len((eng12_fj or {}).get("entries") or [])
@@ -337,13 +337,35 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
     else:
         ov_txt = 'CPCV 15폴드(정제 6일·엠바고 6일 · PBO 45% 이하 통과) · 한방향 편향/과신/마찰 적자반전 감점 · 4대 국면 자동 라우터 장착 완료 (다음 주간 진화 실행 시 자동 반영)'
 
+    rd_hyps = (eng16_rdlab or {}).get("hypotheses") or []
+    if rd_hyps:
+        rd_rows = "".join(
+            f"<tr><td><b>{_e(h.get('name'))}</b></td>"
+            f"<td class='nw'>{h.get('pbo_pct',100)}%</td>"
+            f"<td class='nw'>{h.get('mean_bss',0):+.1f}</td>"
+            f"<td class='nw'>{h.get('net_pnl_pct',0):+.1f}%</td>"
+            f"<td class='nw'><span class='{'tag-up' if h.get('passed') else 'tag-dn'}'>{'통과' if h.get('passed') else '기각'}</span> <span class='muted' style='font-size:10.5px;'>{_e(h.get('reason',''))}</span></td></tr>"
+            for h in rd_hyps[:6]
+        )
+        rd_html = (
+            f'<details class="mini-help" style="margin-top:8px;">'
+            f'<summary>RD-Agent 독립 가설 실험실 (테스트 {len(rd_hyps)}종 · 통과 {eng16_rdlab.get("passed_count",0)} · 기각 {eng16_rdlab.get("rejected_count",0)}) ▾</summary>'
+            f'<div class="mini-help-body">'
+            f'<div class="muted" style="font-size:11px;margin-bottom:6px;">기준: {_e(eng16_rdlab.get("gate_rule",""))}</div>'
+            f'<div class="tbl-wrap"><table style="font-size:11.5px;">'
+            f'<tr><th>가설</th><th class="nw">PBO</th><th class="nw">CPCV BSS</th><th class="nw">실전 PnL</th><th>판정</th></tr>'
+            f'{rd_rows}</table></div></div></details>'
+        )
+    else:
+        rd_html = '<div class="muted" style="font-size:11.2px;margin-top:6px;">RD-Agent 독립 가설 실험실: 주간 자동 검증 대기 중 (CPCV 15폴드 + 마찰 검증 통과 가설만 승격 후보)</div>'
+
     return (
         f'<div class="card" id="byFingerCard">'
         f'<div class="card-hdr">'
         f'<h2><span class="sec-num">귀속</span>By finger — 모델별 실전 손익(마찰 차감) &amp; 과적합 방어막</h2>'
         f'<span class="tag-neu" style="font-size:10.5px;">SIMULATION · 실전 마찰 차감</span>'
         f'</div>'
-        f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 이론상 수익률에 속지 않도록 <b>왕복 수수료·슬리피지(0.20%)를 매 거래마다 강제 차감한 실전 손익(Net PnL)</b>과 마찰 잠식폭을 분리 검증합니다. 아래 과적합 방어막(CPCV 15폴드 · 보상해킹 방지 · 4대 국면 라우터)은 과거 시험지만 외운 모델의 승격을 원천 차단합니다.</div>'
+        f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 이론상 수익률에 속지 않도록 <b>왕복 수수료·슬리피지(0.20%)를 매 거래마다 강제 차감한 실전 손익(Net PnL)</b>과 마찰 잠식폭을 분리 검증합니다. 아래 과적합 방어막(CPCV 15폴드 · 보상해킹 방지 · 4대 국면 라우터 · RD-Agent 독립 실험실)은 과거 시험지만 외운 모델의 승격을 원천 차단합니다.</div>'
         f'<div class="subcard" style="margin-bottom:10px;padding:10px 12px;font-size:12px;line-height:1.6;border-left:3px solid var(--accent);">'
         f'{rv_line}'
         f'</div>'
@@ -355,10 +377,11 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
         f'</table>'
         f'</div>'
         f'<div class="subcard" style="margin-top:10px;padding:10px 12px;font-size:12px;line-height:1.55;">'
-        f'<b>과적합 방어막 (v4.3 CPCV · 보상해킹 방지 · 4대 국면 라우터)</b><br>'
+        f'<b>과적합 방어막 (v4.3~4.7 CPCV · 보상해킹 방지 · 4대 국면 라우터 · RD-Agent 실험실)</b><br>'
         f'{ov_txt}<br>'
         f'<span class="muted" style="font-size:11.2px;">오답 회귀 게이트: {gate_txt} · 활성 기각 패턴 <b>{fj_cnt}건</b>{pending_note}</span>'
+        f'{rd_html}'
         f'</div>'
-        f'<div class="sec-src">출처: state/expert_league.json · state/evolution_genome.json · state/failure_journal.json · engine/reality_verifier.py &nbsp;|&nbsp; 기준: {_e(gen_ts)}</div>'
+        f'<div class="sec-src">출처: state/expert_league.json · state/evolution_genome.json · state/rd_agent_lab.json · engine/reality_verifier.py &nbsp;|&nbsp; 기준: {_e(gen_ts)}</div>'
         f'</div>'
     )

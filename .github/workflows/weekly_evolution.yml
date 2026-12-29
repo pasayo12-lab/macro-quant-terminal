@@ -44,6 +44,7 @@ jobs:
         run: |
           python -u engine/data_collector.py
           python -u engine/weekly_evolution.py
+          python -u engine/rd_agent_lab.py
           python -u engine/reflection_memory.py
           python -u engine/orchestrator.py
           python -u engine/build_quant_command_center.py
@@ -55,5 +56,6 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add docs/index.html state/evolution_genome.json state/evolution_archive.json state/reflection_memory.json state/orchestrator.json
           [ -f state/failure_journal.json ] && git add state/failure_journal.json || true
+          [ -f state/rd_agent_lab.json ] && git add state/rd_agent_lab.json || true
           git diff --staged --quiet || git commit -m "chore: weekly AI evolution tournament update"
           git push

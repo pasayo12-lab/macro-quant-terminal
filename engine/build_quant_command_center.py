@@ -114,6 +114,7 @@ def build_command_center() -> Path:
     narr_path = STATE_DIR / "narrative_feed.json"
     deep_macro_path = STATE_DIR / "macro_deep_snapshot.json"
     morning_path = STATE_DIR / "morning_scan.json"
+    rd_lab_path = STATE_DIR / "rd_agent_lab.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
@@ -126,6 +127,7 @@ def build_command_center() -> Path:
     eng13_narr = json.loads(narr_path.read_text(encoding="utf-8")) if narr_path.exists() else {}
     eng14_deep = json.loads(deep_macro_path.read_text(encoding="utf-8")) if deep_macro_path.exists() else {}
     eng15_morning = json.loads(morning_path.read_text(encoding="utf-8")) if morning_path.exists() else {}
+    eng16_rdlab = json.loads(rd_lab_path.read_text(encoding="utf-8")) if rd_lab_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
 
     def _esc_txt(v) -> str:
@@ -1624,7 +1626,7 @@ def build_command_center() -> Path:
 
     from render_sections_v39d import render_by_finger_card, render_macro_v39d_split
     macro_4axis_html, macro_val_yc_html = render_macro_v39d_split(eng14_deep, gen_ts)
-    by_finger_html = render_by_finger_card(eng5_league, eng6_evo, eng12_fj, gen_ts)
+    by_finger_html = render_by_finger_card(eng5_league, eng6_evo, eng12_fj, gen_ts, eng16_rdlab)
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
