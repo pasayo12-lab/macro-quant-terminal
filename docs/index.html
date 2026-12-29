@@ -1944,13 +1944,28 @@
     border-radius: 999px;
     flex-shrink: 0;
   }
+  /* --- v4.1.3 Watchlist Table Drag-and-Drop Reorder --- */
+  .wl-grip {
+    display: inline-block;
+    color: var(--text-3);
+    font-size: 13px;
+    letter-spacing: -2px;
+    margin-right: 7px;
+    cursor: grab;
+    user-select: none;
+    vertical-align: middle;
+  }
+  .wl-grip:active { cursor: grabbing; }
+  tr.w-row.wl-dragging { opacity: 0.42; background: var(--surface-2); }
+  tr.w-row.wl-drop-above td { box-shadow: inset 0 2px 0 0 var(--primary); }
+  tr.w-row.wl-drop-below td { box-shadow: inset 0 -2px 0 0 var(--primary); }
 </style>
 </head>
 <body class="dark-theme">
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v4.1.2</span>
+      <span class="ver-tag">v4.1.3</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-29</span>
     </div>
@@ -8091,11 +8106,12 @@ async function refreshWatchlist() {
       });
       st.innerHTML = `✅ 웹 공유 모드: 내 와치리스트 ${list.length}개 표시 중 (인기 26종목 자유 추가·삭제 & 차트 지원!)`;
     }
+    window._lastWatchlistRows = rows;
     tbody.innerHTML = rows.map(r => {
       const tk = r.ticker || '';
       const dispName = TICKER_LABELS[tk] || tk;
       if (r.error) {
-        return `<tr><td><b>${dispName}</b></td><td colspan="6" style="color:#facc15;font-size:12.5px;">${r.error}</td><td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${tk}')">✕</button></td></tr>`;
+        return `<tr class="w-row" draggable="true" data-ticker="${escapeHtml(tk)}"><td><span class="wl-grip" title="드래그하여 순서 변경">⋮⋮</span><b>${dispName}</b></td><td colspan="6" style="color:#facc15;font-size:12.5px;">${r.error}</td><td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${tk}')">✕</button></td></tr>`;
       }
       const d = r.daily, w = r.weekly;
       const dCls = d.ret_pct >= 0 ? 'up' : 'dn';
@@ -8103,10 +8119,10 @@ async function refreshWatchlist() {
       const m20Cls = d.vs_ma20_pct >= 0 ? 'up' : 'dn';
       const m200Cls = d.vs_ma200_pct >= 0 ? 'up' : 'dn';
       const scCls = r.timing_score >= 65 ? 'up' : (r.timing_score <= 45 ? 'dn' : 'neu');
-      const priceTxt = tk.endsWith('.KS') ? Number(r.close).toLocaleString() + '원' : '$' + r.close;
+      const priceTxt = (tk.endsWith('.KS') || tk.endsWith('.KQ')) ? Number(r.close).toLocaleString() + '원' : '$' + r.close;
       return `
-        <tr class="w-row">
-          <td style="cursor:pointer;" onclick="loadChart('${tk}')"><b style="font-size:14.5px;color:#38bdf8;text-decoration:underline;">${dispName}</b><br><span class="muted">${r.last_date}</span></td>
+        <tr class="w-row" draggable="true" data-ticker="${escapeHtml(tk)}">
+          <td style="cursor:pointer;" onclick="loadChart('${tk}')"><span class="wl-grip" title="드래그하여 순서 변경" onclick="event.stopPropagation()">⋮⋮</span><b style="font-size:14.5px;color:#38bdf8;text-decoration:underline;">${dispName}</b><br><span class="muted" style="padding-left:18px;">${r.last_date}</span></td>
           <td><b>${priceTxt}</b></td>
           <td class="${scCls}" style="font-size:15.5px;">${r.timing_score}점</td>
           <td><span class="badge-sm" style="background:${r.verdict_color};margin:0;">${r.verdict}</span></td>
@@ -8117,6 +8133,7 @@ async function refreshWatchlist() {
         </tr>
       `;
     }).join('');
+    bindWatchlistDragSort(tbody);
     rows.forEach(r => {
       if (r && r.ticker && !r.error) {
         ensureRowSignals(r);
@@ -8128,6 +8145,79 @@ async function refreshWatchlist() {
   } catch (err) {
     st.innerHTML = '<span style="color:#f87171;">⚠️ 실시간 분석 서버가 꺼져 있습니다. <b>나만의_퀀트_상황실_열기.bat</b>을 더블클릭해서 열어주세요!</span>';
   }
+}
+
+// --- v4.1.3 Watchlist Table Drag-and-Drop Reorder (0ms local + Supabase cloud sync) ---
+function bindWatchlistDragSort(tbody) {
+  if (!tbody || tbody.dataset.dndBound === '1') return;
+  tbody.dataset.dndBound = '1';
+  let dragRow = null;
+
+  const clearIndicators = () => {
+    tbody.querySelectorAll('tr.wl-drop-above, tr.wl-drop-below').forEach(el => {
+      el.classList.remove('wl-drop-above', 'wl-drop-below');
+    });
+  };
+
+  tbody.addEventListener('dragstart', (ev) => {
+    const tr = ev.target.closest('tr[data-ticker]');
+    if (!tr) return;
+    dragRow = tr;
+    tr.classList.add('wl-dragging');
+    try {
+      ev.dataTransfer.effectAllowed = 'move';
+      ev.dataTransfer.setData('text/plain', tr.dataset.ticker || '');
+    } catch (e) {}
+  });
+
+  tbody.addEventListener('dragover', (ev) => {
+    if (!dragRow) return;
+    const target = ev.target.closest('tr[data-ticker]');
+    if (!target || target === dragRow) return;
+    ev.preventDefault();
+    if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+    clearIndicators();
+    const rect = target.getBoundingClientRect();
+    const isTopHalf = (ev.clientY - rect.top) < rect.height / 2;
+    target.classList.add(isTopHalf ? 'wl-drop-above' : 'wl-drop-below');
+  });
+
+  tbody.addEventListener('dragleave', (ev) => {
+    const target = ev.target.closest('tr[data-ticker]');
+    if (target) target.classList.remove('wl-drop-above', 'wl-drop-below');
+  });
+
+  tbody.addEventListener('drop', (ev) => {
+    if (!dragRow) return;
+    const target = ev.target.closest('tr[data-ticker]');
+    ev.preventDefault();
+    if (target && target !== dragRow) {
+      const rect = target.getBoundingClientRect();
+      const isTopHalf = (ev.clientY - rect.top) < rect.height / 2;
+      if (isTopHalf) tbody.insertBefore(dragRow, target);
+      else tbody.insertBefore(dragRow, target.nextSibling);
+
+      const newOrder = Array.from(tbody.querySelectorAll('tr[data-ticker]'))
+        .map(el => el.dataset.ticker)
+        .filter(Boolean);
+      if (newOrder.length > 0) {
+        persistWatchlistChange(newOrder);
+        if (Array.isArray(window._lastWatchlistRows)) {
+          const byTk = new Map(window._lastWatchlistRows.map(r => [r.ticker, r]));
+          const reordered = newOrder.map(tk => byTk.get(tk)).filter(Boolean);
+          window._lastWatchlistRows = reordered;
+          if (typeof renderTvSidebarWatchlist === 'function') renderTvSidebarWatchlist(reordered);
+        }
+      }
+    }
+    clearIndicators();
+  });
+
+  tbody.addEventListener('dragend', () => {
+    if (dragRow) dragRow.classList.remove('wl-dragging');
+    dragRow = null;
+    clearIndicators();
+  });
 }
 
 // --- 3B. PATCH v3.6 WATCHLIST & PORTFOLIO MULTI-SIGNAL RADAR ---

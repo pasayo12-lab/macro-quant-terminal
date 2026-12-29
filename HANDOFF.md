@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v4.1.2`)
-- **Version:** `v4.1.2` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v4.1.2` (한글·글로벌 전 종목 실시간 자동완성 드롭다운 + 한글 엔터 자동 변환 — `api/chart.js?action=search` 라이브 검증 완료, 12/12 한도 준수)
+## 2. 현재 라이브 스냅샷 (`v4.1.3`)
+- **Version:** `v4.1.3` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v4.1.3` (관심종목 표 마우스 드래그 앤 드롭 순서 변경 + 로컬/Supabase 자동 저장 + 차트 사이드바 즉시 동기화)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -37,7 +37,8 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
-| **`v4.1.2`** | *(HEAD)* | `api/chart.js?action=search` `fetchJsonWithTimeout` 반환값 핫픽스 → 라이브 한글·미국 전 종목 자동완성 검증 완료 |
+| **`v4.1.3`** | *(HEAD)* | 관심종목 표(`#watchBody`) 마우스 드래그 앤 드롭 순서 변경(`⋮⋮` 핸들 + 드롭 가이드선 + 로컬/클라우드 자동 저장 + 차트 사이드바 즉시 동기화) 및 코스닥(`.KQ`) 원화 표기 보정 |
+| **`v4.1.2`** | `79f5ffd` | `api/chart.js?action=search` `fetchJsonWithTimeout` 반환값 핫픽스 → 라이브 한글·미국 전 종목 자동완성 검증 완료 |
 | **`v4.1.1`** | `a8a83d7` | 한글·글로벌 전 종목 실시간 자동완성 드롭다운(`.ac-dropdown` — 상단/차트/워치리스트 4곳, `↑↓Enter`) + `api/chart.js?action=search` (네이버+야후 실시간 검색, 12/12 유지) + 한글 엔터 즉시 티커 변환(`삼성전기` → `009150.KS`) |
 | **`v4.1.0`** | `c38e8ec` | 뮤즈 목업 기반 UI 리디자인(`#orchHeroCard` 2단 판단·참고비중 + 4-KPI 모노 스트립 · `? 설명` 접기 · 모바일 6개 SVG 독 · 이모지 절제 · `도박사/꿀벌/명예의전당` 전문 용어 격상) + `narrative_refiner.py` 아카이브 5,000건 / Apps Script 12종 RSS · 2,000줄 보관 상향 |
 | **`v4.0.0`** | `5cef06a` | `v4.0` Phase 1 **Market Reality Verifier (현실 마찰 비용 검증기)**: `engine/reality_verifier.py` 신설 + 40년 배틀 17전략 Gross vs Net(왕복 0.20~0.30%) 마찰 잠식·회전율 감사 및 Net/Gross 토글 + 13인 AI 리그 `By finger` 실전 차감 PnL/마찰 판정 (자동매매 0%) |
