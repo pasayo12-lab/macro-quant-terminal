@@ -39,14 +39,15 @@ function toggleThemeMode() {
   applyThemeMode(next);
 }
 
-function runGlobalTickerSearch() {
+async function runGlobalTickerSearch() {
   const inp = document.getElementById('globalSearchInp');
   const raw = (inp ? inp.value : '').trim();
   if (!raw) return;
-  const norm = normalizeTicker(raw);
+  const norm = await resolveTickerAsync(raw);
+  if (!norm) return;
   if (inp) inp.value = '';
   switchTab('part3');
-  loadChart(norm);
+  loadChart(norm, null, true);
 }
 
 // --- 9. PATCH v3.9.2 (v3.9-C) KR & US THEME MONEY FLOW / EVOLUTION / QUANT SCAN ---
@@ -542,6 +543,7 @@ window._lazyDone = { chart: false, watchlist: false, portfolio: false };
 applyThemeMode(localStorage.getItem('qcc_theme_mode_v2') || 'dark');
 applyColorScheme(localStorage.getItem('qcc_color_mode') || 'us');
 if (typeof initGlossaryAndDepth === 'function') initGlossaryAndDepth();
+if (typeof initStockAutocompletes === 'function') initStockAutocompletes();
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));

@@ -46,9 +46,13 @@ const TICKER_LABELS = {
 };
 const TICKER_ALIASES = {
   'S&P': 'SPY', 'S&P500': 'SPY', 'SP500': 'SPY', '나스닥': 'QQQ', '반도체': 'SOXX', '슈드': 'SCHD',
-  '삼성전자': '005930.KS', '삼성': '005930.KS', 'SK하이닉스': '000660.KS', 'SK 하이닉스': '000660.KS', '하이닉스': '000660.KS',
-  '네이버': '035420.KS', '현대차': '005380.KS', '엔비디아': 'NVDA', '테슬라': 'TSLA', '애플': 'AAPL',
-  '마소': 'MSFT', '마이크로소프트': 'MSFT', '구글': 'GOOGL', '아마존': 'AMZN', '메타': 'META', '브로드컴': 'AVGO', '팔란티어': 'PLTR'
+  '삼성전자': '005930.KS', '삼성': '005930.KS', '삼성전기': '009150.KS', '삼성SDI': '006400.KS', '삼성바이오로직스': '207940.KS', '삼성물산': '028260.KS', '삼성중공업': '010140.KS',
+  'SK하이닉스': '000660.KS', 'SK 하이닉스': '000660.KS', '하이닉스': '000660.KS', 'LG에너지솔루션': '373220.KS', 'LG전자': '066570.KS',
+  '네이버': '035420.KS', '카카오': '035720.KS', '현대차': '005380.KS', '기아': '000270.KS', '셀트리온': '068270.KS',
+  '한화에어로스페이스': '012450.KS', '두산에너빌리티': '034020.KS', 'HD현대중공업': '329180.KS', 'KB금융': '105560.KS',
+  '에코프로비엠': '247540.KQ', '에코프로': '086520.KQ', '알테오젠': '196170.KQ', 'HLB': '028300.KQ', '레인보우로보틱스': '277810.KQ',
+  '엔비디아': 'NVDA', '테슬라': 'TSLA', '애플': 'AAPL', '마이크론': 'MU', 'TSMC': 'TSM', '아이온큐': 'IONQ', '리얼티인컴': 'O',
+  '마소': 'MSFT', '마이크로소프트': 'MSFT', '구글': 'GOOGL', '알파벳': 'GOOGL', '아마존': 'AMZN', '메타': 'META', '브로드컴': 'AVGO', '팔란티어': 'PLTR', 'AMD': 'AMD'
 };
 
 function normalizeTicker(raw) {
@@ -58,6 +62,223 @@ function normalizeTicker(raw) {
   if (TICKER_ALIASES[s]) return TICKER_ALIASES[s];
   if (TICKER_ALIASES[up]) return TICKER_ALIASES[up];
   return /^\d{6}$/.test(up) ? up + '.KS' : up;
+}
+
+// --- v4.1.1 Korean & Global Live Stock Autocomplete Dropdown + Async Resolver ---
+const STOCK_SEARCH_CACHE = new Map();
+
+function getLocalStockSuggestions(q) {
+  const s = String(q || '').trim().toLowerCase();
+  if (!s) return [];
+  const seen = new Set();
+  const out = [];
+  const add = (ticker, name) => {
+    const tk = String(ticker || '').toUpperCase();
+    if (!tk || seen.has(tk)) return;
+    seen.add(tk);
+    const isKr = tk.endsWith('.KS') || tk.endsWith('.KQ');
+    out.push({
+      ticker: tk,
+      code: tk.replace(/\.(KS|KQ)$/, ''),
+      name: name || TICKER_LABELS[tk] || tk,
+      market: tk.endsWith('.KQ') ? 'KOSDAQ' : (tk.endsWith('.KS') ? 'KOSPI' : 'US'),
+      nation: isKr ? 'KR' : 'US',
+    });
+  };
+  for (const [alias, tk] of Object.entries(TICKER_ALIASES)) {
+    if (alias.toLowerCase().includes(s) || tk.toLowerCase().includes(s)) {
+      add(tk, alias.length >= 2 && /[가-힣]/.test(alias) ? alias : (TICKER_LABELS[tk] || alias));
+    }
+  }
+  for (const [tk, lbl] of Object.entries(TICKER_LABELS)) {
+    if (tk.toLowerCase().includes(s) || String(lbl).toLowerCase().includes(s)) {
+      add(tk, lbl);
+    }
+  }
+  return out.slice(0, 8);
+}
+
+async function fetchStockSuggestions(q) {
+  const key = String(q || '').trim();
+  if (!key) return [];
+  if (STOCK_SEARCH_CACHE.has(key)) return STOCK_SEARCH_CACHE.get(key);
+  const local = getLocalStockSuggestions(key);
+  try {
+    const res = await fetch(`/api/chart?action=search&q=${encodeURIComponent(key)}`);
+    if (!res.ok) return local;
+    const data = await res.json();
+    const remote = Array.isArray(data.items) ? data.items : [];
+    const seen = new Set();
+    const merged = [];
+    for (const it of [...remote, ...local]) {
+      const tk = String(it.ticker || '').toUpperCase();
+      if (!tk || seen.has(tk)) continue;
+      seen.add(tk);
+      if (it.name && !TICKER_LABELS[tk]) TICKER_LABELS[tk] = it.name;
+      merged.push(it);
+      if (merged.length >= 10) break;
+    }
+    STOCK_SEARCH_CACHE.set(key, merged);
+    return merged;
+  } catch (e) {
+    return local;
+  }
+}
+
+async function resolveTickerAsync(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const direct = normalizeTicker(s);
+  if (/^[A-Z0-9.\-^=]{1,20}$/.test(direct)) return direct;
+  const items = await fetchStockSuggestions(s);
+  if (items && items.length > 0) {
+    const top = items[0];
+    if (top.name && !TICKER_LABELS[top.ticker]) TICKER_LABELS[top.ticker] = top.name;
+    return top.ticker;
+  }
+  return direct;
+}
+
+function attachStockAutocomplete(inputId, onSelect) {
+  const inp = document.getElementById(inputId);
+  if (!inp || inp.dataset.acBound === '1') return;
+  inp.dataset.acBound = '1';
+  inp.setAttribute('autocomplete', 'off');
+
+  const menu = document.createElement('div');
+  menu.className = 'ac-dropdown';
+  menu.setAttribute('role', 'listbox');
+  menu.style.display = 'none';
+  document.body.appendChild(menu);
+
+  let items = [];
+  let activeIdx = -1;
+  let timer = null;
+  let reqSeq = 0;
+
+  const positionMenu = () => {
+    const rect = inp.getBoundingClientRect();
+    const w = Math.max(rect.width, 250);
+    const maxLeft = Math.max(8, window.innerWidth - w - 8);
+    menu.style.left = `${Math.min(rect.left, maxLeft)}px`;
+    menu.style.top = `${rect.bottom + 4}px`;
+    menu.style.width = `${Math.min(w, window.innerWidth - 16)}px`;
+  };
+
+  const hideMenu = () => {
+    menu.style.display = 'none';
+    activeIdx = -1;
+  };
+
+  const pickItem = (it) => {
+    if (!it) return;
+    if (it.name && !TICKER_LABELS[it.ticker]) TICKER_LABELS[it.ticker] = it.name;
+    hideMenu();
+    onSelect(it, inp);
+  };
+
+  const renderMenu = () => {
+    if (!items.length) {
+      hideMenu();
+      return;
+    }
+    positionMenu();
+    menu.innerHTML = items.map((it, idx) => {
+      const mkt = escapeHtml(it.market || (it.nation === 'KR' ? 'KRX' : 'US'));
+      return `<div class="ac-item${idx === activeIdx ? ' active' : ''}" data-idx="${idx}" role="option">
+        <div class="ac-item-main">
+          <span class="ac-item-name">${escapeHtml(it.name || it.ticker)}</span>
+          <span class="ac-item-code">${escapeHtml(it.code || it.ticker)}</span>
+        </div>
+        <span class="ac-item-mkt">${mkt}</span>
+      </div>`;
+    }).join('');
+    menu.style.display = 'block';
+  };
+
+  menu.addEventListener('mousedown', (ev) => {
+    const row = ev.target.closest('.ac-item');
+    if (!row) return;
+    ev.preventDefault();
+    const idx = parseInt(row.dataset.idx, 10);
+    if (!Number.isNaN(idx) && items[idx]) pickItem(items[idx]);
+  });
+
+  const triggerQuery = () => {
+    const q = inp.value.trim();
+    if (!q) { items = []; hideMenu(); return; }
+    const local = getLocalStockSuggestions(q);
+    if (local.length) {
+      items = local;
+      activeIdx = -1;
+      renderMenu();
+    }
+    clearTimeout(timer);
+    const mySeq = ++reqSeq;
+    timer = setTimeout(async () => {
+      const fetched = await fetchStockSuggestions(q);
+      if (mySeq !== reqSeq || document.activeElement !== inp) return;
+      items = fetched;
+      activeIdx = -1;
+      renderMenu();
+    }, 180);
+  };
+
+  inp.addEventListener('input', triggerQuery);
+  inp.addEventListener('focus', () => { if (inp.value.trim()) triggerQuery(); });
+  inp.addEventListener('blur', () => setTimeout(hideMenu, 140));
+  inp.addEventListener('keydown', (ev) => {
+    if (menu.style.display === 'none' || !items.length) return;
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      activeIdx = (activeIdx + 1) % items.length;
+      renderMenu();
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      activeIdx = (activeIdx - 1 + items.length) % items.length;
+      renderMenu();
+    } else if (ev.key === 'Escape') {
+      hideMenu();
+    } else if (ev.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      pickItem(items[activeIdx]);
+    }
+  }, true);
+
+  window.addEventListener('resize', () => { if (menu.style.display !== 'none') positionMenu(); });
+  window.addEventListener('scroll', () => { if (menu.style.display !== 'none') positionMenu(); }, true);
+}
+
+function initStockAutocompletes() {
+  attachStockAutocomplete('globalSearchInp', (it, inp) => {
+    inp.value = '';
+    switchTab('part3');
+    loadChart(it.ticker, null, true);
+  });
+  attachStockAutocomplete('tvSymInput', (it, inp) => {
+    inp.value = it.ticker;
+    loadChart(it.ticker, null, true);
+  });
+  attachStockAutocomplete('tvWlInput', (it, inp) => {
+    const list = getWatchlist();
+    if (!list.includes(it.ticker) && list.length < 20) {
+      list.push(it.ticker);
+      persistWatchlistChange(list);
+    }
+    inp.value = '';
+    refreshWatchlist();
+    loadChart(it.ticker, null, true);
+  });
+  attachStockAutocomplete('customTicker', (it, inp) => {
+    const list = getWatchlist();
+    if (!list.includes(it.ticker) && list.length < 20) {
+      list.push(it.ticker);
+      persistWatchlistChange(list);
+    }
+    inp.value = '';
+    refreshWatchlist();
+  });
 }
 
 function getWatchlist() {
@@ -91,14 +312,16 @@ function resetWatchlist() {
   refreshWatchlist();
 }
 
-function addToWatchlist() {
+async function addToWatchlist() {
   const inp = document.getElementById('customTicker');
   const raw = inp.value.trim();
   if (!raw) return;
   const list = getWatchlist();
-  raw.split(',').map(normalizeTicker).filter(Boolean).forEach(norm => {
-    if (!list.includes(norm) && list.length < 20) list.push(norm);
-  });
+  const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+  for (const part of parts) {
+    const norm = await resolveTickerAsync(part);
+    if (norm && !list.includes(norm) && list.length < 20) list.push(norm);
+  }
   persistWatchlistChange(list);
   inp.value = '';
   refreshWatchlist();

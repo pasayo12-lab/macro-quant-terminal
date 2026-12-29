@@ -1242,18 +1242,21 @@ function initDrawingEngine() {
   });
 }
 
-function jumpChartSymbol() {
+async function jumpChartSymbol() {
   const inp = document.getElementById('tvSymInput');
   const raw = (inp ? inp.value : '').trim();
   if (!raw) return;
-  loadChart(normalizeTicker(raw), null, true);
+  const norm = await resolveTickerAsync(raw);
+  if (!norm) return;
+  if (inp) inp.value = norm;
+  loadChart(norm, null, true);
 }
 
-function addTvWatchlistSymbol() {
+async function addTvWatchlistSymbol() {
   const inp = document.getElementById('tvWlInput');
   const raw = (inp ? inp.value : '').trim();
   if (!raw) return;
-  const norm = normalizeTicker(raw);
+  const norm = await resolveTickerAsync(raw);
   if (!norm) return;
   const list = getWatchlist();
   if (!list.includes(norm) && list.length < 20) {
