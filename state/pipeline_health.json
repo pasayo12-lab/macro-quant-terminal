@@ -1,67 +1,67 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29 08:27:35 KST",
+  "updated_at": "2026-12-29 16:19:09 KST",
   "ok_count": 14,
   "total_steps": 14,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 20.34,
+      "elapsed_s": 19.94,
       "error": null
     },
     {
       "step": "build_macro_features",
       "status": "OK",
-      "elapsed_s": 0.09,
+      "elapsed_s": 0.08,
       "error": null
     },
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 30.48,
+      "elapsed_s": 28.65,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 0.22,
+      "elapsed_s": 0.35,
       "error": null
     },
     {
       "step": "engine5_expert_league",
       "status": "OK",
-      "elapsed_s": 39.97,
+      "elapsed_s": 38.09,
       "error": null
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.13,
+      "elapsed_s": 0.04,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 59.58,
+      "elapsed_s": 57.98,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 1.29,
+      "elapsed_s": 1.0,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.59,
+      "elapsed_s": 0.45,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.4,
+      "elapsed_s": 0.31,
       "error": null
     },
     {

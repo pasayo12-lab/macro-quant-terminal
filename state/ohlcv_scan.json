@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 08:27:34",
+  "updated_at": "2026-12-29 16:19:08",
   "targets": {
     "SPY": {
       "last_date": "2026-12-28",
@@ -7,20 +7,20 @@
       "daily": {
         "ret_pct": -0.22,
         "is_green": true,
-        "vol_ratio_20d": 0.72,
-        "volume_m": 37.4,
+        "vol_ratio_20d": 0.73,
+        "volume_m": 38.1,
         "rsi14": 59.5,
         "vs_ma20_pct": 2.4,
         "vs_ma60_pct": -0.5,
         "vs_ma200_pct": 0.7,
-        "pattern": "아래꼬리 반전 양봉 (저가 매수세 강함) · 거래량 급감(0.72배)"
+        "pattern": "아래꼬리 반전 양봉 (저가 매수세 강함) · 거래량 급감(0.73배)"
       },
       "weekly": {
         "week_end": "2027-01-01",
         "ret_pct": -0.22,
         "is_green": true,
         "vol_ratio_10w": 0.15,
-        "volume_m": 37.4,
+        "volume_m": 38.1,
         "rsi14": 43.6,
         "vs_ma20w_pct": -1.0,
         "vs_ma40w_pct": 0.1,
@@ -35,20 +35,20 @@
       "daily": {
         "ret_pct": -0.32,
         "is_green": true,
-        "vol_ratio_20d": 0.62,
-        "volume_m": 27.2,
+        "vol_ratio_20d": 0.64,
+        "volume_m": 28.1,
         "rsi14": 64.0,
         "vs_ma20_pct": 3.2,
         "vs_ma60_pct": -0.7,
         "vs_ma200_pct": -1.2,
-        "pattern": "아래꼬리 반전 양봉 (저가 매수세 강함) · 거래량 급감(0.62배)"
+        "pattern": "아래꼬리 반전 양봉 (저가 매수세 강함) · 거래량 급감(0.64배)"
       },
       "weekly": {
         "week_end": "2027-01-01",
         "ret_pct": -0.32,
         "is_green": true,
         "vol_ratio_10w": 0.12,
-        "volume_m": 27.2,
+        "volume_m": 28.1,
         "rsi14": 39.2,
         "vs_ma20w_pct": -1.9,
         "vs_ma40w_pct": -1.9,
@@ -64,7 +64,7 @@
         "ret_pct": 0.6,
         "is_green": true,
         "vol_ratio_20d": 0.6,
-        "volume_m": 21.7,
+        "volume_m": 21.8,
         "rsi14": 59.8,
         "vs_ma20_pct": 2.8,
         "vs_ma60_pct": -6.5,
@@ -76,7 +76,7 @@
         "ret_pct": 0.6,
         "is_green": true,
         "vol_ratio_10w": 0.12,
-        "volume_m": 21.7,
+        "volume_m": 21.8,
         "rsi14": 33.4,
         "vs_ma20w_pct": -10.0,
         "vs_ma40w_pct": -13.8,
