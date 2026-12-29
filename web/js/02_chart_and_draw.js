@@ -410,13 +410,18 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
 
   let brainCrossNote = '';
   if (BRAIN_CTX.cb_count >= 2) {
-    brainCrossNote = `<span class="dn">🚨 거시 경보 ${BRAIN_CTX.cb_count}개 — 돌파 추격 금지!</span>`;
+    brainCrossNote = `<span class="dn">🚨 거시 경보 ${BRAIN_CTX.cb_count}개 — 흔들림 주의 구간</span>`;
   } else if (BRAIN_CTX.cb_count === 1 || BRAIN_CTX.trap_prob >= 40) {
-    brainCrossNote = `<span class="neu">⚠️ 통합 두뇌 주의(함정 ${BRAIN_CTX.trap_prob}%) — 눌림 지지 확인 우선.</span>`;
+    brainCrossNote = `<span class="neu">⚠️ 통합 두뇌 주의(함정 ${BRAIN_CTX.trap_prob}%) — 지지 확인 우선 자리</span>`;
   } else if (BRAIN_CTX.ace_5d_prob >= 56) {
-    brainCrossNote = `<span class="up">🟢 통합 두뇌 우호(5일상승 ${BRAIN_CTX.ace_5d_prob}%)</span>`;
+    brainCrossNote = `<span class="up">☀️ 통합 두뇌 우호(5일상승 ${BRAIN_CTX.ace_5d_prob}%)</span>`;
   } else {
     brainCrossNote = `<span class="muted">🧠 통합 두뇌 참고(5일상승 ${BRAIN_CTX.ace_5d_prob}%)</span>`;
+  }
+  if (BRAIN_CTX.zbt_state === 'TRIGGERED') {
+    brainCrossNote += ` <span class="up">· ⚡ ZBT 강세 초입</span>`;
+  } else if (BRAIN_CTX.zbt_state === 'ARMED') {
+    brainCrossNote += ` <span class="neu">· ⚡ ZBT 임박 관찰</span>`;
   }
 
   sumEl.innerHTML = `<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;"><span>🤖 <b>AI ${tfInfo.name}(${tfInfo.horizon}) 해설:</b> ${oneLine}</span><span style="white-space:nowrap;">${brainCrossNote}</span></span>`;
@@ -435,12 +440,12 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     else if (vRatio >= 1.5 && retPct > 0) setupTxt = `거래량 ${vRatio.toFixed(1)}x 동반 돌파`;
     else if (isBearAlign) setupTxt = '이평 역배열 약세';
     else if (hPrev <= 0 && hNow > 0) setupTxt = 'MACD 0선 상향 전환';
-    let actionTxt = '분할·관찰', actionCls = 'pill';
-    if (BRAIN_CTX.cb_count >= 2) { actionTxt = '거시경보 · 추격 금지'; actionCls = 'tag-dn'; }
-    else if (rsiVal >= 70) { actionTxt = '추격 금지 · 눌림 대기'; actionCls = 'tag-neu'; }
-    else if (rsiVal <= 32) { actionTxt = '투매 금지 · 반등 확인'; actionCls = 'tag-up'; }
-    else if (isBullAlign && hNow >= 0) { actionTxt = '분할 진입·보유 유리'; actionCls = 'tag-up'; }
-    else if (isBearAlign) { actionTxt = '보수적 관망 · 지지 대기'; actionCls = 'tag-dn'; }
+    let actionTxt = '⛅ 애매한 자리 · 지켜보기', actionCls = 'pill';
+    if (BRAIN_CTX.cb_count >= 2) { actionTxt = '🚨 거시 경보 · 흔들림 주의'; actionCls = 'tag-dn'; }
+    else if (rsiVal >= 70) { actionTxt = '🔥 단기 과열 · 흔들림 주의'; actionCls = 'tag-neu'; }
+    else if (rsiVal <= 32) { actionTxt = '🌧️ 과매도 구간 · 지지 확인'; actionCls = 'tag-up'; }
+    else if (isBullAlign && hNow >= 0) { actionTxt = '☀️ 흐름 좋음 · 관심 자리'; actionCls = 'tag-up'; }
+    else if (isBearAlign) { actionTxt = '🌧️ 하락 압력 · 방어 점검'; actionCls = 'tag-dn'; }
     const bbTag = (showBB && lastBollingerVolRegime)
       ? `<span class="swing-step bb-regime-chip"><b>BB+거래량</b> <span class="${lastBollingerVolRegime.includes('건강한') ? 'tag-up' : (lastBollingerVolRegime.includes('출하') ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(lastBollingerVolRegime)}</span></span>`
       : '';
@@ -505,7 +510,7 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     <div class="chart-ai-item" style="border-color:rgba(133,134,255,0.28);">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">④ 통합 AI 두뇌 교차 검증 (Gen ${BRAIN_CTX.evo_gen})</div>
       <div>${brainCrossNote}</div>
-      <div class="muted" style="font-size:11.5px;margin-top:2px;">거시: <b>${escapeHtml(BRAIN_CTX.macro_regime)}</b> · 오답보정 ${BRAIN_CTX.confidence_factor_pct}%</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">거시: <b>${escapeHtml(BRAIN_CTX.macro_regime)}</b> · 오답보정 ${BRAIN_CTX.confidence_factor_pct}%${BRAIN_CTX.zbt_ema10 != null ? ` · ZBT ${Number(BRAIN_CTX.zbt_ema10).toFixed(3)}` : ''}</div>
     </div>
   `;
 }

@@ -2,10 +2,11 @@
 
 Always-on project rules for AI coding agents working in this repository. Keep concise; detailed specs live in `PRD.md`, master plan in `ROADMAP.md`, chronological user intent ledger in `DECISION_LOG.md`, session state in `HANDOFF.md`, and release runbook in `.agents/skills/release-terminal/SKILL.md`.
 
-## 0. Three Immutable Product Principles (Top Priority)
-1. **1원칙 — "그래서 수익이 되는가?" (`#71`)**: Every feature, metric, and AI verdict must lead to an actionable decision (매수 · 매도 · 보유 · 대기), never decorative noise.
+## 0. Four Immutable Product Principles (Top Priority)
+1. **1원칙 — "그래서 수익이 되는가?" (`#71`)**: Every feature, metric, and AI briefing must clarify actionable market/spot context (`흐름 좋음 · 관심 자리` / `애매한 자리 · 지켜보기` / `과열·하락 주의`), never decorative noise.
 2. **2원칙 — "정확한가?"**: Official/verifiable sources only (zero fabricated proxies); separate Facts vs Assumptions (`#59~66`); explicitly badge `SIMULATION` vs `PAPER` vs `LIVE` (`#34`, `#72`).
 3. **3원칙 — "속도"**: Fast timeouts, multi-layer caching, atomic state I/O, and zero pipeline jams or crash dumps.
+4. **4원칙 — "법적·보안 안전선"**: Never collect financial login credentials (ID/PW/certificates); minimize server storage (Zero-Storage / local-only BYOK / stateless proxy with read-only URL allowlist); avoid investment-advisory/discretionary wording and order execution in the public web terminal (use the friendly, direct **"날씨·자리 브리핑"** tone + permanent bottom legal footer).
 
 ## 1. Rollback & Versioning (Top Priority)
 - **Backup before edits**: Copy affected files to your session scratch directory before modifying code.

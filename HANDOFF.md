@@ -6,10 +6,11 @@
 ---
 
 ## 1. 핵심 원칙 & 협업 규칙 (가장 먼저 숙지)
-- **3대 불변 원칙 (`AGENTS.md`):**
-  1. **1원칙 — "그래서 수익이 되는가?" (`#71`):** 모든 기능·지표·AI 판정은 매수/매도/보유/대기 의사결정에 직결.
+- **4대 불변 원칙 (`AGENTS.md`):**
+  1. **1원칙 — "그래서 수익이 되는가?" (`#71`):** 모든 기능·지표·AI 브리핑은 지금 어떤 자리인지 직관적 판단 근거에 직결.
   2. **2원칙 — "정확한가?":** 공식 거래소·공공 원천만 사용(대용 추정 금지), 사실 vs 가정 분리(`#59~66`), `SIMULATION / PAPER / LIVE` 투명 표기(`#34, #72`).
   3. **3원칙 — "속도":** 짧은 타임아웃, 다층 캐시, 원자적 파일 저장, 파이프라인 병목·잼·크래시 덤프 원천 차단.
+  4. **4원칙 — "법적·보안 안전선":** 금융사 ID/PW·인증서 수집 금지 · Zero-Storage/로컬 BYOK/Stateless 프록시 · 자문/일임 문구 배제(**「날씨·자리 브리핑」 톤** + 최하단 법적 고지 푸터).
 - **사용자 케어 & 파트너십 톤:**
   - 사용자는 5년간 심한 브레인포그/두통을 관리 중 → **답변은 차분하고 짧고 명확하게(인지 부하 최소화)**.
   - 스터디 자료는 **임의로 보류/폐기하지 않고** 항상 사용자 의도를 확인하며, 결정 시 제1원칙 역질문(`#59~66`)을 함께 제시.
@@ -18,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.8`)
-- **Version:** `v3.8` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `b4454fb` (최신 Actions 자동갱신) / `v3.8` (`6315a70`, 이후 문서·의도 원장 동기화)
+## 2. 현재 라이브 스냅샷 (`v3.8.1`)
+- **Version:** `v3.8.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.8.1` (ZBT 인라인+AI 통합 · 4원칙 최하단 푸터 · 「날씨·자리 브리핑」 톤)
 - **Pipeline Health (`2026-12-29 08:27 KST`):** `state/pipeline_health.json` **`14/14` 전 단계 `OK`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 **`2/10일`** 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어** 확인 완료 · `failure_journal.json` 주간 진화 전 미생성(정상)
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · API 전종 OK)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -81,15 +82,13 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - `state/pipeline_health.json` (현재 `14/14 OK` 유지 여부)
 - `state/failure_journal.json` (주간 진화 후 기각 기록 정상 적재 여부)
 
-### `v3.9-A` — ★ 실계좌 스캔 · 보유종목 AI 비서 · ZBT 연동 팩
-> **법적·보안 절대 원칙 (`ROADMAP.md` 참조):**
-> - **금지:** 신용정보법 위반 ID/PW·인증서 무단 스크래핑, 무등록 1:1 유료 투자자문·무인가 타인 계좌 일임/자동매매, 제3자 서버 API 키 집중 보관.
-> - **트랙 A (공개 무료 웹 — 100% 합법 안전선):** Zero-Storage 직접 캡처/CSV 스캔 + 스냅샷 Diff + 무료 정량 참고 체크리스트 (최종 주문은 본인 증권사 앱에서 직접 실행).
-> - **트랙 B (본인 PC 로컬 Self-Use — 100% 합법):** 본인 계좌·본인 자본 공식 Open API(`KIS` 등) 실행 (`SIMULATION → PAPER → Market Reality Verifier → LIVE`).
-1. **카카오페이증권 MTS 전용 스캔 프로파일 + CSV 검토 + 스냅샷 Diff 엔진 + 실계좌 주문표** (`api/parse-screenshot.js` + `내계좌`; 민감정보 가린 샘플 스샷 1~2장 확보 시 즉시 정밀화)
-2. **`failure_journal` 직접투자 복기(2축) 연동:** 스냅샷 Diff 및 `1:2` RR 복기 손익을 `failure_journal`에 연결
-3. **`내계좌` 통합 뉴스 AI 비서 피드(`#1`)**
-4. **ZBT `BRAIN_CTX` 연동(`#3, #51~55`):** 공식 NYSE ZBT 임박·발동 신호를 차트 멘토·내계좌 코치 판단 가중치에 반영
+### `v3.9-A` — ★ Read-Only 통합 자산 조회 (주식+현금+보험) & 보유종목 AI 비서 팩
+> **법적·보안 절대 원칙 (4원칙 · `ROADMAP.md` 참조):**
+> - **매매 아님:** 토스·뱅크샐러드형 **읽기 전용 통합 자산 조회** (자동매매는 `v4.0+` 본인 로컬 Self-Use 트랙 분리).
+> - **금지:** 금융사 ID/PW·인증서 수집 및 무단 스크래핑, 무등록 1:1 유료 투자자문·일임, 제3자 서버 API 키 보관.
+1. **`UnifiedWealthSchema` + 어댑터 A (카카오페이증권·토스·은행 현금·보험):** Zero-Storage 캡처/CSV 스캔 + **스냅샷 Diff** (주식 수량·평단·현금·보험 변화 자동 감지)
+2. **어댑터 B (KIS·키움 REST API 등 공식 Open API 지원 증권사):** 사용자 본인 **"조회 전용(주문 권한 체크 해제)"** 키 브라우저 로컬 저장(BYOK) + **조회 URL 화이트리스트 Stateless Vercel 프록시**(주문 URL 원천 차단 · 키 로그 0바이트) + 암호화 JSON 백업
+3. **`failure_journal` 직접투자 복기(2축) 연동** + **`내계좌` 통합 뉴스 AI 비서 피드(`#1`)** *(ZBT `BRAIN_CTX`/AI 연동은 `v3.8.1` 완료)*
 
 ### `v3.9-B` — 차트 · 스윙 멘토링 심화 팩
 - **`차트` 탭 독립 `2종목 맞대결 비교` + AI 첨언(`#68` 4위)** (`AI 멘토링` 하위 X)

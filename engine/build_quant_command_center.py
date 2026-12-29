@@ -1317,6 +1317,20 @@ def build_command_center() -> Path:
         for ls in (eng9_ref.get("lessons") or [])[:4]
         if str(ls).strip()
     ]
+    # v3.8.1 Official WSJ NYSE/NASDAQ ZBT Breadth & VRP (inline + BRAIN_CTX integration)
+    bz = eng11_breadth.get("zbt") or {}
+    bl = eng11_breadth.get("latest") or {}
+    bes = eng11_breadth.get("event_study") or {}
+    vrp_info = eng8_orch.get("vrp") or {}
+    zbt_state = bz.get("state", "NO_DATA")
+    zbt_badge_cls = "tag-up" if zbt_state == "TRIGGERED" else ("tag-dn" if zbt_state == "ARMED" else "tag-neu")
+    zbt_adv_txt = f"{bl.get('nyse_adv', '-'):,}" if isinstance(bl.get("nyse_adv"), int) else "-"
+    zbt_dec_txt = f"{bl.get('nyse_dec', '-'):,}" if isinstance(bl.get("nyse_dec"), int) else "-"
+    zbt_ratio_txt = f"{float(bl['nyse_ratio'])*100:.1f}%" if bl.get("nyse_ratio") is not None else "-"
+    zbt_ema_txt = f"{float(bz['ema10']):.3f}" if bz.get("ema10") is not None else "-"
+    es_z = bes.get("zbt_avg_pct") or {"1M": 4.9, "3M": 8.0, "6M": 15.2, "12M": 23.4}
+    es_w = bes.get("zbt_win_rate_pct") or {"1M": 95.0, "3M": 80.0, "6M": 100.0, "12M": 100.0}
+    es_b = bes.get("baseline_avg_pct") or {"1M": 0.7, "3M": 2.2, "6M": 4.5, "12M": 9.2}
     brain_ctx = {
         "evo_gen": int(eng6_evo.get("generation") or 1),
         "evo_champ_label": str((eng6_evo.get("champion_summary") or {}).get("label") or ""),
@@ -1332,71 +1346,39 @@ def build_command_center() -> Path:
         "confidence_factor_pct": int(round(float(eng9_ref.get("confidence_factor") or 1.0) * 100)),
         "trap_prob": float((eng6_evo.get("adversarial_pair") or {}).get("trap_detector_prob_pct") or 25.0),
         "reflection_lessons": clean_lessons,
+        "zbt_state": str(bz.get("state") or "NO_DATA"),
+        "zbt_ema10": round(float(bz["ema10"]), 3) if bz.get("ema10") is not None else None,
+        "zbt_days": int(bz.get("days_collected") or 0),
+        "zbt_label": str(bz.get("label_kr") or ""),
+        "vrp_spread_pct": vrp_info.get("spread_pct"),
+        "vrp_label": str(vrp_info.get("label_kr") or ""),
     }
     brain_ctx_json = json.dumps(brain_ctx, ensure_ascii=False)
     orch_cb_cnt = int(eng8_orch.get("circuit_breaker", {}).get("triggered_count", 0)) if eng8_orch.get("status") == "OK" else 0
     orch_adj_pct = int(eng8_orch.get("final_allocation", {}).get("adjusted_deploy_pct", deploy_pct)) if eng8_orch.get("status") == "OK" else deploy_pct
     us_market_close_date_json = json.dumps(brief["us_market_close_date"], ensure_ascii=False)
 
-    # v3.8 Official WSJ NYSE/NASDAQ ZBT Breadth & VRP Card (#3, #51~#55, #74)
-    bz = eng11_breadth.get("zbt") or {}
-    bl = eng11_breadth.get("latest") or {}
-    bes = eng11_breadth.get("event_study") or {}
-    vrp_info = eng8_orch.get("vrp") or {}
-    zbt_state = bz.get("state", "NO_DATA")
-    zbt_badge_cls = "tag-up" if zbt_state == "TRIGGERED" else ("tag-dn" if zbt_state == "ARMED" else "tag-neu")
-    zbt_adv_txt = f"{bl.get('nyse_adv', '-'):,}" if isinstance(bl.get("nyse_adv"), int) else "-"
-    zbt_dec_txt = f"{bl.get('nyse_dec', '-'):,}" if isinstance(bl.get("nyse_dec"), int) else "-"
-    zbt_ratio_txt = f"{float(bl['nyse_ratio'])*100:.1f}%" if bl.get("nyse_ratio") is not None else "-"
-    zbt_ema_txt = f"{float(bz['ema10']):.3f}" if bz.get("ema10") is not None else "-"
-    vrp_cls = "tag-up" if vrp_info.get("tone") == "up" else ("tag-dn" if vrp_info.get("tone") == "dn" else "tag-neu")
-    vrp_html = f"<span class='{vrp_cls}' style='font-size:11px;'>{vrp_info.get('label_kr','VRP 계산 중')}</span>" if vrp_info else ""
-    es_z = bes.get("zbt_avg_pct") or {"1M": 4.9, "3M": 8.0, "6M": 15.2, "12M": 23.4}
-    es_w = bes.get("zbt_win_rate_pct") or {"1M": 95.0, "3M": 80.0, "6M": 100.0, "12M": 100.0}
-    es_b = bes.get("baseline_avg_pct") or {"1M": 0.7, "3M": 2.2, "6M": 4.5, "12M": 9.2}
-    zbt_card_html = f"""
-    <div class="card" id="zbtBreadthCard" style="margin-bottom:16px;">
-      <div class="card-hdr">
-        <h2><span class="sec-num">ZB</span>공식 NYSE 시장 폭(ZBT) &amp; 공포 프리미엄(VRP)</h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <span class="{zbt_badge_cls}" style="font-size:11px;">{bz.get('label_kr','공식 NYSE 데이터 대기 중')}</span>
-          {vrp_html}
-        </div>
-      </div>
-      <div class="pgrid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:8px;">
-        <div class="subcard" style="padding:10px 12px;">
-          <div class="muted" style="font-size:11px;">공식 NYSE 상승 / 하락</div>
-          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">{zbt_adv_txt} <span class="muted">/</span> {zbt_dec_txt}</div>
-          <div class="muted" style="font-size:10.8px;">상승 비율 {zbt_ratio_txt} · {eng11_breadth.get('as_of_date') or '대기'}</div>
-        </div>
-        <div class="subcard" style="padding:10px 12px;">
-          <div class="muted" style="font-size:11px;">ZBT 지수 (10일 EMA)</div>
-          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">{zbt_ema_txt}</div>
-          <div class="muted" style="font-size:10.8px;">기준: 과매도 &lt;0.40 → 10일 내 ≥0.615</div>
-        </div>
-        <div class="subcard" style="padding:10px 12px;">
-          <div class="muted" style="font-size:11px;">VRP (VIX − {vrp_info.get('rv_basis', 'S&amp;P500 20일 실현변동성')})</div>
-          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;">{vrp_info.get('spread_pct', '-')}%p</div>
-          <div class="muted" style="font-size:10.8px;">VIX {vrp_info.get('vix', '-')} vs 실현 {vrp_info.get('rv20_pct', '-')}% ({vrp_info.get('rv_as_of') or '최신'})</div>
-        </div>
-      </div>
-      <details class="mini-help">
-        <summary>📊 ZBT가 뭔가요? 과거 20회(1943~2025) 수익률 원표 vs 평소 비교 보기 ▾</summary>
-        <div class="mini-help-body">
-          • <b>한 줄 설명:</b> 시장 폭락으로 대부분 종목이 빠지다가(<code>&lt;0.40</code>), 단 <b>10거래일 만에 전체 종목의 61.5% 이상이 일제히 오르면</b> 기관 자금이 한꺼번에 유입된 대세 상승 초입 신호입니다.<br>
-          <div class="tbl-wrap" style="margin-top:6px;">
-            <table style="font-size:11.5px;">
-              <tr><th>구분</th><th>1개월</th><th>3개월</th><th>6개월</th><th>12개월</th></tr>
-              <tr><td><b>ZBT 발동 평균</b> (1943~2025)</td><td class="up">+{es_z['1M']}%</td><td class="up">+{es_z['3M']}%</td><td class="up">+{es_z['6M']}%</td><td class="up"><b>+{es_z['12M']}%</b></td></tr>
-              <tr><td><b>ZBT 상승 확률</b> (n=20/12M n=19)</td><td>{es_w['1M']}%</td><td>{es_w['3M']}%</td><td><b>{es_w['6M']}%</b></td><td><b>{es_w['12M']}%</b></td></tr>
-              <tr><td class="muted">평소 평균 (1950~ 전체)</td><td class="muted">+{es_b['1M']}%</td><td class="muted">+{es_b['3M']}%</td><td class="muted">+{es_b['6M']}%</td><td class="muted">+{es_b['12M']}%</td></tr>
-            </table>
+    # Compact 1-line inline ZBT + VRP strip tucked cleanly inside Card 03
+    zbt_inline_html = f"""
+        <details class="zbt-inline-strip" id="zbtInlineStrip">
+          <summary>
+            <span>시장 폭(ZBT) <b>{zbt_ema_txt}</b> <span class="{zbt_badge_cls}" style="font-size:10.5px;padding:1px 6px;">{bz.get('label_kr','누적 대기')}</span> · 공포 프리미엄(VRP) <b>{vrp_info.get('spread_pct','-')}%p</b></span>
+            <span class="muted" style="font-size:10.8px;">상세 ▾</span>
+          </summary>
+          <div class="zbt-inline-body">
+            <div>공식 NYSE 상승/하락: <b>{zbt_adv_txt}</b> / <b>{zbt_dec_txt}</b> (상승 비율 {zbt_ratio_txt} · {eng11_breadth.get('as_of_date') or '대기'}) · VIX {vrp_info.get('vix', '-')} vs {vrp_info.get('rv_basis', 'S&amp;P500 RV20')} {vrp_info.get('rv20_pct', '-')}%</div>
+            <div style="margin-top:4px;">• <b>한 줄 설명:</b> 시장이 심하게 눌렸다가(<code>&lt;0.40</code>) <b>10거래일 내 61.5% 이상이 함께 오르면</b> 자금이 넓게 들어온 강세 초입 신호입니다.</div>
+            <div class="tbl-wrap" style="margin-top:6px;">
+              <table style="font-size:11.2px;">
+                <tr><th>구분</th><th>1개월</th><th>3개월</th><th>6개월</th><th>12개월</th></tr>
+                <tr><td><b>ZBT 발동 평균</b> (1943~2025)</td><td class="up">+{es_z['1M']}%</td><td class="up">+{es_z['3M']}%</td><td class="up">+{es_z['6M']}%</td><td class="up"><b>+{es_z['12M']}%</b></td></tr>
+                <tr><td><b>ZBT 상승 확률</b> (n=20/12M n=19)</td><td>{es_w['1M']}%</td><td>{es_w['3M']}%</td><td><b>{es_w['6M']}%</b></td><td><b>{es_w['12M']}%</b></td></tr>
+                <tr><td class="muted">평소 평균 (1950~ 전체)</td><td class="muted">+{es_b['1M']}%</td><td class="muted">+{es_b['3M']}%</td><td class="muted">+{es_b['6M']}%</td><td class="muted">+{es_b['12M']}%</td></tr>
+              </table>
+            </div>
+            <div class="muted" style="font-size:10.3px;margin-top:4px;">📡 출처: {eng11_breadth.get('source','WSJ Markets Diary')} · NDR/Carson Research 원표</div>
           </div>
-          <div class="muted" style="font-size:10.5px;margin-top:4px;">📡 출처: {eng11_breadth.get('source','WSJ Markets Diary')} · NDR/Carson Research 원표</div>
-        </div>
-      </details>
-    </div>
-    """
+        </details>"""
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -1486,7 +1468,6 @@ __TERMINAL_CSS__
     </div>
     {orchestrator_html}
     {one_line_html}
-    {zbt_card_html}
     <div class="grid2">
       <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
         <h2><span class="sec-num">03</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
@@ -1498,6 +1479,7 @@ __TERMINAL_CSS__
           <span class="pill">VIX 공포지수 <b>{vix_now}</b> (특급찬스 40+)</span>
           <span class="pill">고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)}</span>
         </div>
+        {zbt_inline_html}
         <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts} &nbsp;|&nbsp; 기준일: {brief['us_market_close_date']}</div>
       </div>
 
@@ -2150,6 +2132,15 @@ __TERMINAL_CSS__
     </div>
 
     </section>
+
+    <footer class="legal-footer" id="terminalLegalFooter">
+      <div class="legal-footer-title">🛡️ 법적 고지 및 보안 안전선 (4원칙)</div>
+      <ul class="legal-footer-list">
+        <li><b>투자 자문·일임 아님:</b> 본 터미널의 모든 지표·AI 브리핑·통계는 참고용 현황 정보이며, 특정 종목 매수·매도 권유나 리밸런싱 주문 대행이 아닙니다. 최종 투자 판단과 책임은 본인에게 있습니다.</li>
+        <li><b>금융사 로그인 정보 미수집:</b> 은행·증권사의 아이디·비밀번호·공동인증서를 절대 요구하거나 서버에 저장하지 않습니다.</li>
+        <li><b>저장 최소화 (Zero-Storage):</b> 업로드된 캡처·CSV 파일은 분석 직후 메모리에서 즉시 폐기되며, 개인 조회전용 API 키 도입 시에도 개발자 서버 DB에 저장하지 않습니다.</li>
+      </ul>
+    </footer>
   </div>
   {curated_links_modal_html}
   {orch_modal_html}

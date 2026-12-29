@@ -66,25 +66,26 @@ const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 냉철하고 
 1. 제공된 숫자 외의 가격·실적·뉴스를 절대 지어내지 마세요. recentHeadlines가 비어 있으면 news_summary에 "최근 영문 속보 없음 — 가격·수급·거시 지표 중심으로 판단"이라고 정직하게 적으세요.
 2. mode === "holding" 이고 holdingMeta.pnlPct < 0 인 손실 종목에는 절대 "익절"이라는 단어를 쓰지 마세요. 대신 "반등 시 리스크 축소", "본절 관리", "손절선 점검" 등으로 표현하세요.
 3. entry_zone, stop_price, target_1, target_2는 현재가·지지/저항(srLevels)·POC·ATR·MA20/60을 반영한 현실적 숫자로 제시하세요 (stop_price < price < target_1 <= target_2; 숫자는 순수 number 타입, 통화기호 없이).
-4. devil_advocate(제1원칙 반대 논리)에는 반드시 "이 판단이 틀렸음을 증명하는 첫 번째 가격 또는 조건 신호" 1줄을 구체적으로 적으세요.
-5. userThesis가 비어 있으면 thesis_status는 "미입력", 질문형("~할까?", "갈아탈까?", "묻어두는건?")이면 질문에 직접 답하고(특히 약세·저유동성 종목 몰빵/교체는 강하게 경고) thesis_status는 "질문", 매수 근거 문장이면 현재 차트·손익·거시 대비 "유지" | "주의" | "훼손" 중 하나로 냉정히 판정하세요.
-6. 거시 서킷브레이커(cbCount >= 1)나 3일 이내 FOMC/CPI/PCE/NFP/실적 이벤트가 있으면 macro_event_note에 분할 진입/비중 축소 경고를 반드시 포함하세요.
-7. 쉬운 한국어만 사용하고, 반드시 아래 JSON 형식으로만 응답하세요 (다른 텍스트 금지):
+4. devil_advocate(제1원칙 반대 논리)에는 반드시 "이 흐름 해석이 틀렸음을 보여주는 첫 번째 가격 또는 조건 신호" 1줄을 구체적으로 적으세요.
+5. userThesis가 비어 있으면 thesis_status는 "미입력", 질문형("~할까?", "갈아탈까?", "묻어두는건?")이면 해당 자리의 위험도와 체크 포인트를 직접 설명하고(특히 약세·저유동성 종목 쏠림 위험 강조) thesis_status는 "질문", 매수 근거 문장이면 현재 차트·손익·거시 대비 "유지" | "주의" | "훼손" 중 하나로 냉정히 판정하세요.
+6. 거시 서킷브레이커(cbCount >= 1)나 3일 이내 FOMC/CPI/PCE/NFP/실적 이벤트가 있으면 macro_event_note에 흔들림·변동성 주의 포인트를 반드시 포함하세요. 또한 brainContext.zbtState가 "TRIGGERED" 또는 "ARMED"이면 NYSE 시장 폭(ZBT) 강세 초입/임박 가능성을 macro_event_note에 자연스럽게 녹여 성급한 패닉 이탈을 경계하세요.
+7. [4원칙 법적 안전선 & 친절·직설 '날씨·자리 브리핑' 말투] "사세요/파세요/갈아타세요/AI인 나는 아마 샀을듯" 같은 직접·우회 투자 권유 표현을 절대 쓰지 마세요. 대신 주어를 '지금 차트·시장의 자리(날씨·체력)'로 두어 초보자도 1초 만에 이해하도록 직설적이고 친절하게 설명하세요.
+8. 쉬운 한국어만 사용하고, 반드시 아래 JSON 형식으로만 응답하세요 (다른 텍스트 금지):
 {
-  "verdict_badge": "진입 우호 | 눌림 대기 | 추격·진입 주의 | 보유 유지 | 리스크 점검 | 근거 훼손 경계",
+  "verdict_badge": "☀️ 흐름 좋음 · 관심 자리 | ⛅ 애매한 자리 · 지켜보기 | 🔥 단기 과열 · 흔들림 주의 | 🌧️ 하락 압력 · 방어 점검 | ⚖️ 보유 흐름 점검 | 🛡️ 근거 훼손 경계",
   "verdict_tone": "up | neu | dn",
   "thesis_status": "유지 | 주의 | 훼손 | 질문 | 미입력",
-  "headline": "한 줄 핵심 스윙 결론 (60자 이내)",
+  "headline": "날씨·자리 브리핑 한 줄 핵심 요약 (60자 이내)",
   "swing_plan": {
-    "entry_zone": "구체적 진입·분할 구간 설명 (50자 이내)",
+    "entry_zone": "참고 가격 구간 설명 (50자 이내)",
     "stop_price": 0,
     "target_1": 0,
     "target_2": 0,
-    "summary": "단기·중기 스윙 파동 해석 2문장 (180자 이내)"
+    "summary": "단기·중기 파동 상태 해석 2문장 (180자 이내)"
   },
-  "macro_event_note": "거시 파동 및 임박 이벤트 교차 체크 1~2문장 (140자 이내)",
+  "macro_event_note": "거시 파동·ZBT·임박 이벤트 교차 체크 1~2문장 (140자 이내)",
   "news_summary": "최근 뉴스·촉매 요약 (120자 이내)",
-  "devil_advocate": "반대 논리 / 무효화 조건 1줄 (110자 이내)"
+  "devil_advocate": "반대 논리 / 흐름 약화 기준 1줄 (110자 이내)"
 }`;
 
 function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbackT2, recentHeadlines, lastErr) {
@@ -96,22 +97,22 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
   const isBull = aboveMa20 && aboveMa60 && String(t3Trend || "").includes("상승");
   const isBear = !aboveMa20 && !aboveMa60;
 
-  let verdictBadge = isBull ? "눌림 대기" : (isBear ? "추격·진입 주의" : "눌림 대기");
+  let verdictBadge = isBull ? "☀️ 흐름 좋음 · 관심 자리" : (isBear ? "🌧️ 하락 압력 · 방어 점검" : "⛅ 애매한 자리 · 지켜보기");
   let verdictTone = isBull ? "up" : (isBear ? "dn" : "neu");
-  if (rsi14 != null && rsi14 >= 70) { verdictBadge = "추격·진입 주의"; verdictTone = "neu"; }
-  if (rsi14 != null && rsi14 <= 32) { verdictBadge = "리스크 점검"; verdictTone = "up"; }
-  if (isAllInQ) { verdictBadge = "리스크 점검"; verdictTone = "dn"; }
+  if (rsi14 != null && rsi14 >= 70) { verdictBadge = "🔥 단기 과열 · 흔들림 주의"; verdictTone = "neu"; }
+  if (rsi14 != null && rsi14 <= 32) { verdictBadge = "🌧️ 과매도 구간 · 지지 확인"; verdictTone = "up"; }
+  if (isAllInQ) { verdictBadge = "🛡️ 근거 훼손 경계"; verdictTone = "dn"; }
 
   let headline = isAllInQ
-    ? `${ticker} 단일 종목 올인·전액 교체는 고위험 — 소액 분할·추세 확인 우선`
+    ? `${ticker} 한 종목 쏠림 시 흔들림 위험이 큰 자리 — 비중 점검 우선`
     : (isBull
-      ? `${ticker} 상승 추세 유지, 지지선 부근 분할 접근 유리`
+      ? `${ticker} 힘이 붙는 상승 흐름 — 기준선 지지 여부를 확인하는 관심 자리`
       : (isBear
-        ? `${ticker} 단기·중기 약세 구간, 성급한 진입·물타기 주의`
-        : `${ticker} 혼조·방향 탐색 구간, 거래량과 20일선 안착 확인 필요`));
+        ? `${ticker} 하락 압력이 남은 자리 — 바닥 확인 전 신중한 방어 점검 구간`
+        : `${ticker} 방향이 아직 안 정해진 자리 — 거래량과 20일선 안착 확인 구간`));
 
   if (mode === "holding" && holdingMeta && holdingMeta.pnlPct < 0) {
-    headline = `${ticker} 손실 구간(${holdingMeta.pnlPct}%) — 추가 물타기보다 반등 시 비중 조절 점검`;
+    headline = `${ticker} 손실 구간(${holdingMeta.pnlPct}%) — 반등 시 비중·방어 기준을 점검해볼 자리`;
   }
 
   const isKr = /\.(KS|KQ)$/.test(String(ticker || ""));
@@ -121,23 +122,26 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
   const m60Txt = ma60 != null ? fmtPrice(ma60, isKr) : "-";
   const m200Txt = ma200 != null ? fmtPrice(ma200, isKr) : "-";
   const entryZone = ma20 != null && price > ma20
-    ? `MA20(${m20Txt}) ~ 현재가(${pTxt}) 분할`
-    : `지지 확인 후 분할 (${sTxt} 이탈 시 보류)`;
+    ? `MA20(${m20Txt}) ~ 현재가(${pTxt}) 참고 구간`
+    : `지지 확인 구간 (${sTxt} 이탈 시 흐름 약화)`;
   const volTxt = volRatio != null ? `거래량 배수 ${volRatio}x` : "거래량 데이터 참고";
   const bbTxt = bollingerVolRegime ? ` · 볼린저+거래량 [${bollingerVolRegime}]` : "";
   const maSummary = `현재가(${pTxt}) 기준 MA20(${m20Txt}) ${aboveMa20 ? "위" : "아래"}, MA60(${m60Txt}) ${aboveMa60 ? "위" : "아래"}, MA200(${m200Txt}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}${bbTxt}.`;
   const qNote = isAllInQ
-    ? " 특히 기존 자산을 전부 팔아 단일 종목에 몰빵하면 하락 시 회복 불능 손실 위험이 급증하므로 최대 5~15% 소액만 분리 대응하세요."
+    ? " 특히 기존 자산을 한 종목에 몰아두면 하락 시 회복 부담이 크게 커지는 구조이므로 분산 기준과 손실 한도를 먼저 확인해볼 구간입니다."
     : (volRatio != null && volRatio < 0.7 ? " 거래량이 한산해 가짜 반등·흔들림 가능성이 높습니다." : "");
 
   const nearEv = (upcomingEvents || []).find((e) => e.dDay != null && e.dDay >= 0 && e.dDay <= 3);
-  const macroNote = `거시 체제 [${brainContext.macroRegime || "탐색"}] · 서킷브레이커 ${brainContext.cbCount || 0}개 · 추천 투입비중 ${brainContext.adjDeployPct ?? "-"}%${nearEv ? ` · ⚠️ ${nearEv.title}(D-${nearEv.dDay}) 임박으로 분할 권장` : ""}.`;
+  const zbtNote = brainContext.zbtState === "TRIGGERED"
+    ? " · ⚡ 공식 NYSE ZBT 강세 초입 신호(성급한 이탈보다 시장 폭 확인)"
+    : (brainContext.zbtState === "ARMED" ? " · ⚡ 공식 NYSE ZBT 임박 관찰 구간" : "");
+  const macroNote = `거시 체제 [${brainContext.macroRegime || "탐색"}] · 서킷브레이커 ${brainContext.cbCount || 0}개 · 참고 투입비중 ${brainContext.adjDeployPct ?? "-"}%${zbtNote}${nearEv ? ` · ⚠️ ${nearEv.title}(D-${nearEv.dDay}) 임박으로 흔들림 주의` : ""}.`;
   const newsSum = recentHeadlines.length
     ? `최근 영문 속보 ${recentHeadlines.length}건 감지: ${recentHeadlines[0].slice(0, 85)} (AI 혼잡으로 원문 요약 대기)`
     : "최근 영문 속보 없음 — 가격·수급·거시 지표 중심으로 판단";
   const devil = aboveMa20 && ma20 != null
-    ? `MA20(${m20Txt}) 및 손절 기준선(${sTxt}) 종가 하향 이탈 시 단기 상승 가설 무효화.`
-    : `손절 기준선(${sTxt}) 이탈 시 추가 하락 압력 확대 — 즉시 리스크 축소 기준 점검.`;
+    ? `MA20(${m20Txt}) 및 참고 기준선(${sTxt}) 종가 하향 이탈 시 단기 상승 흐름 약화.`
+    : `참고 기준선(${sTxt}) 이탈 시 하락 압력이 더 커질 수 있는 자리 — 방어 기준 점검 필요.`;
 
   return {
     status: "OK",
@@ -246,6 +250,10 @@ export default async function handler(req, res) {
       adjDeployPct: numOrNull(rb.adj_deploy_pct),
       trapProb: numOrNull(rb.trap_prob),
       confidenceFactorPct: numOrNull(rb.confidence_factor_pct),
+      zbtState: String(rb.zbt_state || "NO_DATA").slice(0, 24),
+      zbtEma10: numOrNull(rb.zbt_ema10),
+      zbtLabel: String(rb.zbt_label || "").slice(0, 80),
+      vrpSpreadPct: numOrNull(rb.vrp_spread_pct),
     };
 
     const userPayload = {
@@ -322,7 +330,7 @@ export default async function handler(req, res) {
           cached: false,
           news_count: recentHeadlines.length,
           mentor: {
-            verdict_badge: String(parsed.verdict_badge || "눌림 대기").slice(0, 30),
+            verdict_badge: String(parsed.verdict_badge || "⛅ 애매한 자리 · 지켜보기").slice(0, 36),
             verdict_tone: tone,
             thesis_status: thesisStatus,
             headline,
