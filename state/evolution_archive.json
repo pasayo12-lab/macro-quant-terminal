@@ -6,28 +6,28 @@
       "feature_group": "momentum_rsi",
       "model_family": "lgbm",
       "lookback_days": 1200,
-      "reg": 0.8
+      "reg": 0.15
     },
-    "hit_5d_1y_pct": 52.8,
-    "sec_weakness_bss": -6.14,
-    "grpo_adv": 0.96,
-    "fitness_score": 2.45,
-    "today_p5_up_pct": 61.9
+    "hit_5d_1y_pct": 55.2,
+    "sec_weakness_bss": -6.03,
+    "grpo_adv": 0.75,
+    "fitness_score": 1.94,
+    "today_p5_up_pct": 64.9
   },
   {
     "group": "VIX·변동성 특화",
-    "label": "VIX·변동성 특화·로지스틱 (2.4년기억)",
+    "label": "VIX·변동성 특화·AI트리 (2.4년기억)",
     "genome": {
       "feature_group": "vix_vol",
-      "model_family": "logreg",
+      "model_family": "lgbm",
       "lookback_days": 600,
       "reg": 0.8
     },
-    "hit_5d_1y_pct": 49.2,
-    "sec_weakness_bss": -8.65,
-    "grpo_adv": 0.61,
-    "fitness_score": 2.05,
-    "today_p5_up_pct": 34.7
+    "hit_5d_1y_pct": 52.4,
+    "sec_weakness_bss": -8.09,
+    "grpo_adv": 0.47,
+    "fitness_score": 0.92,
+    "today_p5_up_pct": 38.4
   },
   {
     "group": "금리·신용·구리 거시",
@@ -39,10 +39,10 @@
       "reg": 0.35
     },
     "hit_5d_1y_pct": 47.2,
-    "sec_weakness_bss": -12.51,
-    "grpo_adv": 0.07,
-    "fitness_score": 0.83,
-    "today_p5_up_pct": 68.3
+    "sec_weakness_bss": -10.88,
+    "grpo_adv": 0.08,
+    "fitness_score": 0.11,
+    "today_p5_up_pct": 70.3
   },
   {
     "group": "거시+변동성 융합",
@@ -53,10 +53,10 @@
       "lookback_days": 1200,
       "reg": 0.35
     },
-    "hit_5d_1y_pct": 45.6,
-    "sec_weakness_bss": -15.23,
-    "grpo_adv": -0.31,
-    "fitness_score": -0.43,
-    "today_p5_up_pct": 58.4
+    "hit_5d_1y_pct": 47.2,
+    "sec_weakness_bss": -14.32,
+    "grpo_adv": -0.39,
+    "fitness_score": -0.59,
+    "today_p5_up_pct": 57.9
   }
 ]

@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-30 02:03 KST",
+  "active_count": 10,
+  "entries": [
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+      "genome": {
+        "feature_group": "vix_vol",
+        "model_family": "logreg",
+        "lookback_days": 1200,
+        "reg": 0.35
+      },
+      "fitness_score": 0.54,
+      "brier_skill_5d": -5.6,
+      "critical_edge_bss": -13.53,
+      "reason": "챔피언 대비 적합도 열세 (0.54 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "VIX·변동성 특화·AI트리 (4.8년기억)",
+      "genome": {
+        "feature_group": "vix_vol",
+        "model_family": "lgbm",
+        "lookback_days": 1200,
+        "reg": 0.35
+      },
+      "fitness_score": 0.56,
+      "brier_skill_5d": -5.73,
+      "critical_edge_bss": -13.14,
+      "reason": "챔피언 대비 적합도 열세 (0.56 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "금리·신용·구리 거시·로지스틱 (4.8년기억)",
+      "genome": {
+        "feature_group": "credit_macro",
+        "model_family": "logreg",
+        "lookback_days": 1200,
+        "reg": 0.35
+      },
+      "fitness_score": -5.91,
+      "brier_skill_5d": -32.17,
+      "critical_edge_bss": -15.99,
+      "reason": "챔피언 대비 적합도 열세 (-5.91 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "금리·신용·구리 거시·AI트리 (4.8년기억)",
+      "genome": {
+        "feature_group": "credit_macro",
+        "model_family": "lgbm",
+        "lookback_days": 1200,
+        "reg": 0.35
+      },
+      "fitness_score": 0.11,
+      "brier_skill_5d": -9.81,
+      "critical_edge_bss": -18.76,
+      "reason": "챔피언 대비 적합도 열세 (0.11 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "추세·RSI 모멘텀·로지스틱 (4.8년기억)",
+      "genome": {
+        "feature_group": "momentum_rsi",
+        "model_family": "logreg",
+        "lookback_days": 1200,
+        "reg": 0.35
+      },
+      "fitness_score": -3.25,
+      "brier_skill_5d": -13.45,
+      "critical_edge_bss": -27.0,
+      "reason": "챔피언 대비 적합도 열세 (-3.25 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "거시+변동성 융합·로지스틱 (4.8년기억)",
+      "genome": {
+        "feature_group": "hybrid_core",
+        "model_family": "logreg",
+        "lookback_days": 1200,
+        "reg": 0.35
+      },
+      "fitness_score": -1.93,
+      "brier_skill_5d": -18.04,
+      "critical_edge_bss": -21.12,
+      "reason": "챔피언 대비 적합도 열세 (-1.93 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "거시+변동성 융합·AI트리 (4.8년기억)",
+      "genome": {
+        "feature_group": "hybrid_core",
+        "model_family": "lgbm",
+        "lookback_days": 1200,
+        "reg": 0.35
+      },
+      "fitness_score": -0.59,
+      "brier_skill_5d": -11.85,
+      "critical_edge_bss": -17.58,
+      "reason": "챔피언 대비 적합도 열세 (-0.59 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "VIX·변동성 특화·로지스틱 (4.8년기억)",
+      "genome": {
+        "feature_group": "vix_vol",
+        "model_family": "logreg",
+        "lookback_days": 1200,
+        "reg": 0.8
+      },
+      "fitness_score": 0.61,
+      "brier_skill_5d": -5.36,
+      "critical_edge_bss": -13.43,
+      "reason": "챔피언 대비 적합도 열세 (0.61 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "VIX·변동성 특화·AI트리 (2.4년기억)",
+      "genome": {
+        "feature_group": "vix_vol",
+        "model_family": "lgbm",
+        "lookback_days": 600,
+        "reg": 0.8
+      },
+      "fitness_score": 0.92,
+      "brier_skill_5d": -7.03,
+      "critical_edge_bss": -16.08,
+      "reason": "챔피언 대비 적합도 열세 (0.92 vs 1.81)"
+    },
+    {
+      "date": "2026-12-30",
+      "expires_at": "2027-03-30",
+      "regime": "약세·공포",
+      "label": "추세·RSI 모멘텀·AI트리 (2.4년기억)",
+      "genome": {
+        "feature_group": "momentum_rsi",
+        "model_family": "lgbm",
+        "lookback_days": 600,
+        "reg": 0.8
+      },
+      "fitness_score": 1.22,
+      "brier_skill_5d": -4.61,
+      "critical_edge_bss": -12.88,
+      "reason": "챔피언 대비 적합도 열세 (1.22 vs 1.81)"
+    }
+  ]
+}

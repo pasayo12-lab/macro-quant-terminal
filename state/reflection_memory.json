@@ -1,10 +1,10 @@
 {
-  "patch_version": "v4.4.0",
+  "patch_version": "v4.7.1",
   "status": "OK",
-  "updated_at": "2026-12-30 01:38 KST",
+  "updated_at": "2026-12-30 02:03 KST",
   "today_regime": "횡보장",
   "confidence_factor": 0.88,
-  "failure_journal_count": 0,
+  "failure_journal_count": 10,
   "lessons": [
     "🔴 <b>직전 거래일 집단 오답 경고 (3/12명 적중):</b> QQQ(-0.22%)·SOXX(-1.37%) 급변동에서 단기 모델 다수가 방향을 놓침 → 단기 확신도 자동 -12% 감쇠 적용.",
     "🛡️ <b>과신 모델 자동 제동:</b> [선형 거시경제 모델]이 브라이어 점수 -26.71로 과신 오답 누적 → 발언권 0.3%로 강등, [변동성 타겟팅](12.6%) 중심 운영.",

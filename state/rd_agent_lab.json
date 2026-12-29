@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v4.7.0",
-  "updated_at": "2026-12-30 01:51 KST",
+  "patch_version": "v4.7.1",
+  "updated_at": "2026-12-30 02:03 KST",
   "tested_count": 6,
   "passed_count": 0,
   "rejected_count": 6,
@@ -14,8 +14,8 @@
       "folds": 15,
       "mean_bss": -3.02,
       "pbo_pct": 60.0,
-      "trades_5d": 46,
-      "net_pnl_pct": -6.2,
+      "trades_5d": 45,
+      "net_pnl_pct": -2.4,
       "passed": false,
       "reason": "CPCV 과적합 탈락 (PBO 60.0% · BSS -3.02)"
     },
@@ -24,60 +24,60 @@
       "name": "RSI 과매도 + 이격도 평균회귀",
       "feature_count": 8,
       "folds": 15,
-      "mean_bss": -3.96,
+      "mean_bss": -7.36,
       "pbo_pct": 60.0,
-      "trades_5d": 46,
-      "net_pnl_pct": 2.0,
+      "trades_5d": 41,
+      "net_pnl_pct": 3.1,
       "passed": false,
-      "reason": "CPCV 과적합 탈락 (PBO 60.0% · BSS -3.96)"
-    },
-    {
-      "id": "H5_MACRO_GROWTH",
-      "name": "글로벌 거시 성장·원자재 융합",
-      "feature_count": 22,
-      "folds": 15,
-      "mean_bss": -13.78,
-      "pbo_pct": 93.3,
-      "trades_5d": 40,
-      "net_pnl_pct": 0.5,
-      "passed": false,
-      "reason": "CPCV 과적합 탈락 (PBO 93.3% · BSS -13.78)"
+      "reason": "CPCV 과적합 탈락 (PBO 60.0% · BSS -7.36)"
     },
     {
       "id": "H2_VIX_CREDIT",
       "name": "VIX 공포 + 신용스프레드 역발상",
       "feature_count": 19,
       "folds": 15,
-      "mean_bss": -14.15,
-      "pbo_pct": 100.0,
-      "trades_5d": 43,
-      "net_pnl_pct": -0.9,
+      "mean_bss": -12.04,
+      "pbo_pct": 66.7,
+      "trades_5d": 26,
+      "net_pnl_pct": 2.5,
       "passed": false,
-      "reason": "CPCV 과적합 탈락 (PBO 100.0% · BSS -14.15)"
+      "reason": "CPCV 과적합 탈락 (PBO 66.7% · BSS -12.04)"
+    },
+    {
+      "id": "H5_MACRO_GROWTH",
+      "name": "글로벌 거시 성장·원자재 융합",
+      "feature_count": 22,
+      "folds": 15,
+      "mean_bss": -13.32,
+      "pbo_pct": 93.3,
+      "trades_5d": 40,
+      "net_pnl_pct": 0.9,
+      "passed": false,
+      "reason": "CPCV 과적합 탈락 (PBO 93.3% · BSS -13.32)"
     },
     {
       "id": "H6_DEFENSIVE_TREND",
       "name": "200일 추세 + 저변동성 방어 결합",
       "feature_count": 20,
       "folds": 15,
-      "mean_bss": -15.54,
-      "pbo_pct": 93.3,
-      "trades_5d": 36,
-      "net_pnl_pct": -13.6,
+      "mean_bss": -16.08,
+      "pbo_pct": 86.7,
+      "trades_5d": 27,
+      "net_pnl_pct": 0.7,
       "passed": false,
-      "reason": "CPCV 과적합 탈락 (PBO 93.3% · BSS -15.54)"
+      "reason": "CPCV 과적합 탈락 (PBO 86.7% · BSS -16.08)"
     },
     {
       "id": "H3_COPPER_RATE",
       "name": "구리/금 경기선행 + 금리차 필터",
       "feature_count": 33,
       "folds": 15,
-      "mean_bss": -33.07,
+      "mean_bss": -28.3,
       "pbo_pct": 100.0,
-      "trades_5d": 22,
-      "net_pnl_pct": -7.7,
+      "trades_5d": 17,
+      "net_pnl_pct": -4.3,
       "passed": false,
-      "reason": "CPCV 과적합 탈락 (PBO 100.0% · BSS -33.07)"
+      "reason": "CPCV 과적합 탈락 (PBO 100.0% · BSS -28.3)"
     }
   ]
 }

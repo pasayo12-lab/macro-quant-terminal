@@ -1,8 +1,8 @@
 {
-  "patch_version": "v4.4.0",
+  "patch_version": "v4.7.1",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2026-12-30 01:38 KST",
+  "computed_at": "2026-12-30 02:03 KST",
   "horizons": [
     {
       "key": "ultra_short",
@@ -18,7 +18,7 @@
       "score": 56.4,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "13인 에이스 56.4% · 함정경고 26.0%"
+      "basis": "13인 에이스 56.4% · 함정경고 25.6%"
     },
     {
       "key": "medium",
