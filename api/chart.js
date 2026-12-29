@@ -20,9 +20,9 @@ async function handleStockSearch(req, res) {
   const naverUrl = `https://ac.stock.naver.com/ac?q=${encodeURIComponent(q)}&target=stock,index,marketindicator`;
   const yahooUrl = `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=8&newsCount=0`;
 
-  const [naverRes, yahooRes] = await Promise.all([
-    fetchJsonWithTimeout(naverUrl, 3500, { "User-Agent": "Mozilla/5.0" }).catch(() => null),
-    hasAscii ? fetchJsonWithTimeout(yahooUrl, 3500, { "User-Agent": "Mozilla/5.0" }).catch(() => null) : Promise.resolve(null),
+  const [naverData, yahooData] = await Promise.all([
+    fetchJsonWithTimeout(naverUrl, 3500, { allowNull: true }),
+    hasAscii ? fetchJsonWithTimeout(yahooUrl, 3500, { allowNull: true }) : Promise.resolve(null),
   ]);
 
   const seen = new Set();
@@ -40,8 +40,8 @@ async function handleStockSearch(req, res) {
     else otherItems.push(obj);
   };
 
-  if (naverRes && naverRes.ok && naverRes.data && Array.isArray(naverRes.data.items)) {
-    for (const it of naverRes.data.items) {
+  if (naverData && Array.isArray(naverData.items)) {
+    for (const it of naverData.items) {
       const nation = String(it.nationCode || "").toUpperCase();
       const typeCode = String(it.typeCode || "").toUpperCase();
       const code = String(it.code || "").trim();
@@ -56,8 +56,8 @@ async function handleStockSearch(req, res) {
     }
   }
 
-  if (yahooRes && yahooRes.ok && yahooRes.data && Array.isArray(yahooRes.data.quotes)) {
-    for (const qt of yahooRes.data.quotes) {
+  if (yahooData && Array.isArray(yahooData.quotes)) {
+    for (const qt of yahooData.quotes) {
       const sym = String(qt.symbol || "").trim().toUpperCase();
       const qtype = String(qt.quoteType || "").toUpperCase();
       if (!sym || !["EQUITY", "ETF", "INDEX", "CRYPTOCURRENCY"].includes(qtype)) continue;
