@@ -1990,7 +1990,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v4.7.0</span>
+      <span class="ver-tag">v4.7.1</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-29</span>
     </div>
@@ -2554,6 +2554,7 @@
                 <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                 <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
                 <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
+                <button class="ind-btn" id="btnToggleAvwap" style="padding:1px 7px;font-size:10.8px;" onclick="toggleAvwapBands()" title="거래량 가중 평균가(AVWAP 20봉) 및 ±1σ 밴드 표시 (#70)">AVWAP(20)</button>
               </div>
               <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
             </div>
@@ -3585,7 +3586,7 @@
             <b style="font-size:13.5px;color:var(--text);">AI 오답 교훈 메모리 (FinCon Verbal RL) &amp; DGM 4인 진화 아카이브</b>
             <span class="pill">오답 반성 확신 보정: <b>88%</b></span>
           </div>
-          <ul style="margin:0 0 10px 0;padding-left:18px;font-size:12.5px;color:var(--text-2);line-height:1.55;"><li style='margin-bottom:4px;'>🔴 <b>직전 거래일 집단 오답 경고 (3/12명 적중):</b> QQQ(<span class='dn'>-0.22%</span>)·SOXX(<span class='dn'>-1.37%</span>) 급변동에서 단기 모델 다수가 방향을 놓침 → 단기 확신도 자동 <span class='dn'>-12%</span> 감쇠 적용.</li><li style='margin-bottom:4px;'><b>과신 모델 자동 제동:</b> [선형 거시경제 모델]이 브라이어 점수 <span class='dn'>-26.71</span>로 과신 오답 누적 → 발언권 0.3%로 강등, [변동성 타겟팅](12.6%) 중심 운영.</li><li style='margin-bottom:4px;'><b>고금리 <span class='dn'>압박</span> 기억:</b> 미국 10년물 금리(5.06%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.</li><li style='margin-bottom:4px;'><b>SEC 약점 과외 & DGM 아카이브:</b> <span class='dn'>하락</span>·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (명예의 전당 4개 유전자 교배 풀 가동 중).</li></ul>
+          <ul style="margin:0 0 10px 0;padding-left:18px;font-size:12.5px;color:var(--text-2);line-height:1.55;"><li style='margin-bottom:4px;'>🔴 <b>직전 거래일 집단 오답 경고 (3/12명 적중):</b> QQQ(<span class='dn'>-0.22%</span>)·SOXX(<span class='dn'>-1.37%</span>) 급변동에서 단기 모델 다수가 방향을 놓침 → 단기 확신도 자동 <span class='dn'>-12%</span> 감쇠 적용.</li><li style='margin-bottom:4px;'><b>과신 모델 자동 제동:</b> [선형 거시경제 모델]이 브라이어 점수 <span class='dn'>-26.71</span>로 과신 오답 누적 → 발언권 0.3%로 강등, [변동성 타겟팅](12.6%) 중심 운영.</li><li style='margin-bottom:4px;'><b>고금리 <span class='dn'>압박</span> 기억:</b> 미국 10년물 금리(5.06%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.</li><li style='margin-bottom:4px;'><b>SEC 약점 과외 & DGM 아카이브:</b> <span class='dn'>하락</span>·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (진화 아카이브 4개 유전자 교배 풀 가동 중).</li></ul>
           <div style="display:flex;gap:6px;flex-wrap:wrap;"><span class='pill'><b>추세·RSI 모멘텀</b>: 52.8% (GRPO <span class='up'>+0.96σ</span>)</span><span class='pill'><b>VIX·변동성 특화</b>: 49.2% (GRPO <span class='up'>+0.61σ</span>)</span><span class='pill'><b>금리·신용·구리 거시</b>: 47.2% (GRPO <span class='up'>+0.07σ</span>)</span><span class='pill'><b>거시+변동성 융합</b>: 45.6% (GRPO <span class='dn'>-0.31σ</span>)</span></div>
           <div class="src-tag">출처: v2.0 SEC(약점 1.8배) · DGM(4인 아카이브 교배) · FinCon 오답 복기 &nbsp;|&nbsp; 기준: 2026-12-30 01:38 KST</div>
         </div>
@@ -3949,7 +3950,7 @@
 const DEPLOY_PCT = 70;
 const ORCH_CB_CNT = 0;
 const ORCH_ADJ_PCT = 25;
-const BRAIN_CTX = {"evo_gen": 2, "evo_champ_label": "추세·RSI 모멘텀·AI트리 (4.8년기억)", "evo_linked": true, "evo_champ_weight": 7.3, "ace_name": "변동성 타겟팅", "ace_5d_prob": 56.4, "today_regime": "횡보장", "macro_regime": "🟢 리플레이션 (실물 경기 회복)", "macro_verdict": "🦅 매파 경계(72.9점)가 비둘기파(42.4점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)", "cb_count": 0, "adj_deploy_pct": 25, "confidence_factor_pct": 88, "trap_prob": 26.0, "reflection_lessons": ["🔴 직전 거래일 집단 오답 경고 (3/12명 적중): QQQ(-0.22%)·SOXX(-1.37%) 급변동에서 단기 모델 다수가 방향을 놓침 → 단기 확신도 자동 -12% 감쇠 적용.", "과신 모델 자동 제동: [선형 거시경제 모델]이 브라이어 점수 -26.71로 과신 오답 누적 → 발언권 0.3%로 강등, [변동성 타겟팅](12.6%) 중심 운영.", "고금리 압박 기억: 미국 10년물 금리(5.06%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.", "SEC 약점 과외 & DGM 아카이브: 하락·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (명예의 전당 4개 유전자 교배 풀 가동 중)."], "zbt_state": "BUILDING_HISTORY", "zbt_ema10": 0.728, "zbt_days": 2, "zbt_label": "공식 NYSE 일봉 누적 중 (2/10일) · 대용 추정 없음", "vrp_spread_pct": -4.8, "vrp_label": "🔴 실제 변동성 폭발 (VRP -4.8%p · 위험)", "qqq_vs_ma200_pct": -1.5, "spy_vs_ma200_pct": 0.4, "qqq_close": 677.31};
+const BRAIN_CTX = {"evo_gen": 2, "evo_champ_label": "추세·RSI 모멘텀·AI트리 (4.8년기억)", "evo_linked": true, "evo_champ_weight": 7.3, "ace_name": "변동성 타겟팅", "ace_5d_prob": 56.4, "today_regime": "횡보장", "macro_regime": "🟢 리플레이션 (실물 경기 회복)", "macro_verdict": "🦅 매파 경계(72.9점)가 비둘기파(42.4점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)", "cb_count": 0, "adj_deploy_pct": 25, "confidence_factor_pct": 88, "trap_prob": 26.0, "reflection_lessons": ["🔴 직전 거래일 집단 오답 경고 (3/12명 적중): QQQ(-0.22%)·SOXX(-1.37%) 급변동에서 단기 모델 다수가 방향을 놓침 → 단기 확신도 자동 -12% 감쇠 적용.", "과신 모델 자동 제동: [선형 거시경제 모델]이 브라이어 점수 -26.71로 과신 오답 누적 → 발언권 0.3%로 강등, [변동성 타겟팅](12.6%) 중심 운영.", "고금리 압박 기억: 미국 10년물 금리(5.06%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.", "SEC 약점 과외 & DGM 아카이브: 하락·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (진화 아카이브 4개 유전자 교배 풀 가동 중)."], "zbt_state": "BUILDING_HISTORY", "zbt_ema10": 0.728, "zbt_days": 2, "zbt_label": "공식 NYSE 일봉 누적 중 (2/10일) · 대용 추정 없음", "vrp_spread_pct": -4.8, "vrp_label": "🔴 실제 변동성 폭발 (VRP -4.8%p · 위험)", "qqq_vs_ma200_pct": -1.5, "spy_vs_ma200_pct": 0.4, "qqq_close": 677.31};
 const US_MARKET_CLOSE_DATE = "2026-12-29";
 const SUPABASE_URL = 'https://yugmefcgtawwtgfxvmpj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_UYxl1e7JZVgKl60EBEqrDQ_iXL-ZZhU';
@@ -4556,9 +4557,39 @@ function calcAvwapBounce4Stage(candles, volumes, win = 20) {
     detail,
   };
 }
+
+function computeAvwapBandSeries(candles, volumes, win = 20) {
+  const mid = [], upper = [], lower = [];
+  if (!candles || !volumes || candles.length < win) return { mid, upper, lower };
+  for (let end = win - 1; end < candles.length; end++) {
+    let sumPV = 0, sumV = 0;
+    for (let i = end - win + 1; i <= end; i++) {
+      const c = candles[i];
+      const typ = (c.high + c.low + c.close) / 3;
+      const v = Math.max(Number((volumes[i] && volumes[i].value) || 0), 1);
+      sumPV += typ * v;
+      sumV += v;
+    }
+    const m = sumPV / Math.max(sumV, 1);
+    let sumSq = 0;
+    for (let i = end - win + 1; i <= end; i++) {
+      const c = candles[i];
+      const typ = (c.high + c.low + c.close) / 3;
+      const v = Math.max(Number((volumes[i] && volumes[i].value) || 0), 1);
+      sumSq += v * (typ - m) ** 2;
+    }
+    const sd = Math.sqrt(sumSq / Math.max(sumV, 1));
+    const t = candles[end].time;
+    mid.push({ time: t, value: Math.round(m * 100) / 100 });
+    upper.push({ time: t, value: Math.round((m + sd) * 100) / 100 });
+    lower.push({ time: t, value: Math.round((m - sd) * 100) / 100 });
+  }
+  return { mid, upper, lower };
+}
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
 let chart = null, candleSeries = null, volSeries = null, ma5Series = null, ma20Series = null, ma60Series = null, ma200Series = null;
 let bbUpperSeries = null, bbMidSeries = null, bbLowerSeries = null;
+let avwapMidSeries = null, avwapUpperSeries = null, avwapLowerSeries = null;
 let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
@@ -4576,6 +4607,7 @@ let showT3Lines = localStorage.getItem('qcc_ind_t3') !== '0';
 let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
 let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
 let showVpvr = localStorage.getItem('qcc_ind_vpvr') === '1';
+let showAvwap = localStorage.getItem('qcc_ind_avwap') === '1';
 let showAutoSR = localStorage.getItem('qcc_ind_sr') === '1';
 let showBB = localStorage.getItem('qcc_ind_bb') === '1';
 let cleanSwingMode = localStorage.getItem('qcc_ind_clean_swing') === '1';
@@ -4622,6 +4654,10 @@ function initChart() {
   bbUpperSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
   bbMidSeries = chart.addLineSeries({ color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
   bbLowerSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  // v4.7.1 Rolling AVWAP ±1σ bands (#70)
+  avwapMidSeries = chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, lineStyle: 0, priceLineVisible: false, lastValueVisible: false, visible: showAvwap });
+  avwapUpperSeries = chart.addLineSeries({ color: 'rgba(56,189,248,0.45)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showAvwap });
+  avwapLowerSeries = chart.addLineSeries({ color: 'rgba(56,189,248,0.45)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showAvwap });
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({
@@ -4695,6 +4731,7 @@ function initChart() {
   syncBtnState('btnVpvr', showVpvr);
   syncBtnState('btnAutoSR', showAutoSR);
   syncBtnState('btnToggleBB', showBB);
+  syncBtnState('btnToggleAvwap', showAvwap);
   syncBtnState('btnCleanSwing', cleanSwingMode);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
   const maLr = document.getElementById('maLegRow'); if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
@@ -4867,6 +4904,14 @@ function toggleBollingerVol() {
     }
   }
   requestDrawRender();
+}
+
+function toggleAvwapBands() {
+  showAvwap = !showAvwap;
+  try { localStorage.setItem('qcc_ind_avwap', showAvwap ? '1' : '0'); } catch (e) {}
+  const b = document.getElementById('btnToggleAvwap');
+  if (b) b.classList.toggle('active', showAvwap);
+  [avwapMidSeries, avwapUpperSeries, avwapLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showAvwap }); });
 }
 
 function toggleCleanSwingMode() {
@@ -5229,6 +5274,11 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     if (bbLowerSeries) bbLowerSeries.setData(bbData.lower);
     lastBollingerVolRegime = classifyBollingerVolRegime(candles, volumes, bbData.mid);
     [bbUpperSeries, bbMidSeries, bbLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showBB }); });
+    const avBand = (typeof computeAvwapBandSeries === 'function') ? computeAvwapBandSeries(candles, volumes, 20) : { mid: [], upper: [], lower: [] };
+    if (avwapMidSeries) avwapMidSeries.setData(avBand.mid);
+    if (avwapUpperSeries) avwapUpperSeries.setData(avBand.upper);
+    if (avwapLowerSeries) avwapLowerSeries.setData(avBand.lower);
+    [avwapMidSeries, avwapUpperSeries, avwapLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showAvwap }); });
     if (t3MainSeries) {
       t3MainSeries.setData(t3Data.main);
       t3MainSeries.setMarkers((showT3Lines && !cleanSwingMode) ? lastLoadedT3Markers : []);

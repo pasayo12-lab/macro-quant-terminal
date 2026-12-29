@@ -1977,6 +1977,7 @@ __TERMINAL_CSS__
                 <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                 <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
                 <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
+                <button class="ind-btn" id="btnToggleAvwap" style="padding:1px 7px;font-size:10.8px;" onclick="toggleAvwapBands()" title="거래량 가중 평균가(AVWAP 20봉) 및 ±1σ 밴드 표시 (#70)">AVWAP(20)</button>
               </div>
               <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
             </div>
@@ -2691,7 +2692,7 @@ __TERMINAL_JS__
     # Institutional copy polish, quiet source footers & decorative emoji strip across all 6 tabs (v4.1 -> v4.5)
     html = html.replace("📡 출처:", "출처:").replace("🕒 수집시각:", "수집:").replace("🕒 계산시각:", "계산:").replace("🕒 생성시각:", "기준:").replace("🕒 ", "기준: ")
     html = html.replace("폴리마켓 도박사", "폴리마켓 예측").replace("도박사 상승 우세 확률", "예측 시장 상승 확률").replace("도박사 지표", "예측 시장 지표")
-    html = html.replace("꿀벌 우체통", "외부 피드").replace("DGM 4인 명예의 전당", "DGM 4인 진화 아카이브")
+    html = html.replace("꿀벌 우체통", "외부 피드").replace("DGM 4인 명예의 전당", "DGM 4인 진화 아카이브").replace("명예의 전당", "진화 아카이브")
     for _emo in (
         "🔥 ", "📈 ", "⚖️ ", "🔬 ", "🧹 ", "📤 ", "📥 ", "⏳ ", "🔎 ", "📅 ",
         "🚨 ", "💰 ", "📊 ", "🔍 ", "📐 ", "📖 ", "💬 ", "🛡️ ", "🧬 ", "🎲 ",

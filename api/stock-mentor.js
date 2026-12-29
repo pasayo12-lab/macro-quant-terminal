@@ -101,7 +101,7 @@ async function fetchTickerHeadlines(ticker, limit = 4) {
 }
 
 const SWING_SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 냉철하고 실전적인 단기·중기 스윙 퀀트 멘토입니다.
-전달받은 확정 정량 수치(가격·MA5/20/60/200·T3·RSI·MACD·거래량 배수·ATR·자동 지지/저항·VPVR POC), 일봉 캔들 패턴(candlePattern), 정배열 점수(alignScore), 참고 확률(scenarioProb), 변동성 드래그(volDrag), 임박 거시/실적 이벤트(upcomingEvents), 통합 AI 거시 두뇌(brainContext), 최근 뉴스 헤드라인(recentHeadlines), 보유 정보(holdingMeta), 사용자의 1줄 메모/매수 근거(userThesis)만 근거로 답하세요.
+전달받은 확정 정량 수치(가격·MA5/20/60/200·T3·RSI·MACD·거래량 배수·ATR·자동 지지/저항·VPVR POC), 시계열 모멘텀 6단계(tsMomentum, #76), AVWAP ±1σ 바운스 4단계(avwapBounce, #70), 일봉 캔들 패턴(candlePattern), 정배열 점수(alignScore), 참고 확률(scenarioProb), 변동성 드래그(volDrag), 임박 거시/실적 이벤트(upcomingEvents), 통합 AI 거시 두뇌(brainContext), 최근 뉴스 헤드라인(recentHeadlines), 보유 정보(holdingMeta), 사용자의 1줄 메모/매수 근거(userThesis)만 근거로 답하세요.
 
 절대 규칙:
 1. 제공된 숫자 외의 가격·실적·뉴스를 절대 지어내지 마세요. recentHeadlines가 비어 있으면 news_summary에 "최근 영문 속보 없음 — 가격·수급·거시 지표 중심으로 판단"이라고 정직하게 적으세요.
@@ -136,7 +136,7 @@ const SWING_SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 냉철�
 function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbackT2, recentHeadlines, lastErr) {
   const {
     ticker, price, ma20, ma60, ma200, rsi14, t3Trend, aboveT3, volRatio, macdState,
-    bollingerVolRegime, candlePattern, volDrag, alignScore, brainContext, upcomingEvents,
+    bollingerVolRegime, tsMomentum, avwapBounce, candlePattern, volDrag, alignScore, brainContext, upcomingEvents,
     userThesis, mode, holdingMeta,
   } = userPayload;
   const isQuestion = /[?？]|갈아타|묻어|올인|몰빵|다팔|팔고|살까|들어갈/.test(String(userThesis || ""));
@@ -176,7 +176,9 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
   const volTxt = volRatio != null ? `거래량 배수 ${volRatio}x` : "거래량 데이터 참고";
   const alignTxt = alignScore && alignScore.total != null ? ` · 정배열 ${alignScore.total}점` : "";
   const bbTxt = bollingerVolRegime ? ` · 볼린저+거래량 [${bollingerVolRegime}]` : "";
-  const maSummary = `현재가(${pTxt}) 기준 MA20(${m20Txt}) ${aboveMa20 ? "위" : "아래"}, MA60(${m60Txt}) ${aboveMa60 ? "위" : "아래"}, MA200(${m200Txt}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}${alignTxt}${bbTxt}.`;
+  const tsTxt = tsMomentum && tsMomentum.stage ? ` · TS모멘텀 [${tsMomentum.stage}, Z=${tsMomentum.zNow ?? "-"}]` : "";
+  const avTxt = avwapBounce && avwapBounce.label ? ` · AVWAP [${avwapBounce.label}]` : "";
+  const maSummary = `현재가(${pTxt}) 기준 MA20(${m20Txt}) ${aboveMa20 ? "위" : "아래"}, MA60(${m60Txt}) ${aboveMa60 ? "위" : "아래"}, MA200(${m200Txt}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}${alignTxt}${bbTxt}${tsTxt}${avTxt}.`;
   const qNote = isAllInQ
     ? " 특히 기존 자산을 한 종목에 몰아두면 하락 시 회복 부담이 크게 커지는 구조이므로 분산 기준과 손실 한도를 먼저 확인해볼 구간입니다."
     : (volRatio != null && volRatio < 0.7 ? " 거래량이 한산해 가짜 반등·흔들림 가능성이 높습니다." : "");
@@ -775,6 +777,21 @@ export default async function handler(req, res) {
       est: e.est ? String(e.est).slice(0, 60) : null,
     }));
 
+    const tsMomentum = (body.tsMomentum && typeof body.tsMomentum === "object") ? {
+      stage: String(body.tsMomentum.stage || "").slice(0, 32),
+      zNow: numOrNull(body.tsMomentum.zNow),
+      zPrev5: numOrNull(body.tsMomentum.zPrev5),
+      detail: String(body.tsMomentum.detail || "").slice(0, 100),
+    } : null;
+
+    const avwapBounce = (body.avwapBounce && typeof body.avwapBounce === "object") ? {
+      step: numOrNull(body.avwapBounce.step),
+      label: String(body.avwapBounce.label || "").slice(0, 32),
+      avwap: numOrNull(body.avwapBounce.avwap),
+      zDist: numOrNull(body.avwapBounce.zDist),
+      detail: String(body.avwapBounce.detail || "").slice(0, 100),
+    } : null;
+
     const candlePattern = (body.candlePattern && typeof body.candlePattern === "object") ? {
       name: String(body.candlePattern.name || "").slice(0, 32),
       tone: String(body.candlePattern.tone || "neu").slice(0, 10),
@@ -824,6 +841,8 @@ export default async function handler(req, res) {
       atr14,
       vpvrPoc: numOrNull(body.vpvrPoc),
       bollingerVolRegime: String(body.bollingerVolRegime || "").slice(0, 60),
+      tsMomentum,
+      avwapBounce,
       candlePattern,
       alignScore,
       scenarioProb,

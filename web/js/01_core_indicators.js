@@ -604,3 +604,32 @@ function calcAvwapBounce4Stage(candles, volumes, win = 20) {
   };
 }
 
+function computeAvwapBandSeries(candles, volumes, win = 20) {
+  const mid = [], upper = [], lower = [];
+  if (!candles || !volumes || candles.length < win) return { mid, upper, lower };
+  for (let end = win - 1; end < candles.length; end++) {
+    let sumPV = 0, sumV = 0;
+    for (let i = end - win + 1; i <= end; i++) {
+      const c = candles[i];
+      const typ = (c.high + c.low + c.close) / 3;
+      const v = Math.max(Number((volumes[i] && volumes[i].value) || 0), 1);
+      sumPV += typ * v;
+      sumV += v;
+    }
+    const m = sumPV / Math.max(sumV, 1);
+    let sumSq = 0;
+    for (let i = end - win + 1; i <= end; i++) {
+      const c = candles[i];
+      const typ = (c.high + c.low + c.close) / 3;
+      const v = Math.max(Number((volumes[i] && volumes[i].value) || 0), 1);
+      sumSq += v * (typ - m) ** 2;
+    }
+    const sd = Math.sqrt(sumSq / Math.max(sumV, 1));
+    const t = candles[end].time;
+    mid.push({ time: t, value: Math.round(m * 100) / 100 });
+    upper.push({ time: t, value: Math.round((m + sd) * 100) / 100 });
+    lower.push({ time: t, value: Math.round((m - sd) * 100) / 100 });
+  }
+  return { mid, upper, lower };
+}
+

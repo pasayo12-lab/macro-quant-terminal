@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v4.7.0`)
-- **Version:** `v4.7.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v4.7.0` (**3팩 파이프라인 100% 완료!** — `#70` Rolling `AVWAP ±1σ` 바운스 4단계 차트·멘토 연동 + `RD-Agent` 독립 가설 실험실 `CPCV 15폴드 + 마찰 검증` 연동)
+## 2. 현재 라이브 스냅샷 (`v4.7.1`)
+- **Version:** `v4.7.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v4.7.1` (전수 감사 누락 마감: `api/stock-mentor.js` `TS모멘텀+AVWAP` 프롬프트 연결 · 차트 `AVWAP(20)` ±1σ 선 토글 · 잔여 `"명예의 전당"` 정리 · 구조 C 영구 삭제 · 주간 진화 CI 즉시 실행)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -37,7 +37,8 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
-| **`v4.7.0`** | *(HEAD)* | 팩 3 완료(3팩 파이프라인 완주): `#70` Rolling `AVWAP ±1σ` 바운스 4단계(`01_core_indicators.js` · `#chartSwingStrip` · AI 멘토 연동) + `engine/rd_agent_lab.py` 독립 가설 실험실(6종 가설 `CPCV 15폴드 + 마찰 검증` · 주간 워크플로 & `#byFingerCard` 연동) |
+| **`v4.7.1`** | *(HEAD)* | 전수 감사 누락 마감: `api/stock-mentor.js` `TS모멘텀(#76)`+`AVWAP(#70)` 프롬프트·폴백 연결 + 차트 `AVWAP(20)` ±1σ 선 토글(`#btnToggleAvwap`) + `"명예의 전당"` 잔여 2곳 정리 + 구조 C 영구 삭제 + `weekly_evolution.yml` 수동 1회 실행 |
+| **`v4.7.0`** | `5afab2c` | 팩 3 완료(3팩 파이프라인 완주): `#70` Rolling `AVWAP ±1σ` 바운스 4단계(`01_core_indicators.js` · `#chartSwingStrip` · AI 멘토 연동) + `engine/rd_agent_lab.py` 독립 가설 실험실(6종 가설 `CPCV 15폴드 + 마찰 검증` · 주간 워크플로 & `#byFingerCard` 연동) |
 | **`v4.6.0`** | `ab1e548` | 팩 2 완료: `#76` 시계열 모멘텀(`TS-Momentum`) 6단계 변동성 정규화(`01_core_indicators.js` · `#chartSwingStrip` · AI 멘토 연동) + `#58` S티어 2종(`QLD VIX 무한매수` · `트라이팟 2.0`) 40년 배틀 21전략 편입·마찰 감사 |
 | **`v4.5.0`** | `492aef7` | 팩 1 완료: 첫 화면 히어로 `NEXT EVENT` D-Day 스트립(`/api/calendar` 실시간 연동) · `01 BRIEFING ~ 06 AI LEAGUE` 순차 번호 통일 · 6개 탭 잔여 장식 이모지 전면 정리 |
 | **`v4.4.0`** | `287e2a3` | `v4.0` 3단계 **장후 자동 스캔 `#67`**(`engine/morning_scanner.py` + `state/morning_scan.json` + `#morningScanCard` 아침 `관심/보류/패스` 로컬 체크리스트 + 히어로 칩). 텔레그램 연동은 서랍 보관(`ROADMAP.md` 기록) |

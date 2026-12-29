@@ -1,6 +1,7 @@
 // --- 1. INTERACTIVE TRADINGVIEW PRO CHART (DARK PRO + 4-COLOR MACD + RSI-ADAPTIVE T3) ---
 let chart = null, candleSeries = null, volSeries = null, ma5Series = null, ma20Series = null, ma60Series = null, ma200Series = null;
 let bbUpperSeries = null, bbMidSeries = null, bbLowerSeries = null;
+let avwapMidSeries = null, avwapUpperSeries = null, avwapLowerSeries = null;
 let t3MainSeries = null, t3SigSeries = null, t3LowerSeries = null, t3CloudSeries = null;
 let rsiChart = null, rsiSeries = null;
 let macdChart = null, macdLineSeries = null, macdSigSeries = null, macdHistSeries = null;
@@ -18,6 +19,7 @@ let showT3Lines = localStorage.getItem('qcc_ind_t3') !== '0';
 let showRsiPane = localStorage.getItem('qcc_ind_rsi') !== '0';
 let showMacdPane = localStorage.getItem('qcc_ind_macd') !== '0';
 let showVpvr = localStorage.getItem('qcc_ind_vpvr') === '1';
+let showAvwap = localStorage.getItem('qcc_ind_avwap') === '1';
 let showAutoSR = localStorage.getItem('qcc_ind_sr') === '1';
 let showBB = localStorage.getItem('qcc_ind_bb') === '1';
 let cleanSwingMode = localStorage.getItem('qcc_ind_clean_swing') === '1';
@@ -64,6 +66,10 @@ function initChart() {
   bbUpperSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
   bbMidSeries = chart.addLineSeries({ color: 'rgba(250,204,21,0.55)', lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, visible: showBB });
   bbLowerSeries = chart.addLineSeries({ color: 'rgba(148,163,184,0.65)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showBB });
+  // v4.7.1 Rolling AVWAP ±1σ bands (#70)
+  avwapMidSeries = chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, lineStyle: 0, priceLineVisible: false, lastValueVisible: false, visible: showAvwap });
+  avwapUpperSeries = chart.addLineSeries({ color: 'rgba(56,189,248,0.45)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showAvwap });
+  avwapLowerSeries = chart.addLineSeries({ color: 'rgba(56,189,248,0.45)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, visible: showAvwap });
 
   // RSI-Adaptive T3 [ChartPrime] overlay series (exact #21b8f3 / #fd761b / translucent cyan cloud)
   t3CloudSeries = chart.addAreaSeries({
@@ -137,6 +143,7 @@ function initChart() {
   syncBtnState('btnVpvr', showVpvr);
   syncBtnState('btnAutoSR', showAutoSR);
   syncBtnState('btnToggleBB', showBB);
+  syncBtnState('btnToggleAvwap', showAvwap);
   syncBtnState('btnCleanSwing', cleanSwingMode);
   const eyeMa = document.getElementById('eyeMa'); if (eyeMa) eyeMa.classList.toggle('off', !showMaLines);
   const maLr = document.getElementById('maLegRow'); if (maLr) maLr.classList.toggle('tv-leg-off', !showMaLines);
@@ -309,6 +316,14 @@ function toggleBollingerVol() {
     }
   }
   requestDrawRender();
+}
+
+function toggleAvwapBands() {
+  showAvwap = !showAvwap;
+  try { localStorage.setItem('qcc_ind_avwap', showAvwap ? '1' : '0'); } catch (e) {}
+  const b = document.getElementById('btnToggleAvwap');
+  if (b) b.classList.toggle('active', showAvwap);
+  [avwapMidSeries, avwapUpperSeries, avwapLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showAvwap }); });
 }
 
 function toggleCleanSwingMode() {
@@ -671,6 +686,11 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     if (bbLowerSeries) bbLowerSeries.setData(bbData.lower);
     lastBollingerVolRegime = classifyBollingerVolRegime(candles, volumes, bbData.mid);
     [bbUpperSeries, bbMidSeries, bbLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showBB }); });
+    const avBand = (typeof computeAvwapBandSeries === 'function') ? computeAvwapBandSeries(candles, volumes, 20) : { mid: [], upper: [], lower: [] };
+    if (avwapMidSeries) avwapMidSeries.setData(avBand.mid);
+    if (avwapUpperSeries) avwapUpperSeries.setData(avBand.upper);
+    if (avwapLowerSeries) avwapLowerSeries.setData(avBand.lower);
+    [avwapMidSeries, avwapUpperSeries, avwapLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showAvwap }); });
     if (t3MainSeries) {
       t3MainSeries.setData(t3Data.main);
       t3MainSeries.setMarkers((showT3Lines && !cleanSwingMode) ? lastLoadedT3Markers : []);
