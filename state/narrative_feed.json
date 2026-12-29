@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
-  "generated_at_kst": "2026-12-29 17:32 KST",
+  "generated_at_kst": "2026-12-29 17:57 KST",
   "track_a_count": 10,
   "track_b_count": 0,
-  "track_b_status": "STANDBY",
+  "track_b_status": "CONNECTED_EMPTY",
   "cross_check_mode": "quant_rules",
   "counts": {
     "official": 2,
-    "consensus": 3,
-    "rumor": 5
+    "consensus": 5,
+    "rumor": 3
   },
-  "summary_kr": "공식 근거 2건 · 시장 기대 3건 · 루머 주의 5건 (자체 수집 A 10건 / 워크스페이스 B 0건 · STANDBY)",
+  "summary_kr": "공식 근거 2건 · 시장 기대 5건 · 루머 주의 3건 (자체 수집 A 10건 / 워크스페이스 B 0건 · CONNECTED_EMPTY)",
   "items": [
     {
       "id": "a3b458890b1b",
@@ -21,7 +21,7 @@
       "title_ko": "공식 거래소 시장 폭(ZBT) EMA10 0.728 — 공식 NYSE 일봉 누적 중 (2/10일) · 대용 추정 없음",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.6 · QQQ 200일선 -1.2%)",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.5 · QQQ 200일선 -1.2%)",
       "tickers": [
         "SPY",
         "QQQ"
@@ -34,18 +34,18 @@
       "track": "A",
       "source_type": "official_quant",
       "channel": "FRED·선물 교차자산 체제",
-      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — 🦅 매파 경계(72.5점)가 비둘기파(40.4점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)",
-      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 🦅 매파 경계(72.5점)가 비둘기파(40.4점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)",
+      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — 🦅 매파 경계(72.7점)가 비둘기파(41.2점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)",
+      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 🦅 매파 경계(72.7점)가 비둘기파(41.2점)를 앞섬 → 낙관 편향 교정(보수적 분할·방어 점검 구간)",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.6 · QQQ 200일선 -1.2%)",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.5 · QQQ 200일선 -1.2%)",
       "tickers": [
         "SPY",
         "TLT",
         "GLD"
       ],
       "url": "",
-      "timestamp": "2026-12-29 17:32 KST"
+      "timestamp": "2026-12-29 17:57 KST"
     },
     {
       "id": "0dda3bad014f",
@@ -56,10 +56,10 @@
       "title_ko": "[연준/금리] Fed Decision in January? → 25 bps increase 86.5%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $2,234K 유입 컨센서스 — VIX 15.6 · QQQ 200일선 -1.2%와 나란히 대조",
+      "cross_check_note": "실제 자금 $2,230K 유입 컨센서스 — VIX 15.5 · QQQ 200일선 -1.2%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-29 17:31 KST"
+      "timestamp": "2026-12-29 17:56 KST"
     },
     {
       "id": "2191f8f29d12",
@@ -70,24 +70,66 @@
       "title_ko": "[금융/AI] Which AI companies default before 2028? → Nscale 30.5%",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "24h 베팅액 $96K로 호가가 얇아 과민 해석 주의 (VIX 15.6 · QQQ 200일선 -1.2%)",
+      "cross_check_note": "24h 베팅액 $96K로 호가가 얇아 과민 해석 주의 (VIX 15.5 · QQQ 200일선 -1.2%)",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-29 17:31 KST"
+      "timestamp": "2026-12-29 17:56 KST"
     },
     {
-      "id": "fc8f002f337c",
+      "id": "9a7a35e0bc7c",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (금융/AI)",
-      "title": "How many Fed rate cuts in 2026? → 0 (0 bps) (99.9%)",
-      "title_ko": "[금융/AI] How many Fed rate cuts in 2026? → 0 (0 bps) 99.9%",
+      "title": "What will Gold (GC) hit__ by end of December? → ↓ $3,500 (12.0%)",
+      "title_ko": "[금융/AI] What will Gold (GC) hit__ by end of December? → ↓ $3,500 12.0%",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "24h 베팅액 $67K로 호가가 얇아 과민 해석 주의 (VIX 15.6 · QQQ 200일선 -1.2%)",
+      "cross_check_note": "24h 베팅액 $73K로 호가가 얇아 과민 해석 주의 (VIX 15.5 · QQQ 200일선 -1.2%)",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-29 17:31 KST"
+      "timestamp": "2026-12-29 17:56 KST"
+    },
+    {
+      "id": "afd298873b4e",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "If Stocks Fall Another 10%, This Is the ETF I'll Continue to Buy",
+      "title_ko": "If Stocks Fall Another 10%, This Is the ETF I'll Continue to Buy",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.5 · QQQ 200일선 -1.2% 자리 확인",
+      "tickers": [],
+      "url": "https://www.fool.com/investing/2026/12/29/if-stocks-fall-another-10-this-is-the-etf-i-ll-continue-to-buy/?.tsrc=rss",
+      "timestamp": "Tue, 29 Dec 2026 08:40:02"
+    },
+    {
+      "id": "e97828b8deac",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "BUZZ HPC president says data center deposits for AI tenants have tripled in three months",
+      "title_ko": "BUZZ HPC president says data center deposits for AI tenants have tripled in three months",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.5 · QQQ 200일선 -1.2% 자리 확인",
+      "tickers": [],
+      "url": "https://www.thestreet.com/crypto/innovation/buzz-hpc-president-says-data-center-deposits-for-ai-tenants-have-tripled-in-three-months?.tsrc=rss",
+      "timestamp": "Tue, 29 Dec 2026 08:35:54"
+    },
+    {
+      "id": "3339aeac2db3",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "Elon Musk Just Gave Nvidia and SpaceX Investors Great News for 2027",
+      "title_ko": "Elon Musk Just Gave Nvidia and SpaceX Investors Great News for 2027",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.5 · QQQ 200일선 -1.2% 자리 확인",
+      "tickers": [],
+      "url": "https://www.fool.com/investing/2026/12/29/elon-musk-just-gave-nvidia-and-spacex-investors-great-news-for-2027/?.tsrc=rss",
+      "timestamp": "Tue, 29 Dec 2026 08:20:02"
     },
     {
       "id": "66eb79bfb149",
@@ -98,7 +140,7 @@
       "title_ko": "Beth Kindig Sees Google Rivaling Nvidia In 2027 AI Chip Race — But Sees A Bigger Threat Putting Micron In Focus",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.6 · QQQ 200일선 -1.2% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.5 · QQQ 200일선 -1.2% 자리 확인",
       "tickers": [],
       "url": "https://stocktwits.com/news-articles/markets/equity/beth-kindig-google-rivaling-nvidia-2027-ai-chip-race-bigger-threat-micron-focus/cNdw1b7Raay?.tsrc=rss",
       "timestamp": "Tue, 29 Dec 2026 05:29:16"
@@ -112,52 +154,10 @@
       "title_ko": "Prediction: A $5,000 Investment in Nvidia Made Now Will Be Worth This Much by the End of 2027 in a Best-Case Scenario",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 15.6 · QQQ 200일선 -1.2% 실제 숫자 변화가 동반되는지 확인 필요",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 15.5 · QQQ 200일선 -1.2% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [],
       "url": "https://www.fool.com/investing/2026/12/29/prediction-a-usd5-000-investment-in-nvidia-made-now-will-be-worth-this-much-by-the-end-of-2027-in-a-best-case-scenario/?.tsrc=rss",
       "timestamp": "Tue, 29 Dec 2026 05:20:02"
-    },
-    {
-      "id": "29796599860e",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "Prediction: SpaceX Stock Will Beat the S&P 500 in 2027. Here's Why",
-      "title_ko": "Prediction: SpaceX Stock Will Beat the S&P 500 in 2027. Here's Why",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 15.6 · QQQ 200일선 -1.2% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.fool.com/investing/2026/12/29/prediction-spacex-stock-will-beat-the-s-and-p-500-in-2027-here-s-why/?.tsrc=rss",
-      "timestamp": "Tue, 29 Dec 2026 05:20:02"
-    },
-    {
-      "id": "b6ef640f7a3f",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "Nvidia’s Jensen Huang And Wife Give Away $132M In Shares For Charity",
-      "title_ko": "Nvidia’s Jensen Huang And Wife Give Away $132M In Shares For Charity",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.6 · QQQ 200일선 -1.2% 자리 확인",
-      "tickers": [],
-      "url": "https://stocktwits.com/news-articles/markets/equity/nvidia-s-jensen-huang-and-wife-give-away-132-m-in-shares-for-charity/cNdwKorRaaU?.tsrc=rss",
-      "timestamp": "Tue, 29 Dec 2026 05:16:47"
-    },
-    {
-      "id": "c3bef257e54a",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "Nvidia Is Down Over 20% for 2026. The S&P 500 Is Up 8%. Here's What $10,000 in Each Could Be Worth in 2030.",
-      "title_ko": "Nvidia Is Down Over 20% for 2026. The S&P 500 Is Up 8%. Here's What $10,000 in Each Could Be Worth in 2030.",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 15.6 · QQQ 200일선 -1.2% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.fool.com/investing/2026/12/28/nvidia-is-down-over-20-for-2026-the-s-and-p-500-is-up-8-here-s-what-usd10-000-in-each-could-be-worth-in-2030/?.tsrc=rss",
-      "timestamp": "Tue, 29 Dec 2026 03:50:02"
     }
   ],
   "sources": {

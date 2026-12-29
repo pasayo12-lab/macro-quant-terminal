@@ -1,19 +1,19 @@
 {
   "status": "OK",
   "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-  "fetched_at": "2026-12-29 17:31 KST",
+  "fetched_at": "2026-12-29 17:56 KST",
   "errors": [],
   "total_scanned_events": 24,
-  "gambler_up_prob_pct": 44.0,
-  "risk_on_score_0_100": 38.1,
-  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 44.0%)로 쏠려 있습니다.",
+  "gambler_up_prob_pct": 46.3,
+  "risk_on_score_0_100": 42.8,
+  "summary_kr": "폴리마켓 거시 베팅은 뚜렷한 쏠림 없는 중립 탐색 구간(상승확률 46.3%)입니다.",
   "top_markets": [
     {
       "category": "연준/금리",
       "title": "Fed Decision in January?",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 86.5,
-      "volume_24h_usd": 2234201.0,
+      "volume_24h_usd": 2229641.0,
       "sentiment_tilt": -0.605,
       "interp_kr": "금리 인상 경계 (주식 부담)",
       "slug": "fed-decision-in-january-20260729233815502"
@@ -30,30 +30,30 @@
     },
     {
       "category": "금융/AI",
-      "title": "How many Fed rate cuts in 2026?",
-      "lead_outcome": "0 (0 bps)",
-      "lead_prob_pct": 99.9,
-      "volume_24h_usd": 67093.0,
+      "title": "What will Gold (GC) hit__ by end of December?",
+      "lead_outcome": "↓ $3,500",
+      "lead_prob_pct": 12.0,
+      "volume_24h_usd": 72611.0,
       "sentiment_tilt": 0.0,
-      "interp_kr": "연준 금리 경로 탐색 중",
-      "slug": "how-many-fed-rate-cuts-in-2026"
+      "interp_kr": "거시 이벤트 실시간 모니터링",
+      "slug": "what-will-gold-gc-hit-by-end-of-december"
     },
     {
       "category": "연준/금리",
-      "title": "Fed Decision in March?",
-      "lead_outcome": "25 bps increase",
-      "lead_prob_pct": 62.5,
-      "volume_24h_usd": 44139.0,
-      "sentiment_tilt": -0.438,
-      "interp_kr": "금리 인상 경계 (주식 부담)",
-      "slug": "fed-decision-in-march-2027"
+      "title": "How many Fed rate cuts in 2026?",
+      "lead_outcome": "0 (0 bps)",
+      "lead_prob_pct": 99.9,
+      "volume_24h_usd": 67072.0,
+      "sentiment_tilt": 0.0,
+      "interp_kr": "연준 금리 경로 탐색 중",
+      "slug": "how-many-fed-rate-cuts-in-2026"
     },
     {
       "category": "거시/지정학",
       "title": "Largest Company end of December 2026?",
       "lead_outcome": "Apple",
       "lead_prob_pct": 99.5,
-      "volume_24h_usd": 29008.0,
+      "volume_24h_usd": 32087.0,
       "sentiment_tilt": 0.0,
       "interp_kr": "거시 이벤트 실시간 모니터링",
       "slug": "largest-company-end-of-december-2026"
@@ -63,7 +63,7 @@
       "title": "Canadian unwrought aluminum duty rate on December 31, 2027?",
       "lead_outcome": ">40-50%",
       "lead_prob_pct": 42.5,
-      "volume_24h_usd": 27810.0,
+      "volume_24h_usd": 25761.0,
       "sentiment_tilt": 0.0,
       "interp_kr": "거시 이벤트 실시간 모니터링",
       "slug": "section-232-rate-on-canadian-primary-aluminum"

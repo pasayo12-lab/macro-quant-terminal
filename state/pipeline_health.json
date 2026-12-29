@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29 17:32:25 KST",
+  "updated_at": "2026-12-29 17:57:23 KST",
   "ok_count": 16,
   "total_steps": 16,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 14.55,
+      "elapsed_s": 16.37,
       "error": null
     },
     {
@@ -19,49 +19,49 @@
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 30.91,
+      "elapsed_s": 31.29,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 0.44,
+      "elapsed_s": 0.2,
       "error": null
     },
     {
       "step": "engine5_expert_league",
       "status": "OK",
-      "elapsed_s": 40.65,
+      "elapsed_s": 39.76,
       "error": null
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.1,
+      "elapsed_s": 0.13,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 11.68,
+      "elapsed_s": 12.71,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 1.13,
+      "elapsed_s": 1.2,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.46,
+      "elapsed_s": 0.6,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.32,
+      "elapsed_s": 0.4,
       "error": null
     },
     {
@@ -73,7 +73,7 @@
     {
       "step": "macro_v39d_pack",
       "status": "OK",
-      "elapsed_s": 1.36,
+      "elapsed_s": 0.98,
       "error": null
     },
     {
@@ -91,13 +91,13 @@
     {
       "step": "narrative_refiner",
       "status": "OK",
-      "elapsed_s": 0.59,
+      "elapsed_s": 2.78,
       "error": null
     },
     {
       "step": "build_command_center",
       "status": "OK",
-      "elapsed_s": 0.03,
+      "elapsed_s": 0.04,
       "error": null
     }
   ]
