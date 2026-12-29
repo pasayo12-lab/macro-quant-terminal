@@ -162,6 +162,17 @@ function initChart() {
 
   initDrawingEngine();
   window.addEventListener('resize', resizeAllCharts);
+  // v3.9.9: Auto-sync lightweight-charts + RSI/MACD + drawCanvas whenever #chartContainer resizes (tab switch, 1920px expand, sidebar toggle)
+  if (typeof ResizeObserver !== 'undefined' && !container._chartRO) {
+    let roRaf = 0;
+    const ro = new ResizeObserver(() => {
+      if (roRaf) cancelAnimationFrame(roRaf);
+      roRaf = requestAnimationFrame(() => { roRaf = 0; resizeAllCharts(); });
+    });
+    ro.observe(container);
+    container._chartRO = ro;
+  }
+  requestAnimationFrame(resizeAllCharts);
 }
 
 function syncTimeAxisVisibility() {
@@ -172,8 +183,9 @@ function syncTimeAxisVisibility() {
 
 function resizeAllCharts() {
   const c = document.getElementById('chartContainer');
-  if (!c || c.clientWidth <= 0) return;
-  const w = c.clientWidth;
+  if (!c) return;
+  const w = Math.round(c.getBoundingClientRect().width || c.clientWidth || 0);
+  if (w <= 0) return;
   if (chart) chart.applyOptions({ width: w, height: c.clientHeight || 530 });
   const rEl = document.getElementById('rsiContainer');
   if (rsiChart && rEl && showRsiPane) rsiChart.applyOptions({ width: w, height: rEl.clientHeight || 115 });
