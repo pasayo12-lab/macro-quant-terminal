@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v3.9.4",
+  "patch_version": "v3.9.11",
   "status": "OK",
-  "generated_at_kst": "2026-12-29 17:57 KST",
+  "generated_at_kst": "2026-12-30 00:08 KST",
   "axes_2x2": {
     "growth": {
       "title": "성장 · 기업이익",
@@ -22,7 +22,7 @@
         },
         {
           "label": "구리 20일 변화",
-          "value": "+0.93%",
+          "value": "+0.39%",
           "sub": "실물 경기 교차 확인"
         }
       ],
@@ -80,7 +80,7 @@
         {
           "label": "EFFR / SOFR",
           "value": "4.14% / 4.22%",
-          "sub": "격차 +8.0bp (2026-12-24)"
+          "sub": "격차 +8.0bp (2026-12-28)"
         },
         {
           "label": "역레포 (ON RRP)",
@@ -507,14 +507,14 @@
     "tone": "up",
     "note": "엔화 급등이나 급격한 금리차 축소 신호는 낮습니다. SNS의 '엔캐리 폭락설'은 노이즈게이트로 분리해 확인하세요.",
     "usd_jpy": {
-      "now": 162.64,
-      "chg_5d_pct": 0.59,
-      "chg_20d_pct": 1.93,
-      "dist_ma20_pct": 0.82
+      "now": 162.73,
+      "chg_5d_pct": 0.64,
+      "chg_20d_pct": 1.99,
+      "dist_ma20_pct": 0.88
     },
     "us_10y": {
-      "now": 5.04,
-      "chg_20d_bp": 10.0
+      "now": 5.06,
+      "chg_20d_bp": 14.1
     },
     "jp_10y": {
       "val": 2.765,
@@ -522,10 +522,10 @@
       "date": "2026-12-25",
       "source": "일본 재무성 공식 JGB (jgbcme.csv)"
     },
-    "us_jp_spread_10y": 2.27,
+    "us_jp_spread_10y": 2.29,
     "vix": {
-      "now": 15.53,
-      "chg_5d_pct": -8.65
+      "now": 15.56,
+      "chg_5d_pct": -8.47
     },
     "source": "Yahoo Finance (JPY=X · ^TNX · ^VIX) · 일본 재무성 공식 JGB"
   }
