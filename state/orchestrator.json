@@ -1,24 +1,24 @@
 {
-  "patch_version": "v4.2.0",
+  "patch_version": "v4.4.0",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2026-12-30 01:23 KST",
+  "computed_at": "2026-12-30 01:38 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 52.0,
+      "score": 53.8,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 44.0% · 베이시스 +59.9"
+      "basis": "폴리마켓 45.8% · 베이시스 +63.0"
     },
     {
       "key": "short",
       "name": "단기 (1~5일)",
-      "score": 56.3,
+      "score": 56.4,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "13인 에이스 56.3% · 함정경고 26.0%"
+      "basis": "13인 에이스 56.4% · 함정경고 26.0%"
     },
     {
       "key": "medium",
@@ -39,13 +39,13 @@
   ],
   "alignment_kr": "🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제",
   "vrp": {
-    "vix": 15.76,
+    "vix": 15.61,
     "rv20_pct": 20.4,
     "rv_basis": "S&P500 20일 실현변동성",
     "rv_as_of": "2026-12-29",
-    "spread_pct": -4.6,
+    "spread_pct": -4.8,
     "tone": "dn",
-    "label_kr": "🔴 실제 변동성 폭발 (VRP -4.6%p · 위험)"
+    "label_kr": "🔴 실제 변동성 폭발 (VRP -4.8%p · 위험)"
   },
   "zbt_summary": {
     "status": "OK",
@@ -59,7 +59,7 @@
   },
   "skip_audit_log": [
     "직전 오답 반성 제동 → 확신도 88%로 감쇠",
-    "VRP 역전(-4.6%p): 실제 변동성이 공포지수(VIX)를 초과"
+    "VRP 역전(-4.8%p): 실제 변동성이 공포지수(VIX)를 초과"
   ],
   "circuit_breaker": {
     "level": "NORMAL",
@@ -81,12 +81,12 @@
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+59.9pt"
+        "val": "+63.0pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",
         "triggered": false,
-        "val": "0.851"
+        "val": "0.848"
       },
       {
         "name": "주식·국채·금 하락 동반 붕괴",
@@ -97,20 +97,20 @@
     "factor": 1.0
   },
   "convergence": {
-    "score_pct": 75.8,
-    "std_dev": 6.58,
-    "badge": "🟢 높은 합의 (75.8%)",
+    "score_pct": 76.3,
+    "std_dev": 6.42,
+    "badge": "🟢 높은 합의 (76.3%)",
     "message_kr": "13인 AI 전문가들의 의견이 한 방향으로 수렴했습니다 (켈리 비중 100% 신뢰).",
     "factor": 1.0
   },
   "final_allocation": {
-    "raw_kelly_pct": 27,
+    "raw_kelly_pct": 28,
     "reflection_factor": 0.88,
     "atr_factor": 1.0,
-    "atr_ratio": 1.12,
+    "atr_ratio": 1.13,
     "bottleneck_name": "오답반성",
     "bottleneck_factor": 0.88,
-    "adjusted_deploy_pct": 24,
-    "formula_kr": "켈리 27% × 최강 브레이크 [오답반성 88%] = 최종 참고 비중 24% (중복 감속 제거)"
+    "adjusted_deploy_pct": 25,
+    "formula_kr": "켈리 28% × 최강 브레이크 [오답반성 88%] = 최종 참고 비중 25% (중복 감속 제거)"
   }
 }
