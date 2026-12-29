@@ -26,7 +26,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from config import DATA_DIR, STATE_DIR
+from config import DATA_DIR, STATE_DIR, TERMINAL_VERSION
 from features_and_labels import build_macro_features, build_target_features_and_labels
 from pipeline_utils import load_json_safe, write_json_atomic
 
@@ -226,10 +226,10 @@ def _run_adversarial_bull_vs_trap(X: pd.DataFrame, qqq_close: pd.Series) -> Dict
 
     net_edge = round(bull_prob - trap_prob, 1)
     if trap_prob >= 42.0:
-        verdict = f"🚨 감별사 경고! 가짜 반등(급락 함정) 위험 {trap_prob}% — 공격수({bull_prob}%) 의견 기각, 추격 매수 금지"
+        verdict = f"🚨 감별사 경고! 가짜 반등(급락 함정) 위험 {trap_prob}% — 공격수({bull_prob}%) 의견 기각, 추격 진입 주의"
         v_color = "#ef4444"
     elif bull_prob >= 56.0 and trap_prob <= 28.0:
-        verdict = f"🟢 공격수 승리! 상승 기회 {bull_prob}% · 함정 위험 낮음({trap_prob}%) — 분할 매수 우호"
+        verdict = f"🟢 공격수 승리! 상승 기회 {bull_prob}% · 함정 위험 낮음({trap_prob}%) — 분할 관찰 우호"
         v_color = "#10b981"
     else:
         verdict = f"⚖️ 공방 팽팽! 공격수 상승 {bull_prob}% vs 감별사 함정경고 {trap_prob}% — 확실한 바닥 확인 후 진입"
@@ -512,7 +512,7 @@ def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Di
         })
 
     result = {
-        "patch_version": "v3.9.3",
+        "patch_version": TERMINAL_VERSION,
         "status": "OK",
         "updated_at": fetched_ts,
         "generation": new_gen,
@@ -553,7 +553,7 @@ def run_weekly_evolution(df: pd.DataFrame = None, save_state: bool = True) -> Di
 
     if save_state:
         write_json_atomic(GENOME_PATH, result)
-    print(f"[EVOLUTION v3.9.3 SEC+DGM+GRPO+KL+FJ+REG] {outcome_kr} | Archive={len(dgm_archive)} | EdgeDays={crit_edge_days} | FJ={len(journal_entries)} (skip {skipped_known_failures})", flush=True)
+    print(f"[EVOLUTION {TERMINAL_VERSION} SEC+DGM+GRPO+KL+FJ+REG] {outcome_kr} | Archive={len(dgm_archive)} | EdgeDays={crit_edge_days} | FJ={len(journal_entries)} (skip {skipped_known_failures})", flush=True)
     print(f"[ADVERSARIAL] {adversarial['verdict_kr']}", flush=True)
     return result
 

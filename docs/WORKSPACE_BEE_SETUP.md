@@ -39,7 +39,7 @@ function doGet(e) {
       .setMimeType(ContentService.MimeType.JSON);
   }
   const headers = values[0].map((h) => String(h).trim());
-  const rows = values.slice(-30).slice(1).reverse().map((r) => {
+  const rows = values.slice(1).slice(-30).reverse().map((r) => {
     const obj = {};
     headers.forEach((h, i) => { obj[h] = r[i]; });
     return obj;

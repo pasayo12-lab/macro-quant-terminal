@@ -407,7 +407,7 @@ async function handleEarningsTask(body, apiKey, res) {
           bull_catalysts: String(parsed.bull_catalysts || "").slice(0, 200),
           risk_watch: String(parsed.risk_watch || "").slice(0, 200),
           chart_spot_note: String(parsed.chart_spot_note || "").slice(0, 160),
-          data_honesty_note: String(parsed.data_honesty_note || "공개 속보·캘린더 컨센서스 기준 요약이며 원문 재무제표 확인을 권장합니다.").slice(0, 140),
+          data_honesty_note: String(parsed.data_honesty_note || "공개 속보·캘린더 컨센서스 기준 요약이며 원문 재무제표와 함께 확인하세요.").slice(0, 140),
         },
       };
       setCache(cacheKey, out);

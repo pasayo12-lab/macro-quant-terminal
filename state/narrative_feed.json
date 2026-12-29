@@ -1,19 +1,19 @@
 {
   "schema_version": "1.0",
-  "generated_at_kst": "2026-12-29 16:41 KST",
+  "generated_at_kst": "2026-12-29 17:01 KST",
   "track_a_count": 10,
   "track_b_count": 0,
   "track_b_status": "STANDBY",
   "cross_check_mode": "quant_rules",
   "counts": {
-    "official": 3,
-    "consensus": 5,
-    "rumor": 2
+    "official": 2,
+    "consensus": 4,
+    "rumor": 4
   },
-  "summary_kr": "공식 근거 3건 · 시장 기대 5건 · 루머 주의 2건 (자체 수집 A 10건 / 워크스페이스 B 0건 · STANDBY)",
+  "summary_kr": "공식 근거 2건 · 시장 기대 4건 · 루머 주의 4건 (자체 수집 A 10건 / 워크스페이스 B 0건 · STANDBY)",
   "items": [
     {
-      "id": "c78f787fa145",
+      "id": "a3b458890b1b",
       "track": "A",
       "source_type": "official_quant",
       "channel": "WSJ NYSE 시장 폭 (ZBT)",
@@ -30,7 +30,7 @@
       "timestamp": "2026-12-28"
     },
     {
-      "id": "339792ed5c8c",
+      "id": "cc34a47d0b85",
       "track": "A",
       "source_type": "official_quant",
       "channel": "FRED·선물 교차자산 체제",
@@ -48,7 +48,7 @@
       "timestamp": "2026-12-29 16:19 KST"
     },
     {
-      "id": "c17afd76aa84",
+      "id": "0dda3bad014f",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (연준/금리)",
@@ -62,7 +62,7 @@
       "timestamp": "2026-12-29 16:17 KST"
     },
     {
-      "id": "156c1a9ac3cf",
+      "id": "1da626e5f47b",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (크립토 위험선호)",
@@ -76,7 +76,7 @@
       "timestamp": "2026-12-29 16:17 KST"
     },
     {
-      "id": "241ed465f075",
+      "id": "2191f8f29d12",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (금융/AI)",
@@ -90,7 +90,7 @@
       "timestamp": "2026-12-29 16:17 KST"
     },
     {
-      "id": "538bafbab284",
+      "id": "66eb79bfb149",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
@@ -104,35 +104,35 @@
       "timestamp": "Tue, 29 Dec 2026 05:29:16"
     },
     {
-      "id": "bae26be66367",
+      "id": "ff1d842775b2",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
       "title": "Prediction: A $5,000 Investment in Nvidia Made Now Will Be Worth This Much by the End of 2027 in a Best-Case Scenario",
       "title_ko": "Prediction: A $5,000 Investment in Nvidia Made Now Will Be Worth This Much by the End of 2027 in a Best-Case Scenario",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 15.4 · QQQ 200일선 -1.2% 자리 확인",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 15.4 · QQQ 200일선 -1.2% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [],
       "url": "https://www.fool.com/investing/2026/12/29/prediction-a-usd5-000-investment-in-nvidia-made-now-will-be-worth-this-much-by-the-end-of-2027-in-a-best-case-scenario/?.tsrc=rss",
       "timestamp": "Tue, 29 Dec 2026 05:20:02"
     },
     {
-      "id": "a1b2654d3c77",
+      "id": "29796599860e",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
       "title": "Prediction: SpaceX Stock Will Beat the S&P 500 in 2027. Here's Why",
       "title_ko": "Prediction: SpaceX Stock Will Beat the S&P 500 in 2027. Here's Why",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 15.4 · QQQ 200일선 -1.2%)",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 15.4 · QQQ 200일선 -1.2% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [],
       "url": "https://www.fool.com/investing/2026/12/29/prediction-spacex-stock-will-beat-the-s-and-p-500-in-2027-here-s-why/?.tsrc=rss",
       "timestamp": "Tue, 29 Dec 2026 05:20:02"
     },
     {
-      "id": "c242458f7212",
+      "id": "b6ef640f7a3f",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
@@ -146,7 +146,7 @@
       "timestamp": "Tue, 29 Dec 2026 05:16:47"
     },
     {
-      "id": "b4ce1ceb3ff0",
+      "id": "c3bef257e54a",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",

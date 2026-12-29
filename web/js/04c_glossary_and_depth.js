@@ -56,7 +56,7 @@ const BOK_GLOSSARY_DATA = [
   { id: 'ulcer', term: 'Martin / Ulcer Index', en: 'Pain-Adjusted Return', cat: '리스크·전략', bok: false, easy: '얼마나 깊고 오래 물려 있었는지(마음고생)까지 고려해 수익의 질을 매기는 점수입니다.', pro: '40년 전략 배틀 v2 핵심 지표. 높은 수익률보다 낮고 짧은 낙폭 구간을 높게 평가.' },
   { id: 'rr', term: '손익비 (1:2 RR)', en: 'Risk-Reward Ratio', cat: '리스크·전략', bok: false, easy: '틀렸을 때 잃는 폭(1)보다 맞았을 때 노리는 폭(2)이 몇 배인지 따지는 약속입니다.', pro: '1:2 손익비 기준 이론상 손익분기 승률은 33.3% (+ 수수료·슬리피지 감안 필요).' },
   { id: 'rebalancing', term: '리밸런싱', en: 'Portfolio Rebalancing', cat: '리스크·전략', bok: true, easy: '많이 오른 자산은 조금 덜어내고 덜 오른 자산을 채워 처음 정한 비율로 맞추는 것입니다.', pro: '변동성 구간에서 자동적인 고점 축소·저점 보충 효과(바벨 전략의 핵심 규율).' },
-  { id: 'hhi', term: 'HHI (집중도 지수)', en: 'Herfindahl-Hirschman Index', cat: '리스크·전략', bok: true, easy: '내 계좌가 한 종목·한 업종에 얼마나 쏠려 있는지 숫자로 재는 편식 점수입니다.', pro: '높을수록 단일 이벤트 충격에 취약. 2,500+ 고집중 구간은 비중 분산 점검 권장.' },
+  { id: 'hhi', term: 'HHI (집중도 지수)', en: 'Herfindahl-Hirschman Index', cat: '리스크·전략', bok: true, easy: '내 계좌가 한 종목·한 업종에 얼마나 쏠려 있는지 숫자로 재는 편식 점수입니다.', pro: '높을수록 단일 이벤트 충격에 취약. 2,500+ 고집중 구간은 비중 분산 점검 참고.' },
   { id: 'slippage', term: '슬리피지', en: 'Slippage', cat: '리스크·전략', bok: false, easy: '내가 생각한 가격과 실제로 체결된 가격 사이에 생기는 작은 틈(비용)입니다.', pro: '거래량이 얇은 종목·장초반 변동성 구간에서 확대. 실전 백테스트 시 반드시 차감.' },
   { id: 'noise_gate', term: '노이즈게이트', en: 'Noise Gate Verification', cat: '리스크·전략', bok: false, easy: '소문·과장된 제목을 걸러내고 공식 숫자와 맞는지 먼저 확인해 주는 거름망입니다.', pro: '🟢 공식 근거 / 🟡 시장 기대 / 🔴 미확인 루머 3단계로 분류해 감정적 추격을 방지.' },
 ];

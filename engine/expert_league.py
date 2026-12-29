@@ -32,6 +32,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from config import STATE_DIR
+from pipeline_utils import write_json_atomic, write_parquet_atomic
 
 warnings.filterwarnings("ignore")
 
@@ -481,22 +482,25 @@ def run_daily_expert_league(
                 )
                 plog = pd.concat([plog, new_row], ignore_index=True).drop_duplicates(subset=["date", "expert"], keep="last")
             if save_state:
-                plog.to_parquet(poly_log_path, index=False)
+                write_parquet_atomic(poly_log_path, plog)
         except Exception:
             pass
     elif poly_ok and save_state:
-        pd.DataFrame(
-            [
-                {
-                    "date": df.index[-1],
-                    "expert": "E9_PolymarketGambler",
-                    "p_up": float(polymarket_res["gambler_up_prob_pct"]) / 100.0,
-                    "scored": False,
-                    "actual_1d": np.nan,
-                    "correct": False,
-                }
-            ]
-        ).to_parquet(poly_log_path, index=False)
+        write_parquet_atomic(
+            poly_log_path,
+            pd.DataFrame(
+                [
+                    {
+                        "date": df.index[-1],
+                        "expert": "E9_PolymarketGambler",
+                        "p_up": float(polymarket_res["gambler_up_prob_pct"]) / 100.0,
+                        "scored": False,
+                        "actual_1d": np.nan,
+                        "correct": False,
+                    }
+                ]
+            ),
+        )
 
     leaderboard.append(
         {
@@ -579,7 +583,7 @@ def run_daily_expert_league(
     tactical_cash_deploy_pct = int(min(100, round(full_kelly * 100.0 * 1.5)))  # 0% when no edge, ~30% at 58%, ~60% at 65%
 
     if ace_5d_up >= 58.0:
-        one_line_verdict = f"🟢 에이스 우세 (향후 5일 상승 확률 {ace_5d_up}%) — 상위 3인 에이스({top3_5d_up}%)가 매수 우위 판정"
+        one_line_verdict = f"🟢 에이스 우세 (향후 5일 상승 확률 {ace_5d_up}%) — 상위 3인 에이스({top3_5d_up}%)가 상승 흐름 우세"
         verdict_color = "#10b981"
     elif ace_5d_up <= 44.0:
         one_line_verdict = f"🔴 경계 신호 (향후 5일 상승 확률 {ace_5d_up}%) — 에이스 다수가 단기 하락·조정 경계"
@@ -633,7 +637,7 @@ def run_daily_expert_league(
     }
 
     if save_state:
-        (STATE_DIR / "expert_league.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+        write_json_atomic(STATE_DIR / "expert_league.json", result)
     return result
 
 

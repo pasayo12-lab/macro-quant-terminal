@@ -19,15 +19,15 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.9.3`)
-- **Version:** `v3.9.3` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.9.3` (`v3.9-D` 공식 거시 4대 축 · S&P500 vs EPS · 엔캐리 · AI리그 13인 & `By finger` · 오답 회귀 게이트 — **`v3.9` 시리즈 전체 완료!**)
-- **Pipeline Health (`2026-12-29 08:27 KST`):** `state/pipeline_health.json` **`14/14` 전 단계 `OK`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 **`2/10일`** 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어** 확인 완료 · `failure_journal.json` 주간 진화 전 미생성(정상)
-- **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · API 전종 OK)*
+## 2. 현재 라이브 스냅샷 (`v3.9.4`)
+- **Version:** `v3.9.4` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9.4` (전수 감사 · 파이프라인 병목/재실행 결함 수정 · 4원칙 비자문 말투 마감 · `Macro_Bee_Inbox` 시트 생성)
+- **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (FRED 병렬화 · `yfinance threads=False` · `macro_v39d_pack` 병렬화/직전값 보존 적용) · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어**
+- **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
 - **Supabase:** `macro-quant-terminal` (ref `yugmefcgtawwtgfxvmpj`, `ap-northeast-2`, owner-only RLS, `public.rls_auto_enable()` 실행 권한 회수 완료 → `SECURITY DEFINER` 경고 **0건**)
 - **Installed Plugins:** `find-skills`, `github`, `supabase`, `vercel-plugin`, `lightweight-charts`, `web-design-guidelines`, `gdrive`, `gsheets`
-- **Workspace Skill:** `.agents/skills/release-terminal/SKILL.md`
+- **Workspace Skills:** `.agents/skills/release-terminal/SKILL.md` · `.agents/skills/stock-analysis-pro/SKILL.md` *(전역 `~/.gemini/config/skills/` 동시 설치)*
 - **Study Archive:** `D:\ai study\macroeconomy` (**75개 파일** — `#27` 오캡처 사진 2026-12-29 삭제 완료) · 마스터 매트릭스: `C:\Users\park\.gemini\antigravity\brain\8e6ade26-8853-4feb-a328-6a0aae9cc8ba\study_review_matrix.md`
 
 ---
@@ -37,6 +37,12 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
+| **`v3.9.4`** | *(HEAD)* | 전수 감사 · 파이프라인 병목/잼/재실행 결함 수정(`data_collector`/`v6_64yr`/`macro_v39d_pack`/`narrative_refiner`/`weekly_evolution.yml`), 4원칙 비자문 말투 최종 정리, `verify_terminal.py` 강화, 문서/롤백 인벤토리 완전 동기화 |
+| **`v3.9.3`** | `1f66933` | `v3.9-D`: 공식 미국 4대 축 2×2 · S&P500 vs EPS · 엔캐리(일본 재무성 JGB) · AI 리그 13인 & `By finger` · 오답 회귀 게이트 · CODEF/쿠콘 조사 · `02a`/`render_sections_v39d.py` 분할 |
+| **`v3.9.2`** | `0b1f925` | `v3.9-C`: A+B 하이브리드 노이즈게이트(`narrative_refiner.py`) · 테마 보드 진화(`POST /api/themes`, 스파크라인/Top 30/선도 vs 후발) · `🌱 입문 / ⚡ 실전` & 한은 800선 사전 |
+| **`v3.9.1`** | `fd1ba3a` | `v3.9-B`: 차트 독립 `2종목 맞대결` · 어닝스/간이 DCF/산업→수혜주 · 컨디션 바/`TP1·TP2` · 일봉 캔들(`#70`) · 현물 `1x` 포함 변동성 드래그(`#74`) *(직후 `9d1f37d` `stock-analysis-pro` 스킬 추가)* |
+| **`v3.9`** | `ef6c88f` | `v3.9-A`: Read-Only 통합 자산 스키마 · 어댑터 A(캡처/CSV+Diff+`failure_journal` 2축) · 어댑터 B(KIS/키움 조회전용 BYOK Stateless 프록시+AES-GCM) · `내계좌` 통합 뉴스(`/api/holding-news`) |
+| **`v3.8.1`** | `95e39e5` | ZBT 인라인 스트립 + `BRAIN_CTX` 연동, 대원칙 4번 최하단 법적 푸터(`#terminalLegalFooter`), 비자문 「날씨·자리 브리핑」 말투 확정 |
 | **`v3.8`** | `6315a70` | 3대 원칙·5대 기둥 로드맵 전면 개편, 보안 잠금(CORS `403`·속도제한·헤더·Supabase 권한), 크래시 방지 파이프라인(`pipeline_utils`), 공식 WSJ ZBT+VRP, 40년 배틀 v2(17전략·Martin/UPI·`S/A/B/D`), `failure_journal`, `SIMULATION` 배지/`Skip` 로그, 볼린저(20)+거래량 필터 |
 | **`v3.7.2`** | `34fdcd2` | `api/_shared.js` 공용화(404 블랙리스트), 이중 캐시 + 멀티 스샷 1회 배치, Yahoo 2분 캐시/슬라이싱, 지연 탭 로딩, Wilder RSI/공통 ATR14, 평일 6회 Actions 최적화 |
 | **`v3.7.1`** | `0a08fff` | PC 차트 우측 여백/모바일 좌측 정렬 수정, 4모델 Gemini 폭포수 + `503` 무중단 정량 폴백 |
@@ -48,8 +54,10 @@
 | *이전 태그* | — | `v3.5.3`, `v3.5.2`, `v3.5.1`, `v3.5` (및 초기 `v1.0`~`v3.4.2`) |
 
 ### B. 로컬 스크래치 사전 백업 폴더
-- 경로: `C:\Users\park\.gemini\antigravity\brain\8e6ade26-8853-4feb-a328-6a0aae9cc8ba\scratch\`
-- 보유 백업본: `backup_v3.5.2_*` (8개) · `backup_v3.5.3_*` (11개) · `backup_v3.6.1_*` (15개) · `backup_v3.6.3_*` (11개) · `backup_v3.7_*` (8개) · `backup_v3.7.1_*` (21개) · `backup_v3.7.2_*` (28개) · `backup_v3.8_docs_*` (2개)
+- **현재 세션 (`v3.8.1 ~ v3.9.4`):** `C:\Users\park\.gemini\antigravity\brain\1c4a995e-9f85-420a-87f8-c4ca5b77f852\scratch\`
+  - 보유 백업본: `backup_v3.8_doc_sync` (4개) · `backup_v3.8.1` (12개) · `backup_v3.9` (11개) · `backup_v3.9.1` (10개) · `backup_v3.9.2` (14개) · `backup_v3.9.3` (14개) · `backup_v3.9.4` (22개)
+- **이전 세션 (`v3.5.2 ~ v3.8`):** `C:\Users\park\.gemini\antigravity\brain\8e6ade26-8853-4feb-a328-6a0aae9cc8ba\scratch\`
+  - 보유 백업본: `backup_v3.5.2_*` (8개) · `backup_v3.5.3_*` (11개) · `backup_v3.6.1_*` (15개) · `backup_v3.6.3_*` (11개) · `backup_v3.7_*` (8개) · `backup_v3.7.1_*` (21개) · `backup_v3.7.2_*` (28개) · `backup_v3.8_docs_*` (2개)
 
 ### C. 1줄 롤백 명령
 ```powershell
@@ -64,14 +72,14 @@ git checkout v3.7.2 -- engine/orchestrator.py
 
 ## 4. 완료 작업물 vs 마스터 로드맵 (`ROADMAP.md`) 비교표
 
-| 마스터 기둥 | 완료 (`v3.6`~`v3.8`) | 다음 우선 (`v3.9`) | 후속 / 확장 (`v4.0+`) |
+| 마스터 기둥 | 완료 (`v3.6`~`v3.9.4`) | 선택 후속 | 다음 단계 (`v4.0+`, 명시적 요청 시) |
 |---|---|---|---|
-| **기둥 1. 철학·설명 깊이·파트너십** | `AGENTS.md` 3대 원칙 고정, `/compact` 규칙, 1줄 요약→드릴다운, 제1원칙 반대논리(`stock-mentor`) | **초보자/고수 설명 깊이 이원화** (단일 데이터 + 계층형 출력 논의), 안티그라비티 활용 코칭(`#42~47`) 지속 | 지속적 대화 품질/역질문 개선 |
-| **기둥 2. 스윙·차트·AI 비서** | `Stock AI Mentor`, 클린 스윙(`5·20·60`+라벨 `#2,#13`), **볼린저(20)+거래량(`#5`)**, `< 1/N >` 순회, 매수근거(`#68` 1위), VPVR/SR/1:2 RR, 변동성 드래그 경고 | **`내계좌` 통합 뉴스 AI 비서 피드(`#1`)**, **독립 `2종목 비교` + 주식 분석 5대 기능(`#68`: 어닝스/간이 DCF/산업→수혜주)**, 일봉 캔들 해설(`#70`), 정배열/`TP1·TP2`(`#36~37`), 현물 포함 변동성 드래그 멘토링(`#74`) | 분봉 인트라데이 확장(`#70` 재참고) |
-| **기둥 3. 거시·브레드스·배틀** | 한은 워싱턴/뉴욕 2단(`#8~10`), `재정경제부`(`#69`), 공식 WSJ **ZBT + Event Study(`#3,#51~55`)**, 동일기준 **VRP(`#74`)**, **배틀 v2**(`17전략·Martin/UPI·S/A/B/D·HAA·다자산200MA·TQQQ변동성25%`, `#56,#58`) | 미국 4대 거시 축 2×2(`#14~15`), 한은 용어 800선 쉬운 툴팁·블로그(`#11~12,#16,#69`), S&P500 vs EPS(`#40`), **엔캐리 청산 정량 프록시(`#41`)**, **`#56/#58` AI 리그 전문가 편입·대결** | AI 리그·진화 루프 고도화 |
-| **기둥 4. 테마 수급 & 노이즈게이트** | 실시간 KR/US 테마 수급 보드(`/api/themes`), **`state/narrative_feed.json` 계약 로더** | **꿀벌 수집(뮤즈·피클·듀엣 등) → Google Workspace 스테이킹 → 노이즈게이트 정제 파이프라인(`#35,#39,#41,#49`)**, 테마 보드 진화(`#38,#50,#73`: 강도/대장주/JSON/클린모드/상위30+3일 지속성 논의) | 출처별 사후 적중률 가중치 자동 학습 |
-| **기둥 5. 보안·실계좌 스캔·자동매매** | 보안 전면 잠금(`#4`: CORS `403`, 속도제한, 헤더, 타임아웃, Supabase RPC 회수), 크래시 방지 파이프라인(`pipeline_utils`), `failure_journal`(`#75`), `SIMULATION` 배지 & `Skip` 로그(`#34,#72`) | **★ 실계좌 스캔 1단계: 카카오페이증권 MTS 전용 스캔 + 스냅샷 Diff + 실계좌 주문표(트랙 A/B 법적 가드레일)**, **`By finger` 성과 귀속표 UI(`#34,#72`)**, **치명적 오답 엣지 케이스 자동 회귀셋**, **대형 파일 분할**, Gemini-only 정책 유지 | **`Market Reality Verifier`(수수료·세금·슬리피지)**, **`CPCV`·보상해킹 방지·국면 라우터·RD-Agent 실험실**, 반자동 승인(`#67`) → 공식 Open API(`KIS`) `PAPER → LIVE` |
-| **상시 참고 서류함 (폐기 없음)** | `#5` 1차 구현, `#74` VRP/드래그 1차 구현 | `#48`(단순추세>복잡오실레이터 교훈), `#70`(캔들/VWAP), `#76`(`TS-Momentum` 6단계 & 변동성 정규화) 지속 참조 | 자동매매 필터 설계 시 재검증 |
+| **기둥 1. 철학·설명 깊이·파트너십** | 4대 불변 원칙 고정, `/compact` 규칙, **`🌱 입문 / ⚡ 실전` 설명 깊이 스위치**, **한은 800선 사전·Q&A**, 제1원칙 역질문, `stock-analysis-pro` 스킬 | 안티그라비티 활용 코칭(`#42~47`) 지속 | 지속적 대화 품질/역질문 개선 |
+| **기둥 2. 스윙·차트·AI 비서** | `Stock AI Mentor`, 클린 스윙(`5·20·60`+라벨), 볼린저(20)+거래량, **`내계좌` 통합 뉴스(`/api/holding-news`, `#1`)**, **독립 `2종목 맞대결` · 어닝스/간이 DCF/산업→수혜주(`#68`)**, **일봉 캔들(`#70`)**, **컨디션 바/정배열/`TP1·TP2`/`#36~37`**, **현물 `1x` 포함 변동성 드래그(`#74`)** | — | 분봉 인트라데이 VWAP 확장(`#70` 서류함) |
+| **기둥 3. 거시·브레드스·배틀** | 한은 워싱턴/뉴욕 2단, `재정경제부`, **WSJ ZBT 인라인+`BRAIN_CTX`**, VRP, **배틀 v2(17전략)**, **미국 4대 축 2×2(`#14~15`)**, **S&P500 vs EPS(`#40`)**, **엔캐리 프록시(`#41`, 일본 재무성 JGB)**, **AI 리그 13인(`HAA`/200일선/변동성 타겟, `#56,#58`)** | WSJ ZBT 10일 누적 관측 | AI 리그·진화 루프 고도화 |
+| **기둥 4. 테마 수급 & 노이즈게이트** | **A+B 하이브리드 노이즈게이트(`narrative_refiner.py`, 재실행 중복 방지+단어경계 정규식)**, **`#noiseGateCard`+신뢰배지**, **테마 보드 진화(`POST /api/themes`, 강도·스파크라인·3일 지속성·Top 30·역할배지·선도 vs 후발·JSON·클린모드)** | `Macro_Bee_Inbox` Apps Script/Secrets 연결 | 출처별 사후 적중률 가중치 자동 학습 · 구조 C(여유 시) |
+| **기둥 5. 보안·실계좌 스캔·자동매매** | 보안 잠금(`#4`, `12/12` 한도 가드), 크래시 방지 파이프라인(병렬 FRED·`threads=False`·원자적 I/O·CI 크래시 방지), **`v3.9` Read-Only 통합 자산 조회**(어댑터 A 캡처/CSV+Diff+`failure_journal` 2축, 어댑터 B KIS/키움 BYOK Stateless 프록시+AES-GCM), **`By finger` 성과표**, **치명적 오답 회귀 게이트**, CODEF/쿠콘 조사, 비자문 「날씨·자리 브리핑」 말투 마감 | 로컬 `secrets/` 최신화 점검 | **`Market Reality Verifier`**, **`CPCV`/보상해킹 방지/국면 라우터/RD-Agent**, 반자동 승인(`#67`) → `KIS` `PAPER → LIVE` |
+| **상시 참고 서류함 (폐기 없음)** | `#5`, `#74` 실전 반영 | `#48`, `#70`(분봉), `#76`(`TS-Momentum` 6단계) 지속 참조 | 구조 C(방문자용 즉석 아티클 해석) 비용 여유 시 재제안 |
 
 ---
 

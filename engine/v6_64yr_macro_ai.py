@@ -20,6 +20,7 @@ Combines:
 import io
 import json
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -32,7 +33,7 @@ from sklearn.neighbors import NearestNeighbors
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from pipeline_utils import write_parquet_atomic
+from pipeline_utils import write_json_atomic, write_parquet_atomic
 
 warnings.filterwarnings("ignore")
 
@@ -64,7 +65,7 @@ def _fetch_fred(series_id: str, start: str = START_64Y) -> pd.Series:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept": "text/csv,*/*",
     }
-    r = requests.get(url, headers=hdrs, timeout=6)
+    r = requests.get(url, headers=hdrs, timeout=4)
     r.raise_for_status()
     df = pd.read_csv(io.StringIO(r.text))
     c0, c1 = df.columns[0], df.columns[1]
@@ -101,14 +102,22 @@ def collect_64yr_weekly_data(force_full: bool = False) -> pd.DataFrame:
             new_w = pd.DataFrame(index=sp_w.index)
             new_w["sp500"] = sp_w
             new_w["sp500_open"] = sp_o
-            for name, fid in FRED_64Y.items():
+            fred_inc_start = str((w_old.index.max() - pd.Timedelta(days=120)).date())
+
+            def _fetch_one_64(item):
+                f_name, f_id = item
                 try:
-                    s = _fetch_fred(fid, str((w_old.index.max() - pd.Timedelta(days=120)).date()))
-                    if name in ("CPI", "UNRATE", "INDPRO", "M2"):
-                        s.index = s.index + pd.Timedelta(days=30)
-                    new_w[name] = s.reindex(new_w.index, method="ffill")
+                    s_raw = _fetch_fred(f_id, fred_inc_start)
+                    if f_name in ("CPI", "UNRATE", "INDPRO", "M2"):
+                        s_raw.index = s_raw.index + pd.Timedelta(days=30)
+                    return f_name, s_raw
                 except Exception:
-                    pass
+                    return f_name, None
+
+            with ThreadPoolExecutor(max_workers=5) as ex:
+                for name, s in ex.map(_fetch_one_64, FRED_64Y.items()):
+                    if s is not None:
+                        new_w[name] = s.reindex(new_w.index, method="ffill")
             # Merge onto saved 66-year history
             w = pd.concat([w_old.loc[w_old.index < new_w.index.min()], new_w])
             w = w[~w.index.duplicated(keep="last")].sort_index().ffill()
@@ -155,7 +164,7 @@ def collect_64yr_weekly_data(force_full: bool = False) -> pd.DataFrame:
         pass
 
     w = w.ffill()
-    w.to_parquet(DATA_DIR / "macro_64yr_weekly.parquet")
+    write_parquet_atomic(DATA_DIR / "macro_64yr_weekly.parquet", w)
     print(f"[DONE] 64-year weekly dataset: {len(w)} weeks ({w.index.min().date()} -> {w.index.max().date()})", flush=True)
     return w
 
@@ -418,8 +427,7 @@ def run_64yr_ai_vs_macd(w: pd.DataFrame, f: pd.DataFrame):
         },
     }
 
-    with open(OUTPUT_DIR / "v6_64yr_ai_vs_macd.json", "w", encoding="utf-8") as f_out:
-        json.dump(report, f_out, indent=2, ensure_ascii=False)
+    write_json_atomic(OUTPUT_DIR / "v6_64yr_ai_vs_macd.json", report)
     print("\n=== 54-YEAR HEAD-TO-HEAD: 64-YR MACRO AI vs WEEKLY MACD ===")
     print(json.dumps(report, indent=2, ensure_ascii=False))
 

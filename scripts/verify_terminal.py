@@ -244,6 +244,22 @@ def check_state_invariants() -> list[str]:
         except Exception as exc:
             errors.append(f"[state/prediction_log.parquet] Failed to inspect: {exc}")
 
+    arch_path = state_dir / "narrative_archive.jsonl"
+    if arch_path.exists():
+        seen_arch: set[tuple[str, str]] = set()
+        for ln_no, ln in enumerate(arch_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not ln.strip():
+                continue
+            try:
+                obj = json.loads(ln)
+            except Exception as exc:
+                errors.append(f"[state/narrative_archive.jsonl] Invalid JSON at line {ln_no}: {exc}")
+                continue
+            key = (str(obj.get("date") or ""), str(obj.get("id") or ""))
+            if key in seen_arch:
+                errors.append(f"[state/narrative_archive.jsonl] Duplicate (date, id) at line {ln_no}: {key}")
+            seen_arch.add(key)
+
     return errors
 
 
@@ -253,7 +269,7 @@ def check_security_and_json() -> list[str]:
     api_routes = [p for p in (PROJECT_DIR / "api").glob("*.js") if not p.name.startswith("_")]
     if len(api_routes) > 12:
         errors.append(f"[vercel_limit] api/ has {len(api_routes)} serverless routes (Hobby plan max is 12)")
-    strict_apis = ["stock-mentor.js", "portfolio-coach.js", "parse-screenshot.js", "broker-proxy.js", "holding-news.js"]
+    strict_apis = ["stock-mentor.js", "portfolio-coach.js", "parse-screenshot.js", "broker-proxy.js", "holding-news.js", "themes.js"]
     for name in strict_apis:
         p = PROJECT_DIR / "api" / name
         if not p.exists():
@@ -295,7 +311,7 @@ def check_security_and_json() -> list[str]:
     doc_path = PROJECT_DIR / "docs" / "index.html"
     if doc_path.exists():
         html_txt = doc_path.read_text(encoding="utf-8")
-        for forbidden_phrase in ("지금 사세요", "매수 추천", "매도 추천"):
+        for forbidden_phrase in ("지금 사세요", "매수 추천", "매도 추천", "최종 추천"):
             if forbidden_phrase in html_txt:
                 errors.append(f"[legal_tone] docs/index.html contains forbidden advisory phrase: {forbidden_phrase}")
     return errors

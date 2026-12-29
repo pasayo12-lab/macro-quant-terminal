@@ -33,7 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from config import STATE_DIR  # noqa: E402
+from config import STATE_DIR, TERMINAL_VERSION  # noqa: E402
 from pipeline_utils import load_json_safe, write_json_atomic  # noqa: E402
 
 RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,SOXX,NVDA&region=US&lang=en-US"
@@ -45,24 +45,45 @@ MAX_ARCHIVE_LINES = 500
 KST = timezone(timedelta(hours=9))
 
 OFFICIAL_CUES = (
-    "fed ", "fomc", "powell", "cpi", "pce", "gdp", "payroll", "jobs report",
-    "treasury", "bok", "한국은행", "금통위", "재정경제부", "sec ", "bls", "bea",
-    "earnings", "beats", "misses", "reports q", "guidance", "official", "wsj",
+    "fed", "fomc", "powell", "cpi", "pce", "gdp", "payroll", "jobs report",
+    "treasury", "bok", "한국은행", "금통위", "재정경제부", "sec", "bls", "bea",
+    "earnings", "beats", "misses", "guidance", "official", "wsj",
     "fred", "공식", "발표", "실적", "지표",
 )
 RUMOR_CUES = (
-    "rumor", "sources say", "reportedly", "could ", "might ", "may ",
+    "prediction:", "rumor", "sources say", "reportedly", "could", "might", "may",
     "speculat", "weighs", "considers", "talks to", "alleged", "unconfirmed",
     "찌라시", "루머", "카더라", "가능성", "미확인", "전해졌", "소문", "관측", "썰",
 )
+
+
+def _compile_cue_patterns(cues: tuple[str, ...]) -> list[re.Pattern]:
+    pats: list[re.Pattern] = []
+    for cue in cues:
+        c = cue.strip().lower()
+        if not c:
+            continue
+        if all(ord(ch) < 128 for ch in c):
+            # Word-boundary matching prevents 'bea' matching 'beat' or 'sec' matching 'sector'
+            if c.endswith(":"):
+                pats.append(re.compile(r"\b" + re.escape(c)))
+            else:
+                pats.append(re.compile(r"\b" + re.escape(c) + r"\b"))
+        else:
+            pats.append(re.compile(re.escape(c)))
+    return pats
+
+
+_OFFICIAL_RES = _compile_cue_patterns(OFFICIAL_CUES)
+_RUMOR_RES = _compile_cue_patterns(RUMOR_CUES)
 
 
 def _now_kst() -> datetime:
     return datetime.now(KST)
 
 
-def _item_id(track: str, title: str, url: str = "") -> str:
-    raw = f"{track}|{title.strip().lower()}|{url.strip().lower()}"
+def _item_id(track: str, dedup_key: str, url: str = "") -> str:
+    raw = f"{track}|{dedup_key.strip().lower()}|{url.strip().lower()}"
     return hashlib.sha1(raw.encode("utf-8", errors="ignore")).hexdigest()[:12]
 
 
@@ -77,7 +98,7 @@ def _extract_tickers(text: str) -> list[str]:
 
 
 def _http_get_text(url: str, timeout: float = 5.0, headers: dict | None = None) -> str:
-    req_headers = {"User-Agent": "Mozilla/5.0 (MacroQuantTerminal/3.9.2)"}
+    req_headers = {"User-Agent": f"Mozilla/5.0 (MacroQuantTerminal/{TERMINAL_VERSION.lstrip('v')})"}
     if headers:
         req_headers.update(headers)
     req = urllib.request.Request(url, headers=req_headers, method="GET")
@@ -135,6 +156,7 @@ def _collect_track_a(ctx: dict) -> list[dict]:
         days_txt = bz.get("days_collected", 0)
         items.append({
             "track": "A",
+            "dedup_key": "zbt_nyse",
             "source_type": "official_quant",
             "channel": "WSJ NYSE 시장 폭 (ZBT)",
             "title": f"NYSE ZBT EMA10 {ema_txt} · {bz.get('label_kr', '누적 중')} ({days_txt}일차)",
@@ -154,6 +176,7 @@ def _collect_track_a(ctx: dict) -> list[dict]:
         verdict = re.sub(r"<[^>]+>", "", str((deb.get("debate") or {}).get("verdict_kr") or "")).strip()
         items.append({
             "track": "A",
+            "dedup_key": "macro_debate_regime",
             "source_type": "official_quant",
             "channel": "FRED·선물 교차자산 체제",
             "title": f"거시 체제 [{reg_name}] — {verdict[:90]}",
@@ -178,6 +201,7 @@ def _collect_track_a(ctx: dict) -> list[dict]:
         interp = re.sub(r"<[^>]+>", "", str(pm.get("interp_kr") or "")).strip()
         items.append({
             "track": "A",
+            "dedup_key": f"poly|{title.strip().lower()}",
             "source_type": "polymarket",
             "channel": f"Polymarket ({cat})",
             "title": f"{title} → {lead} ({prob}%)",
@@ -205,6 +229,7 @@ def _collect_track_a(ctx: dict) -> list[dict]:
             seen.add(title.lower())
             items.append({
                 "track": "A",
+                "dedup_key": f"rss|{(link or title).strip().lower()}",
                 "source_type": "rss_news",
                 "channel": "Yahoo Finance RSS",
                 "title": title[:160],
@@ -265,6 +290,7 @@ def _normalize_bee_row(row: dict, default_channel: str = "Macro_Bee_Inbox") -> d
     url = pick("url", "link", "링크")
     return {
         "track": "B",
+        "dedup_key": f"bee|{(url or title).strip().lower()}",
         "source_type": src_type,
         "channel": pick("channel", "채널명", "채널") or default_channel,
         "title": title[:160],
@@ -373,9 +399,9 @@ def _classify_trust_and_crosscheck(item: dict, ctx: dict) -> dict:
 
     if forced in ("official", "consensus", "rumor"):
         trust_level = forced
-    elif any(k in low for k in RUMOR_CUES):
+    elif any(rx.search(low) for rx in _RUMOR_RES):
         trust_level = "rumor"
-    elif any(k in low for k in OFFICIAL_CUES):
+    elif any(rx.search(low) for rx in _OFFICIAL_RES):
         trust_level = "official"
     else:
         trust_level = "consensus"
@@ -386,7 +412,7 @@ def _classify_trust_and_crosscheck(item: dict, ctx: dict) -> dict:
         "rumor": "🔴 미확인 루머·과장 주의",
     }
     return {
-        "id": _item_id(item["track"], item["title"], item.get("url", "")),
+        "id": _item_id(item["track"], item.get("dedup_key") or item["title"], item.get("url", "")),
         "track": item["track"],
         "source_type": item.get("source_type", "external"),
         "channel": item.get("channel", ""),
@@ -506,7 +532,7 @@ def run_narrative_refiner() -> dict:
     deduped: list[dict] = []
     seen_ids: set[str] = set()
     for raw in combined_raw:
-        cid = _item_id(raw["track"], raw["title"], raw.get("url", ""))
+        cid = _item_id(raw["track"], raw.get("dedup_key") or raw["title"], raw.get("url", ""))
         if cid in seen_ids:
             continue
         seen_ids.add(cid)

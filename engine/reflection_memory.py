@@ -11,7 +11,7 @@ from datetime import datetime
 import json
 from typing import Dict, List
 
-from config import STATE_DIR
+from config import STATE_DIR, TERMINAL_VERSION
 from pipeline_utils import load_json_safe, write_json_atomic
 
 REFLECT_PATH = STATE_DIR / "reflection_memory.json"
@@ -102,7 +102,7 @@ def run_reflection_memory() -> Dict:
     conf_factor = round(max(0.80, min(1.0, conf_factor)), 2)
 
     out = {
-        "patch_version": "v3.8",
+        "patch_version": TERMINAL_VERSION,
         "status": "OK",
         "updated_at": ts,
         "today_regime": reg,
@@ -111,7 +111,7 @@ def run_reflection_memory() -> Dict:
         "lessons": lessons[:5],
     }
     write_json_atomic(REFLECT_PATH, out)
-    print(f"[REFLECTION v3.8] factor={conf_factor} | lessons={len(out['lessons'])} | fj={len(fj_entries)}", flush=True)
+    print(f"[REFLECTION {TERMINAL_VERSION}] factor={conf_factor} | lessons={len(out['lessons'])} | fj={len(fj_entries)}", flush=True)
     return out
 
 

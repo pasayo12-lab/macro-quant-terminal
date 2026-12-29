@@ -13,6 +13,7 @@ import requests
 import yfinance as yf
 
 from config import ASSET_UNIVERSE, DATA_DIR, FRED_SERIES, START_DATE
+from pipeline_utils import write_json_atomic, write_parquet_atomic
 
 
 def _fetch_fred_series(series_id: str, start_date: str) -> pd.Series:
@@ -22,7 +23,7 @@ def _fetch_fred_series(series_id: str, start_date: str) -> pd.Series:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept": "text/csv,*/*",
     }
-    resp = requests.get(url, headers=hdrs, timeout=5)
+    resp = requests.get(url, headers=hdrs, timeout=4)
     resp.raise_for_status()
     df = pd.read_csv(io.StringIO(resp.text))
     date_col = df.columns[0]
@@ -40,7 +41,7 @@ def _fetch_treasury_yield_curve(year: int) -> pd.DataFrame:
         f"daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv"
     )
     hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept": "text/csv,*/*"}
-    resp = requests.get(url, headers=hdrs, timeout=5)
+    resp = requests.get(url, headers=hdrs, timeout=4)
     resp.raise_for_status()
     df = pd.read_csv(io.StringIO(resp.text))
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce").dt.normalize()
@@ -85,7 +86,7 @@ def _download_yf_batch(tickers: List[str], start_date: str) -> Dict[str, pd.Seri
                 start=start_date,
                 auto_adjust=True,
                 progress=False,
-                threads=True,
+                threads=False,
                 group_by="ticker",
             )
             if raw is None or raw.empty:
@@ -250,26 +251,35 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
             print(f"[WARN] NY Fed EFFR primary fetch failed: {exc}", flush=True)
 
     rem_fred = [(k, v) for k, v in FRED_SERIES.items() if k not in prefilled]
-    print(f"[INFO] Downloading {len(rem_fred)} FRED macro series (prefilled {len(prefilled)} via official APIs, from {fred_start})...", flush=True)
-    for name, fred_id in rem_fred:
+    print(f"[INFO] Downloading {len(rem_fred)} FRED macro series in parallel (prefilled {len(prefilled)} via official APIs, from {fred_start})...", flush=True)
+
+    def _fetch_one_fred(item):
+        f_name, f_id = item
         try:
-            s = _fetch_fred_series(fred_id, fred_start)
-            s = s.dropna()
-            s.index = pd.to_datetime(s.index).normalize()
-            s = s[~s.index.duplicated(keep="last")].sort_index()
-            series_dict[name] = s
-            coverage[name] = {
-                "sector": "fred_macro",
-                "ticker": fred_id,
-                "rows": int(len(s)),
-                "start": str(s.index.min().date()),
-                "end": str(s.index.max().date()),
-                "status": "OK",
-            }
+            s_raw = _fetch_fred_series(f_id, fred_start).dropna()
+            s_raw.index = pd.to_datetime(s_raw.index).normalize()
+            s_raw = s_raw[~s_raw.index.duplicated(keep="last")].sort_index()
+            return f_name, f_id, s_raw, None
         except Exception as exc:
-            print(f"[WARN] FRED {fred_id} failed: {exc}", flush=True)
-            fred_failed.append(name)
-            coverage[name] = {"sector": "fred_macro", "ticker": fred_id, "rows": 0, "start": None, "end": None, "status": f"FAILED: {type(exc).__name__}"}
+            return f_name, f_id, None, exc
+
+    if rem_fred:
+        with ThreadPoolExecutor(max_workers=min(4, len(rem_fred))) as fred_ex:
+            for name, fred_id, s, exc in fred_ex.map(_fetch_one_fred, rem_fred):
+                if s is not None and exc is None:
+                    series_dict[name] = s
+                    coverage[name] = {
+                        "sector": "fred_macro",
+                        "ticker": fred_id,
+                        "rows": int(len(s)),
+                        "start": str(s.index.min().date()),
+                        "end": str(s.index.max().date()),
+                        "status": "OK",
+                    }
+                else:
+                    print(f"[WARN] FRED {fred_id} failed: {exc}", flush=True)
+                    fred_failed.append(name)
+                    coverage[name] = {"sector": "fred_macro", "ticker": fred_id, "rows": 0, "start": None, "end": None, "status": f"FAILED: {type(exc).__name__}"}
 
     # Automatic live Yahoo Finance yield fallback if FRED failed!
     def _clean_yf(tk):
@@ -464,7 +474,7 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
         "missing_or_failed_series": missing_assets,
     }
 
-    df.to_parquet(parquet_path)
+    write_parquet_atomic(parquet_path, df)
     summary = {
         "updated_at": datetime.now().isoformat(),
         "mode": "incremental" if existing_df is not None else "full",
@@ -475,8 +485,7 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
         "data_health": data_health,
         "assets": coverage,
     }
-    with open(report_path, "w", encoding="utf-8") as f:
-        json.dump(summary, f, indent=2, ensure_ascii=False)
+    write_json_atomic(report_path, summary)
 
     print(
         f"[DONE] ({summary['mode'].upper()}) {summary['total_series_collected']}/{summary['total_series_requested']} series "

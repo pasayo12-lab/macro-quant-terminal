@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "engine"))
 import numpy as np
 import pandas as pd
 
-from config import HORIZONS, OUTPUT_DIR, STATE_DIR, TARGETS
+from config import HORIZONS, OUTPUT_DIR, STATE_DIR, TARGETS, TERMINAL_VERSION
 from data_collector import collect_all_data
 from features_and_labels import build_macro_features, build_target_features_and_labels
 from models_and_scoring import EXPERT_NAMES, FiveExpertEnsemble, FixedShareHedge
@@ -164,7 +164,7 @@ def run_engine1_56asset_ml(df: pd.DataFrame, cov: dict = None, macro_feats: pd.D
 
 def run_master_pipeline():
     print("=" * 70, flush=True)
-    print(f"[MASTER PIPELINE v3.8] Start: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
+    print(f"[MASTER PIPELINE {TERMINAL_VERSION}] Start: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
     print("=" * 70, flush=True)
 
     health_log = []

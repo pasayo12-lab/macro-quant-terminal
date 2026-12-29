@@ -20,15 +20,17 @@ import csv
 import io
 import json
 import math
+import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from typing import Any
 
-from config import STATE_DIR
+from config import STATE_DIR, TERMINAL_VERSION
 from pipeline_utils import load_json_safe, write_json_atomic
 
 OUT_PATH = STATE_DIR / "macro_deep_snapshot.json"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; MacroQuantTerminal/3.9.3)"}
+UA = {"User-Agent": f"Mozilla/5.0 (compatible; MacroQuantTerminal/{TERMINAL_VERSION.lstrip('v')})"}
 
 
 def _http_text(url: str, timeout: float = 6.5) -> str | None:
@@ -238,9 +240,30 @@ def _build_axes_2x2(brief: dict) -> dict:
     copper_20d = ((pulse.get("구리 선물") or {}).get("chg_20d_pct"))
     hy_now = ((pulse.get("하이일드 신용스프레드") or {}).get("now"))
 
+    # Fetch all 10 independent official endpoints concurrently
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        f_gdp = ex.submit(_fetch_dbn_series, "https://api.db.nomics.world/v22/series/BEA/NIPA-T10101/A191RL-Q?observations=1&limit=1")
+        f_prof = ex.submit(_fetch_dbn_series, "https://api.db.nomics.world/v22/series/BEA/NIPA-T11200/A055RC-Q?observations=1&limit=1")
+        f_cpi = ex.submit(_fetch_bls_monthly, "CUSR0000SA0")
+        f_ccpi = ex.submit(_fetch_bls_monthly, "CUSR0000SA0L1E")
+        f_pce = ex.submit(_fetch_dbn_series, "https://api.db.nomics.world/v22/series/BEA/NIPA-T20804/DPCCRG-M?observations=1&limit=1")
+        f_ur = ex.submit(_fetch_bls_monthly, "LNS14000000")
+        f_pay = ex.submit(_fetch_bls_monthly, "CES0000000001")
+        f_effr = ex.submit(_http_json, "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/2.json", 6.0)
+        f_sofr = ex.submit(_http_json, "https://markets.newyorkfed.org/api/rates/secured/sofr/last/2.json", 6.0)
+        f_rrp = ex.submit(_http_json, "https://markets.newyorkfed.org/api/rp/reverserepo/propositions/search.json?last=5", 6.0)
+        gdp_pts = f_gdp.result()
+        prof_pts = f_prof.result()
+        cpi_rows = f_cpi.result()
+        core_cpi_rows = f_ccpi.result()
+        pce_pts = f_pce.result()
+        ur_rows = f_ur.result()
+        pay_rows = f_pay.result()
+        effr_j = f_effr.result()
+        sofr_j = f_sofr.result()
+        rrp_j = f_rrp.result()
+
     # 1) Growth — BEA Real GDP QoQ Ann + Corporate Profits
-    gdp_pts = _fetch_dbn_series("https://api.db.nomics.world/v22/series/BEA/NIPA-T10101/A191RL-Q?observations=1&limit=1")
-    prof_pts = _fetch_dbn_series("https://api.db.nomics.world/v22/series/BEA/NIPA-T11200/A055RC-Q?observations=1&limit=1")
     gdp_now = round(gdp_pts[-1][1], 1) if gdp_pts else None
     gdp_prev = round(gdp_pts[-2][1], 1) if len(gdp_pts) >= 2 else None
     gdp_dt = gdp_pts[-1][0] if gdp_pts else None
@@ -265,11 +288,8 @@ def _build_axes_2x2(brief: dict) -> dict:
         g_note = "실질 성장률이 크게 낮아져 침체 여부를 점검할 자리입니다."
 
     # 2) Inflation — BLS CPI/Core CPI + BEA Core PCE
-    cpi_rows = _fetch_bls_monthly("CUSR0000SA0")
-    core_cpi_rows = _fetch_bls_monthly("CUSR0000SA0L1E")
     cpi_yoy = _calc_bls_yoy(cpi_rows)
     core_cpi_yoy = _calc_bls_yoy(core_cpi_rows)
-    pce_pts = _fetch_dbn_series("https://api.db.nomics.world/v22/series/BEA/NIPA-T20804/DPCCRG-M?observations=1&limit=1")
     core_pce_yoy = None
     core_pce_dt = None
     if len(pce_pts) >= 13 and pce_pts[-13][1] != 0:
@@ -290,8 +310,6 @@ def _build_axes_2x2(brief: dict) -> dict:
         i_note = "물가 압력이 높아 고금리 장기화 부담을 점검할 구간입니다."
 
     # 3) Employment — BLS UNRATE + NFP + Sahm Rule
-    ur_rows = _fetch_bls_monthly("LNS14000000")
-    pay_rows = _fetch_bls_monthly("CES0000000001")
     ur_now = round(ur_rows[-1]["val"], 1) if ur_rows else None
     ur_dt = ur_rows[-1]["date"] if ur_rows else None
     nfp_mom_k = round(pay_rows[-1]["val"] - pay_rows[-2]["val"]) if len(pay_rows) >= 2 else None
@@ -319,9 +337,6 @@ def _build_axes_2x2(brief: dict) -> dict:
         e_note = "고용이 무너지지 않으면서 물가 자극도 제한적인 편입니다."
 
     # 4) Liquidity — NY Fed EFFR, SOFR, ON RRP + HY OAS
-    effr_j = _http_json("https://markets.newyorkfed.org/api/rates/unsecured/effr/last/2.json", timeout=6.0)
-    sofr_j = _http_json("https://markets.newyorkfed.org/api/rates/secured/sofr/last/2.json", timeout=6.0)
-    rrp_j = _http_json("https://markets.newyorkfed.org/api/rp/reverserepo/propositions/search.json?last=5", timeout=6.0)
     effr_ref = ((effr_j or {}).get("refRates") or [None])[0]
     sofr_ref = ((sofr_j or {}).get("refRates") or [None])[0]
     effr_now = round(float(effr_ref["percentRate"]), 2) if effr_ref and effr_ref.get("percentRate") is not None else None
@@ -404,10 +419,15 @@ def _build_axes_2x2(brief: dict) -> dict:
 
 
 def _build_yen_carry() -> dict:
-    jpy = _fetch_yahoo_closes("JPY=X", "6mo")
-    tnx = _fetch_yahoo_closes("^TNX", "3mo")
-    vix = _fetch_yahoo_closes("^VIX", "3mo")
-    jp10 = _fetch_mof_jgb_10y()
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        f_jpy = ex.submit(_fetch_yahoo_closes, "JPY=X", "6mo")
+        f_tnx = ex.submit(_fetch_yahoo_closes, "^TNX", "3mo")
+        f_vix = ex.submit(_fetch_yahoo_closes, "^VIX", "3mo")
+        f_jp10 = ex.submit(_fetch_mof_jgb_10y)
+        jpy = f_jpy.result()
+        tnx = f_tnx.result()
+        vix = f_vix.result()
+        jp10 = f_jp10.result()
 
     jpy_now = round(jpy[-1], 2) if jpy else None
     jpy_5d = round(((jpy[-1] / jpy[-6]) - 1.0) * 100.0, 2) if len(jpy) >= 6 else None
@@ -471,40 +491,59 @@ def _build_yen_carry() -> dict:
 
 
 def run_macro_v39d_pack() -> dict[str, Any]:
-    import urllib.parse  # noqa: F401
     ts = datetime.now().strftime("%Y-%m-%d %H:%M KST")
     brief = load_json_safe(STATE_DIR / "daily_briefing.json", default={})
+    prev = load_json_safe(OUT_PATH, default={}) or {}
 
-    axes = _build_axes_2x2(brief)
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_axes = ex.submit(_build_axes_2x2, brief)
+        f_spx = ex.submit(_fetch_shiller_spx_eps)
+        f_yen = ex.submit(_build_yen_carry)
+        axes = f_axes.result()
+        spx = f_spx.result()
+        yen = f_yen.result()
+
     prof_yoy = axes.pop("_prof_yoy", None)
 
-    spx = _fetch_shiller_spx_eps()
-    spx["bea_corp_profits_yoy_pct"] = prof_yoy
-    if spx.get("status") == "OK":
-        cape = spx.get("cape_latest")
-        gap = spx.get("gap_5y_pp")
-        if (cape is not None and cape >= 34.0) or (gap is not None and gap >= 25.0):
-            spx["heat_badge"] = "🔴 멀티플 과열 경계"
-            spx["heat_tone"] = "dn"
-            spx["heat_note"] = "이익도 늘었지만 주가·기대감(CAPE/멀티플)이 더 빠르게 높아진 구간입니다. 실적 가이던스 꺾임에 민감한 자리입니다."
-        elif (cape is not None and cape >= 28.0) and (prof_yoy is not None and prof_yoy > 0):
-            spx["heat_badge"] = "🟡 이익 동반 · 밸류 부담"
-            spx["heat_tone"] = "neu"
-            spx["heat_note"] = "기업 이익이 주가를 뒷받침 중이나 과거 평균보다 가격대(밸류)가 높습니다. 이익 성장 속도 유지가 핵심입니다."
-        else:
-            spx["heat_badge"] = "🟢 이익 기반 정상 구간"
-            spx["heat_tone"] = "up"
-            spx["heat_note"] = "주가와 기업 이익 곡선이 크게 어긋나지 않는 차분한 구간입니다."
-    else:
-        spx["heat_badge"] = "미수신"
-        spx["heat_tone"] = "neu"
-        spx["heat_note"] = "Shiller 공식 S&P500·EPS CSV 응답 대기 중입니다."
+    prev_axes = prev.get("axes_2x2") or {}
+    for k in ("growth", "inflation", "employment", "liquidity"):
+        if axes.get(k, {}).get("status") == "미수신" and prev_axes.get(k, {}).get("status") not in (None, "미수신"):
+            preserved = dict(prev_axes[k])
+            preserved["stale_preserved"] = True
+            axes[k] = preserved
 
-    yen = _build_yen_carry()
+    if spx.get("status") != "OK" and (prev.get("spx_vs_eps") or {}).get("status") == "OK":
+        spx = dict(prev["spx_vs_eps"])
+        spx["stale_preserved"] = True
+    else:
+        spx["bea_corp_profits_yoy_pct"] = prof_yoy
+        if spx.get("status") == "OK":
+            cape = spx.get("cape_latest")
+            gap = spx.get("gap_5y_pp")
+            if (cape is not None and cape >= 34.0) or (gap is not None and gap >= 25.0):
+                spx["heat_badge"] = "🔴 멀티플 과열 경계"
+                spx["heat_tone"] = "dn"
+                spx["heat_note"] = "이익도 늘었지만 주가·기대감(CAPE/멀티플)이 더 빠르게 높아진 구간입니다. 실적 가이던스 꺾임에 민감한 자리입니다."
+            elif (cape is not None and cape >= 28.0) and (prof_yoy is not None and prof_yoy > 0):
+                spx["heat_badge"] = "🟡 이익 동반 · 밸류 부담"
+                spx["heat_tone"] = "neu"
+                spx["heat_note"] = "기업 이익이 주가를 뒷받침 중이나 과거 평균보다 가격대(밸류)가 높습니다. 이익 성장 속도 유지가 핵심입니다."
+            else:
+                spx["heat_badge"] = "🟢 이익 기반 정상 구간"
+                spx["heat_tone"] = "up"
+                spx["heat_note"] = "주가와 기업 이익 곡선이 크게 어긋나지 않는 차분한 구간입니다."
+        else:
+            spx["heat_badge"] = "미수신"
+            spx["heat_tone"] = "neu"
+            spx["heat_note"] = "Shiller 공식 S&P500·EPS CSV 응답 대기 중입니다."
+
+    if yen.get("status") != "OK" and (prev.get("yen_carry") or {}).get("status") == "OK":
+        yen = dict(prev["yen_carry"])
+        yen["stale_preserved"] = True
 
     out = {
         "schema_version": "1.0",
-        "patch_version": "v3.9.3",
+        "patch_version": TERMINAL_VERSION,
         "status": "OK",
         "generated_at_kst": ts,
         "axes_2x2": axes,
@@ -513,7 +552,7 @@ def run_macro_v39d_pack() -> dict[str, Any]:
     }
     write_json_atomic(OUT_PATH, out)
     print(
-        f"[MACRO v3.9-D] 4-Axis={axes['growth']['status']}/{axes['inflation']['status']}/{axes['employment']['status']}/{axes['liquidity']['status']} "
+        f"[MACRO {TERMINAL_VERSION}] 4-Axis={axes['growth']['status']}/{axes['inflation']['status']}/{axes['employment']['status']}/{axes['liquidity']['status']} "
         f"| SPX_EPS={spx.get('status')}(CAPE={spx.get('cape_latest')}) "
         f"| YenCarry={yen.get('risk_score')}/100({yen.get('badge')})",
         flush=True,
@@ -522,5 +561,4 @@ def run_macro_v39d_pack() -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    import urllib.parse  # ensure import available when run standalone
     run_macro_v39d_pack()

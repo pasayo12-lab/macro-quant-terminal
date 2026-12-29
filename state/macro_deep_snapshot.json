@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v3.9.3",
+  "patch_version": "v3.9.4",
   "status": "OK",
-  "generated_at_kst": "2026-12-29 16:44 KST",
+  "generated_at_kst": "2026-12-29 17:01 KST",
   "axes_2x2": {
     "growth": {
       "title": "성장 · 기업이익",
@@ -507,10 +507,10 @@
     "tone": "up",
     "note": "엔화 급등이나 급격한 금리차 축소 신호는 낮습니다. SNS의 '엔캐리 폭락설'은 노이즈게이트로 분리해 확인하세요.",
     "usd_jpy": {
-      "now": 162.68,
-      "chg_5d_pct": 0.61,
-      "chg_20d_pct": 1.96,
-      "dist_ma20_pct": 0.85
+      "now": 162.66,
+      "chg_5d_pct": 0.6,
+      "chg_20d_pct": 1.94,
+      "dist_ma20_pct": 0.83
     },
     "us_10y": {
       "now": 5.04,

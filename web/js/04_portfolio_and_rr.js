@@ -735,9 +735,9 @@ function renderPortfolioTableAndAdvice() {
     } else if (it.risk >= 60) {
       stTag = `<span class="tag-dn">⚡ 하락경계 (${it.risk}%)</span>`;
       if (it.pnlPct >= 5) {
-        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 수익 중이나 20일선(<b>${ma20Txt}</b>) 아래 하락 전환 경계 → 수익 보존을 위해 <b>${trim25}주(약 25%)</b> 분할 익절 후 재진입 대기 권장.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 수익 중이나 20일선(<b>${ma20Txt}</b>) 아래 하락 전환 경계 → 수익 보존을 위해 <b>${trim25}주(약 25%)</b> 분할 익절 후 재진입 대기 참고.`);
       } else if (it.isLev && it.pnlPct <= -35) {
-        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 레버리지 상품 깊은 손실 + 20일선(<b>${ma20Txt}</b>) 아래 약세 → 횡보만 해도 가치가 녹는 구조입니다. 물타기 중단, 반등 시마다 <b>${trim25}주</b>씩 현금·현물로 단계 전환 권장.`);
+        adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 레버리지 상품 깊은 손실 + 20일선(<b>${ma20Txt}</b>) 아래 약세 → 횡보만 해도 가치가 녹는 구조입니다. 물타기 중단, 반등 시마다 <b>${trim25}주</b>씩 현금·현물로 단계 전환 점검.`);
       } else if (style === 'conservative') {
         adviceLines.push(`• ${chip} (손익 <span class="${pnlCls}">${pnlStr}</span>): 20일선(<b>${ma20Txt}</b>) 아래 약세 → <b>안정·배당형</b> 기준 추가 매수 중단, 변동성 부담이 크면 반등 시 <b>${trim25}주(약 25%)</b> 현금·배당(SCHD 등)으로 전환 고려.`);
       } else if (style === 'swing') {
@@ -1073,7 +1073,7 @@ function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
   }
 
   const singleWarn = topStock.pct >= 35
-    ? `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:var(--warn-bg);border:1px solid var(--warn-bd);font-size:11.8px;color:var(--warn);">⚠️ 단일 종목 편중 주의: <b>${escapeHtml(topStock.name)}</b> 비중이 <b>${topStock.pct.toFixed(1)}%</b>입니다. (권장 상한 30~35%)</div>`
+    ? `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:var(--warn-bg);border:1px solid var(--warn-bd);font-size:11.8px;color:var(--warn);">⚠️ 단일 종목 편중 주의: <b>${escapeHtml(topStock.name)}</b> 비중이 <b>${topStock.pct.toFixed(1)}%</b>입니다. (분산 참고 기준 30~35%)</div>`
     : '';
 
   // v3.7 (#74): Itô leveraged ETF volatility drag estimate: ((m-1)/(2m)) * sigma^2 * 100 (annualized sideways decay)

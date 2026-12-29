@@ -378,7 +378,7 @@ function renderSignalRadar() {
       if (BRAIN_CTX.cb_count >= 2) {
         stEl.innerHTML = `${escapeHtml(baseMsg)} &nbsp;·&nbsp; <span class="dn">🚨 거시 서킷브레이커 ${BRAIN_CTX.cb_count}개 발동 — 돌파·상승 시그널 추격 매수 주의</span>`;
       } else if (BRAIN_CTX.cb_count === 1 || BRAIN_CTX.trap_prob >= 40) {
-        stEl.innerHTML = `${escapeHtml(baseMsg)} &nbsp;·&nbsp; <span class="neu">⚠️ 거시 주의 구간(함정 ${BRAIN_CTX.trap_prob}%) — 분할 접근 권장</span>`;
+        stEl.innerHTML = `${escapeHtml(baseMsg)} &nbsp;·&nbsp; <span class="neu">⚠️ 거시 주의 구간(함정 ${BRAIN_CTX.trap_prob}%) — 분할 접근 참고</span>`;
       } else {
         stEl.textContent = baseMsg;
       }
@@ -723,7 +723,7 @@ async function runHedgeCoach() {
       verdictColor = '#22c55e';
       actionHtml = `
         • <b>AI 진단:</b> 현재 RSI가 <b>${rsi14}</b>로 이미 단기 과매도(너무 많이 빠진 자리)입니다. 지금 겁나서 팔면 <b>최저점에 던지고 바로 반등 구경할 위험</b>이 큽니다.<br>
-        • <b>권장 대응:</b> 당장 손절 대신 보유 유지 → 단기 반등으로 <b>20일선(${fmtP(ma20)})</b> 부근까지 올라올 때 부담되는 비중의 20% 정도만 덜어내는 편이 훨씬 안전합니다.
+        • <b>참고 대응:</b> 당장 손절 대신 보유 유지 → 단기 반등으로 <b>20일선(${fmtP(ma20)})</b> 부근까지 올라올 때 부담되는 비중의 20% 정도만 덜어내는 편이 훨씬 안전합니다.
       `;
     } else if (risk >= 60) {
       verdictTitle = `⚡ 하락 추세 경계 (추가 하락 위험 ${risk}%) — 전량 매도 금지, 30% 분할 헷징 고려`;
@@ -754,7 +754,7 @@ async function runHedgeCoach() {
            <b>🛡️ [옵션 B · M3FT 동적 인버스 베타 헷징] 현물을 팔기 싫을 때:</b><br>
            • 보유 중인 <b>${cd.ticker || normTk} ${qty}주</b>를 1주도 팔지 않고 그대로 유지하면서,<br>
            • 현재 평가액(<b>${fmtP(curVal)}</b>)의 <b>약 ${Math.round(dynHedgeRatio*100)}% (약 ${fmtP(dynHedgeAmt)})</b> 규모로 <b>${invEtf}</b>를 별도 단기 방어용으로 매수해 시장 하락분(베타)을 부분 상쇄합니다.<br>
-           <span class="muted">• 20일선(${fmtP(ma20)}) 회복 시 인버스만 정리! (※ 레버리지 인버스 2~3배는 음의 복리 위험이 커 1배 인버스만 권장)</span>
+           <span class="muted">• 20일선(${fmtP(ma20)}) 회복 시 인버스만 정리! (※ 레버리지 인버스 2~3배는 음의 복리 위험이 커 1배 인버스 중심 참고)</span>
          </div>`
       : `<div style="margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:12.5px;color:var(--text-2);">
            🛡️ <b>[옵션 B · 동적 인버스 헷징]:</b> 현재 하락 위험(${risk}%)이 낮거나 과매도 구간이므로 <b>인버스 헷지 필요 비중 0%</b> (불필요한 헷지 비용 절약)

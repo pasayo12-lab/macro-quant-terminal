@@ -19,12 +19,14 @@ Always-on project rules for AI coding agents working in this repository. Keep co
 - Edit the owning module directly:
   - Styles: `web/styles/terminal.css`
   - Core indicators & client Yahoo parser: `web/js/01_core_indicators.js`
-  - TradingView chart, indicators, drawings & compare: `web/js/02_chart_and_draw.js`
+  - TradingView chart, indicators, drawings & VPVR: `web/js/02_chart_and_draw.js`, `web/js/02a_draw_and_vpvr.js`
+  - Chart sub-menus (2-stock duel, earnings/DCF/industry lab): `web/js/02b_chart_skills.js`
   - Calculator, watchlist, macro auto-refresh, news, marquee: `web/js/03_macro_and_tools.js`
-  - Supabase auth, portfolio sandbox, screenshot OCR, `1:2` RR popup & review: `web/js/04_portfolio_and_rr.js`
+  - Supabase auth, portfolio sandbox, Read-Only wealth adapters, screenshot OCR, `1:2` RR popup & review: `web/js/04_portfolio_and_rr.js`
+  - Depth toggle (`입문/실전`) & BoK 800 glossary/Q&A: `web/js/04c_glossary_and_depth.js`
   - Theme mode, global search, theme money-flow board, boot sequence: `web/js/05_themes_and_init.js`
-  - Serverless APIs (Vercel): `api/*.js` (use `api/_shared.js` for CORS, security headers, timeouts, Gemini cascade)
-  - ML/data/pipeline engines: `engine/*.py` (use `engine/pipeline_utils.py` for atomic I/O & guarded steps), `daily_master_pipeline.py`
+  - Serverless APIs (Vercel, max **12/12** Hobby routes): `api/*.js` (use `api/_shared.js` for CORS, security headers, timeouts, Gemini cascade)
+  - ML/data/pipeline engines & renderers: `engine/*.py` (incl. `macro_v39d_pack.py`, `narrative_refiner.py`, `render_sections_v39d.py`, `pipeline_utils.py`), `daily_master_pipeline.py`
   - Integrity gate: `scripts/verify_terminal.py`
 - `outputs/quant_command_center.html` and `docs/index.html` are **compiled single-file build artifacts**. Never hand-edit `docs/index.html`.
 

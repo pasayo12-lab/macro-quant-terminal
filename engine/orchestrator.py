@@ -20,7 +20,7 @@ from typing import Dict
 import numpy as np
 import pandas as pd
 
-from config import DATA_DIR, STATE_DIR
+from config import DATA_DIR, STATE_DIR, TERMINAL_VERSION
 from pipeline_utils import load_json_safe, write_json_atomic
 
 ORCH_PATH = STATE_DIR / "orchestrator.json"
@@ -253,7 +253,7 @@ def run_orchestrator() -> Dict:
     }
 
     result = {
-        "patch_version": "v3.8",
+        "patch_version": TERMINAL_VERSION,
         "mode_badge": "SIMULATION · 실측 모의채점",
         "status": "OK",
         "computed_at": ts,
@@ -294,11 +294,11 @@ def run_orchestrator() -> Dict:
             "bottleneck_name": active_brake_name,
             "bottleneck_factor": bottleneck_factor,
             "adjusted_deploy_pct": final_deploy,
-            "formula_kr": f"켈리 {raw_kelly}% × 최강 브레이크 [{active_brake_name} {int(bottleneck_factor*100)}%] = 최종 추천 {final_deploy}% (중복 감속 제거)",
+            "formula_kr": f"켈리 {raw_kelly}% × 최강 브레이크 [{active_brake_name} {int(bottleneck_factor*100)}%] = 최종 참고 비중 {final_deploy}% (중복 감속 제거)",
         },
     }
     write_json_atomic(ORCH_PATH, result)
-    print(f"[ORCHESTRATOR v3.8] CB={cb_level}({trig_cnt}/5) | VRP={vrp_spread:+.1f} | Conv={conv_score}% | FinalDeploy={final_deploy}% (raw {raw_kelly}%) | Skips={len(skip_audit_log)}", flush=True)
+    print(f"[ORCHESTRATOR {TERMINAL_VERSION}] CB={cb_level}({trig_cnt}/5) | VRP={vrp_spread:+.1f} | Conv={conv_score}% | FinalDeploy={final_deploy}% (raw {raw_kelly}%) | Skips={len(skip_audit_log)}", flush=True)
     return result
 
 
