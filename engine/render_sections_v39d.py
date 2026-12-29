@@ -207,6 +207,16 @@ def render_macro_v39d_cards(deep_snap: dict, gen_ts: str) -> str:
     return card_4a + "\n" + card_spx + "\n" + card_yc
 
 
+def render_macro_v39d_split(snap: dict, gen_ts: str) -> tuple[str, str]:
+    """Return (4-Axis 2x2 HTML, SPX-vs-EPS + Yen-Carry HTML) for PART 2 sub-tab grouping."""
+    full = render_macro_v39d_cards(snap, gen_ts)
+    marker = '<div class="card" id="spxEpsCard">'
+    idx = full.find(marker)
+    if idx == -1:
+        return full, ""
+    return full[:idx].strip(), full[idx:].strip()
+
+
 def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen_ts: str) -> str:
     lb = (eng5_league or {}).get("leaderboard") or []
     reg_gate = (eng6_evo or {}).get("critical_regression_gate") or {}

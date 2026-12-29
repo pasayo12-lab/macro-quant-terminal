@@ -1683,4 +1683,55 @@
   body:not(.dark-theme) .bf-evo { color: #6b21a8; }
   @media (max-width: 768px) {
     .macro4-grid { grid-template-columns: 1fr; }
+    .kpi-num { font-size: 21px; }
   }
+  /* --- v3.9.11 Stage 2 Hierarchy, Hero Basis Strip, Briefing Drawer & Macro Sub-Tabs --- */
+  .hero-verdict {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+    border-color: var(--border-strong);
+  }
+  .hero-basis-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .hero-basis-chip {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11.3px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .hero-basis-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .brief-more-drawer {
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 12px 15px;
+    margin-top: 4px;
+  }
+  .brief-more-drawer > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .brief-more-drawer > summary::-webkit-details-marker { display: none; }
+  .brief-more-body { margin-top: 14px; }
+  .macro-subpane { display: none; }
+  .macro-subpane.active { display: block; }

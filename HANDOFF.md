@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v3.9.10`)
-- **Version:** `v3.9.10` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v3.9.10` (PC 와이드 화면 차트 좌측 공백 해소 — 폭 변경 시 `fitContent()` 자동 재정렬로 좌·우 100% 꽉 채움)
+## 2. 현재 라이브 스냅샷 (`v3.9.11`)
+- **Version:** `v3.9.11` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v3.9.11` (뮤즈 평가 2단계 마감: 브리핑 첫 화면 핵심 3카드 집중 + 세부근거 접기 · AI 결론-3근거 연결 · `거시·툴` 3소탭 분리)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-29 17:57 KST`, CI `52485909734`) · **AI 리그 13인 실전 반영** *(현재 1위: `변동성 타겟팅`)* · **Track B 실연결(`CONNECTED_EMPTY`)** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Martin/UPI · `S/A/B/D` 티어**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -37,7 +37,8 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
-| **`v3.9.10`** | *(HEAD)* | PC 와이드 차트 좌측 공백 수정: `resizeAllCharts()`에서 컨테이너 폭이 20px 이상 바뀔 때 `fitContent()` + RSI/MACD 범위 동기화로 캔들이 좌·우 100% 꽉 차게 정렬 |
+| **`v3.9.11`** | *(HEAD)* | 뮤즈 평가 2단계 완료: 브리핑 첫 화면 핵심 3카드(`결론` 히어로+3근거 연결 · `시황` · `신호등`) 집중 + `판정`/`검증` 기본 접힘(`#briefMoreDrawer`), `거시·툴` 3소탭(`#macroSubNav`: 거시 핵심 / 심리·토론 / 밸류·엔캐리·툴), 모바일 `.kpi-num` 여백 정리 |
+| **`v3.9.10`** | `07f3838` | PC 와이드 차트 좌측 공백 수정: `resizeAllCharts()`에서 컨테이너 폭이 20px 이상 바뀔 때 `fitContent()` + RSI/MACD 범위 동기화로 캔들이 좌·우 100% 꽉 차게 정렬 |
 | **`v3.9.9`** | `9aa49d8` | PC 와이드(1920px) 차트 우측 검은 공백·S/R 라벨 이탈 수정: `#chartContainer`에 `ResizeObserver` 부착해 탭 전환·사이드바 토글 시 메인/RSI/MACD/작도 캔버스 폭 100% 즉시 동기화 |
 | **`v3.9.8`** | `09ec172` | 모바일 차트 `#drawCanvas`(S/R·VPVR·작도) 정렬 핫픽스: `.tv-legend-stack`을 `.chart-main-wrap` 밖(`.tv-center`)으로 분리해 모바일 범례와 S/R 선 겹침 완전 제거 |
 | **`v3.9.7`** | `7b445d8` | 뮤즈 모바일 평가 1단계: 모바일 실전 모드 갇힘 해결(`#depthModeBtn` 상시 노출+1줄 복귀 바), VIX 단일화(신호등/시황/VRP 마감 통일+티커 `LIVE 실시간`), `CONNECTED_EMPTY`/`NaN` 한글화, 중복 섹션번호→한글 배지 통일, 모바일 차트 범례 상단 분리 |
@@ -60,8 +61,8 @@
 | *이전 태그* | — | `v3.5.3`, `v3.5.2`, `v3.5.1`, `v3.5` (및 초기 `v1.0`~`v3.4.2`) |
 
 ### B. 로컬 스크래치 사전 백업 폴더
-- **현재 세션 (`v3.9.5 ~ v3.9.10`):** `C:\Users\park\.gemini\antigravity\brain\6d180380-42f7-4199-8e25-f952564b8db3\scratch\`
-  - 보유 백업본: `backup_v3.9.4` (9개) · `backup_v3.9.5` (5개) · `backup_v3.9.6` (11개) · `backup_v3.9.8` (5개) · `backup_v3.9.9` (5개)
+- **현재 세션 (`v3.9.5 ~ v3.9.11`):** `C:\Users\park\.gemini\antigravity\brain\6d180380-42f7-4199-8e25-f952564b8db3\scratch\`
+  - 보유 백업본: `backup_v3.9.4` (9개) · `backup_v3.9.5` (5개) · `backup_v3.9.6` (11개) · `backup_v3.9.8` (5개) · `backup_v3.9.9` (5개) · `backup_v3.9.10` (9개)
 - **이전 세션 (`v3.8.1 ~ v3.9.4`):** `C:\Users\park\.gemini\antigravity\brain\1c4a995e-9f85-420a-87f8-c4ca5b77f852\scratch\`
   - 보유 백업본: `backup_v3.8_doc_sync` (4개) · `backup_v3.8.1` (12개) · `backup_v3.9` (11개) · `backup_v3.9.1` (10개) · `backup_v3.9.2` (14개) · `backup_v3.9.3` (14개) · `backup_v3.9.4` (22개)
 - **이전 세션 (`v3.5.2 ~ v3.8`):** `C:\Users\park\.gemini\antigravity\brain\8e6ade26-8853-4feb-a328-6a0aae9cc8ba\scratch\`
@@ -117,7 +118,7 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - **`weekly_evolution.py` 치명적 오답 회귀 게이트(`failure_journal` 연동):** 스트레스 구간 `BSS -0.5pt` 방어 시에만 승격 통과 완료
 - **`docs/MYDATA_B2B_RESEARCH.md`:** CODEF·쿠콘 비용/요건/신용정보법·개인정보보호법 사전 조사 완료 (무료 웹은 어댑터 A/B 유지)
 - **안전 분할 리팩토링 & 비자문 톤 마감:** `02_chart_and_draw.js` → `02_chart_and_draw.js` + `02a_draw_and_vpvr.js`, `engine/render_sections_v39d.py` 분리, `macro_economist_debate.py` 옛 `"권장"` 제거, `verify_terminal.py` 비자문 가드 추가 완료
-- **다음 차례:** **2단계 (`v3.9.8` — 브리핑 첫 화면 3카드 위계 집중 + `거시·툴` 3소탭 + AI 결론-근거 연결)** → 이후 **C (`v4.0` 1단계 `Market Reality Verifier` 설계)** (자동매매 없이 40년 배틀·AI 리그에 왕복 수수료·거래세·슬리피지 실전 마찰 비용 강제 반영)
+- **다음 차례 (C):** **`v4.0` 1단계 `Market Reality Verifier` 설계** (자동매매 없이 40년 배틀·AI 리그에 왕복 수수료·거래세·슬리피지 실전 마찰 비용 강제 반영 → 이후 `CPCV`/보상해킹 방지/국면 라우터/RD-Agent · 반자동 승인 `#67` · `KIS` `PAPER → LIVE` · 구조 C 비용 여유 시 재제안)
 - **완료된 후속:** ✅ Google Sheets `Macro_Bee_Inbox` Track B 실연결(`CONNECTED_EMPTY`, ID `1vuz3VDSv0WmmUnlqIQ_Fv8a3owZCqHhgAEnr8Rr8gyk`), ✅ 로컬 `secrets/` 비민감 인벤토리 최신화, ✅ AI 리그 13인 실전 반영(`변동성 타겟팅` 1위)
 
 ---

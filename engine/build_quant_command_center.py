@@ -1214,13 +1214,21 @@ def build_command_center() -> Path:
             f"원래 추천({raw_pct}%)에서 가장 큰 주의 요인(<b>{bn_easy}</b>)을 반영해 <b>{adj_pct}%</b>로 안전하게 낮췄습니다."
         )
 
+        _deb_regime = str((eng10_deb or {}).get("regime_kr") or "혼조").strip()
+        if len(_deb_regime) > 22:
+            _deb_regime = _deb_regime[:22] + "…"
+        _ace_name_short = str((eng5_league or {}).get("top_ace", {}).get("name_kr") or "에이스").strip()
+        _ng_off = int((eng13_narr.get("counts") or {}).get("official", 0))
+        _ng_con = int((eng13_narr.get("counts") or {}).get("consensus", 0))
+        _ng_rum = int((eng13_narr.get("counts") or {}).get("rumor", 0))
+
         orchestrator_html = f"""
-        <div class="card clickable" style="margin-bottom:16px;border-left:4px solid {hero_border};" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
+        <div class="card hero-verdict clickable" style="margin-bottom:16px;border-left:4px solid {hero_border};" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
           <div class="card-hdr" style="margin-bottom:10px;">
             <h2><span class="sec-num">결론</span>오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
             <span class="{hero_badge_cls}">{hero_badge_txt}</span>
           </div>
-          <div style="font-size:16.5px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:14px;">{hero_headline}</div>
+          <div style="font-size:17px;font-weight:750;color:var(--text);line-height:1.5;margin-bottom:14px;">{hero_headline}</div>
           <div class="grid3" style="gap:10px;margin-bottom:12px;">
             <div class="subcard" style="padding:12px 14px;">
               <div class="muted" style="font-size:12px;">💰 오늘 추천 투입</div>
@@ -1237,6 +1245,12 @@ def build_command_center() -> Path:
               <div style="font-size:15.5px;font-weight:800;margin:5px 0 3px 0;">단기 <span class="{short_cls}">{short_mood}</span> · 장기 <span class="{long_cls}">{long_mood}</span></div>
               <div class="muted" style="font-size:11.5px;">AI 의견 일치도 {conv_pct:.0f}%</div>
             </div>
+          </div>
+          <div class="hero-basis-bar" onclick="event.stopPropagation()">
+            <span class="muted" style="font-size:11.2px;font-weight:650;">근거 연결:</span>
+            <button type="button" class="hero-basis-chip" onclick="switchTab('part2'); switchMacroSubTab('sentiment');">거시토론 · {_esc_txt(_deb_regime)} ↗</button>
+            <button type="button" class="hero-basis-chip" onclick="switchTab('part4');">{league_cnt}인 AI리그 · 1위 {_esc_txt(_ace_name_short)} ↗</button>
+            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; d.scrollIntoView({{behavior:'smooth',block:'start'}});}}">노이즈게이트 · 공식 {_ng_off}/기대 {_ng_con}/루머 {_ng_rum} ▾</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
             <span class="muted" style="font-size:11.5px;">🕒 {o_ts} 기준 · 카드를 클릭(터치)하면 상세 근거가 열립니다</span>
@@ -1491,8 +1505,8 @@ def build_command_center() -> Path:
       <div class="muted" style="font-size:12.5px;">⏳ 초기 노이즈게이트 피드 대기 중입니다. 파이프라인 실행 후 자동 갱신됩니다.</div>
     </div>"""
 
-    from render_sections_v39d import render_by_finger_card, render_macro_v39d_cards
-    macro_v39d_html = render_macro_v39d_cards(eng14_deep, gen_ts)
+    from render_sections_v39d import render_by_finger_card, render_macro_v39d_split
+    macro_4axis_html, macro_val_yc_html = render_macro_v39d_split(eng14_deep, gen_ts)
     by_finger_html = render_by_finger_card(eng5_league, eng6_evo, eng12_fj, gen_ts)
 
     html = f"""<!DOCTYPE html>
@@ -1594,41 +1608,47 @@ __TERMINAL_CSS__
     </div>
     {orchestrator_html}
     {one_line_html}
-    <div class="grid2">
-      <div class="card" style="margin-bottom:0; border-left: 4px solid {dual_color};">
-        <h2><span class="sec-num">신호등</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
-        <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">{dual_title}</div>
-        <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">{dual_action}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
-          <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
-          <span class="pill">VIX 공포지수(마감) <b>{vix_now:.2f}</b> (특급찬스 40+)</span>
-          <span class="pill">고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)}</span>
-        </div>
-        {zbt_inline_html}
-        <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts} &nbsp;|&nbsp; 기준일: {brief['us_market_close_date']}</div>
+    <div class="card" style="margin-bottom:14px; border-left: 4px solid {dual_color};">
+      <h2><span class="sec-num">신호등</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
+      <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
+      <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">{dual_title}</div>
+      <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">{dual_action}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+        <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
+        <span class="pill">VIX 공포지수(마감) <b>{vix_now:.2f}</b> (특급찬스 40+)</span>
+        <span class="pill">고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)}</span>
       </div>
-
-      <div class="card" style="margin-bottom:0;">
-        <h2><span class="sec-num">판정</span>AI 전문가 대표 판정 &amp; 방향성 확률</h2>
-        <div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div>
-        {ace_box_html}
-        <div class="grid2" style="margin-bottom:0; gap:10px;">
-          <div class="subcard">
-            <div class="muted">중단기 파동 (5일 ~ 20일 · QQQ)</div>
-            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="up">{qqq_20_up}%</span> vs 조정 <span class="dn">{round(100-qqq_20_up,1)}%</span></div>
-            <div class="muted">5일 <span class="{_cls_prob(qqq_5_up)}">{qqq_5_up}%</span> · 반도체(SOXX) <span class="{_cls_prob(soxx_20_up)}">{soxx_20_up}%</span></div>
-          </div>
-          <div class="subcard">
-            <div class="muted">중장기 (6개월 ~ 1년 · 66년 AI)</div>
-            <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="{_cls_prob(ai_6m_up)}">{ai_6m_up}%</span> <span class="muted">(과거 유사장 {twins_1y_prob}%)</span></div>
-            <div class="muted">QQQ 200일 <span class="{_cls_prob(qqq_200_up)}">{qqq_200_up}%</span> · 예상 {_fmt_signed(eng2['ai_expected_6m_ret_pct'], '%', 1, False)}</div>
-          </div>
-        </div>
-        <div class="sec-src">📡 출처: {league_cnt}인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
-      </div>
+      {zbt_inline_html}
+      <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts} &nbsp;|&nbsp; 기준일: {brief['us_market_close_date']}</div>
     </div>
-    {noise_gate_card_html}
+
+    <details class="brief-more-drawer" id="briefMoreDrawer">
+      <summary>
+        <span>🔎 <b>세부 근거 더 보기</b> — AI 전문가 방향성 확률 · 노이즈게이트 브리핑 (공식 {narr_counts.get('official', 0)} · 기대 {narr_counts.get('consensus', 0)} · 루머 {narr_counts.get('rumor', 0)})</span>
+        <span class="muted" style="font-size:11.5px;">펼치기 ▾</span>
+      </summary>
+      <div class="brief-more-body">
+        <div class="card" style="margin-bottom:0;">
+          <h2><span class="sec-num">판정</span>AI 전문가 대표 판정 &amp; 방향성 확률</h2>
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> 최근 1년 매일 채점에서 <b>실력이 가장 좋았던 에이스 모델들을 필두</b>로 뽑은 방향성 확률과 66년 역사 확률을 함께 보여줍니다. <b>55% 이상이면 상승 우세</b>입니다.</div>
+          {ace_box_html}
+          <div class="grid2" style="margin-bottom:0; gap:10px;">
+            <div class="subcard">
+              <div class="muted">중단기 파동 (5일 ~ 20일 · QQQ)</div>
+              <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="up">{qqq_20_up}%</span> vs 조정 <span class="dn">{round(100-qqq_20_up,1)}%</span></div>
+              <div class="muted">5일 <span class="{_cls_prob(qqq_5_up)}">{qqq_5_up}%</span> · 반도체(SOXX) <span class="{_cls_prob(soxx_20_up)}">{soxx_20_up}%</span></div>
+            </div>
+            <div class="subcard">
+              <div class="muted">중장기 (6개월 ~ 1년 · 66년 AI)</div>
+              <div style="font-size:16.5px;font-weight:bold;margin:4px 0;">상승 <span class="{_cls_prob(ai_6m_up)}">{ai_6m_up}%</span> <span class="muted">(과거 유사장 {twins_1y_prob}%)</span></div>
+              <div class="muted">QQQ 200일 <span class="{_cls_prob(qqq_200_up)}">{qqq_200_up}%</span> · 예상 {_fmt_signed(eng2['ai_expected_6m_ret_pct'], '%', 1, False)}</div>
+            </div>
+          </div>
+          <div class="sec-src">📡 출처: {league_cnt}인 AI 전문가 리그 + 56개 선물 ML + 66년 거시 AI + Polymarket &nbsp;|&nbsp; 🕒 계산시각: {gen_ts}</div>
+        </div>
+        {noise_gate_card_html}
+      </div>
+    </details>
 
     </section>
 
@@ -2337,9 +2357,17 @@ __TERMINAL_CSS__
     <section class="tab-panel" data-tab="part2">
     <div class="part-hdr" id="part2" style="margin-top:4px;">
       <span class="part-badge">PART 2</span>
-      <span class="part-title">지금 세상과 돈의 흐름 — 거시경제 & 도박사 심리</span>
+      <span class="part-title">지금 세상과 돈의 흐름 — 거시경제 &amp; 시장 심리</span>
       <span class="part-line"></span>
     </div>
+    <div class="chart-subnav" id="macroSubNav" style="margin-bottom:14px;">
+      <button type="button" class="chart-subbtn active" data-msub="core" onclick="switchMacroSubTab('core')">🌍 거시 핵심</button>
+      <button type="button" class="chart-subbtn" data-msub="sentiment" onclick="switchMacroSubTab('sentiment')">💬 심리 · 토론</button>
+      <button type="button" class="chart-subbtn" data-msub="tools" onclick="switchMacroSubTab('tools')">📐 밸류 · 엔캐리 · 툴</button>
+      <button type="button" class="chart-subbtn" data-msub="all" onclick="switchMacroSubTab('all')">전체</button>
+    </div>
+
+    <div class="macro-subpane active" data-msub="core">
     <div class="card">
       <div class="card-hdr">
         <h2><span class="sec-num">거시</span>글로벌 거시경제 &amp; 선물시장 힘겨루기</h2>
@@ -2380,14 +2408,18 @@ __TERMINAL_CSS__
       </div>
       <div class="sec-src" id="macroCalSrc">📡 출처: NY Fed · BLS · BEA(DBnomics) · Yahoo 컨센서스 &nbsp;|&nbsp; <a href="https://www.bok.or.kr/portal/bbs/B0000249/list.do?menuNo=200765" target="_blank" style="color:var(--primary);text-decoration:none;">한은 국외사무소(워싱턴·뉴욕) ↗</a> · <a href="https://snapshot.bok.or.kr/" target="_blank" style="color:var(--primary);text-decoration:none;">한은 스냅샷 ↗</a></div>
     </div>
+    {macro_4axis_html}
+    </div>
 
+    <div class="macro-subpane" data-msub="sentiment">
     {polymarket_section_html}
-
     {macro_debate_html}
+    </div>
 
-    {macro_v39d_html}
-
+    <div class="macro-subpane" data-msub="tools">
+    {macro_val_yc_html}
     {quant_tools_html}
+    </div>
 
     </section>
 

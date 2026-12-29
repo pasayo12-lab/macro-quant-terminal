@@ -785,6 +785,17 @@ async function runHedgeCoach() {
 }
 
 // --- 6. PATCH v1.8 TABBED APP SWITCHER & LINKS MODAL ---
+function switchMacroSubTab(subId) {
+  const target = subId || 'core';
+  document.querySelectorAll('#macroSubNav .chart-subbtn').forEach(b => {
+    b.classList.toggle('active', b.dataset.msub === target);
+  });
+  document.querySelectorAll('.macro-subpane').forEach(p => {
+    p.classList.toggle('active', target === 'all' || p.dataset.msub === target);
+  });
+  try { sessionStorage.setItem('qcc_macro_subtab', target); } catch (e) {}
+}
+
 function switchTab(tabId) {
   document.body.classList.toggle('tab-part3', tabId === 'part3');
   const panels = document.querySelectorAll('.tab-panel');
