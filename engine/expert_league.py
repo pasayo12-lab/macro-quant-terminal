@@ -46,7 +46,7 @@ EXPERT_META = {
     "E6_VolumeMomentum": {"kr": "거래량·추세 모멘텀", "tag": "신입", "desc": "이평선 이격·추세 기울기·RSI 모멘텀 확률"},
     "E7_CreditCopperLead": {"kr": "금리·신용·구리 선행", "tag": "신입", "desc": "10년물 금리·하이일드·구리/금 선행 신호 확률"},
     "E8_VixVolReversal": {"kr": "VIX 공포·변동성 반등", "tag": "신입", "desc": "VIX 꺾임과 20일 변동성 구간별 반등 확률"},
-    "E9_PolymarketGambler": {"kr": "폴리마켓 도박사 컨센서스", "tag": "신입·실시간", "desc": "실제 현금이 걸린 연준·거시 베팅 오즈 확률"},
+    "E9_PolymarketGambler": {"kr": "폴리마켓 예측 컨센서스", "tag": "신입·실시간", "desc": "실제 자금이 반영된 연준·거시 예측 시장 확률"},
     "E11_HAA_Defense": {"kr": "HAA 방어 자산배분", "tag": "⚔️ 배틀편입", "desc": "국채·금 카나리아와 글로벌 브레드스 기반 방어/공격 전환 확률"},
     "E12_MA200_TrendFilter": {"kr": "200일선 추세필터", "tag": "⚔️ 배틀편입", "desc": "200일·60일 장기 추세선과 다자산 추세 폭 기반 순추세 확률"},
     "E13_VolTargeting": {"kr": "변동성 타겟팅", "tag": "⚔️ 배틀편입", "desc": "20일 실현변동성(25% 타겟)과 VIX 기간구조 기반 리스크 조절 확률"},

@@ -23,38 +23,38 @@
     --warn: #c27803;
     --warn-bg: rgba(245, 158, 11, 0.13);
     --warn-bd: rgba(245, 158, 11, 0.32);
-    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+    --shadow-card: none;
     --chart-bg: #f4f6fa;
     --rail-w: 68px;
     --topbar-h: 56px;
   }
   body.dark-theme {
-    /* SaveTicker Dark Charcoal + TradingView Pure Obsidian */
-    --bg: #09090a;
-    --surface: #131619;
-    --surface-2: #1c2026;
-    --surface-tint: rgba(133, 134, 255, 0.12);
-    --surface-hover: #252a33;
+    /* v4.1 Bloomberg Density + Linear Obsidian Restraint */
+    --bg: #0a0a0b;
+    --surface: #121315;
+    --surface-2: #181a1d;
+    --surface-tint: rgba(133, 134, 255, 0.10);
+    --surface-hover: #202328;
     --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --text: #f5f7fa;
-    --text-2: #9dadbc;
-    --text-3: #6c727f;
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #f3f4f6;
+    --text-2: #9ca3af;
+    --text-3: #6b7280;
     --primary: #8586ff;
     --primary-hover: #7374f0;
-    --primary-bg: rgba(133, 134, 255, 0.16);
-    --accent: #f5f7fa;
-    --up: #089981;
-    --down: #f23645;
-    --up-bg: rgba(8, 153, 129, 0.16);
-    --down-bg: rgba(242, 54, 69, 0.16);
-    --up-bd: rgba(8, 153, 129, 0.36);
-    --down-bd: rgba(242, 54, 69, 0.36);
-    --warn: #e5a93c;
-    --warn-bg: rgba(245, 158, 11, 0.14);
-    --warn-bd: rgba(245, 158, 11, 0.35);
-    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45);
-    --chart-bg: #000000;
+    --primary-bg: rgba(133, 134, 255, 0.14);
+    --accent: #f3f4f6;
+    --up: #10b981;
+    --down: #ef4444;
+    --up-bg: rgba(16, 185, 129, 0.12);
+    --down-bg: rgba(239, 68, 68, 0.12);
+    --up-bd: rgba(16, 185, 129, 0.30);
+    --down-bd: rgba(239, 68, 68, 0.30);
+    --warn: #d99b26;
+    --warn-bg: rgba(217, 155, 38, 0.12);
+    --warn-bd: rgba(217, 155, 38, 0.34);
+    --shadow-card: none;
+    --chart-bg: #0a0a0b;
   }
   body.kr-colors {
     --up: #e52538;
@@ -445,28 +445,41 @@
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 22px 24px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow-card);
+    border-radius: 11px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    box-shadow: none;
   }
-  .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
-  .card h2 { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
-  .help-toggle { margin: 8px 0 14px 0; }
+  .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+  .card h2 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .help-toggle { margin: 6px 0 12px 0; }
   .help-toggle summary {
     list-style: none;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     cursor: pointer;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-2);
-    background: var(--surface-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    background: transparent;
     border: 1px solid var(--border);
-    padding: 4px 10px;
-    border-radius: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
     user-select: none;
+  }
+  .help-toggle summary .q-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-2);
   }
   .help-toggle summary::-webkit-details-marker { display: none; }
   .help-toggle summary:hover { color: var(--text); border-color: var(--border-strong); }
@@ -987,7 +1000,9 @@
       padding: 4px 2px;
       border-radius: 8px;
     }
-    .dock-item span.ico { font-size: 17px; line-height: 1.15; }
+    .dock-item span.ico { font-size: 17px; line-height: 1.15; display: inline-flex; align-items: center; justify-content: center; }
+    .dock-item svg { width: 19px; height: 19px; stroke-width: 1.8; }
+    .dock-item.active { color: var(--primary); font-weight: 700; }
     .dock-item:active { background: var(--surface-hover); color: var(--text); }
   }
   /* --- v3.6 Watchlist Signal Radar, Macro Calendar & Portfolio Risk X-Ray --- */
@@ -1685,10 +1700,136 @@
     .macro4-grid { grid-template-columns: 1fr; }
     .kpi-num { font-size: 21px; }
   }
-  /* --- v3.9.11 Stage 2 Hierarchy, Hero Basis Strip, Briefing Drawer & Macro Sub-Tabs --- */
+  /* --- v4.1 Bloomberg Density + Linear Restraint Hero Verdict & Drawer --- */
   .hero-verdict {
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
-    border-color: var(--border-strong);
+    box-shadow: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 20px 22px 16px 22px;
+  }
+  .hero-v2-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .hero-v2-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+    text-transform: uppercase;
+  }
+  .hero-v2-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-3);
+    margin-top: 3px;
+  }
+  .hero-v2-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .hero-v2-main {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .hero-v2-col-right {
+    border-left: 1px solid var(--border);
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .hero-v2-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  .hero-v2-title {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.18;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .hero-v2-desc {
+    font-size: 13.5px;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+  .hero-v2-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .hero-v2-pct span { font-size: 20px; font-weight: 700; color: var(--text-2); margin-left: 2px; }
+  .hero-v2-bar {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    margin-bottom: 9px;
+  }
+  .hero-v2-bar-fill { height: 100%; border-radius: 999px; }
+  .hero-v2-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .hero-v2-kpi {
+    padding-right: 10px;
+    border-right: 1px solid var(--border);
+  }
+  .hero-v2-kpi:last-child { border-right: none; padding-right: 0; }
+  .hero-v2-kpi-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .hero-v2-kpi-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 3px;
+  }
+  .hero-v2-kpi-sub { font-size: 11.5px; font-weight: 600; }
+  @media (max-width: 768px) {
+    .hero-verdict { padding: 16px 16px 14px 16px; }
+    .hero-v2-main { grid-template-columns: 1.18fr 0.88fr; gap: 14px; }
+    .hero-v2-col-right { padding-left: 14px; }
+    .hero-v2-title { font-size: 24px; }
+    .hero-v2-pct { font-size: 32px; }
+    .hero-v2-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+    .hero-v2-kpi:nth-child(2n) { border-right: none; padding-right: 0; }
+    .hero-v2-kpi-val { font-size: 18px; }
   }
   .hero-basis-bar {
     display: flex;
@@ -1697,7 +1838,7 @@
     gap: 6px;
     margin-bottom: 10px;
     padding: 7px 10px;
-    border-radius: 9px;
+    border-radius: 8px;
     background: var(--surface-2);
     border: 1px solid var(--border);
   }
@@ -1715,8 +1856,8 @@
   .hero-basis-chip:hover { border-color: var(--primary); color: var(--primary); }
   .brief-more-drawer {
     background: var(--surface);
-    border: 1px dashed var(--border-strong);
-    border-radius: 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
     padding: 12px 15px;
     margin-top: 4px;
   }

@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v4.0.0`)
-- **Version:** `v4.0.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v4.0.0` (`v4.0` Phase 1 **현실 마찰 비용 검증기 · Market Reality Verifier** — 40년 배틀 17전략 & 13인 AI 리그 `By finger` 실전 수수료·슬리피지 강제 차감 감사 · **자동매매 0% / 읽기전용 검증 유지**)
+## 2. 현재 라이브 스냅샷 (`v4.1.0`)
+- **Version:** `v4.1.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v4.1.0` (뮤즈 목업 기반 **Bloomberg Density + Linear Restraint UI 리디자인** — 첫 화면 히어로 카드·`? 설명` 접기·모바일 SVG 독·전문 용어 격상 + **RSS 12종·보관 한도 10배 상향**)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -37,7 +37,8 @@
 ### A. Git 태그 / 커밋 롤백 목록 (최근 핵심 버전)
 | 태그 | 커밋 | 핵심 변경 요약 |
 |---|---|---|
-| **`v4.0.0`** | *(HEAD)* | `v4.0` Phase 1 **Market Reality Verifier (현실 마찰 비용 검증기)**: `engine/reality_verifier.py` 신설 + 40년 배틀 17전략 Gross vs Net(왕복 0.20~0.30%) 마찰 잠식·회전율 감사 및 Net/Gross 토글 + 13인 AI 리그 `By finger` 실전 차감 PnL/마찰 판정 (자동매매 0%) |
+| **`v4.1.0`** | *(HEAD)* | 뮤즈 목업 기반 UI 리디자인(`#orchHeroCard` 2단 판단·참고비중 + 4-KPI 모노 스트립 · `? 설명` 접기 · 모바일 6개 SVG 독 · 이모지 절제 · `도박사/꿀벌/명예의전당` 전문 용어 격상) + `narrative_refiner.py` 아카이브 5,000건 / Apps Script 12종 RSS · 2,000줄 보관 상향 |
+| **`v4.0.0`** | `5cef06a` | `v4.0` Phase 1 **Market Reality Verifier (현실 마찰 비용 검증기)**: `engine/reality_verifier.py` 신설 + 40년 배틀 17전략 Gross vs Net(왕복 0.20~0.30%) 마찰 잠식·회전율 감사 및 Net/Gross 토글 + 13인 AI 리그 `By finger` 실전 차감 PnL/마찰 판정 (자동매매 0%) |
 | **`v3.9.11`** | `f0e7984` | 뮤즈 평가 2단계 완료: 브리핑 첫 화면 핵심 3카드(`결론` 히어로+3근거 연결 · `시황` · `신호등`) 집중 + `판정`/`검증` 기본 접힘(`#briefMoreDrawer`), `거시·툴` 3소탭(`#macroSubNav`: 거시 핵심 / 심리·토론 / 밸류·엔캐리·툴), 모바일 `.kpi-num` 여백 정리 |
 | **`v3.9.10`** | `07f3838` | PC 와이드 차트 좌측 공백 수정: `resizeAllCharts()`에서 컨테이너 폭이 20px 이상 바뀔 때 `fitContent()` + RSI/MACD 범위 동기화로 캔들이 좌·우 100% 꽉 차게 정렬 |
 | **`v3.9.9`** | `9aa49d8` | PC 와이드(1920px) 차트 우측 검은 공백·S/R 라벨 이탈 수정: `#chartContainer`에 `ResizeObserver` 부착해 탭 전환·사이드바 토글 시 메인/RSI/MACD/작도 캔버스 폭 100% 즉시 동기화 |

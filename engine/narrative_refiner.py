@@ -41,8 +41,8 @@ RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,SO
 ARCHIVE_PATH = STATE_DIR / "narrative_archive.jsonl"
 FEED_PATH = STATE_DIR / "narrative_feed.json"
 MANUAL_INBOX_PATH = STATE_DIR / "bee_inbox_manual.json"
-MAX_FEED_ITEMS = 12
-MAX_ARCHIVE_LINES = 500
+MAX_FEED_ITEMS = 16
+MAX_ARCHIVE_LINES = 5000
 KST = timezone(timedelta(hours=9))
 
 OFFICIAL_CUES = (

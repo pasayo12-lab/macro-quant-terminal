@@ -1169,35 +1169,54 @@ def build_command_center() -> Path:
 
         if cb_cnt >= 2:
             hero_badge_cls = "tag-dn"
-            hero_badge_txt = f"🔴 매수 멈춤 ({cb_cnt}/{cb_total} 경고)"
-            hero_headline = "폭락 위험 신호가 여러 개 켜졌습니다. 오늘은 신규 매수를 멈추고 현금을 지키세요."
-            hero_border = "var(--down)"
+            hero_badge_txt = "DEFENSIVE"
+            hero_short_title = "매수 멈춤"
+            hero_headline = "폭락 위험 신호가 여러 개 켜졌습니다. 신규 접근을 멈추고 현금을 지키는 구간입니다."
+            hero_bar_col = "var(--down)"
         elif all(v >= 58.0 for v in h_scores.values()) and cb_cnt == 0:
             hero_badge_cls = "tag-up"
-            hero_badge_txt = "🟢 분할 매수 유리 (경고 0개)"
-            hero_headline = "단기부터 장기까지 모두 상승 분위기예요. 대기현금을 편하게 분할 매수하기 좋은 날입니다."
-            hero_border = "var(--up)"
+            hero_badge_txt = "FAVORABLE"
+            hero_short_title = "분할 접근 유리"
+            hero_headline = "단기부터 장기까지 흐름이 고르게 양호합니다. 대기현금을 차분히 분할 점검하기 좋은 구간입니다."
+            hero_bar_col = "var(--up)"
         elif all(v <= 44.9 for v in h_scores.values()):
             hero_badge_cls = "tag-dn"
-            hero_badge_txt = f"🔴 약세 방어 ({cb_cnt}/{cb_total} 경고)"
-            hero_headline = "단기·장기 모두 약세 분위기예요. 성급히 사지 말고 현금을 넉넉히 지켜두세요."
-            hero_border = "var(--down)"
+            hero_badge_txt = "DEFENSIVE"
+            hero_short_title = "약세 방어"
+            hero_headline = "단기·장기 모두 약세 압력이 우세합니다. 성급한 진입보다 현금 비중을 유지하는 구간입니다."
+            hero_bar_col = "var(--down)"
         elif cb_cnt == 1:
             hero_badge_cls = "tag-neu"
-            hero_badge_txt = f"🟡 조심해서 천천히 (경고 1/{cb_total})"
-            hero_headline = "지금은 방향이 애매하고 주가가 많이 출렁여요. 급하게 추격 매수하지 말고 아주 소액만 천천히 접근하세요."
-            hero_border = "var(--warn)"
+            hero_badge_txt = "CAUTION"
+            hero_short_title = "조심해서 천천히"
+            hero_headline = "방향성은 약하고 변동성은 높습니다. 추격 매수보다 분할 접근이 적합합니다."
+            hero_bar_col = "var(--warn)"
         else:
             hero_badge_cls = "tag-neu"
-            hero_badge_txt = "🟡 눈치 보기 (경고 0개)"
-            hero_headline = "지금은 오를지 내릴지 눈치 보는 구간이에요. 서두르지 말고 분할로 차분히 대응하세요."
-            hero_border = "var(--warn)"
+            hero_badge_txt = "NEUTRAL"
+            hero_short_title = "눈치 보기"
+            hero_headline = "상승과 조정 신호가 엇갈리는 중립 구간입니다. 서두르지 않고 흐름을 확인하는 구간입니다."
+            hero_bar_col = "var(--warn)"
 
         deploy_cls = "dn" if adj_pct == 0 else ("up" if adj_pct >= 25 else "neu")
-        deploy_ex = "오늘은 전액 현금 보관 추천" if adj_pct == 0 else f"예: 100만 원 있으면 {adj_pct}만 원만 매수"
+        deploy_ex = "전액 현금 유지 참고" if adj_pct == 0 else f"예: 100만원 기준 {adj_pct}만원"
         cb_summary_val = f"5개 모두 안전" if cb_cnt == 0 else (f"{cb_cnt}개 경고 / {cb_total}개 중")
         cb_summary_cls = "up" if cb_cnt == 0 else ("dn" if cb_cnt >= 2 else "neu")
         cb_summary_sub = "특이 위험 신호 없음" if not triggered_easy_names else f"경고: {', '.join(triggered_easy_names)}"
+
+        # v4.1 Muse-style 4-KPI footer values (100% real state data)
+        _vol_sub, _vol_cls = ("방어 구간", "dn") if vol20_pct >= 28.0 else (("주의 구간", "neu") if vol20_pct >= 18.0 else ("안정 구간", "up"))
+        _vix_sub, _vix_cls = ("공포 확대", "dn") if vix_now >= 30.0 else (("경계", "neu") if vix_now >= 20.0 else ("평온", "muted"))
+        _u10_val = ((eng14_deep.get("yen_carry") or {}).get("us_10y") or {}).get("value")
+        if _u10_val is not None:
+            _u10_num = float(_u10_val)
+            _u10_str = f"{_u10_num:.2f}%"
+            _u10_sub, _u10_cls = ("고금리 압박", "dn") if _u10_num >= 4.5 else (("중립 금리", "muted") if _u10_num >= 3.5 else ("완화 구간", "up"))
+        else:
+            _u10_str, _u10_sub, _u10_cls = "-", "수집 대기", "muted"
+        _ace5_num = float((eng5_league.get("ace_verdict") or {}).get("ace_5d_up_prob_pct") or 50.0)
+        _ace5_sub, _ace5_cls = ("상승 우세", "up") if _ace5_num >= 55.0 else (("약세 경계", "dn") if _ace5_num <= 45.0 else ("상승 확률", "muted"))
+        _ok_tot = f"{health.get('yahoo_ok_count', 60)}/63 정상" if health else "정상"
 
         bn_raw = o_fa.get("bottleneck_name", "안전장치")
         bn_easy = {
@@ -1209,9 +1228,9 @@ def build_command_center() -> Path:
 
         conv_easy = "의견이 잘 모여 있어요" if conv_pct >= 75 else ("의견이 조금 엇갈리고 있어요" if conv_pct >= 55 else "의견이 크게 갈리고 있어요")
         deploy_reason_kr = (
-            f"안전 점검 경고가 2개 이상 켜져 신규 매수를 0%로 잠갔습니다."
+            f"안전 점검 경고가 2개 이상 켜져 신규 진입 참고 비중을 0%로 잠갔습니다."
             if adj_pct == 0 else
-            f"원래 추천({raw_pct}%)에서 가장 큰 주의 요인(<b>{bn_easy}</b>)을 반영해 <b>{adj_pct}%</b>로 안전하게 낮췄습니다."
+            f"기본 산출치({raw_pct}%)에서 가장 큰 주의 요인(<b>{bn_easy}</b>)을 반영해 <b>{adj_pct}%</b>로 보수 조정했습니다."
         )
 
         _deb_regime = str((eng10_deb or {}).get("regime_kr") or "혼조").strip()
@@ -1223,27 +1242,48 @@ def build_command_center() -> Path:
         _ng_rum = int((eng13_narr.get("counts") or {}).get("rumor", 0))
 
         orchestrator_html = f"""
-        <div class="card hero-verdict clickable" style="margin-bottom:16px;border-left:4px solid {hero_border};" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
-          <div class="card-hdr" style="margin-bottom:10px;">
-            <h2><span class="sec-num">결론</span>오늘의 AI 종합 조언 — 지금 사도 될까?</h2>
-            <span class="{hero_badge_cls}">{hero_badge_txt}</span>
+        <div class="card hero-verdict clickable" id="orchHeroCard" style="margin-bottom:14px;" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
+          <div class="hero-v2-top">
+            <div>
+              <div class="hero-v2-eyebrow">MACRO TERMINAL</div>
+              <div class="hero-v2-meta">{o_ts} · 데이터 {_ok_tot}</div>
+            </div>
+            <span class="hero-v2-pill {hero_badge_cls}">{hero_badge_txt}</span>
           </div>
-          <div style="font-size:17px;font-weight:750;color:var(--text);line-height:1.5;margin-bottom:14px;">{hero_headline}</div>
-          <div class="grid3" style="gap:10px;margin-bottom:12px;">
-            <div class="subcard" style="padding:12px 14px;">
-              <div class="muted" style="font-size:12px;">💰 오늘 추천 투입</div>
-              <div class="{deploy_cls} kpi-num" style="margin:4px 0 3px 0;">대기현금의 {adj_pct}%</div>
-              <div class="muted" style="font-size:11.5px;">{deploy_ex}</div>
+          <div class="hero-v2-main">
+            <div>
+              <div class="hero-v2-label">오늘의 판단</div>
+              <div class="hero-v2-title">{hero_short_title}</div>
+              <div class="hero-v2-desc">{hero_headline}</div>
             </div>
-            <div class="subcard" style="padding:12px 14px;">
-              <div class="muted" style="font-size:12px;">🚨 폭락 위험 안전 점검</div>
-              <div class="{cb_summary_cls} kpi-num" style="margin:4px 0 3px 0;">{cb_summary_val}</div>
-              <div class="muted" style="font-size:11.5px;">{cb_summary_sub}</div>
+            <div class="hero-v2-col-right">
+              <div class="hero-v2-label">참고 비중</div>
+              <div class="hero-v2-pct">{adj_pct}<span>%</span></div>
+              <div class="hero-v2-bar"><div class="hero-v2-bar-fill" style="width:{max(3, min(100, adj_pct))}%;background:{hero_bar_col};"></div></div>
+              <div class="muted" style="font-size:12px;">대기현금 기준 · 경고 {cb_cnt}/{cb_total}</div>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">{deploy_ex}</div>
             </div>
-            <div class="subcard" style="padding:12px 14px;">
-              <div class="muted" style="font-size:12px;">📊 기간별 분위기</div>
-              <div style="font-size:15.5px;font-weight:800;margin:5px 0 3px 0;">단기 <span class="{short_cls}">{short_mood}</span> · 장기 <span class="{long_cls}">{long_mood}</span></div>
-              <div class="muted" style="font-size:11.5px;">AI 의견 일치도 {conv_pct:.0f}%</div>
+          </div>
+          <div class="hero-v2-kpis">
+            <div class="hero-v2-kpi">
+              <div class="hero-v2-kpi-lbl">NASDAQ VOL</div>
+              <div class="hero-v2-kpi-val">{vol20_pct}%</div>
+              <div class="hero-v2-kpi-sub {_vol_cls}">{_vol_sub}</div>
+            </div>
+            <div class="hero-v2-kpi">
+              <div class="hero-v2-kpi-lbl">VIX</div>
+              <div class="hero-v2-kpi-val">{vix_now:.2f}</div>
+              <div class="hero-v2-kpi-sub {_vix_cls}">{_vix_sub}</div>
+            </div>
+            <div class="hero-v2-kpi">
+              <div class="hero-v2-kpi-lbl">US 10Y</div>
+              <div class="hero-v2-kpi-val">{_u10_str}</div>
+              <div class="hero-v2-kpi-sub {_u10_cls}">{_u10_sub}</div>
+            </div>
+            <div class="hero-v2-kpi">
+              <div class="hero-v2-kpi-lbl">5D OUTLOOK</div>
+              <div class="hero-v2-kpi-val">{_ace5_num:.1f}%</div>
+              <div class="hero-v2-kpi-sub {_ace5_cls}">{_ace5_sub}</div>
             </div>
           </div>
           <div class="hero-basis-bar" onclick="event.stopPropagation()">
@@ -1251,10 +1291,7 @@ def build_command_center() -> Path:
             <button type="button" class="hero-basis-chip" onclick="switchTab('part2'); switchMacroSubTab('sentiment');">거시토론 · {_esc_txt(_deb_regime)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="switchTab('part4');">{league_cnt}인 AI리그 · 1위 {_esc_txt(_ace_name_short)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; d.scrollIntoView({{behavior:'smooth',block:'start'}});}}">노이즈게이트 · 공식 {_ng_off}/기대 {_ng_con}/루머 {_ng_rum} ▾</button>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
-            <span class="muted" style="font-size:11.5px;">🕒 {o_ts} 기준 · 카드를 클릭(터치)하면 상세 근거가 열립니다</span>
-            <span class="btn dark" style="padding:5px 12px;font-size:12.5px;">🔍 AI 판단 근거 · 상세 보기 ↗</span>
+            <button type="button" class="hero-basis-chip" style="margin-left:auto;color:var(--text);" onclick="toggleOrchModal(true)">상세 점검 ↗</button>
           </div>
         </div>
         """
@@ -1538,11 +1575,11 @@ __TERMINAL_CSS__
       <input id="globalSearchInp" type="text" placeholder="종목 검색 (예: NVDA, QQQ, 삼성전자 → 엔터로 차트)" onkeydown="if(event.key==='Enter') runGlobalTickerSearch()" />
     </div>
     <div class="nav-pills">
-      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">🌱 입문</span><span class="btn-lbl-short">🌱입문</span></button>
-      <button class="nav-pill" id="glossaryBtn" onclick="toggleGlossaryModal(true)" title="한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A"><span class="btn-lbl-long">📖 용어</span><span class="btn-lbl-short">📖</span></button>
-      <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">☀️</button>
+      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">입문</span><span class="btn-lbl-short">입문</span></button>
+      <button class="nav-pill" id="glossaryBtn" onclick="toggleGlossaryModal(true)" title="한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A"><span class="btn-lbl-long">용어</span><span class="btn-lbl-short">용어</span></button>
+      <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">테마</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
-      <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)"><span class="btn-lbl-long">새로고침</span><span class="btn-lbl-short">🔄</span></button>
+      <button class="nav-pill" id="liveRefreshBtn" onclick="refreshLiveMacroAndPoly(true)"><span class="btn-lbl-long">새로고침</span><span class="btn-lbl-short">갱신</span></button>
       <button class="nav-pill" onclick="toggleLinksModal(true)">링크</button>
       <a class="nav-pill" href="40yr_strategy_battle.html" target="_blank">40년 배틀</a>
       <button class="btn-primary-save" id="authBtn" onclick="handleAuthClick()">구글 로그인</button>
@@ -1598,13 +1635,13 @@ __TERMINAL_CSS__
       <span class="part-line"></span>
     </div>
     <div class="beginner-guide-strip" id="beginnerGuideStrip">
-      <span id="depthInlineLabel">🌱 <b>입문 가이드:</b> 궁금한 용어는 눌러보세요 (데이터는 실전 모드와 100% 동일)</span>
+      <span id="depthInlineLabel"><b>입문 가이드:</b> 궁금한 용어를 눌러 확인하세요 (데이터는 실전 모드와 동일)</span>
       <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vix', this)">VIX</button>
       <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('zbt', this)">ZBT</button>
       <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vrp', this)">VRP</button>
       <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vol_drag', this)">변동성 드래그</button>
       <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('noise_gate', this)">노이즈게이트</button>
-      <button type="button" id="depthInlineSwitchBtn" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">⚡ 실전 모드로 전환</button>
+      <button type="button" id="depthInlineSwitchBtn" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">실전 모드로 전환</button>
     </div>
     {orchestrator_html}
     {one_line_html}
@@ -1624,7 +1661,7 @@ __TERMINAL_CSS__
 
     <details class="brief-more-drawer" id="briefMoreDrawer">
       <summary>
-        <span>🔎 <b>세부 근거 더 보기</b> — AI 전문가 방향성 확률 · 노이즈게이트 브리핑 (공식 {narr_counts.get('official', 0)} · 기대 {narr_counts.get('consensus', 0)} · 루머 {narr_counts.get('rumor', 0)})</span>
+        <span><b>세부 근거 더 보기</b> — AI 방향성 확률 · 노이즈게이트 브리핑 (공식 {narr_counts.get('official', 0)} · 기대 {narr_counts.get('consensus', 0)} · 주의 {narr_counts.get('rumor', 0)})</span>
         <span class="muted" style="font-size:11.5px;">펼치기 ▾</span>
       </summary>
       <div class="brief-more-body">
@@ -2478,7 +2515,7 @@ __TERMINAL_CSS__
     </section>
 
     <footer class="legal-footer" id="terminalLegalFooter">
-      <div class="legal-footer-title">🛡️ 법적 고지 및 보안 안전선 (제4원칙)</div>
+      <div class="legal-footer-title">법적 고지 및 보안 안전선 (제4원칙)</div>
       <ul class="legal-footer-list">
         <li><b>투자 자문·일임 아님:</b> 본 터미널의 모든 지표·AI 브리핑·통계는 참고용 현황 정보이며, 특정 종목 매수·매도 권유나 리밸런싱 주문 대행이 아닙니다. 최종 투자 판단과 책임은 본인에게 있습니다.</li>
         <li><b>금융사 로그인 정보 미수집:</b> 은행·증권사의 아이디·비밀번호·공동인증서를 절대 요구하거나 서버에 저장하지 않습니다.</li>
@@ -2551,23 +2588,27 @@ const US_MARKET_CLOSE_DATE = {us_market_close_date_json};
 __TERMINAL_JS__
 </script>
   <nav class="mobile-dock" aria-label="모바일 빠른 이동">
-    <button class="dock-item tab-btn" data-tab="part1" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part1')"><span class="ico">🚦</span><span>브리핑</span></button>
-    <button class="dock-item tab-btn" data-tab="part6" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part6')"><span class="ico">🔥</span><span>테마</span></button>
-    <button class="dock-item tab-btn" data-tab="part3" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part3')"><span class="ico">📈</span><span>차트</span></button>
-    <button class="dock-item tab-btn" data-tab="part5" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part5')"><span class="ico">🩹</span><span>계좌</span></button>
-    <button class="dock-item tab-btn" data-tab="part2" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part2')"><span class="ico">🌍</span><span>거시·툴</span></button>
-    <button class="dock-item tab-btn" data-tab="part4" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part4')"><span class="ico">🤖</span><span>AI리그</span></button>
+    <button class="dock-item tab-btn" data-tab="part1" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part1')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><span>브리핑</span></button>
+    <button class="dock-item tab-btn" data-tab="part6" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part6')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><span>테마</span></button>
+    <button class="dock-item tab-btn" data-tab="part3" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part3')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span><span>차트</span></button>
+    <button class="dock-item tab-btn" data-tab="part5" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part5')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span><span>계좌</span></button>
+    <button class="dock-item tab-btn" data-tab="part2" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part2')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span>거시·툴</span></button>
+    <button class="dock-item tab-btn" data-tab="part4" style="background:none;border:none;cursor:pointer;" onclick="switchTab('part4')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg></span><span>AI리그</span></button>
   </nav>
 </body>
 </html>
 """
-    # Convert all permanent .explain boxes into clean collapsible "설명 보기" toggles
+    # Convert all permanent .explain boxes into understated "?" collapsible toggles (v4.1 Linear style)
     html = re.sub(
-        r'<div class="explain">(.*?)</div>',
-        r'<details class="help-toggle"><summary>ℹ️ 설명 보기 ▾</summary><div class="explain">\1</div></details>',
+        r'<div class="explain">\s*(?:👉\s*)?(.*?)</div>',
+        r'<details class="help-toggle"><summary title="설명 보기"><span class="q-mark">?</span> 설명</summary><div class="explain">\1</div></details>',
         html,
         flags=re.DOTALL,
     )
+    # Institutional copy polish & quiet source footers (v4.1 — zero logic changes)
+    html = html.replace("📡 출처:", "출처:").replace("🕒 수집시각:", "수집:").replace("🕒 계산시각:", "계산:").replace("🕒 생성시각:", "기준:").replace("🕒 ", "기준: ")
+    html = html.replace("폴리마켓 도박사", "폴리마켓 예측").replace("도박사 상승 우세 확률", "예측 시장 상승 확률").replace("도박사 지표", "예측 시장 지표")
+    html = html.replace("꿀벌 우체통", "외부 피드").replace("DGM 4인 명예의 전당", "DGM 4인 진화 아카이브")
     css_text, js_text = _load_web_assets()
     html = html.replace("__TERMINAL_CSS__", css_text, 1)
     html = html.replace("__TERMINAL_JS__", js_text, 1)
