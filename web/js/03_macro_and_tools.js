@@ -433,7 +433,7 @@ async function refreshWatchlist() {
           <td class="${scCls}" style="font-size:15.5px;">${r.timing_score}점</td>
           <td><span class="badge-sm" style="background:${r.verdict_color};margin:0;">${r.verdict}</span></td>
           <td><span class="${dCls}">${Number(d.ret_pct) >= 0 ? '▲ +' : '▼ '}${Math.abs(Number(d.ret_pct)).toFixed(2)}%</span> · Vol <b>${d.vol_ratio}x</b> · RSI ${d.rsi14} <span class="muted" style="font-size:10px;">(실시간)</span><br><span class="muted">${d.pattern}</span></td>
-          <td><span class="${wCls}">${Number(w.ret_pct) >= 0 ? '▲ +' : '▼ '}${Math.abs(Number(w.ret_pct)).toFixed(2)}%</span> · Vol <b>${w.vol_ratio}x</b> · RSI ${w.rsi14}<br><span class="muted">20일 <span class="${m20Cls}">${d.vs_ma20_pct >= 0 ? '+' : ''}${d.vs_ma20_pct}%</span> / 200일 <span class="${m200Cls}">${d.vs_ma200_pct >= 0 ? '+' : ''}${d.vs_ma200_pct}%</span></span></td>
+          <td><span class="${wCls}">${Number(w.ret_pct) >= 0 ? '▲ +' : '▼ '}${Math.abs(Number(w.ret_pct)).toFixed(2)}%</span> · Vol <b>${w.vol_ratio}x</b> · RSI ${w.rsi14} <span class="muted" style="font-size:10px;">(실시간)</span><br><span class="muted">20일 <span class="${m20Cls}">${d.vs_ma20_pct >= 0 ? '+' : ''}${d.vs_ma20_pct}%</span> / 200일 <span class="${m200Cls}">${d.vs_ma200_pct >= 0 ? '+' : ''}${d.vs_ma200_pct}%</span></span></td>
           <td>낙폭 <span class="dn">${r.dd52_pct}%</span><br><span class="muted">변동성 ${r.vol20_pct}%</span></td>
           <td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${tk}')">✕</button></td>
         </tr>

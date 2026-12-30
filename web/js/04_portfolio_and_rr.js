@@ -46,7 +46,7 @@ function applyPortfolioInputs() {
   const hEl = document.getElementById('pfHedgeStyle');
   const cEl = document.getElementById('pfCustomStrategy');
   if (tEl) tEl.value = pfState.target_amount > 0 ? pfState.target_amount : '';
-  if (cmEl) cmEl.value = Math.round((Math.max(0, Number(pfState.cash_krw) || 0)) / 10000);
+  if (cmEl) cmEl.value = (Number(pfState.cash_krw) > 0) ? Math.round(Number(pfState.cash_krw) / 10000) : '';
   if (hEl) hEl.value = pfState.hedge_style || 'split';
   if (cEl) cEl.value = pfState.custom_strategy || '';
 }
@@ -762,7 +762,7 @@ function renderPortfolioTableAndAdvice() {
         <td style="cursor:pointer;" onclick="switchTab('part3'); loadChart('${it.resolved}')"><b style="color:#38bdf8;text-decoration:underline;">${disp}</b></td>
         <td class="nw">${it.qty}주<br><span class="muted">평단 ${avgDisp}</span></td>
         <td class="nw"><b>${nowMainDisp}</b>${nowSubDisp ? `<br><span class="muted" style="font-size:11px;">${nowSubDisp}</span>` : ''}</td>
-        <td class="nw"><span class="${pnlCls}">${it.pnlPct >= 0 ? '▲ +' : '▼ '}${it.pnlPct.toFixed(2)}%</span> <span class="muted" style="font-size:11px;">(${exactPnlStr})</span><br><b>${exactValStr}</b></td>
+        <td class="nw"><span class="${pnlCls}">${it.pnlPct >= 0 ? '▲ +' : '▼ '}${Math.abs(it.pnlPct).toFixed(2)}%</span> <span class="muted" style="font-size:11px;">(${exactPnlStr})</span><br><b>${exactValStr}</b></td>
         <td>${stTag}<br><span class="muted">RSI ${it.rsi14} · 20일선 ${it.nowP >= it.ma20 ? '위' : '아래'}</span>${thesisPillHtml}<div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;"><button type="button" class="pf-mini-btn" onclick="editHoldingThesis('${safeRawTk}')">📝 근거</button><button type="button" class="pf-mini-btn" onclick="openHoldingMentor('${safeSym}')">🤖 멘토</button></div></td>
         <td><button class="btn dark" style="padding:4px 8px;" onclick="removePortfolioHolding('${it.ticker}')">✕</button></td>
       </tr>

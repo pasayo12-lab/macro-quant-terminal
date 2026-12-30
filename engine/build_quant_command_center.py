@@ -307,9 +307,9 @@ def build_command_center() -> Path:
                     <b style="font-size:15px;">${tinfo['close']}</b>
                   </div>
                   <div class="badge-sm" style="background:{tinfo['verdict_color']};">{tinfo['verdict']}</div>
-                  <div class="kv"><b>일봉:</b> {_fmt_signed(d['ret_pct'], '%', 2)} · 거래량 <b>{d['vol_ratio_20d']}배</b> · RSI <b>{d['rsi14']}</b></div>
+                  <div class="kv"><b>일봉 <span class="muted" style="font-size:10px;">(전일 마감)</span>:</b> {_fmt_signed(d['ret_pct'], '%', 2)} · 거래량 <b>{d['vol_ratio_20d']}배</b> · RSI <b>{d['rsi14']}</b></div>
                   <div class="muted" style="margin-bottom:6px;">{_colorize_kr(d['pattern'])}</div>
-                  <div class="kv"><b>주봉:</b> {_fmt_signed(w['ret_pct'], '%', 2)} · 거래량 <b>{w['vol_ratio_10w']}배</b> · RSI <b>{w['rsi14']}</b></div>
+                  <div class="kv"><b>주봉 <span class="muted" style="font-size:10px;">(전일 마감)</span>:</b> {_fmt_signed(w['ret_pct'], '%', 2)} · 거래량 <b>{w['vol_ratio_10w']}배</b> · RSI <b>{w['rsi14']}</b></div>
                   <div class="muted">20일선 {_fmt_signed(d['vs_ma20_pct'], '%', 1, False)} · 200일선 {_fmt_signed(d['vs_ma200_pct'], '%', 1, False)} <span class="nw">(클릭 시 위 차트 열기)</span></div>
                 </div>
                 """)
@@ -431,7 +431,9 @@ def build_command_center() -> Path:
                     f"</tr>"
                 )
         if l_warmup_rows:
-            l_rows.append("<tr><td colspan='6' style='background:var(--bg);font-size:11.5px;color:var(--text-2);font-weight:600;padding:7px 10px;'>워밍업 중인 신규 모델 (표본 20거래일 미만 — 정식 순위 별도 표시)</td></tr>")
+            _main_w_sum = round(sum(float(x.get("weight_pct") or 0) for x in eng5_league["leaderboard"] if int(x.get("scored_days", 0) or 0) >= 20 and x.get("hit_5d_1y_pct") is not None), 1)
+            _warm_w_sum = round(sum(float(x.get("weight_pct") or 0) for x in eng5_league["leaderboard"] if int(x.get("scored_days", 0) or 0) < 20 or x.get("hit_5d_1y_pct") is None), 1)
+            l_rows.append(f"<tr><td colspan='6' style='background:var(--bg);font-size:11.5px;color:var(--text-2);font-weight:600;padding:7px 10px;'>워밍업 중인 신규 모델 (표본 20거래일 미만 — 정식 순위 별도 · 발언권 정식 {_main_w_sum}% + 워밍업 참고 {_warm_w_sum}% = {round(_main_w_sum + _warm_w_sum, 1)}%)</td></tr>")
             l_rows.extend(l_warmup_rows)
         _hero_adj_for_league = int((eng8_orch.get("final_allocation") or {}).get("adjusted_deploy_pct", deploy_pct)) if eng8_orch.get("status") == "OK" else deploy_pct
         league_table_html = f"""
@@ -1972,10 +1974,10 @@ __TERMINAL_CSS__
             <span id="chartStatus" class="muted" style="font-size:11.5px;">로딩 중...</span>
             <span id="drawSyncBadge" class="pill" style="font-size:11px;padding:2px 8px;">💾 로컬 저장</span>
             <button class="tv-icon-btn" onclick="switchTab('part5'); setTimeout(() => {{ const el = document.getElementById('rrReviewCard'); if (el) el.scrollIntoView({{ behavior: 'smooth', block: 'start' }}); }}, 80);" title="저장한 1:2 손익비 타점 자동 복기 보기" style="font-size:11px;padding:0 7px;">📋 1:2 복기</button>
-            <button class="tv-icon-btn" onclick="undoDrawing()" title="되돌리기 (Ctrl+Z)">↶</button>
-            <button class="tv-icon-btn" onclick="redoDrawing()" title="다시 실행 (Ctrl+Y)">↷</button>
-            <button class="tv-icon-btn active" id="btnTvSidebar" onclick="toggleTvSidebar()" title="우측 와치리스트 열기/닫기">◨</button>
-            <button class="tv-icon-btn" id="btnTvFull" onclick="toggleTvFullscreen()" title="전체화면 집중 모드">⛶</button>
+            <button class="tv-icon-btn" onclick="undoDrawing()" title="되돌리기 (Ctrl+Z)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="vertical-align:-2px;"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>
+            <button class="tv-icon-btn" onclick="redoDrawing()" title="다시 실행 (Ctrl+Y)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="vertical-align:-2px;"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></button>
+            <button class="tv-icon-btn active" id="btnTvSidebar" onclick="toggleTvSidebar()" title="우측 와치리스트 열기/닫기"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="vertical-align:-2px;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg></button>
+            <button class="tv-icon-btn" id="btnTvFull" onclick="toggleTvFullscreen()" title="전체화면 집중 모드"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="vertical-align:-2px;"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
           </div>
         </div>
         <div class="tv-body" id="tvBody">

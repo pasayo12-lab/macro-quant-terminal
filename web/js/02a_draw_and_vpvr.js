@@ -918,7 +918,7 @@ function renderSingleDrawing(ctx, d, plotW, plotH, isSel, isDark) {
     ctx.lineWidth = 1.4;
     ctx.fillRect(x, y, rw, rh);
     ctx.strokeRect(x, y, rw, rh);
-    const label = `${isUp ? '▲ +' : '▼ '}${pct.toFixed(2)}% (${diffP >= 0 ? '+' : ''}${formatChartPrice(diffP)}) · ${Math.abs(bars)}봉`;
+    const label = `${isUp ? '▲ +' : '▼ '}${Math.abs(pct).toFixed(2)}% (${diffP >= 0 ? '+' : ''}${formatChartPrice(diffP)}) · ${Math.abs(bars)}봉`;
     ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
     const tw = ctx.measureText(label).width;
     const lx = x + rw / 2 - (tw + 14) / 2;
@@ -1340,10 +1340,10 @@ function updateTvSelectedCard(tk, candles, volumes, rsiData, t3Data) {
       <b style="font-size:13px;color:var(--text);">${TICKER_LABELS[tk] || tk}</b>
     </div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--text);margin:3px 0 2px 0;">${pxTxt}</div>
-    <div class="${rCls}" style="font-size:11.5px;margin-bottom:7px;">${ret >= 0 ? '▲ +' : '▼ '}${ret.toFixed(2)}% · ${last.time}</div>
+    <div class="${rCls}" style="font-size:11.5px;margin-bottom:7px;">${ret >= 0 ? '▲ +' : '▼ '}${Math.abs(ret).toFixed(2)}% · ${last.time}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;color:var(--text-2);padding-top:6px;border-top:1px solid var(--border);">
       <div>거래량 <b>${vRatio}</b></div>
-      <div>RSI <b>${rsiVal}</b></div>
+      <div>RSI <b>${rsiVal}</b> <span class="muted" style="font-size:10px;">(실시간)</span></div>
       <div style="grid-column:1 / -1;">T3 추세: <b>${t3Txt}</b></div>
     </div>
   `;
