@@ -6,6 +6,16 @@ function loadSaved() {
   });
 }
 
+function fillCalcExample() {
+  const sEl = document.getElementById('curSchd');
+  const qEl = document.getElementById('curQld');
+  const cEl = document.getElementById('curCash');
+  if (sEl) sEl.value = '500';
+  if (qEl) qEl.value = '500';
+  if (cEl) cEl.value = '300';
+  calcAction();
+}
+
 function calcAction() {
   const preset = document.getElementById('preset').value;
   const [ws, wq, wc] = preset.split(',').map(x => Number(x) / 100);
@@ -15,6 +25,10 @@ function calcAction() {
   ['preset','curSchd','curQld','curCash'].forEach(id => localStorage.setItem('qcc_' + id, document.getElementById(id).value));
 
   const tot = schd + qld + cash;
+  if (tot <= 0) {
+    document.getElementById('calcOut').innerHTML = `<span class="muted">보유 금액을 입력하거나 위 <b>[예시 금액 채우기]</b> 버튼을 누르면 이번 주 리밸런싱·대기현금 배분을 바로 계산해 드립니다.</span>`;
+    return;
+  }
   const diffS = Math.round(tot * ws - schd);
   const diffQ = Math.round(tot * wq - qld);
   const tgtC = tot * wc;
@@ -26,7 +40,7 @@ function calcAction() {
     <b>총 자산: ${tot.toLocaleString()}만 원</b><br>
     • <b>기본 바벨 리밸런싱:</b> SCHD ${fmt(diffS)} &nbsp;|&nbsp; QLD ${fmt(diffQ)}<br>
     • <b>대기현금 주머니 (목표 ${Math.round(tgtC).toLocaleString()}만 원):</b>
-      오늘 신호 기준 <span class="up">레버리지 투입 ${deployAmt.toLocaleString()}만 원 (${DEPLOY_PCT}%)</span> / <b>현금 유지 ${keepCash.toLocaleString()}만 원</b>
+      오늘 신호 기준 <span class="up">레버리지 참고 투입 ${deployAmt.toLocaleString()}만 원 (${DEPLOY_PCT}%)</span> / <b>현금 유지 ${keepCash.toLocaleString()}만 원</b>
   `;
 }
 
@@ -890,6 +904,35 @@ async function refreshLiveMacroAndPoly(manual = false) {
           metaEl.innerHTML = `🟢 <b>${shortTs}</b>`;
           metaEl.title = `실시간 시세: ${md.fetched_at} · AI 기준: ${US_MARKET_CLOSE_DATE}`;
         }
+        // v4.7.2: Unify Hero Card VIX & US 10Y KPIs with live /api/macro so hero, marquee, and macro grid always match
+        const liveVix = md.macro_pulse["VIX 공포지수"];
+        if (liveVix && liveVix.now != null && liveVix.status !== 'FAILED') {
+          const vNum = Number(liveVix.now);
+          const vEl = document.getElementById('heroKpiVixVal');
+          const vSub = document.getElementById('heroKpiVixSub');
+          if (vEl && Number.isFinite(vNum)) {
+            vEl.textContent = vNum.toFixed(2);
+            vEl.title = `Yahoo 실시간 (${md.fetched_at || ''})`;
+          }
+          if (vSub && Number.isFinite(vNum)) {
+            vSub.textContent = vNum >= 30 ? '공포 확대' : (vNum >= 20 ? '경계' : '평온');
+            vSub.className = 'hero-v2-kpi-sub ' + (vNum >= 30 ? 'dn' : (vNum >= 20 ? 'neu' : 'muted'));
+          }
+        }
+        const liveUs10y = md.macro_pulse["미국 10년물 금리"];
+        if (liveUs10y && liveUs10y.now != null && liveUs10y.status !== 'FAILED') {
+          const yNum = Number(liveUs10y.now);
+          const yEl = document.getElementById('heroKpiUs10yVal');
+          const ySub = document.getElementById('heroKpiUs10ySub');
+          if (yEl && Number.isFinite(yNum)) {
+            yEl.textContent = yNum.toFixed(2) + '%';
+            yEl.title = `Yahoo 실시간 ^TNX (${md.fetched_at || ''})`;
+          }
+          if (ySub && Number.isFinite(yNum)) {
+            ySub.textContent = yNum >= 4.5 ? '고금리 압박' : (yNum >= 3.5 ? '중립 금리' : '완화 구간');
+            ySub.className = 'hero-v2-kpi-sub ' + (yNum >= 4.5 ? 'dn' : (yNum >= 3.5 ? 'muted' : 'up'));
+          }
+        }
       }
     }
 
@@ -1124,7 +1167,28 @@ function switchMacroSubTab(subId) {
   try { sessionStorage.setItem('qcc_macro_subtab', target); } catch (e) {}
 }
 
-function switchTab(tabId) {
+const TAB_HASH_MAP = {
+  part1: 'briefing',
+  part6: 'themes',
+  part3: 'chart',
+  part5: 'account',
+  part2: 'macro',
+  part4: 'league',
+  all: 'all',
+};
+const HASH_TAB_MAP = Object.fromEntries(Object.entries(TAB_HASH_MAP).map(([k, v]) => [v, k]));
+
+function tabIdFromHash() {
+  const h = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+  return HASH_TAB_MAP[h] || null;
+}
+
+window.addEventListener('hashchange', () => {
+  const t = tabIdFromHash();
+  if (t) switchTab(t, true);
+});
+
+function switchTab(tabId, fromHash = false) {
   document.body.classList.toggle('tab-part3', tabId === 'part3');
   const panels = document.querySelectorAll('.tab-panel');
   panels.forEach(p => {
@@ -1136,6 +1200,12 @@ function switchTab(tabId) {
     else b.classList.remove('tab-active');
   });
   try { sessionStorage.setItem('qcc_active_tab', tabId); } catch (e) {}
+  if (!fromHash && TAB_HASH_MAP[tabId]) {
+    const nextHash = '#' + TAB_HASH_MAP[tabId];
+    if (window.location.hash !== nextHash) {
+      try { history.pushState(null, '', nextHash); } catch (e) { window.location.hash = nextHash; }
+    }
+  }
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (tabId === 'part3' || tabId === 'all') {
     if (window._lazyDone && !window._lazyDone.chart) {
@@ -1515,7 +1585,8 @@ function renderMacroCalendar() {
       const dTxt = dd <= 0 ? 'D-Day!' : `D-${dd}`;
       const dCls = dd <= 2 ? 'tag-dn' : (dd <= 7 ? 'tag-neu' : 'pill');
       const shortDate = String(e.kst_label || '').slice(0, 5);
-      return `<button type="button" class="theme-chip" onclick="jumpToCalendarCard()"><b>${escapeHtml(e.type)}</b> <span class="${dCls}" style="font-size:10.2px;padding:1px 5px;">${dTxt}</span> <span class="muted" style="font-size:10.8px;">${shortDate}</span></button>`;
+      const chipType = e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type;
+      return `<button type="button" class="theme-chip" onclick="jumpToCalendarCard()"><b>${escapeHtml(chipType)}</b> <span class="${dCls}" style="font-size:10.2px;padding:1px 5px;">${dTxt}</span> <span class="muted" style="font-size:10.8px;">${shortDate}</span></button>`;
     }).join('');
     miniEl.innerHTML = `<div class="mini-strip-chips"><span style="font-weight:700;color:var(--text);">📅 다가오는 거시 이벤트:</span>${chips}<button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToCalendarCard()">캘린더 보기 →</button></div>`;
   }
@@ -1537,7 +1608,9 @@ function renderMacroCalendar() {
 
   const listEl = document.getElementById('macroCalList');
   if (!listEl) return;
-  const filtered = macroCalFilter === 'ALL' ? allEv : allEv.filter(e => e.type === macroCalFilter);
+  const filtered = macroCalFilter === 'ALL'
+    ? allEv
+    : allEv.filter(e => e.type === macroCalFilter || (macroCalFilter === 'FOMC' && e.type === 'FOMC_MIN'));
   const shown = filtered.slice(0, (macroCalFilter === 'ALL' || macroCalFilter === 'EARN') ? 8 : 6);
   if (!shown.length) {
     listEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">선택한 유형의 예정된 일정이 없습니다.</div>`;
@@ -1548,7 +1621,7 @@ function renderMacroCalendar() {
       const dCls = (dd >= 0 && dd <= 2) ? 'tag-dn' : ((dd > 2 && dd <= 7) ? 'tag-neu' : 'tag-up');
       const stars = '★'.repeat(e.impact || 2) + '☆'.repeat(Math.max(0, 3 - (e.impact || 2)));
       const isEarn = e.type === 'EARN';
-      const typeLbl = isEarn ? '실적' : e.type;
+      const typeLbl = isEarn ? '실적' : (e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type);
       const actualLbl = isEarn ? '컨센서스' : '직전 실측';
       const prevHtml = e.prev_actual ? `<div style="font-size:11.8px;color:var(--text-2);margin-top:5px;">${actualLbl}: <b style="color:var(--text);font-family:'JetBrains Mono',monospace;">${escapeHtml(e.prev_actual)}</b></div>` : '';
       const chartBtnHtml = (isEarn && e.ticker)

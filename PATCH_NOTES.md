@@ -4,6 +4,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 
 | Patch | Date (KST) | Summary | Git Tag |
 |---|---|---|---|
+| **v4.7.2** | 2026-12-30 | **Muse QA 신뢰도·캘린더 집중 패치:** `api/calendar.js`에 `FOMC_MIN`(FOMC 의사록, 결정일 +21일 14:00 ET → KST, `2026-12-31 04:00 KST`가 NFP보다 먼저 노출) 추가 · `#orchHeroCard` `US 10Y` 키 불일치(`now` vs `value`) 수정 및 실시간 `/api/macro`로 Hero `VIX`·`US 10Y` 단일화 · 변동성 신호등 `24%` vs `QLD 70%` 분모 구분(실효 비중 병기 + 날씨 브리핑 톤) · 비로그인 계좌 목표/계산기 빈 상태 + `예시 금액 채우기` 버튼 · AI 리그 순위 산식 캡션 추가 · 탭 전환 URL 해시 라우팅(`#briefing`/`#themes`/`#chart`/`#account`/`#macro`/`#league`) | `v4.7.2` |
 | **v1.0** | 2026-12-23 | Stable baseline: 56-Asset ML + 66-Yr AI + 40-Yr Battle + 9-Expert Daily League + Polymarket Gambler Consensus + Vercel Live All-Ticker API + Mobile App UI + Hourly Auto-Update | `v1.0` |
 | **v1.1** | 2026-12-23 | Weekly Autonomous Evolution Engine (`engine/weekly_evolution.py`): Evolutionary Challenger Tournament (12 mutated genomes + Walk-Forward + Brier Skill + Diversity Bonus + Hall-of-Fame Guard) + Adversarial Bull vs Trap Detector (GAN-style) + Weekly Sunday GitHub Action | `v1.1` |
 | **v1.2** | 2026-12-23 | 5-Minute Shared Edge-Cached Live APIs (`api/macro.js`, `api/polymarket.js`) + Auto-Refresh while tab is visible + Manual `🔄 실시간 갱신` button (eliminates GitHub cron delay, handles 10,000+ users within 0.8% of Vercel free tier) | `v1.2` |

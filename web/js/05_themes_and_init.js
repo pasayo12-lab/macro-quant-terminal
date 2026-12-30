@@ -548,7 +548,7 @@ if (typeof hydrateMorningDecisions === 'function') hydrateMorningDecisions();
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));
-const initTab = sessionStorage.getItem('qcc_active_tab') || 'part1';
+const initTab = (typeof tabIdFromHash === 'function' && tabIdFromHash()) || sessionStorage.getItem('qcc_active_tab') || 'part1';
 initSupabaseAuth();
 loadSaved();
 calcAction();

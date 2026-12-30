@@ -2,7 +2,7 @@
 let sbClient = null;
 let sbUser = null;
 const PF_LOCAL_KEY = 'qcc_portfolio_sandbox_v3';
-let pfState = { target_amount: 5000, cash_krw: 0, hedge_style: 'split', custom_strategy: '', holdings: [] };
+let pfState = { target_amount: 0, cash_krw: 0, hedge_style: 'split', custom_strategy: '', holdings: [] };
 let pfMetaSaveTimer = null;
 
 const STYLE_LABELS = {
@@ -27,7 +27,7 @@ function loadLocalPortfolio() {
     const raw = JSON.parse(localStorage.getItem(PF_LOCAL_KEY) || 'null');
     if (raw && typeof raw === 'object') {
       pfState = {
-        target_amount: Number(raw.target_amount) || 5000,
+        target_amount: Math.max(0, Number(raw.target_amount) || 0),
         cash_krw: Math.max(0, Number(raw.cash_krw) || 0),
         hedge_style: raw.hedge_style || 'split',
         custom_strategy: String(raw.custom_strategy || '').slice(0, 240),
@@ -45,7 +45,7 @@ function applyPortfolioInputs() {
   const cmEl = document.getElementById('pfCashMan');
   const hEl = document.getElementById('pfHedgeStyle');
   const cEl = document.getElementById('pfCustomStrategy');
-  if (tEl) tEl.value = pfState.target_amount || 5000;
+  if (tEl) tEl.value = pfState.target_amount > 0 ? pfState.target_amount : '';
   if (cmEl) cmEl.value = Math.round((Math.max(0, Number(pfState.cash_krw) || 0)) / 10000);
   if (hEl) hEl.value = pfState.hedge_style || 'split';
   if (cEl) cEl.value = pfState.custom_strategy || '';

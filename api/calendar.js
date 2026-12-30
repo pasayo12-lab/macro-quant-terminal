@@ -41,7 +41,41 @@ function etToUtcMsAndKstLabel(dateStr, hourEt, minEt) {
   return { utcMs, kstLabel: `${km}/${kd}(${dow}) ${kh}:${kmin} KST` };
 }
 
+function addDaysIso(dateStr, days) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
+// Regular FOMC decision dates whose Minutes are released +21 days later at 14:00 ET
+const FOMC_MINUTES_SOURCE_DATES = [
+  { decision: "2026-12-09", label: "12월" },
+  { decision: "2027-01-27", label: "1월" },
+  { decision: "2027-03-17", label: "3월" },
+  { decision: "2027-04-28", label: "4월" },
+  { decision: "2027-06-09", label: "6월" },
+  { decision: "2027-07-28", label: "7월" },
+  { decision: "2027-09-15", label: "9월" },
+  { decision: "2027-11-17", label: "11월" },
+  { decision: "2028-01-26", label: "1월" },
+];
+
+const FOMC_MINUTES_SCHEDULE = FOMC_MINUTES_SOURCE_DATES.map((item) => ({
+  type: "FOMC_MIN",
+  date: addDaysIso(item.decision, 21),
+  h: 14,
+  m: 0,
+  impact: 3,
+  has_sep: false,
+  title: `${item.label} FOMC 의사록 공개`,
+}));
+
 const RAW_SCHEDULE = [
+  // --- FOMC Minutes (Decision + 21 days, 14:00 ET) ---
+  ...FOMC_MINUTES_SCHEDULE,
   // --- FOMC (14:00 ET) ---
   { type: "FOMC", date: "2027-01-27", h: 14, m: 0, impact: 3, has_sep: false, title: "FOMC 금리 결정" },
   { type: "FOMC", date: "2027-03-17", h: 14, m: 0, impact: 3, has_sep: true, title: "FOMC 금리 결정 · 점도표" },
@@ -103,6 +137,7 @@ const RAW_SCHEDULE = [
 
 const GUIDES_KR = {
   FOMC: "금리 인하·비둘기파 발언 시 나스닥·반도체 호재 / 매파·동결 강화 시 단기 변동성 급등",
+  FOMC_MIN: "직전 FOMC 내부 매파/비둘기파 위원 수와 금리 경로 논의 공개 — 예상보다 매파적이면 금리 상승·기술주 변동성 확대",
   CPI: "예상치 하회 시 금리 인하 기대↑(증시 호재) / 상회 시 국채금리 급등·기술주 부담",
   PCE: "연준이 가장 중시하는 근원 물가 지표 — 예상 하회 시 안도 랠리, 상회 시 긴축 경계",
   NFP: "적당한 고용(골디락스)이 최선 — 과열은 금리 부담, 급냉(실업률↑)은 침체 공포 유발",
@@ -114,6 +149,10 @@ const DUAL_LENS_KR = {
   FOMC: {
     policy_lens: "성명서 문구 변화 · 점도표 중위값 · 파월 기자회견 매파/비둘기파 톤 (한은 워싱턴주재원 요약 참고)",
     market_lens: "미 2년·10년물 국채금리 반응 · 달러(DXY) · 월가 IB 컨센서스 평가 (한은 뉴욕사무소 리포트 참고)",
+  },
+  FOMC_MIN: {
+    policy_lens: "직전 회의 위원들 간 인하/동결/인상 이견 분포와 인플레이션·고용 리스크 평가 문구 점검",
+    market_lens: "공개 직후(14:00 ET / 04:00 KST) 미 2년·10년물 국채금리 및 다음 FOMC 금리 선물 확률 변동 확인",
   },
   CPI: {
     policy_lens: "근원 서비스·주거비 둔화 여부와 연준 물가 목표(2%) 복귀 경로 재확인",
@@ -230,7 +269,7 @@ export default async function handler(req, res) {
         utc_ms: utcMs,
         impact: ev.impact,
         has_sep: Boolean(ev.has_sep),
-        prev_actual: ev.type === "EARN" ? (ev.est || null) : (actuals[ev.type] || null),
+        prev_actual: ev.type === "EARN" ? (ev.est || null) : (actuals[ev.type === "FOMC_MIN" ? "FOMC" : ev.type] || null),
         guide_kr: ev.type === "FOMC" && ev.impact === 2
           ? "금리 결정 없는 중장기 통화정책 전략 회의 — 발언 뉘앙스 위주로 참고"
           : GUIDES_KR[ev.type],

@@ -78,23 +78,23 @@ def build_command_center() -> Path:
 
     if vix_now >= 40.0:
         dual_color = "#ec4899"
-        dual_title = f"🚨 특급 찬스! 공포지수(VIX) {vix_now} 돌파 — 바닥 사냥 모드"
-        dual_action = "몇 년에 한 번 오는 극단적 공포 세일입니다. 대기현금을 레버리지(QLD/TQQQ/SOXL)에 적극 분할 투입하세요."
+        dual_title = f"극단 공포 구간 (VIX {vix_now} 돌파) — 분할 점검 구간"
+        dual_action = "변동성 신호등 단독 기준: 극단적 공포 구간으로, 투입 예정 금액 내부에서 레버리지(QLD/TQQQ/SOXL) 비중을 높여볼 수 있는 자리입니다."
         deploy_pct = 100
     elif vol20_pct < 18.0:
         dual_color = "#10b981"
-        dual_title = f"🟢 초록불 (잔잔한 상승장 · 연변동성 {vol20_pct}%) — 레버리지 풀가동"
-        dual_action = "시장이 안정적으로 오르는 구간입니다. 대기현금 100%를 레버리지(TQQQ/QLD)에 투입·유지하세요."
+        dual_title = f"초록불 (안정 추세 · 연변동성 {vol20_pct}%) — 레버리지 허용 구간"
+        dual_action = "변동성 신호등 단독 기준: 변동성이 낮아 투입 예정 금액 내부에서 레버리지(TQQQ/QLD) 비중 100%까지 허용되는 구간입니다."
         deploy_pct = 100
     elif vol20_pct < 28.0:
         dual_color = "#eab308"
-        dual_title = f"🟡 노란불 (보통 흔들림 · 연변동성 {vol20_pct}%) — 2배(QLD) 안정 운용"
-        dual_action = "적당한 흔들림 구간입니다. 대기현금은 2배 레버리지(QLD) 중심으로 70% 수준 운용하세요."
+        dual_title = f"노란불 (보통 흔들림 · 연변동성 {vol20_pct}%) — 2배(QLD) 중립 구간"
+        dual_action = "변동성 신호등 단독 기준: 보통 흔들림 구간으로, 투입 예정 금액 내부에서 2배(QLD) 중심 70% 수준이 기준선입니다."
         deploy_pct = 70
     else:
         dual_color = "#f97316"
-        dual_title = f"🟠 방어 모드 (출렁임 심함 · 연변동성 {vol20_pct}%) — 대기현금은 현금 유지"
-        dual_action = f"지금은 변동성이 {vol20_pct}%로 높아 레버리지가 크게 흔들릴 수 있습니다. 28% 아래로 진정될 때까지 대기현금은 안전하게 지켜두고, 기존 보유 종목만 유지하세요."
+        dual_title = f"방어 모드 (변동성 확대 · 연변동성 {vol20_pct}%) — 현금 유지 구간"
+        dual_action = f"변동성 신호등 단독 기준: 연변동성이 {vol20_pct}%로 높아 28% 아래로 진정될 때까지 신규 레버리지 투입을 보류하는 구간입니다."
         deploy_pct = 0
 
     eng1 = brief["engine1_56asset_ml"]
@@ -391,6 +391,7 @@ def build_command_center() -> Path:
           <span class="pill">📝 어제({l_yest['date']}) 즉시 채점: <b>{l_yest['hits']}/{l_yest['total']}명 적중</b> (QQQ {_fmt_signed(l_yest['qqq_ret_pct'], '%', 2)})</span>
           <span class="pill">📚 1년 워밍업: <b>{eng5_league.get('warmup_days_scored', 250)}거래일</b> + 만기로그 {total_logged}건</span>
         </div>
+        <div class="muted" style="font-size:11.5px;margin-bottom:8px;">순위 산식: 최근 1년 종합 점수(실전 마찰 -0.20% 차감 누적 손익 + 확률 보정 점수) 기준 · 단순 방향 적중률(%)이 높아도 손익비·마찰 차이로 순위가 달라질 수 있습니다.</div>
         <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
         <div class="tbl-wrap">
           <table>
@@ -1211,7 +1212,12 @@ def build_command_center() -> Path:
         # v4.1 Muse-style 4-KPI footer values (100% real state data)
         _vol_sub, _vol_cls = ("방어 구간", "dn") if vol20_pct >= 28.0 else (("주의 구간", "neu") if vol20_pct >= 18.0 else ("안정 구간", "up"))
         _vix_sub, _vix_cls = ("공포 확대", "dn") if vix_now >= 30.0 else (("경계", "neu") if vix_now >= 20.0 else ("평온", "muted"))
-        _u10_val = ((eng14_deep.get("yen_carry") or {}).get("us_10y") or {}).get("value")
+        _u10_obj = (eng14_deep.get("yen_carry") or {}).get("us_10y") or {}
+        _u10_val = _u10_obj.get("now") if _u10_obj.get("now") is not None else _u10_obj.get("value")
+        if _u10_val is None:
+            _u10_mp = (brief.get("macro_pulse") or {}).get("미국 10년물 금리") or {}
+            if _u10_mp.get("now") is not None:
+                _u10_val = _u10_mp.get("now")
         if _u10_val is not None:
             _u10_num = float(_u10_val)
             _u10_str = f"{_u10_num:.2f}%"
@@ -1276,13 +1282,13 @@ def build_command_center() -> Path:
             </div>
             <div class="hero-v2-kpi">
               <div class="hero-v2-kpi-lbl">VIX</div>
-              <div class="hero-v2-kpi-val">{vix_now:.2f}</div>
-              <div class="hero-v2-kpi-sub {_vix_cls}">{_vix_sub}</div>
+              <div class="hero-v2-kpi-val" id="heroKpiVixVal">{vix_now:.2f}</div>
+              <div class="hero-v2-kpi-sub {_vix_cls}" id="heroKpiVixSub">{_vix_sub}</div>
             </div>
             <div class="hero-v2-kpi">
               <div class="hero-v2-kpi-lbl">US 10Y</div>
-              <div class="hero-v2-kpi-val">{_u10_str}</div>
-              <div class="hero-v2-kpi-sub {_u10_cls}">{_u10_sub}</div>
+              <div class="hero-v2-kpi-val" id="heroKpiUs10yVal">{_u10_str}</div>
+              <div class="hero-v2-kpi-sub {_u10_cls}" id="heroKpiUs10ySub">{_u10_sub}</div>
             </div>
             <div class="hero-v2-kpi">
               <div class="hero-v2-kpi-lbl">5D OUTLOOK</div>
@@ -1731,7 +1737,8 @@ __TERMINAL_CSS__
       <h2><span class="sec-num">신호등</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
       <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">{dual_title}</div>
-      <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px;">{dual_action}</div>
+      <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:8px;">{dual_action}</div>
+      <div class="muted" style="font-size:11.8px;margin-bottom:14px;padding:7px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);">분모 구분: 위 비율(<b>{deploy_pct}%</b>)은 변동성 신호등 단독 기준(투입금 내 배분)이며, 상단 AI 종합 참고 비중(<b>{int((eng8_orch.get('deploy_pct_adjusted') if eng8_orch else deploy_pct) or 0)}%</b>)을 함께 적용한 <b>전체 대기현금 대비 실효 레버리지 비중은 약 {round(float((eng8_orch.get('deploy_pct_adjusted') if eng8_orch else deploy_pct) or 0) * deploy_pct / 100.0, 1)}%</b>입니다.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
         <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
         <span class="pill">VIX 공포지수(마감) <b>{vix_now:.2f}</b> (특급찬스 40+)</span>
@@ -2216,7 +2223,7 @@ __TERMINAL_CSS__
       <div class="pf-meta-grid" style="margin-bottom:10px;">
         <div class="subcard" style="padding:12px 14px;">
           <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">🎯 내 계좌 목표 금액 (만 원)</label>
-          <input id="pfTarget" type="number" step="100" value="5000" placeholder="예: 5000" oninput="savePortfolioMeta(false)" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:14px;">
+          <input id="pfTarget" type="number" step="100" value="" placeholder="예: 5000 (미입력 시 미설정)" oninput="savePortfolioMeta(false)" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:14px;">
         </div>
         <div class="subcard" style="padding:12px 14px;">
           <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">💵 보유 대기현금 (만 원 · X-Ray 반영)</label>
@@ -2466,9 +2473,13 @@ __TERMINAL_CSS__
             <option value="50,20,30">안정형 (SCHD 50 / QLD 20 / 현금 30)</option>
           </select>
         </div>
-        <div><label>현재 SCHD 보유액 (만 원)</label><input id="curSchd" type="number" value="500" oninput="calcAction()"></div>
-        <div><label>현재 QLD 보유액 (만 원)</label><input id="curQld" type="number" value="500" oninput="calcAction()"></div>
-        <div><label>현재 대기현금+월적립금 (만 원)</label><input id="curCash" type="number" value="0" oninput="calcAction()"></div>
+        <div><label>현재 SCHD 보유액 (만 원)</label><input id="curSchd" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>
+        <div><label>현재 QLD 보유액 (만 원)</label><input id="curQld" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>
+        <div><label>현재 대기현금+월적립금 (만 원)</label><input id="curCash" type="number" value="" placeholder="예: 300" oninput="calcAction()"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="fillCalcExample()">예시 금액 채우기 (500 / 500 / 300)</button>
+        <span class="muted" style="font-size:11.5px;">처음 방문 시 빈 상태로 시작하며, 입력한 값은 브라우저에만 저장됩니다.</span>
       </div>
       <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
     </div>
