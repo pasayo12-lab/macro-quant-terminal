@@ -275,21 +275,28 @@ def _unwrap_redirect_url(url: str) -> str:
     return u
 
 
-def _normalize_ticker_list(items: list[str]) -> list[str]:
-    """Normalize 6-digit KR codes to .KS and filter non-chartable meta tags like MACRO."""
+def _normalize_ticker_list(items: list[str]) -> tuple[list[str], int, int]:
+    """Normalize 6-digit KR codes to .KS, filter meta tags, and count (raw_non_meta, invalid) for quality monitoring."""
     out: list[str] = []
-    skip = {"MACRO", "NONE", "NULL", "N/A", "ALL", "MARKET", "ETC"}
+    skip = {"MACRO", "NONE", "NULL", "N/A", "ALL", "MARKET", "ETC", "-"}
+    valid_re = re.compile(r"^(?:[A-Z]{1,6}(?:[.-][A-Z0-9]{1,3})?|\d{6}\.(?:KS|KQ)|\^[A-Z0-9]{1,8})$")
+    checked = 0
+    invalid = 0
     for raw in items:
         tk = str(raw or "").strip().upper()
         if not tk or tk in skip:
             continue
+        checked += 1
         if re.fullmatch(r"\d{6}", tk):
             tk = f"{tk}.KS"
+        if not valid_re.fullmatch(tk):
+            invalid += 1
+            continue
         if tk not in out:
             out.append(tk)
         if len(out) >= 5:
             break
-    return out
+    return out, checked, invalid
 
 
 def _normalize_bee_row(row: dict, default_channel: str = "Macro_Bee_Inbox") -> dict | None:
@@ -323,11 +330,11 @@ def _normalize_bee_row(row: dict, default_channel: str = "Macro_Bee_Inbox") -> d
 
     tickers_raw = pick("ticker_tags", "tickers", "관련티커", "티커")
     if isinstance(row.get("tickers"), list):
-        tickers = _normalize_ticker_list([str(t) for t in row["tickers"]])
+        tickers, tk_checked, tk_invalid = _normalize_ticker_list([str(t) for t in row["tickers"]])
     elif tickers_raw:
-        tickers = _normalize_ticker_list(re.split(r"[,\s;/]+", tickers_raw))
+        tickers, tk_checked, tk_invalid = _normalize_ticker_list(re.split(r"[,\s;/]+", tickers_raw))
     else:
-        tickers = _normalize_ticker_list(_extract_tickers(f"{title} {raw_text}"))
+        tickers, tk_checked, tk_invalid = _normalize_ticker_list(_extract_tickers(f"{title} {raw_text}"))
 
     url = _unwrap_redirect_url(pick("url", "link", "링크"))
     return {
@@ -341,6 +348,8 @@ def _normalize_bee_row(row: dict, default_channel: str = "Macro_Bee_Inbox") -> d
         "url": url,
         "timestamp": pick("timestamp", "날짜", "date") or _now_kst().strftime("%Y-%m-%d %H:%M KST"),
         "tickers": tickers,
+        "_tk_checked": tk_checked,
+        "_tk_invalid": tk_invalid,
         "force_trust": None,
         "volume_usd": None,
     }
@@ -699,6 +708,113 @@ def _append_archive(date_str: str, items: list[dict]) -> None:
     os.replace(tmp_path, ARCHIVE_PATH)
 
 
+def _parse_ts_kst(ts_str: str) -> datetime | None:
+    """Best-effort parser for KST / ISO-8601 / RFC2822 timestamps into KST datetime."""
+    s = str(ts_str or "").strip()
+    if not s:
+        return None
+    try:
+        iso = s.replace("Z", "+00:00")
+        dt = datetime.fromisoformat(iso)
+        return dt.astimezone(KST) if dt.tzinfo else dt.replace(tzinfo=KST)
+    except Exception:
+        pass
+    for fmt in ("%Y-%m-%d %H:%M KST", "%Y-%m-%d %H:%M:%S KST", "%Y-%m-%d %H:%M", "%Y-%m-%d", "%a, %d %b %Y %H:%M:%S %z"):
+        try:
+            dt = datetime.strptime(s, fmt)
+            return dt.astimezone(KST) if dt.tzinfo else dt.replace(tzinfo=KST)
+        except Exception:
+            continue
+    return None
+
+
+def _compute_pipeline_monitor(raw_rows: list[dict], now: datetime) -> dict:
+    """v5.0.0: Per-source 24h survival & quality monitor (count, last_success, dedup%, missing_url%, invalid_ticker%)."""
+    cutoff = now - timedelta(hours=24)
+    groups = [
+        ("muse", "뮤즈 (해외)"),
+        ("gemini", "제미나이 (국내)"),
+        ("rss", "RSS·뉴스레터"),
+        ("manual", "수동 입력"),
+    ]
+    buckets: dict[str, dict] = {
+        k: {
+            "key": k,
+            "label": lbl,
+            "raw_total": 0,
+            "count_24h": 0,
+            "dup_count": 0,
+            "missing_url": 0,
+            "tk_checked": 0,
+            "tk_invalid": 0,
+            "last_dt": None,
+            "seen_ids": set(),
+        }
+        for k, lbl in groups
+    }
+
+    def _map_bucket(src_type: str) -> str | None:
+        if src_type == "muse":
+            return "muse"
+        if src_type == "gemini":
+            return "gemini"
+        if src_type == "manual":
+            return "manual"
+        if src_type in ("newsletter", "external", "rss_news"):
+            return "rss"
+        return None
+
+    for r in raw_rows:
+        bkey = _map_bucket(str(r.get("source_type") or ""))
+        if not bkey:
+            continue
+        b = buckets[bkey]
+        b["raw_total"] += 1
+        cid = _item_id(r["track"], r.get("dedup_key") or r["title"], r.get("url", ""))
+        if cid in b["seen_ids"]:
+            b["dup_count"] += 1
+        else:
+            b["seen_ids"].add(cid)
+        if not str(r.get("url") or "").startswith("http"):
+            b["missing_url"] += 1
+        b["tk_checked"] += int(r.get("_tk_checked") or 0)
+        b["tk_invalid"] += int(r.get("_tk_invalid") or 0)
+        dt = _parse_ts_kst(r.get("timestamp", ""))
+        if dt is not None:
+            if b["last_dt"] is None or dt > b["last_dt"]:
+                b["last_dt"] = dt
+            if dt >= cutoff:
+                b["count_24h"] += 1
+        else:
+            # No parseable timestamp -> count conservatively in batch
+            b["count_24h"] += 1
+
+    out_sources = []
+    for k, _ in groups:
+        b = buckets[k]
+        tot = b["raw_total"]
+        dedup_pct = round(b["dup_count"] / tot * 100.0, 1) if tot > 0 else 0.0
+        miss_url_pct = round(b["missing_url"] / tot * 100.0, 1) if tot > 0 else 0.0
+        inv_tk_pct = round(b["tk_invalid"] / b["tk_checked"] * 100.0, 1) if b["tk_checked"] > 0 else 0.0
+        last_kst = b["last_dt"].strftime("%m-%d %H:%M") if b["last_dt"] else "대기"
+        status = "OK" if b["count_24h"] > 0 else ("STANDBY" if k == "manual" else "IDLE")
+        out_sources.append({
+            "key": k,
+            "label": b["label"],
+            "status": status,
+            "count_24h": b["count_24h"],
+            "raw_total": tot,
+            "last_success_kst": last_kst,
+            "dedup_rate_pct": dedup_pct,
+            "missing_url_pct": miss_url_pct,
+            "invalid_ticker_pct": inv_tk_pct,
+        })
+    return {
+        "updated_at_kst": now.strftime("%Y-%m-%d %H:%M KST"),
+        "sources": out_sources,
+    }
+
+
 def run_narrative_refiner() -> dict:
     now = _now_kst()
     date_str = now.strftime("%Y-%m-%d")
@@ -710,6 +826,9 @@ def run_narrative_refiner() -> dict:
     # Prioritize curated AI/manual Track B rows (muse/gemini/manual) ahead of automated RSS
     _prio = {"muse": 0, "gemini": 0, "manual": 1}
     track_b_sorted = sorted(track_b_raw, key=lambda r: _prio.get(r.get("source_type", ""), 2))
+
+    # v5.0.0: Per-source 24h survival & quality monitor (computed on raw pre-dedup rows)
+    pipeline_monitor = _compute_pipeline_monitor(track_b_sorted + track_a_raw, now)
 
     # Archive ALL deduplicated Track B + Track A items for maximum 5D trust-learning coverage
     all_deduped: list[dict] = []
@@ -758,6 +877,7 @@ def run_narrative_refiner() -> dict:
     _append_archive(date_str, all_deduped)
     source_trust = _score_archive_and_compute_source_trust()
     feed["source_trust"] = source_trust
+    feed["pipeline_monitor"] = pipeline_monitor
     write_json_atomic(FEED_PATH, feed)
     print(f"[NARRATIVE] {summary_kr} | mode={mode} | archive={source_trust['total_archived']} scored5d={source_trust['scored_5d']}", flush=True)
     return feed

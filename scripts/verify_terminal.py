@@ -317,6 +317,61 @@ def check_security_and_json() -> list[str]:
     return errors
 
 
+def check_v5_auto_regression_qa() -> list[str]:
+    """v5.0.0 Auto-Regression QA: display leaks (double-minus, None/NaN/undefined), cross-section metric parity, and data contract."""
+    errors: list[str] = []
+    doc_path = PROJECT_DIR / "docs" / "index.html"
+    state_dir = PROJECT_DIR / "state"
+    if not doc_path.exists():
+        return ["[qa] Missing docs/index.html"]
+
+    html = doc_path.read_text(encoding="utf-8")
+    body_only = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.DOTALL | re.IGNORECASE)
+    body_only = re.sub(r"<style\b[^>]*>.*?</style>", "", body_only, flags=re.DOTALL | re.IGNORECASE)
+
+    # 1. Double-minus / sign corruption & raw None/NaN/undefined leak guard
+    if re.search(r"▼\s*-\d", body_only):
+        m = re.search(r".{0,25}▼\s*-\d.{0,25}", body_only)
+        errors.append(f"[qa_display] Double-minus sign leak detected: {m.group(0)!r}")
+    for pat, label in (
+        (r">\s*(?:None|NaN|undefined)\s*<", "raw None/NaN/undefined cell"),
+        (r"\b(?:NaN|undefined)\s*%", "NaN%/undefined% metric"),
+    ):
+        m = re.search(pat, body_only)
+        if m:
+            errors.append(f"[qa_display] {label} leak in rendered HTML: {m.group(0)!r}")
+
+    # 2. Required v5.0.0 header pipeline monitor presence
+    if 'id="pipelineMonitorBox"' not in body_only and "id='pipelineMonitorBox'" not in body_only:
+        errors.append("[qa_monitor] Missing #pipelineMonitorBox inside #dataHealthPopover")
+
+    # 3. Cross-section core metric consistency (orchestrator.json vs JS constant vs Hub card)
+    orch_path = state_dir / "orchestrator.json"
+    if orch_path.exists():
+        orch = json.loads(orch_path.read_text(encoding="utf-8"))
+        if orch.get("status") == "OK":
+            exp_pct = int(((orch.get("final_allocation") or {}).get("adjusted_deploy_pct")) or 0)
+            if f"const ORCH_ADJ_PCT = {exp_pct};" not in html:
+                errors.append(f"[qa_parity] JS ORCH_ADJ_PCT mismatch (expected {exp_pct})")
+            if f"참고 비중 <b>{exp_pct}%</b>" not in body_only:
+                errors.append(f"[qa_parity] All-Hub 참고 비중 mismatch (expected {exp_pct}%)")
+
+    # 4. Data contract: daily_briefing.json core timestamp/health fields & VIX parity
+    brief_path = state_dir / "daily_briefing.json"
+    if brief_path.exists():
+        brief = json.loads(brief_path.read_text(encoding="utf-8"))
+        for req_k in ("us_market_close_date", "generated_at_kst", "data_health"):
+            if not brief.get(req_k):
+                errors.append(f"[qa_contract] daily_briefing.json missing required key: {req_k}")
+        vix_now = (((brief.get("engine1_56asset_ml") or {}).get("macro_pulse") or {}).get("VIX 공포지수") or {}).get("now")
+        if vix_now is not None:
+            vix_s = f"{float(vix_now):.2f}"
+            if vix_s not in body_only:
+                errors.append(f"[qa_parity] VIX value {vix_s} from daily_briefing.json not found in rendered HTML")
+
+    return errors
+
+
 def main() -> int:
     print(f"=== Macro Quant Terminal Integrity Gate ({TERMINAL_VERSION}) ===")
     all_errors: list[str] = []
@@ -326,6 +381,7 @@ def main() -> int:
         ("Compiled docs/index.html integrity", check_compiled_html),
         ("State math & deduplication invariants", check_state_invariants),
         ("Security headers, CORS lockdown & state JSON", check_security_and_json),
+        ("v5.0 Auto-Regression QA (parity, leaks, contract)", check_v5_auto_regression_qa),
     ]
     for title, fn in checks:
         errs = fn()

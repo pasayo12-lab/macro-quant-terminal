@@ -45,6 +45,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BEE_INBOX_URL: ${{ secrets.BEE_INBOX_URL }}
           BEE_INBOX_TOKEN: ${{ secrets.BEE_INBOX_TOKEN }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           python -u daily_master_pipeline.py
           python -u engine/export_static_pages.py

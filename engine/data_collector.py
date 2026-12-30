@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -17,13 +18,32 @@ from pipeline_utils import write_json_atomic, write_parquet_atomic
 
 
 def _fetch_fred_series(series_id: str, start_date: str) -> pd.Series:
-    """Fetch a daily FRED series via public CSV endpoint with browser headers and fast timeout."""
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
+    """Fetch a daily FRED series: prefers official FRED JSON API when FRED_API_KEY is set, else public CSV."""
+    api_key = os.environ.get("FRED_API_KEY", "").strip()
     hdrs = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Accept": "text/csv,*/*",
+        "Accept": "application/json,text/csv,*/*",
     }
-    resp = requests.get(url, headers=hdrs, timeout=4)
+    if api_key:
+        api_url = (
+            f"https://api.stlouisfed.org/fred/series/observations"
+            f"?series_id={series_id}&api_key={api_key}&observation_start={start_date}&file_type=json"
+        )
+        resp = requests.get(api_url, headers=hdrs, timeout=6)
+        resp.raise_for_status()
+        obs = (resp.json() or {}).get("observations") or []
+        rows = []
+        for o in obs:
+            dt = pd.to_datetime(o.get("date"), errors="coerce")
+            val = pd.to_numeric(o.get("value"), errors="coerce")
+            if pd.notna(dt) and pd.notna(val):
+                rows.append((dt.normalize(), float(val)))
+        if rows:
+            s = pd.Series([v for _, v in rows], index=[d for d, _ in rows], name=series_id)
+            return s[~s.index.duplicated(keep="last")].sort_index()
+
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
+    resp = requests.get(url, headers=hdrs, timeout=5)
     resp.raise_for_status()
     df = pd.read_csv(io.StringIO(resp.text))
     date_col = df.columns[0]
@@ -35,19 +55,37 @@ def _fetch_fred_series(series_id: str, start_date: str) -> pd.Series:
 
 
 def _fetch_treasury_yield_curve(year: int) -> pd.DataFrame:
-    """Official US Treasury daily yield curve CSV fallback (zero API key, fast)."""
+    """Official US Treasury daily yield curve CSV (zero API key, fast)."""
     url = (
         f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
         f"daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv"
     )
     hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept": "text/csv,*/*"}
-    resp = requests.get(url, headers=hdrs, timeout=4)
+    resp = requests.get(url, headers=hdrs, timeout=5)
     resp.raise_for_status()
     df = pd.read_csv(io.StringIO(resp.text))
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce").dt.normalize()
     df = df[df["Date"].notna()].drop_duplicates(subset=["Date"], keep="last").set_index("Date").sort_index()
     for col in ("3 Mo", "2 Yr", "10 Yr"):
         if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    return df
+
+
+def _fetch_treasury_real_yield_curve(year: int) -> pd.DataFrame:
+    """Official US Treasury daily TIPS real yield curve CSV (computes official T10YIE = Nom10Y - Real10Y)."""
+    url = (
+        f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+        f"daily-treasury-rates.csv/{year}/all?type=daily_treasury_real_yield_curve&field_tdr_date_value={year}&page&_format=csv"
+    )
+    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept": "text/csv,*/*"}
+    resp = requests.get(url, headers=hdrs, timeout=5)
+    resp.raise_for_status()
+    df = pd.read_csv(io.StringIO(resp.text))
+    df["Date"] = pd.to_datetime(df["Date"], errors="coerce").dt.normalize()
+    df = df[df["Date"].notna()].drop_duplicates(subset=["Date"], keep="last").set_index("Date").sort_index()
+    for col in list(df.columns):
+        if col != "Date":
             df[col] = pd.to_numeric(df[col], errors="coerce")
     return df
 
@@ -141,7 +179,7 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
 
     # Always fetch core underlying indices & Yahoo rate/credit proxies
     # so we never miss a trading day when ^GSPC or ETFs lag or FRED returns 403!
-    anchor_tickers = ["^GSPC", "^NDX", "^SOX", "^TNX", "^IRX", "^FVX", "HYG", "IEF"]
+    anchor_tickers = ["^GSPC", "^NDX", "^SOX", "^TNX", "^IRX", "^FVX", "HYG", "LQD", "IEF"]
     primary_tickers = [candidates[0] for _, (_, candidates) in ASSET_UNIVERSE.items()] + anchor_tickers
 
     print(f"[INFO] Downloading Yahoo Finance tickers ({len(set(primary_tickers))} unique, from {fetch_start})...", flush=True)
@@ -231,6 +269,32 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
                             "status": "OK",
                         }
                         prefilled.add(fred_key)
+            # v5.0.0: Official US Treasury 10Y Breakeven Inflation (Nominal 10Y - Real TIPS 10Y)
+            try:
+                ry_df = _fetch_treasury_real_yield_curve(now_yr)
+                if len(ry_df) < 30:
+                    ry_prev = _fetch_treasury_real_yield_curve(now_yr - 1)
+                    ry_df = pd.concat([ry_prev, ry_df])
+                    ry_df = ry_df[~ry_df.index.duplicated(keep="last")].sort_index()
+                real_col = next((c for c in ry_df.columns if c.strip().upper() == "10 YR"), None)
+                if real_col and "10 Yr" in yc_df.columns:
+                    nom10 = yc_df["10 Yr"].dropna()
+                    real10 = ry_df[real_col].dropna()
+                    common_dt = nom10.index.intersection(real10.index)
+                    if len(common_dt) > 0:
+                        bei_s = (nom10.loc[common_dt] - real10.loc[common_dt]).round(2).dropna()
+                        series_dict["FRED_T10YIE"] = bei_s
+                        coverage["FRED_T10YIE"] = {
+                            "sector": "fred_macro",
+                            "ticker": "treasury.gov:10Y_Nom-10Y_Real",
+                            "rows": int(len(bei_s)),
+                            "start": str(bei_s.index.min().date()),
+                            "end": str(bei_s.index.max().date()),
+                            "status": "OK",
+                        }
+                        prefilled.add("FRED_T10YIE")
+            except Exception as exc:
+                print(f"[WARN] Treasury TIPS real yield curve primary fetch failed: {exc}", flush=True)
         except Exception as exc:
             print(f"[WARN] Treasury yield curve primary fetch failed: {exc}", flush=True)
 
@@ -355,11 +419,30 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
         if hyg is not None and ief is not None:
             common = hyg.index.intersection(ief.index)
             if len(common) > 0:
-                # Calibrate IEF/HYG ratio to realistic HY OAS scale (~3.5% baseline)
+                # Calibrate IEF/HYG ratio to realistic HY OAS scale (~3.5% baseline or existing anchor)
                 ratio = ief.loc[common] / hyg.loc[common].replace(0, np.nan)
-                scale = 3.5 / float(ratio.iloc[0]) if pd.notna(ratio.iloc[0]) and ratio.iloc[0] > 0 else 2.8
+                anchor_hy = 3.5
+                if existing_df is not None and "FRED_HY_OAS" in existing_df.columns:
+                    prev_s = existing_df["FRED_HY_OAS"].dropna()
+                    if len(prev_s) > 0 and float(prev_s.iloc[-1]) > 0.5:
+                        anchor_hy = float(prev_s.iloc[-1])
+                scale = anchor_hy / float(ratio.iloc[0]) if pd.notna(ratio.iloc[0]) and ratio.iloc[0] > 0 else 2.8
                 series_dict["FRED_HY_OAS"] = (ratio * scale).dropna()
-                proxy_notes.append("FRED_HY_OAS -> Yahoo IEF/HYG 채권비율 신용스트레스로 대체")
+                proxy_notes.append("FRED_HY_OAS -> Yahoo IEF/HYG 채권비율 신용스트레스 프록시로 대체")
+    if "FRED_IG_OAS" in fred_failed:
+        lqd, ief = _clean_yf("LQD"), _clean_yf("IEF")
+        if lqd is not None and ief is not None:
+            common = lqd.index.intersection(ief.index)
+            if len(common) > 0:
+                ratio = ief.loc[common] / lqd.loc[common].replace(0, np.nan)
+                anchor_ig = 1.0
+                if existing_df is not None and "FRED_IG_OAS" in existing_df.columns:
+                    prev_s = existing_df["FRED_IG_OAS"].dropna()
+                    if len(prev_s) > 0 and float(prev_s.iloc[-1]) > 0.2:
+                        anchor_ig = float(prev_s.iloc[-1])
+                scale = anchor_ig / float(ratio.iloc[0]) if pd.notna(ratio.iloc[0]) and ratio.iloc[0] > 0 else 1.1
+                series_dict["FRED_IG_OAS"] = (ratio * scale).dropna()
+                proxy_notes.append("FRED_IG_OAS -> Yahoo IEF/LQD 투자등급 채권비율 프록시로 대체")
 
     # Multi-anchor US trading calendar: UNION of ^GSPC, ^NDX, ^VIX, ES=F
     # Never drops latest day even if ^GSPC lags by 1 day!
@@ -422,6 +505,7 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
         "WTI_OIL": "CL=F",
         "GOLD": "GC=F",
         "_HYG": "HYG",
+        "_LQD": "LQD",
         "_IEF": "IEF",
     }
 
@@ -459,6 +543,16 @@ def collect_all_data(start_date: str = START_DATE, force_full: bool = False) -> 
                 prev_ratio = float(ief_s.iloc[-1]) / float(hyg_s.iloc[-1])
                 live_ratio = live_quotes["_IEF"] / live_quotes["_HYG"]
                 df.loc[latest_idx, "FRED_HY_OAS"] = float(prev_hy) * (live_ratio / prev_ratio)
+
+    # Also update FRED_IG_OAS on latest row using live parallel IEF/LQD ratio if FRED failed
+    if "FRED_IG_OAS" in fred_failed and "_LQD" in live_quotes and "_IEF" in live_quotes and "FRED_IG_OAS" in df.columns:
+        prev_ig = df["FRED_IG_OAS"].iloc[-2] if len(df) >= 2 else 1.0
+        if pd.notna(prev_ig) and prev_ig > 0:
+            lqd_s, ief_s = _clean_yf("LQD"), _clean_yf("IEF")
+            if lqd_s is not None and ief_s is not None and len(lqd_s) > 0 and len(ief_s) > 0:
+                prev_ratio = float(ief_s.iloc[-1]) / float(lqd_s.iloc[-1])
+                live_ratio = live_quotes["_IEF"] / live_quotes["_LQD"]
+                df.loc[latest_idx, "FRED_IG_OAS"] = float(prev_ig) * (live_ratio / prev_ratio)
 
     proxy_notes.append(f"병렬 실시간 검증 완료 ({len(live_quotes)}/{len(live_map)} 핵심 지표 fast_info 최신가 반영)")
 

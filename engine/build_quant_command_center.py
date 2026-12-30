@@ -222,6 +222,70 @@ def build_command_center() -> Path:
     poly_failed = eng4_poly.get("status") != "OK"
     hard_fail_cnt = len(h_yahoo_fail) + (1 if poly_failed else 0)
 
+    # v5.0.0: 24h Narrative Pipeline Survival & Quality Monitor (embedded inside #dataHealthPopover, 0 new cards)
+    _pm_sources = ((eng13_narr.get("pipeline_monitor") or {}).get("sources")) or []
+    if not _pm_sources:
+        # Graceful fallback summary from current state/narrative_feed.json items until next CI cycle writes pipeline_monitor
+        _fb_map = {
+            "muse": {"label": "뮤즈 (해외)", "cnt": 0, "miss": 0, "last": "대기"},
+            "gemini": {"label": "제미나이 (국내)", "cnt": 0, "miss": 0, "last": "대기"},
+            "rss": {"label": "RSS·뉴스레터", "cnt": 0, "miss": 0, "last": "대기"},
+            "manual": {"label": "수동 입력", "cnt": 0, "miss": 0, "last": "대기"},
+        }
+        for _ni in (eng13_narr.get("items") or []):
+            _st = str(_ni.get("source_type") or "")
+            _bk = _st if _st in ("muse", "gemini", "manual") else ("rss" if _st in ("newsletter", "external", "rss_news") else None)
+            if not _bk:
+                continue
+            _fb_map[_bk]["cnt"] += 1
+            if not str(_ni.get("url") or "").startswith("http"):
+                _fb_map[_bk]["miss"] += 1
+            _ts = str(_ni.get("timestamp") or "")[:16].replace("T", " ")
+            if _ts and (_fb_map[_bk]["last"] == "대기" or _ts > _fb_map[_bk]["last"]):
+                _fb_map[_bk]["last"] = _ts[5:16] if len(_ts) >= 16 else _ts
+        for _k, _v in _fb_map.items():
+            _c = _v["cnt"]
+            _pm_sources.append({
+                "key": _k,
+                "label": _v["label"],
+                "status": "OK" if _c > 0 else ("STANDBY" if _k == "manual" else "IDLE"),
+                "count_24h": _c,
+                "last_success_kst": _v["last"],
+                "dedup_rate_pct": 0.0,
+                "missing_url_pct": round(_v["miss"] / _c * 100.0, 1) if _c > 0 else 0.0,
+                "invalid_ticker_pct": 0.0,
+            })
+
+    _pm_rows_html = []
+    for _ps in _pm_sources:
+        _scol = "var(--up)" if _ps.get("status") == "OK" else ("var(--muted)" if _ps.get("status") == "STANDBY" else "var(--warn)")
+        _dot = "●" if _ps.get("status") == "OK" else "○"
+        _pm_rows_html.append(
+            f"<tr>"
+            f"<td style='padding:3px 4px;white-space:nowrap;'><span style='color:{_scol};'>{_dot}</span> {_ps.get('label','')}</td>"
+            f"<td class='num' style='padding:3px 4px;'><b>{int(_ps.get('count_24h',0))}건</b></td>"
+            f"<td class='num' style='padding:3px 4px;color:var(--muted);'>{_ps.get('last_success_kst','대기')}</td>"
+            f"<td class='num' style='padding:3px 4px;'>{float(_ps.get('dedup_rate_pct',0)):.0f}%</td>"
+            f"<td class='num' style='padding:3px 4px;'>{float(_ps.get('missing_url_pct',0)):.0f}%</td>"
+            f"<td class='num' style='padding:3px 4px;'>{float(_ps.get('invalid_ticker_pct',0)):.0f}%</td>"
+            f"</tr>"
+        )
+    _pm_table_html = (
+        f"<div id='pipelineMonitorBox' style='margin-top:9px;padding-top:8px;border-top:1px solid var(--border);'>"
+        f"<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;'>"
+        f"<b style='font-size:11.3px;color:var(--text-1);'>수집망 24h 생존·품질 감시</b>"
+        f"<span style='font-size:10.5px;color:var(--muted);'>{eng13_narr.get('track_b_status','STANDBY')}</span></div>"
+        f"<table style='width:100%;border-collapse:collapse;font-size:11px;'>"
+        f"<thead><tr style='color:var(--muted);border-bottom:1px solid var(--border);'>"
+        f"<th style='text-align:left;padding:2px 4px;font-weight:600;'>출처</th>"
+        f"<th style='text-align:right;padding:2px 4px;font-weight:600;'>24h</th>"
+        f"<th style='text-align:right;padding:2px 4px;font-weight:600;'>최근 시각</th>"
+        f"<th style='text-align:right;padding:2px 4px;font-weight:600;'>중복</th>"
+        f"<th style='text-align:right;padding:2px 4px;font-weight:600;'>URL누락</th>"
+        f"<th style='text-align:right;padding:2px 4px;font-weight:600;'>티커오류</th>"
+        f"</tr></thead><tbody>{''.join(_pm_rows_html)}</tbody></table></div>"
+    )
+
     if h_status == "OK" and hard_fail_cnt == 0:
         health_chip_html = (
             f"<button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'>"
@@ -233,6 +297,7 @@ def build_command_center() -> Path:
             f"<b style='color:var(--up);'>데이터 100% 정상 최신</b>"
             f"<button type='button' class='tv-icon-btn' style='height:22px;padding:0 6px;font-size:11px;' onclick='toggleDataHealthPopover(false)'>✕</button></div>"
             f"<div>미국 마감: <b>{brief['us_market_close_date']}</b> · Yahoo {health.get('yahoo_ok_count','-')}개 정상 · FRED {health.get('fred_ok_count','-')}개 정상 · Polymarket 정상 수신</div>"
+            f"{_pm_table_html}"
             f"</div>"
         )
     else:
@@ -287,6 +352,7 @@ def build_command_center() -> Path:
             f"<b style='color:{'var(--down)' if hard_fail_cnt > 0 else 'var(--warn)'};'>데이터 수집 상태 상세 (Yahoo {health.get('yahoo_ok_count','-')}개 최신)</b>"
             f"<button type='button' class='tv-icon-btn' style='height:22px;padding:0 6px;font-size:11px;' onclick='toggleDataHealthPopover(false)'>✕</button></div>"
             f"<div style='font-size:11.8px;line-height:1.6;'>{'<br>'.join(detail_lines)}</div>"
+            f"{_pm_table_html}"
             f"</div>"
         )
 
