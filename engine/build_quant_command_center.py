@@ -128,6 +128,8 @@ def build_command_center() -> Path:
     eng14_deep = json.loads(deep_macro_path.read_text(encoding="utf-8")) if deep_macro_path.exists() else {}
     eng15_morning = json.loads(morning_path.read_text(encoding="utf-8")) if morning_path.exists() else {}
     eng16_rdlab = json.loads(rd_lab_path.read_text(encoding="utf-8")) if rd_lab_path.exists() else {}
+    ledger_sum_path = STATE_DIR / "decision_ledger_summary.json"
+    eng17_ledger = json.loads(ledger_sum_path.read_text(encoding="utf-8")) if ledger_sum_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
 
     def _esc_txt(v) -> str:
@@ -1444,6 +1446,7 @@ def build_command_center() -> Path:
             </div>
           </div>
           <div onclick="event.stopPropagation()">__ZBT_INLINE_STRIP__</div>
+          <div onclick="event.stopPropagation()">__LEDGER_INLINE_STRIP__</div>
           <div class="hero-next-event" id="heroNextEvent" onclick="event.stopPropagation(); jumpToCalendarCard();" role="button" tabindex="0">
             <span class="hero-ne-lbl">NEXT EVENT</span>
             <span id="heroNextEventTxt" class="muted">주요 거시 일정 확인 중...</span>
@@ -1650,6 +1653,62 @@ def build_command_center() -> Path:
         </details>"""
     if orchestrator_html:
         orchestrator_html = orchestrator_html.replace("__ZBT_INLINE_STRIP__", zbt_inline_html)
+
+    # v5.1.0: Append-Only Decision Ledger inline drawer tucked inside #orchHeroCard (0 new large cards)
+    _lg_tot = int(eng17_ledger.get("total_snapshots") or 0)
+    _lg_s5 = int(eng17_ledger.get("scored_5d") or 0)
+    _lg_s20 = int(eng17_ledger.get("scored_20d") or 0)
+    _lg_agg5 = eng17_ledger.get("agg_5d")
+    _lg_recent = eng17_ledger.get("recent") or []
+    if _lg_agg5:
+        _a5_cls = "up" if float(_lg_agg5.get("avg_alpha_vs_eq_risk", 0)) >= 0 else "dn"
+        _lg_badge = f"<span class='{_a5_cls}' style='font-weight:700;'>5D 실전 {_lg_agg5['avg_strat_krw_pct']:+.2f}%</span> (동일위험 대비 {_lg_agg5['avg_alpha_vs_eq_risk']:+.2f}%p)"
+    else:
+        _lg_badge = f"<span class='muted'>5거래일 경과 후 첫 자동 채점 대기</span>"
+
+    _lg_rows_html = []
+    for _lr in _lg_recent[:5]:
+        _g5 = _lr.get("grade_5d")
+        if _g5:
+            _g5_cls = "up" if float(_g5["strat_net_krw_pct"]) >= 0 else "dn"
+            _g5_txt = f"<span class='{_g5_cls}'><b>{_g5['strat_net_krw_pct']:+.2f}%</b></span> <span class='muted'>(QQQ {_g5['qqq_bh_krw_pct']:+.2f}% / 동일위험 {_g5['eq_risk_qqq_krw_pct']:+.2f}%)</span>"
+        else:
+            _g5_txt = "<span class='muted'>채점 대기(D+5)</span>"
+        _fx_txt = f"{float(_lr['usdkrw']):,.1f}" if _lr.get("usdkrw") else "-"
+        _sha = str(_lr.get("snapshot_sha256") or "")[:8]
+        _lg_rows_html.append(
+            f"<tr>"
+            f"<td style='white-space:nowrap;'>{_lr.get('date','')}</td>"
+            f"<td class='num' style='white-space:nowrap;'><b>{int(_lr.get('orch_adj_pct',0))}%</b> <span class='muted'>(실효 {float(_lr.get('effective_lev_pct',0)):.1f}%)</span></td>"
+            f"<td class='num' style='white-space:nowrap;'>${float(_lr.get('qqq_price',0)):.2f} / ${float(_lr.get('spy_price',0)):.2f}</td>"
+            f"<td class='num' style='white-space:nowrap;'>{_fx_txt}원</td>"
+            f"<td>{_g5_txt}</td>"
+            f"<td class='muted' style='font-family:monospace;font-size:10.5px;'>{_sha}</td>"
+            f"</tr>"
+        )
+    if not _lg_rows_html:
+        _lg_rows_html.append("<tr><td colspan='6' class='muted' style='text-align:center;padding:8px;'>첫 일일 스냅샷 기록 대기 중</td></tr>")
+
+    ledger_inline_html = f"""
+        <details class="zbt-inline-strip" id="decisionLedgerDrawer" style="margin-top:6px;">
+          <summary>
+            <span>의사결정 원장 <b>박제 {_lg_tot}일차</b> · 5D 채점 <b>{_lg_s5}건</b> · {_lg_badge}</span>
+            <span class="muted" style="font-size:10.8px;">원장 보기 ▾</span>
+          </summary>
+          <div class="zbt-inline-body">
+            <div style="font-size:11.3px;color:var(--text-2);line-height:1.55;">
+              • <b>사후 수정 불가(Append-Only · SHA-256 봉인):</b> 매일 참고 비중·실효 레버리지·QQQ/SPY·원/달러 환율을 동일 시점에 고정 기록하고, 5·20거래일 뒤 <b>원화 환산·왕복 비용 {eng17_ledger.get('fee_assumption_pct', 0.25)}%·대기현금 연 {eng17_ledger.get('cash_annual_pct', 4.0)}%</b>를 반영해 QQQ/SPY 단순 보유 및 <b>동일 위험 현금 혼합</b>과 자동 비교합니다.
+            </div>
+            <div class="tbl-wrap" style="margin-top:6px;">
+              <table style="font-size:11.1px;">
+                <thead><tr><th>기준일</th><th>비중(실효)</th><th>QQQ / SPY</th><th>환율</th><th>5D 원화 실전 (비교)</th><th>봉인</th></tr></thead>
+                <tbody>{''.join(_lg_rows_html)}</tbody>
+              </table>
+            </div>
+          </div>
+        </details>"""
+    if orchestrator_html:
+        orchestrator_html = orchestrator_html.replace("__LEDGER_INLINE_STRIP__", ledger_inline_html)
 
     # v3.9.2 A+B Hybrid Noise Gate Briefing Card (zero visitor AI cost)
     narr_items = eng13_narr.get("items") or []

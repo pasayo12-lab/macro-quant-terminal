@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.0.0`)
-- **Version:** `v5.0.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.0.0` (`v5.0` 5-1단계 완료: 미 재무부 공식 TIPS 실질금리로 `FRED_T10YIE` 1차 해결 + `FRED_API_KEY` 공식 JSON API 지원 + `FRED_IG_OAS` `IEF/LQD` 프록시 보강 · 헤더 팝오버 출처별 24h 생존·품질 감시표 · `verify_terminal.py` 자동 회귀 QA 게이트)
+## 2. 현재 라이브 스냅샷 (`v5.1.0`)
+- **Version:** `v5.1.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.1.0` (`v5.0` 5-2단계 완료: Append-Only SHA-256 봉인 의사결정 원장 `engine/decision_ledger.py` + `state/decision_ledger.jsonl` 첫 스냅샷 박제 + 5D/20D 원화·거래비용·동일위험 현금비교 자동 채점 + `#orchHeroCard` 내 접이식 원장 드로어 + `verify_terminal.py` SHA-256 무결성 검증)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

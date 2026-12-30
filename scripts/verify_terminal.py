@@ -181,7 +181,7 @@ def check_compiled_html() -> list[str]:
         return ["[docs/index.html] Missing compiled HTML bundle."]
     html = doc_path.read_text(encoding="utf-8")
 
-    for ph in ("__TERMINAL_CSS__", "__TERMINAL_JS__"):
+    for ph in ("__TERMINAL_CSS__", "__TERMINAL_JS__", "__ZBT_INLINE_STRIP__", "__LEDGER_INLINE_STRIP__"):
         if ph in html:
             errors.append(f"[docs/index.html] Unreplaced placeholder: {ph}")
 
@@ -341,9 +341,32 @@ def check_v5_auto_regression_qa() -> list[str]:
         if m:
             errors.append(f"[qa_display] {label} leak in rendered HTML: {m.group(0)!r}")
 
-    # 2. Required v5.0.0 header pipeline monitor presence
+    # 2. Required v5.0.0 header pipeline monitor & v5.1.0 decision ledger drawer presence
     if 'id="pipelineMonitorBox"' not in body_only and "id='pipelineMonitorBox'" not in body_only:
         errors.append("[qa_monitor] Missing #pipelineMonitorBox inside #dataHealthPopover")
+    if 'id="decisionLedgerDrawer"' not in body_only and "id='decisionLedgerDrawer'" not in body_only:
+        errors.append("[qa_ledger] Missing #decisionLedgerDrawer inside #orchHeroCard")
+
+    # 2b. Immutable Append-Only Decision Ledger hash & uniqueness check
+    ledger_path = state_dir / "decision_ledger.jsonl"
+    if ledger_path.exists():
+        from decision_ledger import compute_snapshot_hash
+        seen_ldates: set[str] = set()
+        for ln_no, ln in enumerate(ledger_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not ln.strip():
+                continue
+            try:
+                rec = json.loads(ln)
+            except Exception as exc:
+                errors.append(f"[qa_ledger] Invalid JSON at line {ln_no}: {exc}")
+                continue
+            ld = str(rec.get("date") or "")
+            if ld in seen_ldates:
+                errors.append(f"[qa_ledger] Duplicate date {ld} at line {ln_no}")
+            seen_ldates.add(ld)
+            exp_hash = compute_snapshot_hash(rec)
+            if rec.get("snapshot_sha256") != exp_hash:
+                errors.append(f"[qa_ledger] Tampered/mismatched SHA-256 at line {ln_no} ({ld})")
 
     # 3. Cross-section core metric consistency (orchestrator.json vs JS constant vs Hub card)
     orch_path = state_dir / "orchestrator.json"
