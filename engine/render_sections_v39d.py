@@ -233,6 +233,9 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
     audited_cnt = 0
     drag_vals = []
 
+    rows = []
+    warmup_rows = []
+    main_rank = 0
     for r in lb:
         tag = str(r.get("tag") or "")
         bf_cls = "bf-battle" if "배틀" in tag else ("bf-evo" if "진화" in tag else "bf-base")
@@ -280,19 +283,40 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
             bw_txt = '<span class="muted">다음 자동 실행</span>'
             st_txt = '<span class="muted">대기</span>'
 
-        rows.append(
-            f'<tr>'
-            f'<td class="nw"><b>#{r.get("rank", "-")}</b></td>'
-            f'<td><b>{_e(r.get("name_kr"))}</b> <span class="bf-badge {bf_cls}">{_e(tag)}</span></td>'
-            f'<td class="nw">{hit1y}</td>'
-            f'<td class="nw">{tr_txt}</td>'
-            f'<td class="nw">{win_txt}</td>'
-            f'<td class="nw">{pnl_txt}</td>'
-            f'<td class="nw">{st_txt}</td>'
-            f'<td class="nw">{bw_txt}</td>'
-            f'<td class="nw"><b>{r.get("weight_pct", 0)}%</b></td>'
-            f'</tr>'
-        )
+        scored_d = int(r.get("scored_days") or 0)
+        is_warmup = scored_d < 20 or r.get("hit_5d_1y_pct") is None
+        if is_warmup:
+            warmup_rows.append(
+                f'<tr style="opacity:0.85;">'
+                f'<td class="nw"><span class="muted">워밍업</span></td>'
+                f'<td><b>{_e(r.get("name_kr"))}</b> <span class="bf-badge {bf_cls}">{_e(tag)}</span> <span class="pill" style="font-size:10px;padding:1px 5px;">표본 {scored_d}일</span></td>'
+                f'<td class="nw">{hit1y}</td>'
+                f'<td class="nw">{tr_txt}</td>'
+                f'<td class="nw">{win_txt}</td>'
+                f'<td class="nw">{pnl_txt}</td>'
+                f'<td class="nw">{st_txt}</td>'
+                f'<td class="nw">{bw_txt}</td>'
+                f'<td class="nw"><b>{r.get("weight_pct", 0)}%</b> <span class="muted">(참고)</span></td>'
+                f'</tr>'
+            )
+        else:
+            main_rank += 1
+            rows.append(
+                f'<tr>'
+                f'<td class="nw"><b>#{main_rank}</b></td>'
+                f'<td><b>{_e(r.get("name_kr"))}</b> <span class="bf-badge {bf_cls}">{_e(tag)}</span></td>'
+                f'<td class="nw">{hit1y}</td>'
+                f'<td class="nw">{tr_txt}</td>'
+                f'<td class="nw">{win_txt}</td>'
+                f'<td class="nw">{pnl_txt}</td>'
+                f'<td class="nw">{st_txt}</td>'
+                f'<td class="nw">{bw_txt}</td>'
+                f'<td class="nw"><b>{r.get("weight_pct", 0)}%</b></td>'
+                f'</tr>'
+            )
+    if warmup_rows:
+        rows.append('<tr><td colspan="9" style="background:var(--bg);font-size:11.5px;color:var(--text-2);font-weight:600;padding:7px 10px;">워밍업 중인 신규 모델 (표본 20거래일 미만 — 정식 순위 별도 표시)</td></tr>')
+        rows.extend(warmup_rows)
 
     pending_note = (
         ""

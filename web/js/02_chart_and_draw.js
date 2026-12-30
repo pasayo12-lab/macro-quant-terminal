@@ -596,7 +596,7 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
   detEl.innerHTML = `
     <div class="chart-ai-item">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">① 캔들(${candlePatternVal ? escapeHtml(candlePatternVal.name) : '-'}) · Adaptive T3</div>
-      <div>${tfInfo.barWord} <span class="${retCls}">${retPct >= 0 ? '▲ +' : '▼ '}${retPct.toFixed(2)}%</span> (${candleDesc})</div>
+      <div>${tfInfo.barWord} <span class="${retCls}">${retPct >= 0 ? '▲ +' : '▼ '}${Math.abs(retPct).toFixed(2)}%</span> (${candleDesc})</div>
       <div class="muted" style="font-size:11.5px;margin-top:2px;">${candlePatternVal ? escapeHtml(candlePatternVal.plainKr) : ''} T3 추세: <span class="${t3Bull ? 'up' : 'dn'}">${t3Bull ? '상승(시안)' : '하락(주황)'}</span></div>
     </div>
     <div class="chart-ai-item">

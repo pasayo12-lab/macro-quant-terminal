@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v4.7.4`)
-- **Version:** `v4.7.4` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v4.7.4` (교차 QA 잔여 버그 마감: 계산기 `qcc_calc_v2_`+비저장 예시+초기화 · 초기 마퀴 부호 정규화 · `#macro/*` 새로고침/뒤로가기 복원 · `DX-Y.NYB`+드롭다운 2종 · 노이즈게이트 건수 일치 · AI 리그 `<20일` 워밍업 하단 분리 + `27%→24%` 배지 · `#70/#74/Track/Zero-Storage/FRED_*` 한글화)
+## 2. 현재 라이브 스냅샷 (`v4.7.5`)
+- **Version:** `v4.7.5` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v4.7.5` (교차 QA 90점대 마감: JS `▼ -` 중복 부호 0건 · `↻` 깨진 아이콘 인라인 SVG 교체 · `루머→주의` 통일 · 아침 스캔 26/21/상위10 일치 · `#byFingerCard` 워밍업 모델 분리 · `FOMC_MIN→FOMC 의사록` · `#pfCashMan` 빈값 + RSI 실시간 라벨)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

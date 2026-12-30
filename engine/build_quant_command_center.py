@@ -1356,8 +1356,8 @@ def build_command_center() -> Path:
             <span class="muted" style="font-size:11.2px;font-weight:650;">근거 연결:</span>
             <button type="button" class="hero-basis-chip" onclick="switchTab('part2'); switchMacroSubTab('sentiment');">거시토론 · {_esc_txt(_deb_regime)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="switchTab('part4');">{league_cnt}인 AI리그 · 1위 {_esc_txt(_ace_name_short)} ↗</button>
-            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; d.scrollIntoView({{behavior:'smooth',block:'start'}});}}">노이즈게이트 · 공식 {_ng_off}/기대 {_ng_con}/루머 {_ng_rum} ▾</button>
-            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; var m=document.getElementById('morningScanCard'); (m||d).scrollIntoView({{behavior:'smooth',block:'start'}});}}">아침 스캔 · 포착 {int(eng15_morning.get('flagged_count') or 0)}/{int(eng15_morning.get('scanned_count') or 26)} ▾</button>
+            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; d.scrollIntoView({{behavior:'smooth',block:'start'}});}}">노이즈게이트 · 공식 {_ng_off}/기대 {_ng_con}/주의 {_ng_rum} ▾</button>
+            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; var m=document.getElementById('morningScanCard'); (m||d).scrollIntoView({{behavior:'smooth',block:'start'}});}}">아침 스캔 · 포착 {int(eng15_morning.get('flagged_count') or 0)}/{int(eng15_morning.get('scanned_count') or 26)} (상위 {len(eng15_morning.get('items') or [])}) ▾</button>
             <button type="button" class="hero-basis-chip" style="margin-left:auto;color:var(--text);" onclick="toggleOrchModal(true)">상세 점검 ↗</button>
           </div>
         </div>
@@ -1644,7 +1644,7 @@ def build_command_center() -> Path:
     m_ctx = eng15_morning.get("macro_context") or {}
     if m_items:
         m_rows = []
-        for mi in m_items[:8]:
+        for mi in m_items:
             mtk = _esc_txt(mi.get("ticker", ""))
             mname = _esc_txt(mi.get("name", mtk))
             mret = float(mi.get("ret_1d_pct") or 0.0)
@@ -1672,7 +1672,7 @@ def build_command_center() -> Path:
     <div class="card" id="morningScanCard" style="margin-top:16px;margin-bottom:0;">
       <div class="card-hdr">
         <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트</h2>
-        <span class="tag-neu" style="font-size:10.5px;">{eng15_morning.get('scanned_count',0)}종목 스캔 · {len(m_items)}종목 포착</span>
+        <span class="tag-neu" style="font-size:10.5px;">{eng15_morning.get('scanned_count',0)}종목 스캔 · {eng15_morning.get('flagged_count', len(m_items))}종목 포착 (상위 {len(m_items)}종목 표시)</span>
       </div>
       <div class="explain">장 마감 뒤 이상 거래량(1.6x↑)·RSI 극단값·급변동 종목만 자동 추려냅니다. 아침에 차트를 열어보고 <b>관심 / 보류 / 패스</b>만 내 브라우저에 가볍게 체크해 두세요. (자동 주문 없음)</div>
       <div class="muted" style="font-size:11.5px;margin-bottom:8px;">거시 브레이크 경고 <b>{m_ctx.get('circuit_breaker_warnings',0)}개</b>{fg_note}</div>
@@ -1862,7 +1862,7 @@ __TERMINAL_CSS__
           <button class="tv-icon-btn" onclick="exportThemeBoardJson()" title="현재 테마 스냅샷 JSON 내보내기">📤 JSON</button>
           <button class="tv-icon-btn" onclick="triggerThemeBoardImport()" title="저장한 테마 JSON 불러오기">📥 가져오기</button>
           <input type="file" id="themeImportInput" accept="application/json,.json" style="display:none;" onchange="handleThemeBoardImport(this)" />
-          <button class="tv-icon-btn" onclick="loadThemeMoneyFlow(true)" title="실시간 수급 새로고침">↻ 새로고침</button>
+          <button class="tv-icon-btn" onclick="loadThemeMoneyFlow(true)" title="실시간 수급 새로고침"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>새로고침</button>
         </div>
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> <b>한국</b>은 네이버 금융 공개 수급을 바탕으로 <b>외국인·기관·개인 순매수(억 원)</b>를 테마별로 묶어 <b>"쌍끌이 매수 vs 개인만 쏠림"</b>을 한눈에 보여줍니다. <b>미국</b>은 핵심 테마 ETF의 <b>거래량 급증률 + S&amp;P500(SPY) 대비 상대강도</b>로 자금 유입 점수를 매깁니다. 관련주 칩을 누르면 바로 <b>트레이딩뷰 차트·작도</b>로 이동합니다!</div>
@@ -2079,7 +2079,7 @@ __TERMINAL_CSS__
             <div class="tv-wl-hdr">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <b style="font-size:12.5px;color:var(--text);">와치리스트</b>
-                <button class="tv-icon-btn" style="height:22px;min-width:22px;font-size:11px;padding:0 5px;" onclick="refreshWatchlist()" title="시세 새로고침">↻</button>
+                <button class="tv-icon-btn" style="height:22px;min-width:22px;font-size:11px;padding:0 5px;" onclick="refreshWatchlist()" title="시세 새로고침"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
               </div>
               <div class="tv-wl-add">
                 <input id="tvWlInput" type="text" placeholder="종목 추가 (NVDA, 삼성)" onkeydown="if(event.key==='Enter') addTvWatchlistSymbol()" />
@@ -2157,7 +2157,7 @@ __TERMINAL_CSS__
         <div id="dcfSkillPane" style="display:none;">
           <div class="dcf-controls">
             <label>종목 <input id="dcfTickerInp" type="text" value="QQQ" style="width:92px;" /></label>
-            <button type="button" class="tv-icon-btn" style="height:28px;padding:0 9px;font-size:11.2px;" onclick="syncDcfFromChart()">↻ 현재가 불러오기</button>
+            <button type="button" class="tv-icon-btn" style="height:28px;padding:0 9px;font-size:11.2px;" onclick="syncDcfFromChart()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>현재가 불러오기</button>
             <label>현재가(사실) <input id="dcfPriceInp" type="number" step="0.01" oninput="recalcDcfModel()" style="width:88px;" /></label>
             <label>주당 FCF(가정) <input id="dcfFcfInp" type="number" step="0.01" oninput="recalcDcfModel()" style="width:84px;" /></label>
             <label>5년 성장률% <input id="dcfGrowthInp" type="number" step="0.5" value="10" oninput="recalcDcfModel()" style="width:68px;" /></label>
@@ -2196,7 +2196,7 @@ __TERMINAL_CSS__
             <option value="ret">등락폭순</option>
             <option value="vol">거래량 배수순</option>
           </select>
-          <button type="button" class="tv-icon-btn" onclick="scanAllRadarSymbols(true)" title="관심·보유종목 전체 다시 스캔">↻ 전체 스캔</button>
+          <button type="button" class="tv-icon-btn" onclick="scanAllRadarSymbols(true)" title="관심·보유종목 전체 다시 스캔"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>전체 스캔</button>
         </div>
       </div>
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 내 관심종목(KR/US)과 내 계좌 보유종목 전체를 한 번에 스캔해 <b>RSI 과매도(≤32)/과열(≥70) · Adaptive T3 추세 전환 · MACD 0선 돌파/이탈 · 거래량 급증(1.5x+)</b>이 포착된 종목만 뱃지로 모아 보여줍니다. 카드를 눌러 바로 차트나 <b>1:2 RR 팝업</b>으로 이동하세요.</div>
@@ -2286,7 +2286,7 @@ __TERMINAL_CSS__
         </div>
         <div class="subcard" style="padding:12px 14px;">
           <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">💵 보유 대기현금 (만 원 · X-Ray 반영)</label>
-          <input id="pfCashMan" type="number" min="0" step="50" value="0" placeholder="예: 1000" oninput="savePortfolioMetaDebounced()" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:14px;">
+          <input id="pfCashMan" type="number" min="0" step="50" value="" placeholder="예: 1000 (미입력 시 0)" oninput="savePortfolioMetaDebounced()" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:14px;">
         </div>
         <div class="subcard" style="padding:12px 14px;">
           <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">🧭 선호하는 투자 방식 (드롭다운 선택)</label>
@@ -2460,7 +2460,7 @@ __TERMINAL_CSS__
       <div class="subcard" id="pfHoldingNewsBox" style="margin-top:10px;padding:11px 13px;font-size:12.5px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
           <b style="color:var(--text);font-size:12.8px;">📰 내 보유종목 통합 뉴스 AI 비서</b>
-          <button type="button" class="pf-mini-btn" id="btnPfHoldingNews" onclick="loadPortfolioHoldingNews(true)">↻ 보유종목 뉴스 요약</button>
+          <button type="button" class="pf-mini-btn" id="btnPfHoldingNews" onclick="loadPortfolioHoldingNews(true)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>보유종목 뉴스 요약</button>
         </div>
         <div id="pfHoldingNewsOut" class="muted" style="font-size:12px;margin-top:6px;">보유 종목이 등록되면 <b>[보유종목 뉴스 요약]</b>을 눌러 핵심 소식과 시장 분위기를 한 화면에 확인하세요.</div>
       </div>
@@ -2486,7 +2486,7 @@ __TERMINAL_CSS__
         <h2><span class="sec-num">복기</span>내 1:2 손익비 타점 자동 복기</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span class="pill" id="rrReviewSummary" style="font-size:11.2px;">저장된 타점 없음</span>
-          <button class="tv-icon-btn" onclick="renderRrReviewBoard(true)" title="실시간 시세로 다시 채점">↻ 채점 갱신</button>
+          <button class="tv-icon-btn" onclick="renderRrReviewBoard(true)" title="실시간 시세로 다시 채점"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>채점 갱신</button>
         </div>
       </div>
       <div class="explain">👉 <b>자동 복기 채점:</b> 위 계좌 처방에서 종목명을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 여기에서 이후 캔들 고가·저가와 현재가를 추적해 <b>🎯 2R 목표 달성 / 🛑 1R 지지 이탈 / ⏳ 진행 중</b>을 자동으로 채점합니다. (구글 로그인 시 PC·폰 클라우드 동기화)</div>

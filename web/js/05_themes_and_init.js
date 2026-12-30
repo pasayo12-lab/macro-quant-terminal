@@ -154,7 +154,7 @@ function handleThemeBoardImport(fileInput) {
       themeFlowData = { status: 'OK', ...d };
       renderThemeMoneyFlow(themeFlowData);
       const ftr = document.getElementById('themeSrcFooter');
-      if (ftr) ftr.innerHTML = `📥 로컬 JSON 스냅샷 불러오기 완료 (${escapeHtml(file.name)}) · 최신 실시간 조회는 ↻ 새로고침`;
+      if (ftr) ftr.innerHTML = `📥 로컬 JSON 스냅샷 불러오기 완료 (${escapeHtml(file.name)}) · 최신 실시간 조회는 새로고침 버튼을 눌러주세요`;
     } catch (e) {
       alert('JSON 가져오기 실패: ' + (e.message || '파일 형식 확인'));
     }
@@ -388,7 +388,7 @@ function renderThemeMoneyFlow(d) {
         <div class="theme-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
             <div>
-              <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="${retCls}" style="font-size:12px;">${ret >= 0 ? '▲ +' : '▼ '}${ret.toFixed(2)}%</span></b>
+              <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="${retCls}" style="font-size:12px;">${ret >= 0 ? '▲ +' : '▼ '}${Math.abs(ret).toFixed(2)}%</span></b>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
                 <span class="pill" style="padding:1px 6px;color:${sCol};border-color:${sCol};font-weight:700;">강도 ${score}</span>
                 ${bfTxt ? `<span class="muted">${bfTxt}</span>` : ''}

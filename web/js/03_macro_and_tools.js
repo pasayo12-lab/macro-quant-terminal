@@ -432,8 +432,8 @@ async function refreshWatchlist() {
           <td><b>${priceTxt}</b></td>
           <td class="${scCls}" style="font-size:15.5px;">${r.timing_score}점</td>
           <td><span class="badge-sm" style="background:${r.verdict_color};margin:0;">${r.verdict}</span></td>
-          <td><span class="${dCls}">${d.ret_pct >= 0 ? '▲ +' : '▼ '}${d.ret_pct}%</span> · Vol <b>${d.vol_ratio}x</b> · RSI ${d.rsi14}<br><span class="muted">${d.pattern}</span></td>
-          <td><span class="${wCls}">${w.ret_pct >= 0 ? '▲ +' : '▼ '}${w.ret_pct}%</span> · Vol <b>${w.vol_ratio}x</b> · RSI ${w.rsi14}<br><span class="muted">20일 <span class="${m20Cls}">${d.vs_ma20_pct >= 0 ? '+' : ''}${d.vs_ma20_pct}%</span> / 200일 <span class="${m200Cls}">${d.vs_ma200_pct >= 0 ? '+' : ''}${d.vs_ma200_pct}%</span></span></td>
+          <td><span class="${dCls}">${Number(d.ret_pct) >= 0 ? '▲ +' : '▼ '}${Math.abs(Number(d.ret_pct)).toFixed(2)}%</span> · Vol <b>${d.vol_ratio}x</b> · RSI ${d.rsi14} <span class="muted" style="font-size:10px;">(실시간)</span><br><span class="muted">${d.pattern}</span></td>
+          <td><span class="${wCls}">${Number(w.ret_pct) >= 0 ? '▲ +' : '▼ '}${Math.abs(Number(w.ret_pct)).toFixed(2)}%</span> · Vol <b>${w.vol_ratio}x</b> · RSI ${w.rsi14}<br><span class="muted">20일 <span class="${m20Cls}">${d.vs_ma20_pct >= 0 ? '+' : ''}${d.vs_ma20_pct}%</span> / 200일 <span class="${m200Cls}">${d.vs_ma200_pct >= 0 ? '+' : ''}${d.vs_ma200_pct}%</span></span></td>
           <td>낙폭 <span class="dn">${r.dd52_pct}%</span><br><span class="muted">변동성 ${r.vol20_pct}%</span></td>
           <td><button class="btn dark" style="padding:4px 8px;" onclick="removeFromWatchlist('${tk}')">✕</button></td>
         </tr>
@@ -797,7 +797,7 @@ function renderSignalRadar() {
           </div>
           <div style="text-align:right;white-space:nowrap;">
             <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--text);">${pxTxt}</div>
-            <div class="${rCls}" style="font-size:11.5px;">${r.daily.ret_pct >= 0 ? '▲ +' : '▼ '}${r.daily.ret_pct}%</div>
+            <div class="${rCls}" style="font-size:11.5px;">${Number(r.daily.ret_pct) >= 0 ? '▲ +' : '▼ '}${Math.abs(Number(r.daily.ret_pct)).toFixed(2)}%</div>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin:9px 0;">${badgesHtml}</div>
@@ -1156,7 +1156,7 @@ async function runHedgeCoach() {
         <span class="pill">${cd.ticker || normTk} 현재가 <b>${fmtP(nowP)}</b></span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <span class="pill">현재 손익률: <span class="${pnlCls}">${pnlPct >= 0 ? '▲ +' : '▼ '}${pnlPct.toFixed(1)}%</span></span>
+        <span class="pill">현재 손익률: <span class="${pnlCls}">${pnlPct >= 0 ? '▲ +' : '▼ '}${Math.abs(pnlPct).toFixed(1)}%</span></span>
         <span class="pill">본전 필요 상승률: <span class="up">+${needUpPct.toFixed(1)}%</span></span>
         <span class="pill">추가 하락 위험도: <span class="dn">${risk}%</span></span>
         <span class="pill">과매도 반등 가능성: <span class="up">${bounceProb}%</span></span>
@@ -1633,15 +1633,16 @@ function renderMacroCalendar() {
   // 2) Full Calendar Card (PART 2)
   const stEl = document.getElementById('macroCalStatus');
   if (stEl) {
+    const hsTypeLbl = highSoon ? (highSoon.type === 'FOMC_MIN' ? 'FOMC 의사록' : highSoon.type) : '';
     if (nearD <= 2) {
       stEl.className = 'tag-dn';
-      stEl.textContent = `🚨 초고충격 임박 (${highSoon.type} ${nearD <= 0 ? 'D-Day' : 'D-' + nearD})`;
+      stEl.textContent = `🚨 초고충격 임박 (${hsTypeLbl} ${nearD <= 0 ? 'D-Day' : 'D-' + nearD})`;
     } else if (nearD <= 7) {
       stEl.className = 'tag-neu';
-      stEl.textContent = `🟡 이벤트 경계 (${highSoon.type} D-${nearD})`;
+      stEl.textContent = `🟡 이벤트 경계 (${hsTypeLbl} D-${nearD})`;
     } else {
       stEl.className = 'tag-up';
-      stEl.textContent = `🟢 이벤트 여유 (다음 ${highSoon ? highSoon.type : ''} D-${nearD})`;
+      stEl.textContent = `🟢 이벤트 여유 (다음 ${hsTypeLbl} D-${nearD})`;
     }
   }
 
