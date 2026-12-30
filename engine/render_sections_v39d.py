@@ -383,6 +383,6 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
         f'<span class="muted" style="font-size:11.2px;">오답 회귀 게이트: {gate_txt} · 활성 기각 패턴 <b>{fj_cnt}건</b>{pending_note}</span>'
         f'{rd_html}'
         f'</div>'
-        f'<div class="sec-src">출처: state/expert_league.json · state/evolution_genome.json · state/rd_agent_lab.json · engine/reality_verifier.py &nbsp;|&nbsp; 기준: {_e(gen_ts)}</div>'
+        f'<div class="sec-src">출처: AI 리그 자가채점 DB · 과적합 방어막(CPCV 15폴드) · 현실 마찰 검증기 &nbsp;|&nbsp; 기준: {_e(gen_ts)}</div>'
         f'</div>'
     )

@@ -1366,7 +1366,8 @@
     padding-bottom: 8px;
     border-bottom: 1px solid var(--border);
   }
-  .chart-sub-btn {
+  .chart-sub-btn,
+  .chart-subbtn {
     background: var(--surface-2);
     color: var(--text-2);
     border: 1px solid var(--border);
@@ -1377,11 +1378,18 @@
     cursor: pointer;
     transition: border-color .15s, color .15s, background .15s;
   }
-  .chart-sub-btn:hover { color: var(--text); border-color: var(--border-strong); }
-  .chart-sub-btn.active {
+  .chart-sub-btn:hover,
+  .chart-subbtn:hover { color: var(--text); border-color: var(--border-strong); }
+  .chart-sub-btn.active,
+  .chart-subbtn.active {
     background: rgba(133, 134, 255, 0.14);
     color: var(--text);
     border-color: var(--primary);
+  }
+  #pfHedgeStyle {
+    max-width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
   }
   .chart-mkt-bar {
     display: flex;

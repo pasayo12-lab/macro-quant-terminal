@@ -32,15 +32,16 @@ function calcAction() {
   const diffS = Math.round(tot * ws - schd);
   const diffQ = Math.round(tot * wq - qld);
   const tgtC = tot * wc;
-  const deployAmt = Math.round(tgtC * (DEPLOY_PCT / 100));
+  const effDeployPct = (typeof ORCH_ADJ_PCT === 'number' && Number.isFinite(ORCH_ADJ_PCT)) ? ORCH_ADJ_PCT : DEPLOY_PCT;
+  const deployAmt = Math.round(tgtC * (effDeployPct / 100));
   const keepCash = Math.round(tgtC - deployAmt);
-  const fmt = n => `<span class="${n >= 0 ? 'up' : 'dn'}">${n >= 0 ? '▲ +' : '▼ '}${n.toLocaleString()}만 원</span>`;
+  const fmt = n => `<span class="${n >= 0 ? 'up' : 'dn'}">${n >= 0 ? '▲ +' : '▼ '}${Math.abs(n).toLocaleString()}만 원</span>`;
 
   document.getElementById('calcOut').innerHTML = `
     <b>총 자산: ${tot.toLocaleString()}만 원</b><br>
     • <b>기본 바벨 리밸런싱:</b> SCHD ${fmt(diffS)} &nbsp;|&nbsp; QLD ${fmt(diffQ)}<br>
     • <b>대기현금 주머니 (목표 ${Math.round(tgtC).toLocaleString()}만 원):</b>
-      오늘 신호 기준 <span class="up">레버리지 참고 투입 ${deployAmt.toLocaleString()}만 원 (${DEPLOY_PCT}%)</span> / <b>현금 유지 ${keepCash.toLocaleString()}만 원</b>
+      상단 AI 종합 참고 비중 기준 <span class="up">분할 참고 투입 ${deployAmt.toLocaleString()}만 원 (${effDeployPct}%)</span> / <b>현금 유지 ${keepCash.toLocaleString()}만 원</b>
   `;
 }
 
@@ -864,7 +865,7 @@ async function refreshLiveMacroAndPoly(manual = false) {
         const tapeEl = document.getElementById('macroTape');
         const gridEl = document.getElementById('macroPulseGrid');
         const metaEl = document.getElementById('liveSyncMeta');
-        const tapeArr = [], cardArr = [];
+        const tapeArr = [`<span class='tape-item muted' style='font-size:11px;'>[실시간 · 괄호는 5일 변화]</span>`], cardArr = [];
         for (const [k, v] of Object.entries(md.macro_pulse)) {
           if (!v || v.now == null || v.chg_5d_pct == null || v.chg_20d_pct == null || v.status === 'FAILED') {
             tapeArr.push(`<span class='tape-item'><b>${k}</b> <span style='color:#f87171;'>❌ 수집실패</span></span>`);
@@ -874,7 +875,8 @@ async function refreshLiveMacroAndPoly(manual = false) {
             const c5Cls = c5 >= 0 ? 'up' : 'dn';
             const c20Cls = c20 >= 0 ? 'up' : 'dn';
             const arr5 = c5 >= 0 ? '▲ +' : '▼ ', arr20 = c20 >= 0 ? '▲ +' : '▼ ';
-            tapeArr.push(`<span class='tape-item'><b>${k}</b> ${v.now} (<span class='${c5Cls}'>${arr5}${c5.toFixed(2)}</span>)</span>`);
+            const abs5 = Math.abs(c5).toFixed(2), abs20 = Math.abs(c20).toFixed(2);
+            tapeArr.push(`<span class='tape-item'><b>${k}</b> ${v.now} (<span class='${c5Cls}'>${arr5}${abs5}</span>)</span>`);
             const badge = macroBadgeJS(k, Number(v.now), c20);
             const srcCls = v.status === 'FALLBACK' ? 'src-tag warn' : 'src-tag';
             cardArr.push(`
@@ -884,7 +886,7 @@ async function refreshLiveMacroAndPoly(manual = false) {
                   <span style="font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.2);">${badge}</span>
                 </div>
                 <div class="kpi-num" style="margin:6px 0 4px 0;color:#fff;">${v.now}</div>
-                <div style="font-size:12px;">5일 <span class="${c5Cls}">${arr5}${c5.toFixed(2)}</span> <span class="muted">/</span> 20일 <span class="${c20Cls}">${arr20}${c20.toFixed(2)}</span></div>
+                <div style="font-size:12px;">5일 <span class="${c5Cls}">${arr5}${abs5}</span> <span class="muted">/</span> 20일 <span class="${c20Cls}">${arr20}${abs20}</span></div>
                 <div class="muted" style="font-size:11.5px;margin-top:4px;">${MACRO_HELP_JS[k] || ''}</div>
                 <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">${MACRO_GUIDE_JS[k] || ''}</div></details>
                 <div class="${srcCls}">📡 ${v.source}<br>🕒 ${v.fetched_at}</div>
@@ -1165,6 +1167,12 @@ function switchMacroSubTab(subId) {
     p.classList.toggle('active', target === 'all' || p.dataset.msub === target);
   });
   try { sessionStorage.setItem('qcc_macro_subtab', target); } catch (e) {}
+  if (window.location.hash.startsWith('#macro')) {
+    const nextH = target === 'core' ? '#macro' : `#macro/${target}`;
+    if (window.location.hash !== nextH) {
+      try { history.pushState(null, '', nextH); } catch (e) {}
+    }
+  }
 }
 
 const TAB_HASH_MAP = {
@@ -1179,13 +1187,19 @@ const TAB_HASH_MAP = {
 const HASH_TAB_MAP = Object.fromEntries(Object.entries(TAB_HASH_MAP).map(([k, v]) => [v, k]));
 
 function tabIdFromHash() {
-  const h = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
-  return HASH_TAB_MAP[h] || null;
+  const raw = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+  const [mainSlug] = raw.split('/');
+  return HASH_TAB_MAP[mainSlug] || null;
 }
 
 window.addEventListener('hashchange', () => {
-  const t = tabIdFromHash();
-  if (t) switchTab(t, true);
+  const raw = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+  const [mainSlug, subSlug] = raw.split('/');
+  const t = HASH_TAB_MAP[mainSlug] || null;
+  if (t) {
+    switchTab(t, true);
+    if (t === 'part2' && subSlug) switchMacroSubTab(subSlug);
+  }
 });
 
 function switchTab(tabId, fromHash = false) {
@@ -1206,7 +1220,10 @@ function switchTab(tabId, fromHash = false) {
       try { history.pushState(null, '', nextHash); } catch (e) { window.location.hash = nextHash; }
     }
   }
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
   window.scrollTo({ top: 0, behavior: 'instant' });
+  requestAnimationFrame(() => { window.scrollTo(0, 0); });
   if (tabId === 'part3' || tabId === 'all') {
     if (window._lazyDone && !window._lazyDone.chart) {
       window._lazyDone.chart = true;
@@ -1569,7 +1586,7 @@ function renderMacroCalendar() {
       const dd = calcKstDDay(nextEv.utc_ms);
       const dTxt = dd <= 0 ? 'D-Day' : `D-${dd}`;
       const dCls = dd <= 2 ? 'dn' : (dd <= 7 ? 'neu' : 'up');
-      const shortDate = String(nextEv.kst_label || '').slice(0, 10);
+      const shortDate = String(nextEv.kst_label || '');
       heroNeTxt.innerHTML = `<b style="color:var(--text);">${escapeHtml(nextEv.title || nextEv.type)}</b> <span class="${dCls}" style="font-family:'JetBrains Mono',monospace;margin:0 4px;">${dTxt}</span> <span class="muted">${escapeHtml(shortDate)}</span>`;
     } else {
       heroNeTxt.textContent = '예정된 주요 거시 이벤트 없음';

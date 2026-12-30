@@ -232,8 +232,22 @@ def build_command_center() -> Path:
             detail_lines.append("❌ <b>Polymarket 도박사 API 수집 실패</b> (이번 회차 제외)")
         if h_fred_fail:
             detail_lines.append(f"⚠️ <b>FRED 응답 지연 ({len(h_fred_fail)}개):</b> {', '.join(h_fred_fail)}")
+            _fred_extra = []
+            _proxies_joined = " ".join(str(p) for p in (h_proxies or []))
+            for _fk in h_fred_fail:
+                if _fk not in _proxies_joined:
+                    _fmap = {
+                        "FRED_IG_OAS": "FRED_IG_OAS -> 직전 정상 투자등급 신용스프레드 캐시 유지",
+                        "FRED_T10YIE": "FRED_T10YIE -> 직전 정상 기대인플레이션(10년 BEI) 캐시 유지",
+                        "FRED_DGS10": "FRED_DGS10 -> Yahoo Finance ^TNX 실시간 10년물 금리로 대체",
+                    }
+                    _fred_extra.append(f"↳ {_fmap.get(_fk, _fk + ' -> 직전 정상 캐시 유지')}")
+        else:
+            _fred_extra = []
         if h_proxies:
             detail_lines.extend([f"↳ {str(p).replace('(NaN)', '(미집계)')}" for p in h_proxies])
+        if _fred_extra:
+            detail_lines.extend(_fred_extra)
         if not detail_lines:
             detail_lines.append("직전 정상 캐시 유지")
         sum_prefix = f"❌ <b>수집 실패 {hard_fail_cnt}건</b> · " if hard_fail_cnt > 0 else "⚠️ "
@@ -368,6 +382,7 @@ def build_command_center() -> Path:
             )
             prune_badge = " <span class='tag-dn' style='font-size:10px;margin-left:3px;'>✂️ 가지치기 후보</span>" if prune_flag else ""
             scored_d = int(ex.get("scored_days", 0) or 0)
+            warmup_badge = f" <span class='pill' style='font-size:10px;padding:1px 5px;margin-left:3px;'>표본 {scored_d}일 · 워밍업</span>" if scored_d < 20 else ""
             if scored_d < 10 or ex.get("hit_5d_1y_pct") is None:
                 hit_td = f"<b>신규누적</b> <span class='muted'>({scored_d}일 표본)</span>"
             else:
@@ -375,7 +390,7 @@ def build_command_center() -> Path:
             l_rows.append(
                 f"<tr>"
                 f"<td><b>#{ex['rank']}</b></td>"
-                f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>{prune_badge}"
+                f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>{warmup_badge}{prune_badge}"
                 f"<div class='muted' style='font-size:11px;'>{ex['desc']}</div></td>"
                 f"<td>{hit_td}</td>"
                 f"<td>{p5_html}</td>"
@@ -406,8 +421,8 @@ def build_command_center() -> Path:
           <div style="font-size:15px;font-weight:bold;color:#fff;margin:4px 0;">{_colorize_kr(l_verd['one_line'])}</div>
           <div style="font-size:12.5px;color:#cbd5e1;">
             내일(1일) 상승 <span class="{_cls_prob(l_verd['ace_1d_up_prob_pct'])}">{l_verd['ace_1d_up_prob_pct']}%</span> · 5일 상승 <span class="{_cls_prob(l_verd['ace_5d_up_prob_pct'])}">{l_verd['ace_5d_up_prob_pct']}%</span> ·
-            💰 <b>기본 추천 투입 비중: {l_verd['tactical_cash_deploy_pct']}%</b>
-            <span class="muted">(상승 우위 {_fmt_signed(l_verd['kelly_full_edge_pct'], '%', 1, False)})</span>
+            <b>AI리그 단독 산출치: {l_verd['tactical_cash_deploy_pct']}%</b>
+            <span class="muted">(상승 우위 {_fmt_signed(l_verd['kelly_full_edge_pct'], '%', 1, False)} · 상단 최종 참고 비중은 안전 점검 반영 후 보정)</span>
           </div>
         </div>
         """
@@ -427,7 +442,7 @@ def build_command_center() -> Path:
         )
         league_table_html = f"<div style='font-size:13px;margin-bottom:10px;color:#cbd5e1;'>누적 예측: <b>{total_logged}건</b> · 만기 채점 완료: <b>{total_scored}건</b></div>{weight_bars}"
         ace_box_html = ""
-        league_src_html = f"📡 출처: 로컬 자가채점 DB (state/prediction_log.parquet) &nbsp;|&nbsp; 🕒 갱신시각: {brief.get('generated_at_kst','')[:16]} KST"
+        league_src_html = f"출처: 터미널 자가채점 DB (공식 시세 기준) &nbsp;|&nbsp; 갱신시각: {brief.get('generated_at_kst','')[:16]} KST"
 
     # Polymarket Live Gambler Consensus Card
     poly_status = eng4_poly.get("status", "FAILED")
@@ -560,7 +575,7 @@ def build_command_center() -> Path:
     default_src = {
         "VIX 공포지수": "Yahoo Finance (^VIX)",
         "하이일드 신용스프레드": "❌ FRED 실패 → Yahoo (IEF/HYG 대체)" if "FRED_HY_OAS" in h_fred_fail else "FRED (BAMLH0A0HYM2)",
-        "달러 인덱스": "Yahoo Finance (DX-Y.NYB)",
+        "달러 인덱스": "Yahoo Finance (<span class='nw'>DX-Y.NYB</span>)",
         "미국 10년물 금리": "❌ FRED 실패 → Yahoo (^TNX 대체)" if "FRED_DGS10" in h_fred_fail else "FRED (DGS10)",
         "미국채 2년물 선물": "Yahoo Finance (ZT=F)",
         "S&P500 선물": "Yahoo Finance (ES=F)",
@@ -866,7 +881,7 @@ def build_command_center() -> Path:
           </div>
         </div>
       </div>
-      <div class="sec-src">📡 출처: state/expert_league.json · state/evolution_genome.json · prediction_log.parquet · league_daily_log.parquet &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+      <div class="sec-src">출처: 터미널 AI 리그 · 주간 진화 검증 DB &nbsp;|&nbsp; 갱신: {gen_ts}</div>
     </div>
     """
 
@@ -1608,25 +1623,29 @@ def build_command_center() -> Path:
                 f"<button type='button' class='radar-fbtn' style='padding:2px 6px;font-size:10.5px;' data-mdec='pass' onclick=\"setMorningDecision('{mtk}','pass',this)\">패스</button>"
                 f"</td></tr>"
             )
-        fg_note = f" · 감정 극단값: <b>{_esc_txt(m_ctx['fear_greed_extreme'])}</b>" if m_ctx.get("fear_greed_extreme") else f" · 공포·탐욕 {m_ctx.get('fear_greed_score','-')}점({_esc_txt(m_ctx.get('fear_greed_label','보통'))})"
+        _m_fg_val = m_ctx.get("fear_greed_score")
+        if _m_fg_val is None and eng7_tools:
+            _m_fg_val = (eng7_tools.get("fear_greed") or {}).get("score")
+        _m_fg_txt = f"{round(float(_m_fg_val), 1)}점" if _m_fg_val is not None else "집계 중"
+        fg_note = f" · 감정 극단값: <b>{_esc_txt(m_ctx['fear_greed_extreme'])}</b>" if m_ctx.get("fear_greed_extreme") else f" · 공포·탐욕 {_m_fg_txt}({_esc_txt(m_ctx.get('fear_greed_label','보통'))})"
         morning_scan_card_html = f"""
     <div class="card" id="morningScanCard" style="margin-top:16px;margin-bottom:0;">
       <div class="card-hdr">
-        <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트 (#67)</h2>
+        <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트</h2>
         <span class="tag-neu" style="font-size:10.5px;">{eng15_morning.get('scanned_count',0)}종목 스캔 · {len(m_items)}종목 포착</span>
       </div>
-      <div class="explain">장 마감 뒤 이상 거래량(1.6x↑)·RSI 극단값·급변동 종목만 자동 추려냅니다. 아침에 차트를 열어보고 <b>관심 / 보류 / 패스</b>만 내 브라우저에 가볍게 체크해 두세요. (자동 주문 없음 · 텔레그램 알림은 서랍 보관)</div>
+      <div class="explain">장 마감 뒤 이상 거래량(1.6x↑)·RSI 극단값·급변동 종목만 자동 추려냅니다. 아침에 차트를 열어보고 <b>관심 / 보류 / 패스</b>만 내 브라우저에 가볍게 체크해 두세요. (자동 주문 없음)</div>
       <div class="muted" style="font-size:11.5px;margin-bottom:8px;">거시 브레이크 경고 <b>{m_ctx.get('circuit_breaker_warnings',0)}개</b>{fg_note}</div>
       <div class="tbl-wrap"><table style="font-size:12px;">
         <tr><th class="nw">종목</th><th class="nw">일간</th><th class="nw">거래량 · RSI</th><th>포착 사유</th><th class="nw">내 아침 결정</th></tr>
         {''.join(m_rows)}
       </table></div>
-      <div class="sec-src">출처: state/morning_scan.json (docs/static_api/watchlist.json 26종목 기반) &nbsp;|&nbsp; 기준: {_esc_txt(eng15_morning.get('generated_at_kst', gen_ts))}</div>
+      <div class="sec-src">출처: 주요 26종목 장후 스캔 집계 &nbsp;|&nbsp; 기준: {_esc_txt(eng15_morning.get('generated_at_kst', gen_ts))}</div>
     </div>"""
     else:
         morning_scan_card_html = """
     <div class="card" id="morningScanCard" style="margin-top:16px;margin-bottom:0;">
-      <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트 (#67)</h2>
+      <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트</h2>
       <div class="muted" style="font-size:12px;">현재 26개 핵심 종목 중 뚜렷한 이상 거래량·극단값 포착 종목이 없습니다.</div>
     </div>"""
 
@@ -1738,7 +1757,7 @@ __TERMINAL_CSS__
       <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
       <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">{dual_title}</div>
       <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:8px;">{dual_action}</div>
-      <div class="muted" style="font-size:11.8px;margin-bottom:14px;padding:7px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);">분모 구분: 위 비율(<b>{deploy_pct}%</b>)은 변동성 신호등 단독 기준(투입금 내 배분)이며, 상단 AI 종합 참고 비중(<b>{int((eng8_orch.get('deploy_pct_adjusted') if eng8_orch else deploy_pct) or 0)}%</b>)을 함께 적용한 <b>전체 대기현금 대비 실효 레버리지 비중은 약 {round(float((eng8_orch.get('deploy_pct_adjusted') if eng8_orch else deploy_pct) or 0) * deploy_pct / 100.0, 1)}%</b>입니다.</div>
+      <div class="muted" style="font-size:11.8px;margin-bottom:14px;padding:7px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);">분모 구분: 위 비율(<b>{deploy_pct}%</b>)은 변동성 신호등 단독 기준(투입금 내 배분)이며, 상단 AI 종합 참고 비중(<b>{orch_adj_pct}%</b>)을 함께 적용한 <b>전체 대기현금 대비 실효 레버리지 비중은 약 {round(float(orch_adj_pct) * deploy_pct / 100.0, 1)}%</b>입니다.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
         <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
         <span class="pill">VIX 공포지수(마감) <b>{vix_now:.2f}</b> (특급찬스 40+)</span>
@@ -2059,7 +2078,7 @@ __TERMINAL_CSS__
       </div>
 
       <div id="chartSubCompare" style="display:none;">
-        <div class="explain">👉 <b>독립 2종목 맞대결 비교(#68 4위):</b> 두 종목의 <b>1년 누적 수익률 곡선 · 정배열 점수 · 최대낙폭(MDD) · 변동성 드래그(#74) · 상관계수</b>를 나란히 비교하고 AI 객관 첨언을 받을 수 있습니다.</div>
+        <div class="explain"><b>독립 2종목 맞대결 비교:</b> 두 종목의 <b>1년 누적 수익률 곡선 · 정배열 점수 · 최대낙폭(MDD) · 변동성 드래그 · 상관계수</b>를 나란히 비교하고 AI 객관 첨언을 받을 수 있습니다.</div>
         <div class="skill-ctrl-row">
           <input id="cmpTickerA" type="text" placeholder="종목 A (예: NVDA, 삼성전자)" onkeydown="if(event.key==='Enter') runTwoStockDuel()" />
           <span class="muted" style="font-weight:700;font-size:12px;">VS</span>
@@ -2081,9 +2100,9 @@ __TERMINAL_CSS__
 
       <div id="chartSubResearch" style="display:none;">
         <div class="skill-subtabs" id="researchSkillNav">
-          <button type="button" class="tv-icon-btn active" data-skill="earnings" onclick="switchResearchSkillTab('earnings')">📑 어닝스 요약 (#68-2)</button>
-          <button type="button" class="tv-icon-btn" data-skill="dcf" onclick="switchResearchSkillTab('dcf')">🧮 간이 DCF (#68-3)</button>
-          <button type="button" class="tv-icon-btn" data-skill="industry" onclick="switchResearchSkillTab('industry')">🏭 산업→수혜주 (#68-5)</button>
+          <button type="button" class="tv-icon-btn active" data-skill="earnings" onclick="switchResearchSkillTab('earnings')">어닝스 요약</button>
+          <button type="button" class="tv-icon-btn" data-skill="dcf" onclick="switchResearchSkillTab('dcf')">간이 DCF</button>
+          <button type="button" class="tv-icon-btn" data-skill="industry" onclick="switchResearchSkillTab('industry')">산업→수혜주</button>
         </div>
 
         <div id="earnSkillPane">

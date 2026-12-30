@@ -4,6 +4,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 
 | Patch | Date (KST) | Summary | Git Tag |
 |---|---|---|---|
+| **v4.7.3** | 2026-12-30 | **뮤즈 + 제미나이 교차 QA 전수 마감 패치:** 신호등 `상단 AI 종합 참고 비중 0%` 버그 수정(`orch_adj_pct` `24%` → 실효 `16.8%` 일치) · 계좌 계산기 `ORCH_ADJ_PCT`(`24%`) 연동 · `NEXT EVENT` 시각 잘림(`12/31(목) 0` → `12/31(목) 04:00 KST`) 수정 · 전광판 `▼ -8.53` 부호 중복 제거 + `[실시간 · 괄호는 5일 변화]` 라벨 · `None점`/`#67`/`#68`/`state/*.json` 내부 문구 전면 제거 · 거시·툴 하위 탭(`.chart-subbtn`) 스타일·URL 해시·스크롤 상단 복귀 · FRED 지연 3건 전원 대체 안내 · AI 리그 `<20일` 신규 표본 워밍업 배지 | `v4.7.3` |
 | **v4.7.2** | 2026-12-30 | **Muse QA 신뢰도·캘린더 집중 패치:** `api/calendar.js`에 `FOMC_MIN`(FOMC 의사록, 결정일 +21일 14:00 ET → KST, `2026-12-31 04:00 KST`가 NFP보다 먼저 노출) 추가 · `#orchHeroCard` `US 10Y` 키 불일치(`now` vs `value`) 수정 및 실시간 `/api/macro`로 Hero `VIX`·`US 10Y` 단일화 · 변동성 신호등 `24%` vs `QLD 70%` 분모 구분(실효 비중 병기 + 날씨 브리핑 톤) · 비로그인 계좌 목표/계산기 빈 상태 + `예시 금액 채우기` 버튼 · AI 리그 순위 산식 캡션 추가 · 탭 전환 URL 해시 라우팅(`#briefing`/`#themes`/`#chart`/`#account`/`#macro`/`#league`) | `v4.7.2` |
 | **v1.0** | 2026-12-23 | Stable baseline: 56-Asset ML + 66-Yr AI + 40-Yr Battle + 9-Expert Daily League + Polymarket Gambler Consensus + Vercel Live All-Ticker API + Mobile App UI + Hourly Auto-Update | `v1.0` |
 | **v1.1** | 2026-12-23 | Weekly Autonomous Evolution Engine (`engine/weekly_evolution.py`): Evolutionary Challenger Tournament (12 mutated genomes + Walk-Forward + Brier Skill + Diversity Bonus + Hall-of-Fame Guard) + Adversarial Bull vs Trap Detector (GAN-style) + Weekly Sunday GitHub Action | `v1.1` |
