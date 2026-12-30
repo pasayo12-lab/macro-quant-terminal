@@ -1610,8 +1610,14 @@ def build_command_center() -> Path:
     for nit in shown_narr:
         tlv = str(nit.get("trust_level") or "consensus")
         ng_cls = "ng-official" if tlv == "official" else ("ng-rumor" if tlv == "rumor" else "ng-consensus")
-        trk = "자체 수집" if nit.get("track") == "A" else "외부 피드"
-        tks = " ".join(f"<button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick=\"openThemeStockChart('{_esc_txt(tk)}')\">{_esc_txt(tk)}</button>" for tk in (nit.get("tickers") or [])[:3])
+        _st = str(nit.get("source_type") or "")
+        _trk_map = {"muse": "뮤즈", "gemini": "제미나이", "manual": "직접 입력", "reddit": "레딧"}
+        trk = "자체 수집" if nit.get("track") == "A" else _trk_map.get(_st, "외부 피드")
+        tks = " ".join(
+            f"<button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick=\"openThemeStockChart('{_esc_txt(tk)}')\">{_esc_txt(tk)}</button>"
+            for tk in (nit.get("tickers") or [])[:3]
+            if str(tk).strip().upper() not in ("MACRO", "NONE", "ALL")
+        )
         url_str = str(nit.get("url") or "").strip()
         raw_t = _esc_txt(nit.get("title_ko") or nit.get("title") or "")
         title_html = f"<a href='{_esc_txt(url_str)}' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>{raw_t} ↗</a>" if url_str.startswith("http") else raw_t

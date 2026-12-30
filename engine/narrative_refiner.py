@@ -251,6 +251,47 @@ def _collect_track_a(ctx: dict) -> list[dict]:
     return items
 
 
+def _unwrap_redirect_url(url: str) -> str:
+    """Unwrap Meta AI (l.meta.ai/?u=...) or Google (google.com/url?q=...) redirect URLs."""
+    u = str(url or "").strip()
+    if not u.startswith("http"):
+        return ""
+    try:
+        parsed = urllib.parse.urlparse(u)
+        host = (parsed.netloc or "").lower()
+        qs = urllib.parse.parse_qs(parsed.query)
+        if "l.meta.ai" in host and qs.get("u"):
+            cand = urllib.parse.unquote(qs["u"][0]).strip()
+            if cand.startswith("http"):
+                return cand
+        if "google.com" in host and parsed.path == "/url":
+            for k in ("q", "url"):
+                if qs.get(k):
+                    cand = urllib.parse.unquote(qs[k][0]).strip()
+                    if cand.startswith("http"):
+                        return cand
+    except Exception:
+        pass
+    return u
+
+
+def _normalize_ticker_list(items: list[str]) -> list[str]:
+    """Normalize 6-digit KR codes to .KS and filter non-chartable meta tags like MACRO."""
+    out: list[str] = []
+    skip = {"MACRO", "NONE", "NULL", "N/A", "ALL", "MARKET", "ETC"}
+    for raw in items:
+        tk = str(raw or "").strip().upper()
+        if not tk or tk in skip:
+            continue
+        if re.fullmatch(r"\d{6}", tk):
+            tk = f"{tk}.KS"
+        if tk not in out:
+            out.append(tk)
+        if len(out) >= 5:
+            break
+    return out
+
+
 def _normalize_bee_row(row: dict, default_channel: str = "Macro_Bee_Inbox") -> dict | None:
     if not isinstance(row, dict):
         return None
@@ -282,13 +323,13 @@ def _normalize_bee_row(row: dict, default_channel: str = "Macro_Bee_Inbox") -> d
 
     tickers_raw = pick("ticker_tags", "tickers", "관련티커", "티커")
     if isinstance(row.get("tickers"), list):
-        tickers = [str(t).strip().upper() for t in row["tickers"] if str(t).strip()][:5]
+        tickers = _normalize_ticker_list([str(t) for t in row["tickers"]])
     elif tickers_raw:
-        tickers = [t.strip().upper() for t in re.split(r"[,\s;/]+", tickers_raw) if t.strip()][:5]
+        tickers = _normalize_ticker_list(re.split(r"[,\s;/]+", tickers_raw))
     else:
-        tickers = _extract_tickers(f"{title} {raw_text}")
+        tickers = _normalize_ticker_list(_extract_tickers(f"{title} {raw_text}"))
 
-    url = pick("url", "link", "링크")
+    url = _unwrap_redirect_url(pick("url", "link", "링크"))
     return {
         "track": "B",
         "dedup_key": f"bee|{(url or title).strip().lower()}",
@@ -297,7 +338,7 @@ def _normalize_bee_row(row: dict, default_channel: str = "Macro_Bee_Inbox") -> d
         "title": title[:160],
         "title_ko": title[:120],
         "raw_text": raw_text[:400],
-        "url": url if url.startswith("http") else "",
+        "url": url,
         "timestamp": pick("timestamp", "날짜", "date") or _now_kst().strftime("%Y-%m-%d %H:%M KST"),
         "tickers": tickers,
         "force_trust": None,
@@ -666,8 +707,10 @@ def run_narrative_refiner() -> dict:
     track_a_raw = _collect_track_a(ctx)
     track_b_raw, track_b_status = _collect_track_b()
 
-    # Combine Track B (external curated/AI leads) + Track A (official/news/poly), deduplicate
-    combined_raw = track_b_raw[:6] + track_a_raw
+    # Prioritize curated AI/manual Track B rows (muse/gemini/manual) ahead of automated RSS
+    _prio = {"muse": 0, "gemini": 0, "manual": 1}
+    track_b_sorted = sorted(track_b_raw, key=lambda r: _prio.get(r.get("source_type", ""), 2))
+    combined_raw = track_b_sorted[:8] + track_a_raw
     deduped: list[dict] = []
     seen_ids: set[str] = set()
     for raw in combined_raw:
