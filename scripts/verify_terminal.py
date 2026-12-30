@@ -368,6 +368,25 @@ def check_v5_auto_regression_qa() -> list[str]:
             if rec.get("snapshot_sha256") != exp_hash:
                 errors.append(f"[qa_ledger] Tampered/mismatched SHA-256 at line {ln_no} ({ld})")
 
+    # 2c. v5.2.0 Swing 3-Axis Shadow Consensus presence & ledger uniqueness
+    if "function calcSwing3AxisConsensus(" not in html:
+        errors.append("[qa_swing3] Missing calcSwing3AxisConsensus() in compiled HTML")
+    shadow_path = state_dir / "swing_shadow_ledger.jsonl"
+    if shadow_path.exists():
+        seen_sh: set[tuple[str, str]] = set()
+        for ln_no, ln in enumerate(shadow_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not ln.strip():
+                continue
+            try:
+                srec = json.loads(ln)
+            except Exception as exc:
+                errors.append(f"[qa_swing3] Invalid JSON in swing_shadow_ledger.jsonl line {ln_no}: {exc}")
+                continue
+            sk = (str(srec.get("date") or ""), str(srec.get("ticker") or ""))
+            if sk in seen_sh:
+                errors.append(f"[qa_swing3] Duplicate (date, ticker) in swing_shadow_ledger.jsonl line {ln_no}: {sk}")
+            seen_sh.add(sk)
+
     # 3. Cross-section core metric consistency (orchestrator.json vs JS constant vs Hub card)
     orch_path = state_dir / "orchestrator.json"
     if orch_path.exists():

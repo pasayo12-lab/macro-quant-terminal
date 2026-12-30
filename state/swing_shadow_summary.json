@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "mode": "SHADOW_VALIDATION",
+  "updated_at_kst": "2026-12-31 01:07 KST",
+  "fee_assumption_pct": 0.25,
+  "total_records": 26,
+  "appended_today": 26,
+  "total_scored_5d": 0,
+  "buckets": [
+    {
+      "bucket": "3/3",
+      "total": 7,
+      "scored_5d": 0,
+      "avg_5d_net_pct": null,
+      "win_5d_pct": null
+    },
+    {
+      "bucket": "2/3",
+      "total": 15,
+      "scored_5d": 0,
+      "avg_5d_net_pct": null,
+      "win_5d_pct": null
+    },
+    {
+      "bucket": "1/3",
+      "total": 4,
+      "scored_5d": 0,
+      "avg_5d_net_pct": null,
+      "win_5d_pct": null
+    },
+    {
+      "bucket": "0/3",
+      "total": 0,
+      "scored_5d": 0,
+      "avg_5d_net_pct": null,
+      "win_5d_pct": null
+    }
+  ]
+}

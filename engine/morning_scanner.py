@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+import bisect
+import json
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -24,7 +26,10 @@ from pipeline_utils import load_json_safe, write_json_atomic  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 OUT_PATH = STATE_DIR / "morning_scan.json"
+SHADOW_LEDGER_PATH = STATE_DIR / "swing_shadow_ledger.jsonl"
+SHADOW_SUMMARY_PATH = STATE_DIR / "swing_shadow_summary.json"
 WATCHLIST_API_PATH = PROJECT_DIR / "docs" / "static_api" / "watchlist.json"
+SHADOW_FEE_PCT = 0.25
 
 NAME_MAP = {
     "SPY": "S&P 500", "QQQ": "나스닥100", "SOXX": "반도체 ETF", "QLD": "나스닥 2배",
@@ -35,6 +40,113 @@ NAME_MAP = {
     "AMD": "AMD", "PLTR": "팔란티어", "005930.KS": "삼성전자", "000660.KS": "SK하이닉스",
     "005380.KS": "현대차", "035420.KS": "네이버",
 }
+
+
+def _calc_fixed_3axis_consensus(rsi: float, vs20: float, vs200: float, dd52: float, ret1: float, score: int) -> dict:
+    """v5.2.0 (Step 5-3): Fixed pre-committed 3-axis consensus (Trend / Price Location / 1:2 RR) — SHADOW mode only."""
+    trend_ok = bool(vs200 > 0.0 and vs20 >= -3.0)
+    loc_ok = bool(30.0 <= rsi <= 65.0 and -6.0 <= vs20 <= 6.0)
+    rr_ok = bool((abs(dd52) >= 8.0 or score >= 60) and rsi >= 30.0 and ret1 > -4.5)
+    cnt = int(trend_ok) + int(loc_ok) + int(rr_ok)
+    return {
+        "count": cnt,
+        "label": f"SHADOW {cnt}/3",
+        "trend_ok": trend_ok,
+        "loc_ok": loc_ok,
+        "rr_ok": rr_ok,
+    }
+
+
+def _append_and_grade_shadow_ledger(snapshots: list[dict]) -> dict:
+    """Append-only shadow ledger for 3-axis buckets (3/3, 2/3, 1/3, 0/3) + 5D net grading."""
+    existing: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    if SHADOW_LEDGER_PATH.exists():
+        for ln in SHADOW_LEDGER_PATH.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            try:
+                obj = json.loads(ln)
+                existing.append(obj)
+                seen.add((str(obj.get("date") or ""), str(obj.get("ticker") or "")))
+            except Exception:
+                continue
+
+    new_rows: list[dict] = []
+    for s in snapshots:
+        key = (str(s["date"]), str(s["ticker"]))
+        if not s["date"] or key in seen:
+            continue
+        seen.add(key)
+        new_rows.append(s)
+        existing.append(s)
+
+    if new_rows:
+        SHADOW_LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(SHADOW_LEDGER_PATH, "a", encoding="utf-8", newline="\n") as fp:
+            for r in new_rows:
+                fp.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+    # Index observed closes per ticker across dates for 5D shadow grading
+    by_tk: dict[str, dict[str, float]] = {}
+    for r in existing:
+        tk = str(r.get("ticker") or "")
+        ds = str(r.get("date") or "")[:10]
+        cl = r.get("close")
+        if tk and ds and cl and float(cl) > 0:
+            by_tk.setdefault(tk, {})[ds] = float(cl)
+    sorted_dates_by_tk = {tk: sorted(dmap.keys()) for tk, dmap in by_tk.items()}
+
+    buckets: dict[str, dict] = {
+        f"{k}/3": {"bucket": f"{k}/3", "total": 0, "scored_5d": 0, "wins_5d": 0, "rets_5d": []}
+        for k in (3, 2, 1, 0)
+    }
+    for r in existing:
+        bk = f"{int(r.get('consensus_count', 0))}/3"
+        b = buckets.get(bk)
+        if not b:
+            continue
+        b["total"] += 1
+        tk = str(r.get("ticker") or "")
+        ds = str(r.get("date") or "")[:10]
+        dlist = sorted_dates_by_tk.get(tk) or []
+        if ds in (by_tk.get(tk) or {}):
+            pos = bisect.bisect_left(dlist, ds)
+            if pos + 5 < len(dlist):
+                p0 = by_tk[tk][ds]
+                p5 = by_tk[tk][dlist[pos + 5]]
+                net_ret = (p5 / p0 - 1.0) * 100.0 - SHADOW_FEE_PCT
+                b["scored_5d"] += 1
+                b["rets_5d"].append(net_ret)
+                if net_ret >= 0.0:
+                    b["wins_5d"] += 1
+
+    bucket_out = []
+    total_scored = 0
+    for k in (3, 2, 1, 0):
+        b = buckets[f"{k}/3"]
+        sc = b["scored_5d"]
+        total_scored += sc
+        bucket_out.append({
+            "bucket": b["bucket"],
+            "total": b["total"],
+            "scored_5d": sc,
+            "avg_5d_net_pct": round(sum(b["rets_5d"]) / sc, 2) if sc > 0 else None,
+            "win_5d_pct": round(b["wins_5d"] / sc * 100.0, 1) if sc > 0 else None,
+        })
+
+    summary = {
+        "schema_version": "1.0",
+        "mode": "SHADOW_VALIDATION",
+        "updated_at_kst": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
+        "fee_assumption_pct": SHADOW_FEE_PCT,
+        "total_records": len(existing),
+        "appended_today": len(new_rows),
+        "total_scored_5d": total_scored,
+        "buckets": bucket_out,
+    }
+    write_json_atomic(SHADOW_SUMMARY_PATH, summary)
+    return summary
 
 
 def run_morning_scanner() -> dict:
@@ -57,6 +169,7 @@ def run_morning_scanner() -> dict:
     rumor_cnt = int(((narr.get("counts") or {}).get("rumor")) or 0)
 
     flagged = []
+    shadow_snaps = []
     rows = wl.get("results") or []
     for r in rows:
         tk = str(r.get("ticker") or "").strip()
@@ -70,6 +183,17 @@ def run_morning_scanner() -> dict:
         vs200 = float(d.get("vs_ma200_pct") or 0.0)
         dd52 = float(r.get("dd52_pct") or 0.0)
         score = int(r.get("timing_score") or 50)
+        cons = _calc_fixed_3axis_consensus(rsi, vs20, vs200, dd52, ret1, score)
+        if r.get("last_date") and r.get("close"):
+            shadow_snaps.append({
+                "date": str(r.get("last_date"))[:10],
+                "ticker": tk,
+                "close": round(float(r["close"]), 2),
+                "consensus_count": cons["count"],
+                "trend_ok": cons["trend_ok"],
+                "loc_ok": cons["loc_ok"],
+                "rr_ok": cons["rr_ok"],
+            })
 
         reasons = []
         priority = 0
@@ -119,6 +243,8 @@ def run_morning_scanner() -> dict:
             "rsi14": round(rsi, 1),
             "vs_ma200_pct": round(vs200, 1),
             "timing_score": score,
+            "consensus_3axis": cons["label"],
+            "consensus_detail": cons,
             "tone": tone,
             "spot_tag": spot_tag,
             "reasons": reasons,
@@ -126,6 +252,7 @@ def run_morning_scanner() -> dict:
         })
 
     flagged.sort(key=lambda x: (x["priority"], abs(x["ret_1d_pct"]), x["vol_ratio"]), reverse=True)
+    shadow_summary = _append_and_grade_shadow_ledger(shadow_snaps)
 
     result = {
         "schema_version": "1.0",
@@ -133,6 +260,7 @@ def run_morning_scanner() -> dict:
         "generated_at_kst": now_kst,
         "scanned_count": len(rows),
         "flagged_count": len(flagged),
+        "shadow_consensus": shadow_summary,
         "macro_context": {
             "fear_greed_score": fg,
             "fear_greed_label": fg_lbl,

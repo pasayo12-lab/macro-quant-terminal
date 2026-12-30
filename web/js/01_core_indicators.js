@@ -688,3 +688,57 @@ function computeAvwapBandSeries(candles, volumes, win = 20, isIntraday = false) 
   return { mid, upper, lower };
 }
 
+// --- v5.2.0 (Step 5-3) Fixed 3-Axis Swing Consensus (SHADOW Validation Mode) ---
+// Replaces correlated 0-100 score stacking with 3 orthogonal fixed axes:
+//   1) Trend (TS-Momentum Z > 0 or MA20 >= MA60 & Close >= MA20)
+//   2) Price Location (AVWAP/VWAP within [-1.0σ, +1.0σ], not chasing >+1σ or broken <-1σ)
+//   3) Risk/Reward (Recent 20-bar range or 2x ATR14 upside vs downside >= 2.0)
+// Strictly SHADOW badge only (no action directives until shadow buckets are validated).
+function calcSwing3AxisConsensus(candles, volumes, isIntraday = false) {
+  if (!candles || candles.length < 25) return null;
+  const n = candles.length;
+  const last = candles[n - 1];
+  const close = last.close;
+  if (!close || close <= 0) return null;
+
+  const tsMom = (typeof calcTsMomentum6Stage === 'function') ? calcTsMomentum6Stage(candles, 20) : null;
+  const avwap = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20, isIntraday) : null;
+
+  // Axis 1: Trend
+  let ma20 = 0, ma60 = 0;
+  for (let i = n - 20; i < n; i++) ma20 += candles[i].close;
+  ma20 /= 20;
+  const m60Len = Math.min(60, n);
+  for (let i = n - m60Len; i < n; i++) ma60 += candles[i].close;
+  ma60 /= m60Len;
+  const trendOk = (tsMom && tsMom.zNow > 0) || (ma20 >= ma60 && close >= ma20);
+
+  // Axis 2: Price Location (AVWAP ±1σ non-chasing support zone)
+  const locOk = avwap ? (avwap.zDist >= -1.0 && avwap.zDist <= 1.0 && avwap.step > 0) : (close >= ma20 * 0.96 && close <= ma20 * 1.05);
+
+  // Axis 3: 1:2 Risk/Reward Ratio (20-bar swing low stop vs 20-bar high or 2x ATR14 target)
+  let low20 = Infinity, high20 = -Infinity, trSum = 0;
+  for (let i = n - 20; i < n; i++) {
+    if (candles[i].low < low20) low20 = candles[i].low;
+    if (candles[i].high > high20) high20 = candles[i].high;
+    if (i >= n - 14 && i > 0) {
+      const prevC = candles[i - 1].close;
+      trSum += Math.max(candles[i].high - candles[i].low, Math.abs(candles[i].high - prevC), Math.abs(candles[i].low - prevC));
+    }
+  }
+  const atr14 = trSum / 14;
+  const risk = Math.max(close - low20, atr14 * 0.5, close * 0.005);
+  const reward = Math.max(high20 - close, atr14 * 1.8);
+  const rrRatio = Math.round((reward / risk) * 100) / 100;
+  const rrOk = rrRatio >= 2.0;
+
+  const count = (trendOk ? 1 : 0) + (locOk ? 1 : 0) + (rrOk ? 1 : 0);
+  const tone = count === 3 ? 'up' : (count === 0 ? 'dn' : 'neu');
+  const stageTxt = count === 3 ? '3/3 일치' : (count === 2 ? '2/3 부분' : (count === 1 ? '1/3 혼조' : '0/3 비우호'));
+  const mark = (ok) => ok ? '✓' : '✕';
+  const detail = `추세 ${mark(trendOk)} · 위치 ${mark(locOk)} · 손익비 ${mark(rrOk)} (${rrRatio.toFixed(1)}:1)`;
+  const tooltip = `[SHADOW 검증 모드 · 행동 지시 아님] 고정 3축 기준 — ① 추세(TS모멘텀/정배열): ${mark(trendOk)} | ② 가격 위치(AVWAP ±1σ): ${mark(locOk)} | ③ 손익비(1:2 RR): ${mark(rrOk)} (${rrRatio.toFixed(1)}:1)`;
+
+  return { count, stageTxt, label: `SHADOW ${stageTxt}`, tone, trendOk, locOk, rrOk, rrRatio, detail, tooltip };
+}
+

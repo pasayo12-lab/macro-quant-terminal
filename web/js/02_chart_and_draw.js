@@ -542,10 +542,14 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     const avwapTag = avwapVal
       ? `<span class="swing-step" title="${escapeHtml(avwapVal.detail)} (AVWAP ${avwapVal.avwap} · ${avwapVal.zDist >= 0 ? '+' : ''}${avwapVal.zDist}σ)"><b>AVWAP</b> <span class="${avwapVal.tone === 'up' ? 'tag-up' : (avwapVal.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(avwapVal.label)}</span></span>`
       : '';
+    const cons3Val = (typeof calcSwing3AxisConsensus === 'function') ? calcSwing3AxisConsensus(candles, volumes, isIntra) : null;
+    const cons3Tag = cons3Val
+      ? `<span class="swing-step" title="${escapeHtml(cons3Val.tooltip)}"><b>3축합의</b> <span class="${cons3Val.tone === 'up' ? 'tag-up' : (cons3Val.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(cons3Val.label)}</span></span>`
+      : '';
     const tpBtn = scenarioProbVal
       ? `<button type="button" class="tv-icon-btn" style="height:22px;font-size:10.4px;padding:0 7px;border-color:var(--up);color:var(--up);" onclick="applyQuickTpLinesToChart()" title="ATR 기반 참고 손절·TP1·TP2 선을 차트에 바로 긋습니다">TP1·TP2 선 긋기</button>`
       : '';
-    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${tsMomTag}${avwapTag}${alignTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
+    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${cons3Tag}${tsMomTag}${avwapTag}${alignTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
   }
   // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
   let vpvrPocVal = null;
@@ -570,9 +574,11 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
   const _tsMomSnap = (typeof calcTsMomentum6Stage === 'function') ? calcTsMomentum6Stage(candles, 20) : null;
   const _isIntraSnap = currentTimeframe === '5m' || currentTimeframe === '15m';
   const _avwapSnap = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20, _isIntraSnap) : null;
+  const _cons3Snap = (typeof calcSwing3AxisConsensus === 'function') ? calcSwing3AxisConsensus(candles, volumes, _isIntraSnap) : null;
   lastChartSnapshot = {
     ticker,
     tf,
+    swing3Axis: _cons3Snap,
     price: Number(last.close),
     retPct: Number(retPct.toFixed(2)),
     tsMomentum: _tsMomSnap,
