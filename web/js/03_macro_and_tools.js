@@ -581,6 +581,24 @@ function switchAccountSubTab(sub) {
   });
 }
 
+function switchLeagueSubTab(sub) {
+  const valid = ['league', 'futures', 'history'].includes(sub) ? sub : 'league';
+  document.querySelectorAll('#leagueSubNav .chart-subbtn').forEach(b => b.classList.toggle('active', b.dataset.lsub === valid));
+  ['league', 'futures', 'history'].forEach(k => {
+    const el = document.getElementById(`leagueSub_${k}`);
+    if (el) el.style.display = k === valid ? 'block' : 'none';
+  });
+}
+
+function switchLeagueView(view) {
+  const mode = view === 'byfinger' ? 'byfinger' : 'rank';
+  document.querySelectorAll('#leagueViewToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.lview === mode));
+  const rPane = document.getElementById('leagueRankPane');
+  const bPane = document.getElementById('leagueByFingerPane');
+  if (rPane) rPane.style.display = mode === 'rank' ? 'block' : 'none';
+  if (bPane) bPane.style.display = mode === 'byfinger' ? 'block' : 'none';
+}
+
 function fillHedgeFromPortfolio() {
   if (typeof portfolioHoldings === 'undefined' || !Array.isArray(portfolioHoldings) || !portfolioHoldings.length) {
     alert('먼저 위 내 계좌에 보유 종목을 1개 이상 추가해 주세요.');

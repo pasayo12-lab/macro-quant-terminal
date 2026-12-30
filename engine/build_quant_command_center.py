@@ -358,7 +358,7 @@ def build_command_center() -> Path:
             f"<div style='position:absolute;left:{pos:.1f}%;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#ffffff;border:2.5px solid #09090b;box-shadow:0 0 0 1.5px rgba(255,255,255,0.75);'></div>"
             f"</div>"
             f"<div style='display:flex;justify-content:space-between;font-size:10px;color:var(--text-3);margin-top:3px;'>"
-            f"<span>바닥(쌈)</span><span>꼭대기(비쌈)</span>"
+            f"<span>저평가</span><span>과열</span>"
             f"</div>"
             f"</div>"
         )
@@ -672,10 +672,9 @@ def build_command_center() -> Path:
               {spark_svg}
               <div class="muted" style="font-size:11.5px;margin-top:2px;">{pulse_help.get(k, '')}</div>
               <details class="mini-help">
-                <summary>ℹ️ 숫자 기준 보기 ▾</summary>
-                <div class="mini-help-body">{guide_html}</div>
+                <summary>ⓘ 기준 · 출처 ▾</summary>
+                <div class="mini-help-body">{guide_html}<div class="{src_cls}" style="margin-top:6px;">출처: {src} · {fts}</div></div>
               </details>
-              <div class="{src_cls}">📡 {src}<br>🕒 {fts}</div>
             </div>
             """)
 
@@ -2749,52 +2748,77 @@ __TERMINAL_CSS__
     <section class="tab-panel" data-tab="part4">
     <div class="part-hdr" id="part4" style="margin-top:4px;">
       <span class="part-badge">06 AI LEAGUE</span>
-      <span class="part-title">AI 심층 검증 & 역사적 근거 — 믿을 만한가?</span>
+      <span class="part-title">AI 심층 검증 &amp; 역사적 근거 — 믿을 만한가?</span>
       <span class="part-line"></span>
     </div>
-    <div class="card">
-      <h2><span class="sec-num">리그</span>{league_cnt}인 AI 전문가 리그 — 매일 자가 채점 &amp; 주간 진화</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 기존 5인 + 신입 확률 모델 3인 + 폴리마켓 도박사{' + 주간 진화 챔피언' if league_cnt >= 10 else ''}까지 총 {league_cnt}명이 매일 실전 시험을 봅니다. <b>최근 1년 적중률과 기상청 방식(확신하고 틀리면 큰 감점)</b>으로 채점해 1등 에이스에게 발언권을 몰아주고, 아래 <b>주간 자동 진화 리그</b>에서 매주 일요일 신세대 AI가 경쟁해 진화합니다.</div>
-      {league_table_html}
-      {evolution_panel_html}
-      <div class="sec-src">{league_src_html}</div>
+    <div class="chart-subnav" id="leagueSubNav" style="margin-bottom:14px;">
+      <button type="button" class="chart-subbtn active" data-lsub="league" onclick="switchLeagueSubTab('league')">리그 · 실전 성과</button>
+      <button type="button" class="chart-subbtn" data-lsub="futures" onclick="switchLeagueSubTab('futures')">56선물 AI</button>
+      <button type="button" class="chart-subbtn" data-lsub="history" onclick="switchLeagueSubTab('history')">66년 역사 · 40년 배틀</button>
     </div>
 
-    {ai_proof_html}
-
-    {by_finger_html}
-
-    <div class="card">
-      <h2><span class="sec-num">선물</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(바닥·쌈)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(꼭대기·비쌈)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
-      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
-      <div class="tbl-wrap"><table>
-        <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
-        {''.join(ml_rows)}
-      </table></div>
-      <div class="sec-src">출처: Yahoo Finance 60개 선물 · FRED 매크로 &nbsp;|&nbsp; 기준: {gen_ts}</div>
+    <div id="leagueSub_league">
+      <div class="card">
+        <div class="card-hdr">
+          <h2><span class="sec-num">리그</span>{league_cnt}인 AI 전문가 리그 — 자가 채점 &amp; 실전 성과</h2>
+          <div class="tf-group" id="leagueViewToggle">
+            <button type="button" class="tf-btn active" data-lview="rank" onclick="switchLeagueView('rank')">순위표</button>
+            <button type="button" class="tf-btn" data-lview="byfinger" onclick="switchLeagueView('byfinger')">By finger 성적</button>
+          </div>
+        </div>
+        <div id="leagueRankPane">
+          <div class="explain">👉 <b>이 카드 읽는 법:</b> {league_cnt}개 AI 모델의 최근 1년 적중률과 기상청 방식 확률 채점으로 발언권을 배분합니다. 상단 토글로 <b>By finger 실전 마찰 차감 성적</b>을 바로 전환해 볼 수 있습니다.</div>
+          {league_table_html}
+        </div>
+        <div id="leagueByFingerPane" style="display:none;">
+          {by_finger_html}
+        </div>
+        <details class="mini-help" style="margin-top:12px;">
+          <summary>모델 검증 · 주간 진화 · GAN/오답 메모리 상세 보기 ▾</summary>
+          <div class="mini-help-body" style="padding-top:10px;">
+            {evolution_panel_html}
+            <div style="margin-top:12px;">{ai_proof_html}</div>
+          </div>
+        </details>
+        <div class="sec-src">{league_src_html}</div>
+      </div>
     </div>
 
-    <div class="card">
-      <h2><span class="sec-num">역사</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
-      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
-      <div class="tbl-wrap"><table>
-        <tr><th class="nw">#</th><th class="nw">역사 날짜</th><th class="nw">유사도</th><th class="nw">3달 뒤</th><th class="nw">6달 뒤 (중간 최저)</th><th class="nw">1년 뒤</th></tr>
-        {''.join(twin_rows)}
-      </table></div>
-      <div class="sec-src">출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB &nbsp;|&nbsp; 기준: {gen_ts}</div>
+    <div id="leagueSub_futures" style="display:none;">
+      <div class="card">
+        <h2><span class="sec-num">선물</span>56개 글로벌 선물 AI — 지금 싼 자리일까? (위치 게이지)</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 흰 점(●)이 <b>왼쪽(저평가)</b>에 가까울수록 가격이 싸서 오를 확률이 높고, <b>오른쪽(과열)</b>에 가까울수록 단기 과열 구간입니다. '상승확률'은 해당 기간 뒤 지금보다 오를 확률(수익률 아님)을 뜻합니다.</div>
+        <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+        <div class="tbl-wrap"><table>
+          <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
+          {''.join(ml_rows)}
+        </table></div>
+        <div class="sec-src">출처: Yahoo Finance 60개 선물 · FRED 매크로 &nbsp;|&nbsp; 기준: {gen_ts}</div>
+      </div>
     </div>
 
-    <div class="card">
-      <h2><span class="sec-num">배틀</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
-      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
-      <div class="tbl-wrap"><table>
-        <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
-        {strat_rows}
-      </table></div>
-      <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+    <div id="leagueSub_history" style="display:none;">
+      <div class="card">
+        <h2><span class="sec-num">역사</span>66년 역사 속 '오늘과 가장 닮은 날' Top 5</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1960~2026년 중 금리·물가·주가 흐름이 오늘과 가장 똑같았던 과거 5일을 찾아, <b>그날 샀을 때 3개월·6개월·1년 뒤 실제 수익률</b>을 보여줍니다.</div>
+        <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+        <div class="tbl-wrap"><table>
+          <tr><th class="nw">#</th><th class="nw">역사 날짜</th><th class="nw">유사도</th><th class="nw">3달 뒤</th><th class="nw">6달 뒤 (중간 최저)</th><th class="nw">1년 뒤</th></tr>
+          {''.join(twin_rows)}
+        </table></div>
+        <div class="sec-src">출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB &nbsp;|&nbsp; 기준: {gen_ts}</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="sec-num">배틀</span>40년 생존 배틀 상위 6개 전략의 오늘 판정</h2>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 1986~2026년 40년 동안 가장 성적이 좋았던 6개 전략이 <b>오늘 각각 "들어가라 / 현금 지켜라" 중 무엇을 선택했는지</b> 모아놓은 투표판입니다.</div>
+        <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+        <div class="tbl-wrap"><table>
+          <tr><th>순위</th><th>전략명</th><th>효율</th><th>오늘 판정</th></tr>
+          {strat_rows}
+        </table></div>
+        <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^GSPC · ^VIX · SCHD 1986~2026) &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+      </div>
     </div>
 
     </section>
