@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.2.1`)
-- **Version:** `v5.2.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.2.1` (뮤즈·제미나이 `v5.2.0` 교차 QA 마감: 원장 드로어 `QLD·VIX/10Y·스캔 TOP3` 컬럼 보강 · 차트 3축 합의 `(추세✓/위치✓/손익비✕)` 인라인 노출 · 구버전 `매수 타이밍 유리`/`정배열 N점`/`ACTION` 문구 격리)
+## 2. 현재 라이브 스냅샷 (`v5.2.2`)
+- **Version:** `v5.2.2` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.2.2` (뮤즈·제미나이 전원 최종 통과: 24h 감시표 Google Sheets +9h 이중 오프셋 미래 시각 방지 마감)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

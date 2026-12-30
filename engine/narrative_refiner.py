@@ -708,24 +708,29 @@ def _append_archive(date_str: str, items: list[dict]) -> None:
     os.replace(tmp_path, ARCHIVE_PATH)
 
 
-def _parse_ts_kst(ts_str: str) -> datetime | None:
-    """Best-effort parser for KST / ISO-8601 / RFC2822 timestamps into KST datetime."""
+def _parse_ts_kst(ts_str: str, now_kst: datetime | None = None) -> datetime | None:
+    """Best-effort parser for KST / ISO-8601 / RFC2822 timestamps into KST datetime (guards against Sheets UTC+9 double-shift)."""
     s = str(ts_str or "").strip()
     if not s:
         return None
+    dt: datetime | None = None
     try:
         iso = s.replace("Z", "+00:00")
-        dt = datetime.fromisoformat(iso)
-        return dt.astimezone(KST) if dt.tzinfo else dt.replace(tzinfo=KST)
+        parsed = datetime.fromisoformat(iso)
+        dt = parsed.astimezone(KST) if parsed.tzinfo else parsed.replace(tzinfo=KST)
     except Exception:
-        pass
-    for fmt in ("%Y-%m-%d %H:%M KST", "%Y-%m-%d %H:%M:%S KST", "%Y-%m-%d %H:%M", "%Y-%m-%d", "%a, %d %b %Y %H:%M:%S %z"):
-        try:
-            dt = datetime.strptime(s, fmt)
-            return dt.astimezone(KST) if dt.tzinfo else dt.replace(tzinfo=KST)
-        except Exception:
-            continue
-    return None
+        for fmt in ("%Y-%m-%d %H:%M KST", "%Y-%m-%d %H:%M:%S KST", "%Y-%m-%d %H:%M", "%Y-%m-%d", "%a, %d %b %Y %H:%M:%S %z"):
+            try:
+                parsed = datetime.strptime(s, fmt)
+                dt = parsed.astimezone(KST) if parsed.tzinfo else parsed.replace(tzinfo=KST)
+                break
+            except Exception:
+                continue
+    if dt is not None and now_kst is not None and dt > now_kst + timedelta(minutes=15):
+        # Google Sheets often serializes naive KST timestamps with trailing 'Z', causing a +9h future shift
+        shifted = dt - timedelta(hours=9)
+        dt = shifted if shifted <= now_kst + timedelta(minutes=15) else now_kst
+    return dt
 
 
 def _compute_pipeline_monitor(raw_rows: list[dict], now: datetime) -> dict:
@@ -779,7 +784,7 @@ def _compute_pipeline_monitor(raw_rows: list[dict], now: datetime) -> dict:
             b["missing_url"] += 1
         b["tk_checked"] += int(r.get("_tk_checked") or 0)
         b["tk_invalid"] += int(r.get("_tk_invalid") or 0)
-        dt = _parse_ts_kst(r.get("timestamp", ""))
+        dt = _parse_ts_kst(r.get("timestamp", ""), now)
         if dt is not None:
             if b["last_dt"] is None or dt > b["last_dt"]:
                 b["last_dt"] = dt

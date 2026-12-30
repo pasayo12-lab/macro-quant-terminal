@@ -258,6 +258,27 @@ def build_command_center() -> Path:
                 "invalid_ticker_pct": 0.0,
             })
 
+    from datetime import datetime as _dt, timedelta as _td
+    _pm_ref_kst = str(((eng13_narr.get("pipeline_monitor") or {}).get("updated_at_kst")) or eng13_narr.get("generated_at_kst") or "")
+    _pm_ref_dt = None
+    try:
+        _pm_ref_dt = _dt.strptime(_pm_ref_kst.replace(" KST", "").strip()[:16], "%Y-%m-%d %H:%M")
+    except Exception:
+        _pm_ref_dt = None
+
+    def _safe_pm_ts(ts_mmdd: str) -> str:
+        s = str(ts_mmdd or "대기").strip()
+        if not _pm_ref_dt or len(s) != 11 or "-" not in s or ":" not in s:
+            return s
+        try:
+            cand = _dt.strptime(f"{_pm_ref_dt.year}-{s}", "%Y-%m-%d %H:%M")
+            if cand > _pm_ref_dt + _td(minutes=15):
+                shifted = cand - _td(hours=9)
+                cand = shifted if shifted <= _pm_ref_dt + _td(minutes=15) else _pm_ref_dt
+            return cand.strftime("%m-%d %H:%M")
+        except Exception:
+            return s
+
     _pm_rows_html = []
     for _ps in _pm_sources:
         _scol = "var(--up)" if _ps.get("status") == "OK" else ("var(--muted)" if _ps.get("status") == "STANDBY" else "var(--warn)")
@@ -266,7 +287,7 @@ def build_command_center() -> Path:
             f"<tr>"
             f"<td style='padding:3px 4px;white-space:nowrap;'><span style='color:{_scol};'>{_dot}</span> {_ps.get('label','')}</td>"
             f"<td class='num' style='padding:3px 4px;'><b>{int(_ps.get('count_24h',0))}건</b></td>"
-            f"<td class='num' style='padding:3px 4px;color:var(--muted);'>{_ps.get('last_success_kst','대기')}</td>"
+            f"<td class='num' style='padding:3px 4px;color:var(--muted);'>{_safe_pm_ts(_ps.get('last_success_kst','대기'))}</td>"
             f"<td class='num' style='padding:3px 4px;'>{float(_ps.get('dedup_rate_pct',0)):.0f}%</td>"
             f"<td class='num' style='padding:3px 4px;'>{float(_ps.get('missing_url_pct',0)):.0f}%</td>"
             f"<td class='num' style='padding:3px 4px;'>{float(_ps.get('invalid_ticker_pct',0)):.0f}%</td>"
