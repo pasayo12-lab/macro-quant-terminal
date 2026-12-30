@@ -548,16 +548,20 @@ if (typeof hydrateMorningDecisions === 'function') hydrateMorningDecisions();
 initTickerMarquee();
 loadLocalPortfolio();
 document.querySelectorAll('#pfCurToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === pfDisplayCurrency));
-const initTab = (typeof tabIdFromHash === 'function' && tabIdFromHash()) || sessionStorage.getItem('qcc_active_tab') || 'part1';
+const _bootRoute = (typeof parseHashRoute === 'function') ? parseHashRoute() : { tabId: null, subSlug: null };
+const initTab = _bootRoute.tabId || sessionStorage.getItem('qcc_active_tab') || 'part1';
 initSupabaseAuth();
 loadSaved();
-calcAction();
+calcAction(false);
 loadHedgeSaved();
 loadVisitCounter();
 loadLiveBreakingNews();
 loadMacroCalendar(false);
 refreshLiveMacroAndPoly(false);
-switchTab(initTab);
+switchTab(initTab, Boolean(_bootRoute.tabId));
+if (initTab === 'part2' && _bootRoute.subSlug && typeof switchMacroSubTab === 'function') {
+  switchMacroSubTab(_bootRoute.subSlug, true);
+}
 
 // Defer non-active tab data (Briefing mini radar strip & RR board) until idle
 const _runDeferredBoot = () => {

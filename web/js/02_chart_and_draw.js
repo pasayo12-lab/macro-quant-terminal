@@ -605,7 +605,7 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
       <div class="muted" style="font-size:11.5px;margin-top:2px;">${alignScoreVal ? `단기 ${alignScoreVal.short} · 중기 ${alignScoreVal.mid} · 장기 ${alignScoreVal.long} / ` : ''}${vRatio >= 1.2 ? '자금이 실린 움직임' : '거래 한산 · 흔들림 주의'}</div>
     </div>
     <div class="chart-ai-item">
-      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">③ RSI · MACD · 변동성 드래그(#74)</div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px;">③ RSI · MACD · 변동성 드래그</div>
       <div>RSI ${rsiDesc} · MACD <span class="${macdCls}">${macdState}</span></div>
       <div class="muted" style="font-size:11.5px;margin-top:2px;">${volDragVal ? escapeHtml(volDragVal.plainKr) : `${macdHint} (Adaptive Len ${t3Data.lastLen || '-'})`}</div>
     </div>

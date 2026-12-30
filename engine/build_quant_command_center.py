@@ -153,7 +153,8 @@ def build_command_center() -> Path:
             v = float(val)
             cls = "up" if v > 0 else ("dn" if v < 0 else "neu")
             arr = ("▲ " if v > 0 else ("▼ " if v < 0 else "")) if arrow else ""
-            return f"<span class='{cls}'>{arr}{v:+.{decimals}f}{suffix}</span>"
+            num_str = f"{abs(v):.{decimals}f}" if (arrow and v < 0) else f"{v:+.{decimals}f}"
+            return f"<span class='{cls}'>{arr}{num_str}{suffix}</span>"
         except Exception:
             return str(val)
 
@@ -200,14 +201,17 @@ def build_command_center() -> Path:
         )
 
     # Top Terminal Ticker Tape (strict None-guard so FAILED indicators never crash render!)
-    tape_items = []
+    tape_items = ["<span class='tape-item muted' style='font-size:11px;'>[괄호는 5일 변화]</span>"]
     for k, v in eng1.get("macro_pulse", {}).items():
         now_v = v.get("now")
         c5 = v.get("chg_5d_pct")
         if now_v is None or c5 is None:
             tape_items.append(f"<span class='tape-item'><b>{k}</b> <span class='dn'>❌ 수집실패</span></span>")
         else:
-            tape_items.append(f"<span class='tape-item'><b>{k}</b> {now_v} ({_fmt_signed(c5, suffix='', decimals=2)})</span>")
+            c5_f = float(c5)
+            c5_cls = "up" if c5_f >= 0 else "dn"
+            c5_arr = "▲ +" if c5_f >= 0 else "▼ "
+            tape_items.append(f"<span class='tape-item'><b>{k}</b> {now_v} (<span class='{c5_cls}'>{c5_arr}{abs(c5_f):.2f}</span>)</span>")
     tape_html = "".join(tape_items)
 
     # Data Health Banner (100% honest, never hides failures — compact 1-line collapsible by default!)
@@ -231,21 +235,31 @@ def build_command_center() -> Path:
         if poly_failed:
             detail_lines.append("❌ <b>Polymarket 도박사 API 수집 실패</b> (이번 회차 제외)")
         if h_fred_fail:
-            detail_lines.append(f"⚠️ <b>FRED 응답 지연 ({len(h_fred_fail)}개):</b> {', '.join(h_fred_fail)}")
+            _fred_kr_names = {
+                "FRED_HY_OAS": "하이일드 신용스프레드",
+                "FRED_IG_OAS": "투자등급 신용스프레드",
+                "FRED_T10YIE": "10년 기대인플레이션",
+                "FRED_DGS10": "미국 10년물 국채금리",
+            }
+            _fred_lbls = [_fred_kr_names.get(x, x) for x in h_fred_fail]
+            detail_lines.append(f"⚠️ <b>FRED 응답 지연 ({len(h_fred_fail)}개):</b> {', '.join(_fred_lbls)}")
             _fred_extra = []
             _proxies_joined = " ".join(str(p) for p in (h_proxies or []))
             for _fk in h_fred_fail:
                 if _fk not in _proxies_joined:
                     _fmap = {
-                        "FRED_IG_OAS": "FRED_IG_OAS -> 직전 정상 투자등급 신용스프레드 캐시 유지",
-                        "FRED_T10YIE": "FRED_T10YIE -> 직전 정상 기대인플레이션(10년 BEI) 캐시 유지",
-                        "FRED_DGS10": "FRED_DGS10 -> Yahoo Finance ^TNX 실시간 10년물 금리로 대체",
+                        "FRED_IG_OAS": "투자등급 신용스프레드 -> 직전 정상 캐시 유지",
+                        "FRED_T10YIE": "10년 기대인플레이션 -> 직전 정상 캐시 유지",
+                        "FRED_DGS10": "미국 10년물 국채금리 -> Yahoo Finance 실시간 금리로 대체",
                     }
-                    _fred_extra.append(f"↳ {_fmap.get(_fk, _fk + ' -> 직전 정상 캐시 유지')}")
+                    _fred_extra.append(f"↳ {_fmap.get(_fk, _fred_kr_names.get(_fk, _fk) + ' -> 직전 정상 캐시 유지')}")
         else:
             _fred_extra = []
         if h_proxies:
-            detail_lines.extend([f"↳ {str(p).replace('(NaN)', '(미집계)')}" for p in h_proxies])
+            detail_lines.extend([
+                f"↳ {str(p).replace('(NaN)', '(미집계)').replace('FRED_HY_OAS', '하이일드 신용스프레드').replace('FRED_IG_OAS', '투자등급 신용스프레드').replace('FRED_T10YIE', '10년 기대인플레이션')}"
+                for p in h_proxies
+            ])
         if _fred_extra:
             detail_lines.extend(_fred_extra)
         if not detail_lines:
@@ -364,9 +378,10 @@ def build_command_center() -> Path:
         l_yest = eng5_league["yesterday_scorecard"]
         l_reg = eng5_league.get("today_regime", "횡보장")
         l_rows = []
+        l_warmup_rows = []
+        _main_rank_idx = 0
         for ex in eng5_league["leaderboard"]:
             tag_bg = "#059669" if "진화" in ex["tag"] else ("#0284c7" if "실시간" in ex["tag"] else ("#7c3aed" if ex["tag"] == "신입" else "#334155"))
-            hit1y = f"{ex['hit_5d_1y_pct']}%" if ex.get("hit_5d_1y_pct") is not None else "신규누적"
             hitreg = f"{ex['hit_regime_pct']}%" if ex.get("hit_regime_pct") is not None else "-"
             p5_val = ex.get("today_p5_up_pct")
             p5_html = f"<span class='{_cls_prob(p5_val)}'>{'▲ ' if p5_val >= 53 else ('▼ ' if p5_val <= 47 else '')}{p5_val}%</span>" if p5_val is not None else "<span class='dn'>❌</span>"
@@ -382,28 +397,49 @@ def build_command_center() -> Path:
             )
             prune_badge = " <span class='tag-dn' style='font-size:10px;margin-left:3px;'>✂️ 가지치기 후보</span>" if prune_flag else ""
             scored_d = int(ex.get("scored_days", 0) or 0)
-            warmup_badge = f" <span class='pill' style='font-size:10px;padding:1px 5px;margin-left:3px;'>표본 {scored_d}일 · 워밍업</span>" if scored_d < 20 else ""
+            is_warmup = scored_d < 20 or ex.get("hit_5d_1y_pct") is None
+            warmup_badge = f" <span class='pill' style='font-size:10px;padding:1px 5px;margin-left:3px;'>표본 {scored_d}일 · 워밍업</span>" if is_warmup else ""
             if scored_d < 10 or ex.get("hit_5d_1y_pct") is None:
                 hit_td = f"<b>신규누적</b> <span class='muted'>({scored_d}일 표본)</span>"
             else:
                 hit_td = f"<b>{ex['hit_5d_1y_pct']}%</b> <span class='muted'>({l_reg} {hitreg})</span>"
-            l_rows.append(
-                f"<tr>"
-                f"<td><b>#{ex['rank']}</b></td>"
-                f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>{warmup_badge}{prune_badge}"
-                f"<div class='muted' style='font-size:11px;'>{ex['desc']}</div></td>"
-                f"<td>{hit_td}</td>"
-                f"<td>{p5_html}</td>"
-                f"<td class='{arr_cls}'>{arr}</td>"
-                f"<td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:{bar_w}%;'></div></div>"
-                f"<div style='font-size:11px;font-weight:bold;margin-top:2px;'>{ex['weight_pct']}%</div></td>"
-                f"</tr>"
-            )
+            if is_warmup:
+                l_warmup_rows.append(
+                    f"<tr style='opacity:0.85;'>"
+                    f"<td><span class='muted'>워밍업</span></td>"
+                    f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>{warmup_badge}"
+                    f"<div class='muted' style='font-size:11px;'>{ex['desc']}</div></td>"
+                    f"<td>{hit_td}</td>"
+                    f"<td>{p5_html}</td>"
+                    f"<td class='{arr_cls}'>{arr}</td>"
+                    f"<td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:{bar_w}%;'></div></div>"
+                    f"<div style='font-size:11px;font-weight:bold;margin-top:2px;'>{ex['weight_pct']}% <span class='muted'>(참고)</span></div></td>"
+                    f"</tr>"
+                )
+            else:
+                _main_rank_idx += 1
+                l_rows.append(
+                    f"<tr>"
+                    f"<td><b>#{_main_rank_idx}</b></td>"
+                    f"<td><b>{ex['name_kr']}</b> <span style='background:{tag_bg};color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:3px;'>{ex['tag']}</span>{prune_badge}"
+                    f"<div class='muted' style='font-size:11px;'>{ex['desc']}</div></td>"
+                    f"<td>{hit_td}</td>"
+                    f"<td>{p5_html}</td>"
+                    f"<td class='{arr_cls}'>{arr}</td>"
+                    f"<td style='min-width:110px;'><div class='wtrack'><div class='wfill' style='width:{bar_w}%;'></div></div>"
+                    f"<div style='font-size:11px;font-weight:bold;margin-top:2px;'>{ex['weight_pct']}%</div></td>"
+                    f"</tr>"
+                )
+        if l_warmup_rows:
+            l_rows.append("<tr><td colspan='6' style='background:var(--bg);font-size:11.5px;color:var(--text-2);font-weight:600;padding:7px 10px;'>워밍업 중인 신규 모델 (표본 20거래일 미만 — 정식 순위 별도 표시)</td></tr>")
+            l_rows.extend(l_warmup_rows)
+        _hero_adj_for_league = int((eng8_orch.get("final_allocation") or {}).get("adjusted_deploy_pct", deploy_pct)) if eng8_orch.get("status") == "OK" else deploy_pct
         league_table_html = f"""
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;">
           <span class="pill">🏆 현재 1등 에이스: <span class="up">{l_ace['name_kr']}</span> (1년 적중 {l_ace['hit_5d_1y_pct']}%)</span>
+          <span class="pill">🎯 최종 터미널 참고 비중: <b>{_hero_adj_for_league}%</b> <span class="muted">(AI리그 단독 {l_verd['tactical_cash_deploy_pct']}% → 안전 점검 보정)</span></span>
           <span class="pill">🌦️ 오늘 장세: <b>{l_reg}</b></span>
-          <span class="pill">📝 어제({l_yest['date']}) 즉시 채점: <b>{l_yest['hits']}/{l_yest['total']}명 적중</b> (QQQ {_fmt_signed(l_yest['qqq_ret_pct'], '%', 2)})</span>
+          <span class="pill">📝 직전 마감({l_yest['date']}) 채점: <b>{l_yest['hits']}/{l_yest['total']}명 적중</b> (QQQ {_fmt_signed(l_yest['qqq_ret_pct'], '%', 2)})</span>
           <span class="pill">📚 1년 워밍업: <b>{eng5_league.get('warmup_days_scored', 250)}거래일</b> + 만기로그 {total_logged}건</span>
         </div>
         <div class="muted" style="font-size:11.5px;margin-bottom:8px;">순위 산식: 최근 1년 종합 점수(실전 마찰 -0.20% 차감 누적 손익 + 확률 보정 점수) 기준 · 단순 방향 적중률(%)이 높아도 손익비·마찰 차이로 순위가 달라질 수 있습니다.</div>
@@ -1321,7 +1357,7 @@ def build_command_center() -> Path:
             <button type="button" class="hero-basis-chip" onclick="switchTab('part2'); switchMacroSubTab('sentiment');">거시토론 · {_esc_txt(_deb_regime)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="switchTab('part4');">{league_cnt}인 AI리그 · 1위 {_esc_txt(_ace_name_short)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; d.scrollIntoView({{behavior:'smooth',block:'start'}});}}">노이즈게이트 · 공식 {_ng_off}/기대 {_ng_con}/루머 {_ng_rum} ▾</button>
-            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; var m=document.getElementById('morningScanCard'); (m||d).scrollIntoView({{behavior:'smooth',block:'start'}});}}">아침 스캔 · {int(eng15_morning.get('flagged_count') or 0)}종목 ▾</button>
+            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; var m=document.getElementById('morningScanCard'); (m||d).scrollIntoView({{behavior:'smooth',block:'start'}});}}">아침 스캔 · 포착 {int(eng15_morning.get('flagged_count') or 0)}/{int(eng15_morning.get('scanned_count') or 26)} ▾</button>
             <button type="button" class="hero-basis-chip" style="margin-left:auto;color:var(--text);" onclick="toggleOrchModal(true)">상세 점검 ↗</button>
           </div>
         </div>
@@ -1531,11 +1567,15 @@ def build_command_center() -> Path:
         "실시간 연동 중" if narr_tb_status.startswith("ACTIVE") else narr_tb_status,
     )
     narr_mode_lbl = "Gemini 1회 배치 검증" if eng13_narr.get("cross_check_mode") == "gemini" else "정량 룰 자동 분류"
+    shown_narr = narr_items[:16]
+    _ng_show_off = sum(1 for x in shown_narr if str(x.get("trust_level") or "consensus") == "official")
+    _ng_show_con = sum(1 for x in shown_narr if str(x.get("trust_level") or "consensus") == "consensus")
+    _ng_show_rum = sum(1 for x in shown_narr if str(x.get("trust_level") or "consensus") == "rumor")
     narr_cards_html = []
-    for nit in narr_items[:10]:
+    for nit in shown_narr:
         tlv = str(nit.get("trust_level") or "consensus")
         ng_cls = "ng-official" if tlv == "official" else ("ng-rumor" if tlv == "rumor" else "ng-consensus")
-        trk = "A·자체수집" if nit.get("track") == "A" else "B·워크스페이스"
+        trk = "자체 수집" if nit.get("track") == "A" else "외부 피드"
         tks = " ".join(f"<button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick=\"openThemeStockChart('{_esc_txt(tk)}')\">{_esc_txt(tk)}</button>" for tk in (nit.get("tickers") or [])[:3])
         url_str = str(nit.get("url") or "").strip()
         raw_t = _esc_txt(nit.get("title_ko") or nit.get("title") or "")
@@ -1579,18 +1619,18 @@ def build_command_center() -> Path:
         noise_gate_card_html = f"""
     <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
       <div class="card-hdr">
-        <h2><span class="sec-num">검증</span>노이즈게이트 브리핑 — A+B 교차검증</h2>
+        <h2><span class="sec-num">검증</span>노이즈게이트 브리핑 — 공식·기대·주의 교차검증</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button type="button" class="radar-fbtn ng-filter-btn active" data-ngf="all" onclick="filterNoiseGate('all')">전체 {len(narr_cards_html)}</button>
-          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">공식 {narr_counts.get('official', 0)}</button>
-          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="consensus" onclick="filterNoiseGate('consensus')">기대 {narr_counts.get('consensus', 0)}</button>
-          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">주의 {narr_counts.get('rumor', 0)}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">공식 {_ng_show_off}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="consensus" onclick="filterNoiseGate('consensus')">기대 {_ng_show_con}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">주의 {_ng_show_rum}</button>
         </div>
       </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 터미널 자체 수집(<b>Track A</b>)과 Google Workspace 외부 피드(<b>Track B</b>)를 뒤에서 한 번만 교차검증해, 방문자 API 추가 과금(0원) 없이 <b>공식 근거 vs 시장 기대 vs 미확인 루머</b>를 나눠 보여줍니다.</div>
+      <div class="explain"><b>이 카드 읽는 법:</b> 터미널 자체 수집 피드와 외부 커뮤니티·뉴스 피드를 교차검증해, 방문자 추가 과금 없이 <b>공식 근거 vs 시장 기대 vs 미확인 주의</b>로 나눠 보여줍니다.</div>
       <div class="ng-list">{''.join(narr_cards_html)}</div>
       {ng_trust_html}
-      <div class="sec-src">📡 Track A {eng13_narr.get('track_a_count', 0)}건 · Track B {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_label)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 🕒 {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
+      <div class="sec-src">자체 수집 {eng13_narr.get('track_a_count', 0)}건 · 외부 피드 {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_label)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 갱신: {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
     </div>"""
     else:
         noise_gate_card_html = """
@@ -2003,7 +2043,7 @@ __TERMINAL_CSS__
                 <button class="ind-btn" id="btnAutoSR" style="padding:1px 7px;font-size:10.8px;" onclick="toggleIndicator('sr')" title="피벗 고·저점 기반 자동 지지·저항선 표시">자동 S/R</button>
                 <button class="ind-btn" id="btnCleanSwing" style="padding:1px 7px;font-size:10.8px;" onclick="toggleCleanSwingMode()" title="MA 5(1px) · 20(2px) · 60(3px)만 남기는 클린 스윙 차트 프리셋">클린 스윙(5·20·60)</button>
                 <button class="ind-btn" id="btnToggleBB" style="padding:1px 7px;font-size:10.8px;" onclick="toggleBollingerVol()" title="볼린저밴드(20, 2σ) + 거래량 3단계(건강한 눌림/매도 출하/약한 반등) 필터">볼린저(20)+거래량</button>
-                <button class="ind-btn" id="btnToggleAvwap" style="padding:1px 7px;font-size:10.8px;" onclick="toggleAvwapBands()" title="거래량 가중 평균가(AVWAP 20봉) 및 ±1σ 밴드 표시 (#70)">AVWAP(20)</button>
+                <button class="ind-btn" id="btnToggleAvwap" style="padding:1px 7px;font-size:10.8px;" onclick="toggleAvwapBands()" title="거래량 가중 평균가(AVWAP 20봉) 및 ±1σ 밴드 표시">AVWAP(20)</button>
               </div>
               <div id="cmpLegendList" style="display:flex;flex-direction:column;gap:3px;"></div>
             </div>
@@ -2250,12 +2290,12 @@ __TERMINAL_CSS__
         </div>
         <div class="subcard" style="padding:12px 14px;">
           <label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px;">🧭 선호하는 투자 방식 (드롭다운 선택)</label>
-          <select id="pfHedgeStyle" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:13.5px;">
-            <option value="conservative">🛡️ 안정·배당형 — 원금 방어 · 배당/현금 중심 · 변동성 최소화</option>
-            <option value="split">⚖️ 균형·분할매매형 — 하락 시 20~25% 분할 현금화 후 지지선 재매수</option>
-            <option value="inverse">🚀 공격·성장형 — 성장·레버리지 집중 · 급락장 1배 인버스 단기 방어</option>
-            <option value="cash">💎 장기 적립·존버형 — 매도 없이 신규 현금 비중만 조절하며 장기 보유</option>
-            <option value="swing">⚡ 단기 스윙·모멘텀형 — 20일선·RSI 기준 빠른 수익 확정·주도주 교체</option>
+          <select id="pfHedgeStyle" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:12.8px;">
+            <option value="conservative">안정·배당형 (원금 방어 중심)</option>
+            <option value="split">균형·분할매매형 (하락 시 분할 대응)</option>
+            <option value="inverse">공격·성장형 (성장·레버리지 중심)</option>
+            <option value="cash">장기 적립형 (신규 현금 비중만 조절)</option>
+            <option value="swing">단기 스윙형 (추세·RSI 빠른 대응)</option>
           </select>
         </div>
       </div>
@@ -2487,9 +2527,9 @@ __TERMINAL_CSS__
         <div>
           <label>목표 바벨 비율</label>
           <select id="preset" onchange="calcAction()">
-            <option value="30,20,50">총알형 (SCHD 30 / QLD 20 / 현금 50)</option>
-            <option value="40,20,40">균형형 (SCHD 40 / QLD 20 / 현금 40)</option>
-            <option value="50,20,30">안정형 (SCHD 50 / QLD 20 / 현금 30)</option>
+            <option value="30,20,50">총알형 (30 / 20 / 50)</option>
+            <option value="40,20,40">균형형 (40 / 20 / 40)</option>
+            <option value="50,20,30">안정형 (50 / 20 / 30)</option>
           </select>
         </div>
         <div><label>현재 SCHD 보유액 (만 원)</label><input id="curSchd" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>
@@ -2497,8 +2537,9 @@ __TERMINAL_CSS__
         <div><label>현재 대기현금+월적립금 (만 원)</label><input id="curCash" type="number" value="" placeholder="예: 300" oninput="calcAction()"></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-        <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="fillCalcExample()">예시 금액 채우기 (500 / 500 / 300)</button>
-        <span class="muted" style="font-size:11.5px;">처음 방문 시 빈 상태로 시작하며, 입력한 값은 브라우저에만 저장됩니다.</span>
+        <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="fillCalcExample()">예시 금액 체험 (500 / 500 / 300)</button>
+        <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="clearCalcInputs()">초기화</button>
+        <span class="muted" style="font-size:11.5px;">처음 방문 시 빈 상태로 시작하며, 예시 체험 값은 저장되지 않습니다.</span>
       </div>
       <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
     </div>
@@ -2633,7 +2674,7 @@ __TERMINAL_CSS__
       <ul class="legal-footer-list">
         <li><b>투자 자문·일임 아님:</b> 본 터미널의 모든 지표·AI 브리핑·통계는 참고용 현황 정보이며, 특정 종목 매수·매도 권유나 리밸런싱 주문 대행이 아닙니다. 최종 투자 판단과 책임은 본인에게 있습니다.</li>
         <li><b>금융사 로그인 정보 미수집:</b> 은행·증권사의 아이디·비밀번호·공동인증서를 절대 요구하거나 서버에 저장하지 않습니다.</li>
-        <li><b>저장 최소화 (Zero-Storage):</b> 업로드된 캡처·CSV 파일은 분석 직후 메모리에서 즉시 폐기되며, 개인 조회전용 API 키 도입 시에도 개발자 서버 DB에 저장하지 않습니다.</li>
+        <li><b>저장 최소화 (무저장 원칙):</b> 업로드된 캡처·CSV 파일은 분석 직후 메모리에서 즉시 폐기되며, 개인 조회전용 API 키 도입 시에도 개발자 서버 DB에 저장하지 않습니다.</li>
       </ul>
     </footer>
   </div>

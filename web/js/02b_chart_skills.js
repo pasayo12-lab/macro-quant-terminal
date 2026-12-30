@@ -542,7 +542,7 @@ async function runTwoStockDuel() {
               <tr><td>연변동성 (20일)</td><td class="${wVolA}"><b>${mA.vol20}%</b></td><td class="${wVolB}"><b>${mB.vol20}%</b></td></tr>
               <tr><td>정배열 점수</td><td class="${wAlA}"><b>${mA.alignScore}점</b> (${mA.alignLabel})</td><td class="${wAlB}"><b>${mB.alignScore}점</b> (${mB.alignLabel})</td></tr>
               <tr><td>RSI / T3 추세</td><td>${mA.rsi14} · ${escapeHtml(mA.t3Trend)}</td><td>${mB.rsi14} · ${escapeHtml(mB.t3Trend)}</td></tr>
-              <tr><td>변동성 드래그(#74)</td><td class="${wDrA}">${mA.leverageL}x 연 <b>${mA.volDragPct}%</b></td><td class="${wDrB}">${mB.leverageL}x 연 <b>${mB.volDragPct}%</b></td></tr>
+              <tr><td>변동성 드래그</td><td class="${wDrA}">${mA.leverageL}x 연 <b>${mA.volDragPct}%</b></td><td class="${wDrB}">${mB.leverageL}x 연 <b>${mB.volDragPct}%</b></td></tr>
               <tr><td>수익/변동성 효율</td><td class="${wRvA}"><b>${mA.retVolScore}</b></td><td class="${wRvB}"><b>${mB.retVolScore}</b></td></tr>
             </tbody>
           </table>

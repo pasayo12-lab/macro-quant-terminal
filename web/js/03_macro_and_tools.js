@@ -1,8 +1,11 @@
 // --- 2. ACCOUNT CALCULATOR ---
+const CALC_KEY_PREFIX = 'qcc_calc_v2_';
+
 function loadSaved() {
   ['preset','curSchd','curQld','curCash'].forEach(id => {
-    const v = localStorage.getItem('qcc_' + id);
-    if (v !== null) document.getElementById(id).value = v;
+    const v = localStorage.getItem(CALC_KEY_PREFIX + id);
+    const el = document.getElementById(id);
+    if (el && v !== null) el.value = v;
   });
 }
 
@@ -13,20 +16,33 @@ function fillCalcExample() {
   if (sEl) sEl.value = '500';
   if (qEl) qEl.value = '500';
   if (cEl) cEl.value = '300';
-  calcAction();
+  calcAction(false);
 }
 
-function calcAction() {
+function clearCalcInputs() {
+  ['curSchd','curQld','curCash'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+    try { localStorage.removeItem(CALC_KEY_PREFIX + id); } catch (e) {}
+  });
+  calcAction(false);
+}
+
+function calcAction(saveToStorage = true) {
   const preset = document.getElementById('preset').value;
   const [ws, wq, wc] = preset.split(',').map(x => Number(x) / 100);
   const schd = Number(document.getElementById('curSchd').value) || 0;
   const qld = Number(document.getElementById('curQld').value) || 0;
   const cash = Number(document.getElementById('curCash').value) || 0;
-  ['preset','curSchd','curQld','curCash'].forEach(id => localStorage.setItem('qcc_' + id, document.getElementById(id).value));
+  if (saveToStorage) {
+    ['preset','curSchd','curQld','curCash'].forEach(id => {
+      try { localStorage.setItem(CALC_KEY_PREFIX + id, document.getElementById(id).value); } catch (e) {}
+    });
+  }
 
   const tot = schd + qld + cash;
   if (tot <= 0) {
-    document.getElementById('calcOut').innerHTML = `<span class="muted">보유 금액을 입력하거나 위 <b>[예시 금액 채우기]</b> 버튼을 누르면 이번 주 리밸런싱·대기현금 배분을 바로 계산해 드립니다.</span>`;
+    document.getElementById('calcOut').innerHTML = `<span class="muted">보유 금액을 입력하거나 위 <b>[예시 금액 체험]</b> 버튼을 누르면 이번 주 리밸런싱·대기현금 배분을 바로 계산해 드립니다.</span>`;
     return;
   }
   const diffS = Math.round(tot * ws - schd);
@@ -889,7 +905,7 @@ async function refreshLiveMacroAndPoly(manual = false) {
                 <div style="font-size:12px;">5일 <span class="${c5Cls}">${arr5}${abs5}</span> <span class="muted">/</span> 20일 <span class="${c20Cls}">${arr20}${abs20}</span></div>
                 <div class="muted" style="font-size:11.5px;margin-top:4px;">${MACRO_HELP_JS[k] || ''}</div>
                 <details class="mini-help"><summary>ℹ️ 숫자 기준 보기 ▾</summary><div class="mini-help-body">${MACRO_GUIDE_JS[k] || ''}</div></details>
-                <div class="${srcCls}">📡 ${v.source}<br>🕒 ${v.fetched_at}</div>
+                <div class="${srcCls}">📡 ${String(v.source || '').replace('DX-Y.NYB', '<span class="nw">DX-Y.NYB</span>')}<br>🕒 ${v.fetched_at}</div>
               </div>`);
           }
         }
@@ -1158,7 +1174,7 @@ async function runHedgeCoach() {
 }
 
 // --- 6. PATCH v1.8 TABBED APP SWITCHER & LINKS MODAL ---
-function switchMacroSubTab(subId) {
+function switchMacroSubTab(subId, fromHash = false) {
   const target = subId || 'core';
   document.querySelectorAll('#macroSubNav .chart-subbtn').forEach(b => {
     b.classList.toggle('active', b.dataset.msub === target);
@@ -1167,7 +1183,7 @@ function switchMacroSubTab(subId) {
     p.classList.toggle('active', target === 'all' || p.dataset.msub === target);
   });
   try { sessionStorage.setItem('qcc_macro_subtab', target); } catch (e) {}
-  if (window.location.hash.startsWith('#macro')) {
+  if (!fromHash && window.location.hash.startsWith('#macro')) {
     const nextH = target === 'core' ? '#macro' : `#macro/${target}`;
     if (window.location.hash !== nextH) {
       try { history.pushState(null, '', nextH); } catch (e) {}
@@ -1186,19 +1202,21 @@ const TAB_HASH_MAP = {
 };
 const HASH_TAB_MAP = Object.fromEntries(Object.entries(TAB_HASH_MAP).map(([k, v]) => [v, k]));
 
-function tabIdFromHash() {
+function parseHashRoute() {
   const raw = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
-  const [mainSlug] = raw.split('/');
-  return HASH_TAB_MAP[mainSlug] || null;
+  const [mainSlug, subSlug] = raw.split('/');
+  return { tabId: HASH_TAB_MAP[mainSlug] || null, subSlug: subSlug || null };
+}
+
+function tabIdFromHash() {
+  return parseHashRoute().tabId;
 }
 
 window.addEventListener('hashchange', () => {
-  const raw = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
-  const [mainSlug, subSlug] = raw.split('/');
-  const t = HASH_TAB_MAP[mainSlug] || null;
-  if (t) {
-    switchTab(t, true);
-    if (t === 'part2' && subSlug) switchMacroSubTab(subSlug);
+  const { tabId, subSlug } = parseHashRoute();
+  if (tabId) {
+    switchTab(tabId, true);
+    if (tabId === 'part2') switchMacroSubTab(subSlug || 'core', true);
   }
 });
 
@@ -1215,7 +1233,11 @@ function switchTab(tabId, fromHash = false) {
   });
   try { sessionStorage.setItem('qcc_active_tab', tabId); } catch (e) {}
   if (!fromHash && TAB_HASH_MAP[tabId]) {
-    const nextHash = '#' + TAB_HASH_MAP[tabId];
+    let nextHash = '#' + TAB_HASH_MAP[tabId];
+    if (tabId === 'part2') {
+      const savedSub = sessionStorage.getItem('qcc_macro_subtab') || 'core';
+      if (savedSub && savedSub !== 'core') nextHash = `#macro/${savedSub}`;
+    }
     if (window.location.hash !== nextHash) {
       try { history.pushState(null, '', nextHash); } catch (e) { window.location.hash = nextHash; }
     }
