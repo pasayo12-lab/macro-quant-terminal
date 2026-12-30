@@ -130,7 +130,7 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - **`weekly_evolution.py` 치명적 오답 회귀 게이트(`failure_journal` 연동):** 스트레스 구간 `BSS -0.5pt` 방어 시에만 승격 통과 완료
 - **`docs/MYDATA_B2B_RESEARCH.md`:** CODEF·쿠콘 비용/요건/신용정보법·개인정보보호법 사전 조사 완료 (무료 웹은 어댑터 A/B 유지)
 - **안전 분할 리팩토링 & 비자문 톤 마감:** `02_chart_and_draw.js` → `02_chart_and_draw.js` + `02a_draw_and_vpvr.js`, `engine/render_sections_v39d.py` 분리, `macro_economist_debate.py` 옛 `"권장"` 제거, `verify_terminal.py` 비자문 가드 추가 완료
-- **다음 차례 (C):** **`v4.0` 1단계 `Market Reality Verifier` 설계** (자동매매 없이 40년 배틀·AI 리그에 왕복 수수료·거래세·슬리피지 실전 마찰 비용 강제 반영 → 이후 `CPCV`/보상해킹 방지/국면 라우터/RD-Agent · 반자동 승인 `#67` · `KIS` `PAPER → LIVE` · 구조 C 비용 여유 시 재제안)
+- **다음 차례 (`v5.0` 4인 합동 로드맵 확정 · 2026-12-31):** **`5-1단계`** — FRED 지연 3건 근본 해결 + 헤더 24h 파이프라인 생존 감시(적재 건수·마지막 성공 시각·중복률·URL 누락률·티커 오류율) + `verify_terminal.py` 자동 회귀 QA 강화 → 이후 **`5-2단계`**(불변 의사결정 원장 + 동일 위험·환율·거래비용 비교) → **`5-3단계`**(스윙 3축 합의 섀도 검증) → **`5-4단계`**(4~6주 후 출처 평가 & RD-Agent 섀도 보드). *(텔레그램 `#67` · KIS 자동매매는 서랍 보관 유지)*
 - **완료된 후속:** ✅ Google Sheets `Macro_Bee_Inbox` Track B 실연결(`CONNECTED_EMPTY`, ID `1vuz3VDSv0WmmUnlqIQ_Fv8a3owZCqHhgAEnr8Rr8gyk`), ✅ 로컬 `secrets/` 비민감 인벤토리 최신화, ✅ AI 리그 13인 실전 반영(`변동성 타겟팅` 1위)
 
 ---
