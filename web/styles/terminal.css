@@ -1979,3 +1979,116 @@
   tr.w-row.wl-dragging { opacity: 0.42; background: var(--surface-2); }
   tr.w-row.wl-drop-above td { box-shadow: inset 0 2px 0 0 var(--primary); }
   tr.w-row.wl-drop-below td { box-shadow: inset 0 -2px 0 0 var(--primary); }
+
+  /* --- v4.8.0 Global Header Health Chip, Pro-mode Strip Hide, Hero Signal Breakdown & All-Tab Hub --- */
+  body.depth-pro #beginnerGuideStrip { display: none !important; }
+  .health-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-2);
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+  .health-chip.ok { border-color: rgba(34, 197, 94, 0.35); color: var(--up); }
+  .health-chip.warn { border-color: rgba(245, 158, 11, 0.45); color: var(--warn); background: rgba(245, 158, 11, 0.08); }
+  .health-chip.err { border-color: rgba(239, 68, 68, 0.45); color: var(--down); background: rgba(239, 68, 68, 0.10); }
+  .health-popover {
+    display: none;
+    position: fixed;
+    top: 52px;
+    left: 72px;
+    z-index: 1200;
+    width: min(460px, calc(100vw - 24px));
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .health-popover.open { display: block; }
+  @media (max-width: 768px) {
+    .health-popover { left: 12px; top: 50px; }
+  }
+  .hero-signal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    font-size: 12px;
+  }
+  .hero-signal-steps {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--text-2);
+  }
+  .hero-signal-steps b { color: var(--text); }
+  .all-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 900px) {
+    .all-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .all-hub-grid { grid-template-columns: 1fr; }
+  }
+  .all-hub-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    text-align: left;
+  }
+  .all-hub-card:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+  .all-hub-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .all-hub-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .all-hub-metric {
+    font-size: 12.2px;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+  .all-hub-link {
+    font-size: 11.2px;
+    color: var(--primary);
+    font-weight: 600;
+  }

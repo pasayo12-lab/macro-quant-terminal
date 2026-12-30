@@ -535,12 +535,11 @@ function setMorningDecision(ticker, choice, btnEl) {
     const store = (raw && raw.date === today) ? raw : { date: today, map: {} };
     store.map[ticker] = store.map[ticker] === choice ? '' : choice;
     localStorage.setItem(MORNING_DEC_KEY, JSON.stringify(store));
-    const cell = btnEl ? btnEl.closest('[data-mdec-tk]') : document.querySelector(`[data-mdec-tk="${ticker}"]`);
-    if (cell) {
+    document.querySelectorAll(`[data-mdec-tk="${ticker}"]`).forEach(cell => {
       cell.querySelectorAll('button[data-mdec]').forEach(b => {
         b.classList.toggle('active', b.dataset.mdec === store.map[ticker]);
       });
-    }
+    });
   } catch (e) {}
 }
 function hydrateMorningDecisions() {
@@ -550,8 +549,9 @@ function hydrateMorningDecisions() {
     if (!raw || raw.date !== today || !raw.map) return;
     Object.entries(raw.map).forEach(([tk, ch]) => {
       if (!ch) return;
-      const cell = document.querySelector(`[data-mdec-tk="${tk}"]`);
-      if (cell) cell.querySelectorAll('button[data-mdec]').forEach(b => b.classList.toggle('active', b.dataset.mdec === ch));
+      document.querySelectorAll(`[data-mdec-tk="${tk}"]`).forEach(cell => {
+        cell.querySelectorAll('button[data-mdec]').forEach(b => b.classList.toggle('active', b.dataset.mdec === ch));
+      });
     });
   } catch (e) {}
 }
@@ -1220,12 +1220,41 @@ window.addEventListener('hashchange', () => {
   }
 });
 
+window._allFullStack = false;
+
+function toggleDataHealthPopover(force) {
+  const pop = document.getElementById('dataHealthPopover');
+  if (!pop) return;
+  const next = typeof force === 'boolean' ? force : !pop.classList.contains('open');
+  pop.classList.toggle('open', next);
+}
+
+function toggleAllFullStack() {
+  window._allFullStack = !window._allFullStack;
+  const btn = document.getElementById('btnToggleAllStack');
+  if (btn) btn.textContent = window._allFullStack ? '목차만 보기' : '전체 펼쳐보기';
+  switchTab('all', true);
+}
+
+function openFullMorningScan() {
+  const d = document.getElementById('briefMoreDrawer');
+  if (d) d.open = true;
+  const m = document.getElementById('morningScanCard');
+  if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function switchTab(tabId, fromHash = false) {
   document.body.classList.toggle('tab-part3', tabId === 'part3');
   const panels = document.querySelectorAll('.tab-panel');
   panels.forEach(p => {
-    if (tabId === 'all' || p.dataset.tab === tabId) p.classList.add('active');
-    else p.classList.remove('active');
+    if (tabId === 'all') {
+      const show = (p.dataset.tab === 'all') || !!window._allFullStack;
+      p.classList.toggle('active', show);
+    } else if (p.dataset.tab === tabId) {
+      p.classList.add('active');
+    } else {
+      p.classList.remove('active');
+    }
   });
   document.querySelectorAll('.tab-btn').forEach(b => {
     if (b.dataset.tab === tabId) b.classList.add('tab-active');
@@ -1246,7 +1275,7 @@ function switchTab(tabId, fromHash = false) {
   document.body.scrollTop = 0;
   window.scrollTo({ top: 0, behavior: 'instant' });
   requestAnimationFrame(() => { window.scrollTo(0, 0); });
-  if (tabId === 'part3' || tabId === 'all') {
+  if (tabId === 'part3' || (tabId === 'all' && window._allFullStack)) {
     if (window._lazyDone && !window._lazyDone.chart) {
       window._lazyDone.chart = true;
       loadChart(currentChartTicker || 'QQQ');
@@ -1263,13 +1292,13 @@ function switchTab(tabId, fromHash = false) {
     }, 60);
     if (typeof scanAllRadarSymbols === 'function') scanAllRadarSymbols(false);
   }
-  if (tabId === 'part5' || tabId === 'all') {
+  if (tabId === 'part5' || (tabId === 'all' && window._allFullStack)) {
     if (window._lazyDone && !window._lazyDone.portfolio) {
       window._lazyDone.portfolio = true;
       refreshPortfolioSandbox();
     }
   }
-  if (tabId === 'part6' || tabId === 'all') {
+  if (tabId === 'part6' || (tabId === 'all' && window._allFullStack)) {
     if (!themeFlowData) loadThemeMoneyFlow(false);
   }
 }
@@ -1284,10 +1313,19 @@ function toggleOrchModal(open) {
   if (m) m.classList.toggle('open', !!open);
 }
 
+document.addEventListener('click', (e) => {
+  const pop = document.getElementById('dataHealthPopover');
+  const chip = document.getElementById('dataHealthChip');
+  if (pop && pop.classList.contains('open') && !pop.contains(e.target) && !(chip && chip.contains(e.target))) {
+    pop.classList.remove('open');
+  }
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     toggleLinksModal(false);
     toggleOrchModal(false);
+    toggleDataHealthPopover(false);
     closeRrPopup();
     if (typeof toggleGlossaryModal === 'function') toggleGlossaryModal(false);
     if (typeof closeGlossaryPopover === 'function') closeGlossaryPopover();

@@ -223,17 +223,24 @@ def build_command_center() -> Path:
     hard_fail_cnt = len(h_yahoo_fail) + (1 if poly_failed else 0)
 
     if h_status == "OK" and hard_fail_cnt == 0:
-        health_html = (
-            f"<details class='health ok'><summary style='cursor:pointer;list-style:none;'>"
-            f"📡 <b>데이터 100% 정상 최신</b> · 미국 마감 <b>{brief['us_market_close_date']}</b> · 상세 내역 보기 ▾</summary>"
-            f"<div style='margin-top:8px;font-size:12px;opacity:0.9;'>Yahoo {health.get('yahoo_ok_count','-')}개 정상 · FRED {health.get('fred_ok_count','-')}개 정상 · Polymarket 정상 수신</div></details>"
+        health_chip_html = (
+            f"<button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'>"
+            f"데이터 정상 ⓘ</button>"
+        )
+        health_popover_html = (
+            f"<div id='dataHealthPopover' class='health-popover'>"
+            f"<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'>"
+            f"<b style='color:var(--up);'>데이터 100% 정상 최신</b>"
+            f"<button type='button' class='tv-icon-btn' style='height:22px;padding:0 6px;font-size:11px;' onclick='toggleDataHealthPopover(false)'>✕</button></div>"
+            f"<div>미국 마감: <b>{brief['us_market_close_date']}</b> · Yahoo {health.get('yahoo_ok_count','-')}개 정상 · FRED {health.get('fred_ok_count','-')}개 정상 · Polymarket 정상 수신</div>"
+            f"</div>"
         )
     else:
         detail_lines = []
         if h_yahoo_fail:
             detail_lines.append(f"❌ <b>Yahoo 수집 실패 ({len(h_yahoo_fail)}개):</b> {', '.join(h_yahoo_fail[:10])}")
         if poly_failed:
-            detail_lines.append("❌ <b>Polymarket 도박사 API 수집 실패</b> (이번 회차 제외)")
+            detail_lines.append("❌ <b>Polymarket API 수집 실패</b> (이번 회차 제외)")
         if h_fred_fail:
             _fred_kr_names = {
                 "FRED_HY_OAS": "하이일드 신용스프레드",
@@ -264,14 +271,23 @@ def build_command_center() -> Path:
             detail_lines.extend(_fred_extra)
         if not detail_lines:
             detail_lines.append("직전 정상 캐시 유지")
-        sum_prefix = f"❌ <b>수집 실패 {hard_fail_cnt}건</b> · " if hard_fail_cnt > 0 else "⚠️ "
-        health_html = (
-            f"<details class='health warn'><summary style='cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;'>"
-            f"<span>{sum_prefix}데이터 상태 알림: Yahoo {health.get('yahoo_ok_count','-')}개 최신 · FRED {len(h_fred_fail)}개 대체 적용</span>"
-            f"<span style='font-size:11.5px;opacity:0.85;'>상세 내역 보기 ▾</span></summary>"
-            f"<div style='margin-top:9px;padding-top:8px;border-top:1px dashed rgba(248,113,113,0.3);font-size:12px;line-height:1.6;'>"
-            + "<br>".join(detail_lines)
-            + "</div></details>"
+        if hard_fail_cnt > 0:
+            chip_cls = "err"
+            chip_txt = f"⚠ 수집 실패 {hard_fail_cnt}건 ⓘ"
+        else:
+            chip_cls = "warn"
+            chip_txt = f"⚠ FRED {len(h_fred_fail)}건 대체 ⓘ"
+        health_chip_html = (
+            f"<button type='button' id='dataHealthChip' class='health-chip {chip_cls}' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'>"
+            f"{chip_txt}</button>"
+        )
+        health_popover_html = (
+            f"<div id='dataHealthPopover' class='health-popover'>"
+            f"<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'>"
+            f"<b style='color:{'var(--down)' if hard_fail_cnt > 0 else 'var(--warn)'};'>데이터 수집 상태 상세 (Yahoo {health.get('yahoo_ok_count','-')}개 최신)</b>"
+            f"<button type='button' class='tv-icon-btn' style='height:22px;padding:0 6px;font-size:11px;' onclick='toggleDataHealthPopover(false)'>✕</button></div>"
+            f"<div style='font-size:11.8px;line-height:1.6;'>{'<br>'.join(detail_lines)}</div>"
+            f"</div>"
         )
 
     # Directional Probabilities
@@ -1304,6 +1320,8 @@ def build_command_center() -> Path:
         _ng_con = int((eng13_narr.get("counts") or {}).get("consensus", 0))
         _ng_rum = int((eng13_narr.get("counts") or {}).get("rumor", 0))
 
+        _eff_lev_pct = round(float(adj_pct) * float(deploy_pct) / 100.0, 1)
+        _sig_tooltip = f"대기현금 기준 AI 보정 {adj_pct}% × 변동성 신호등 {deploy_pct}% = 실효 레버리지 {_eff_lev_pct}% (나스닥 고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)})"
         orchestrator_html = f"""
         <div class="card hero-verdict clickable" id="orchHeroCard" style="margin-bottom:14px;" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
           <div class="hero-v2-top">
@@ -1327,6 +1345,17 @@ def build_command_center() -> Path:
               <div class="muted" style="font-size:11.5px;margin-top:2px;">{deploy_ex}</div>
             </div>
           </div>
+          <div class="hero-signal-row" style="border-left-color:{dual_color};" onclick="event.stopPropagation()">
+            <div class="hero-signal-steps">
+              <span>신호등 <b>{deploy_pct}%</b></span>
+              <span class="muted">→</span>
+              <span>AI 보정 <b>{adj_pct}%</b></span>
+              <span class="muted">→</span>
+              <span>실효 레버리지 <b style="color:{dual_color};">{_eff_lev_pct}%</b></span>
+              <span class="pill" style="padding:1px 6px;font-size:10.8px;" title="{_sig_tooltip}">? 분모</span>
+            </div>
+            <span class="muted" style="font-size:11.2px;">고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)} · {dual_title}</span>
+          </div>
           <div class="hero-v2-kpis">
             <div class="hero-v2-kpi">
               <div class="hero-v2-kpi-lbl">NASDAQ VOL</div>
@@ -1349,6 +1378,7 @@ def build_command_center() -> Path:
               <div class="hero-v2-kpi-sub {_ace5_cls}">{_ace5_sub}</div>
             </div>
           </div>
+          <div onclick="event.stopPropagation()">__ZBT_INLINE_STRIP__</div>
           <div class="hero-next-event" id="heroNextEvent" onclick="event.stopPropagation(); jumpToCalendarCard();" role="button" tabindex="0">
             <span class="hero-ne-lbl">NEXT EVENT</span>
             <span id="heroNextEventTxt" class="muted">주요 거시 일정 확인 중...</span>
@@ -1359,7 +1389,7 @@ def build_command_center() -> Path:
             <button type="button" class="hero-basis-chip" onclick="switchTab('part2'); switchMacroSubTab('sentiment');">거시토론 · {_esc_txt(_deb_regime)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="switchTab('part4');">{league_cnt}인 AI리그 · 1위 {_esc_txt(_ace_name_short)} ↗</button>
             <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; d.scrollIntoView({{behavior:'smooth',block:'start'}});}}">노이즈게이트 · 공식 {_ng_off}/기대 {_ng_con}/주의 {_ng_rum} ▾</button>
-            <button type="button" class="hero-basis-chip" onclick="var d=document.getElementById('briefMoreDrawer'); if(d){{d.open=true; var m=document.getElementById('morningScanCard'); (m||d).scrollIntoView({{behavior:'smooth',block:'start'}});}}">아침 스캔 · 포착 {int(eng15_morning.get('flagged_count') or 0)}/{int(eng15_morning.get('scanned_count') or 26)} (상위 {len(eng15_morning.get('items') or [])}) ▾</button>
+            <button type="button" class="hero-basis-chip" onclick="openFullMorningScan()">아침 스캔 · 포착 {int(eng15_morning.get('flagged_count') or 0)}/{int(eng15_morning.get('scanned_count') or 26)} ▾</button>
             <button type="button" class="hero-basis-chip" style="margin-left:auto;color:var(--text);" onclick="toggleOrchModal(true)">상세 점검 ↗</button>
           </div>
         </div>
@@ -1553,6 +1583,8 @@ def build_command_center() -> Path:
             <div class="muted" style="font-size:10.3px;margin-top:4px;">📡 출처: {eng11_breadth.get('source','WSJ Markets Diary')} · NDR/Carson Research 원표</div>
           </div>
         </details>"""
+    if orchestrator_html:
+        orchestrator_html = orchestrator_html.replace("__ZBT_INLINE_STRIP__", zbt_inline_html)
 
     # v3.9.2 A+B Hybrid Noise Gate Briefing Card (zero visitor AI cost)
     narr_items = eng13_narr.get("items") or []
@@ -1574,6 +1606,8 @@ def build_command_center() -> Path:
     _ng_show_con = sum(1 for x in shown_narr if str(x.get("trust_level") or "consensus") == "consensus")
     _ng_show_rum = sum(1 for x in shown_narr if str(x.get("trust_level") or "consensus") == "rumor")
     narr_cards_html = []
+    _ng_boiler_prefixes = ("시장 기대·뉴스 흐름 참고", "공식 원천·정량 데이터 기반 체크포인트")
+    _ng_shared_anchor = f"VIX {vix_now:.2f}" + (f" · QQQ 200일선 {float(qqq_vs_ma200_pct):+.1f}%" if qqq_vs_ma200_pct is not None else "")
     for nit in shown_narr:
         tlv = str(nit.get("trust_level") or "consensus")
         ng_cls = "ng-official" if tlv == "official" else ("ng-rumor" if tlv == "rumor" else "ng-consensus")
@@ -1582,6 +1616,9 @@ def build_command_center() -> Path:
         url_str = str(nit.get("url") or "").strip()
         raw_t = _esc_txt(nit.get("title_ko") or nit.get("title") or "")
         title_html = f"<a href='{_esc_txt(url_str)}' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>{raw_t} ↗</a>" if url_str.startswith("http") else raw_t
+        raw_note = str(nit.get("cross_check_note") or "").strip()
+        is_boiler = any(raw_note.startswith(bp) for bp in _ng_boiler_prefixes)
+        note_html = "" if (not raw_note or is_boiler) else f'<div class="ng-item-note">{_esc_txt(raw_note)}</div>'
         narr_cards_html.append(f"""
         <div class="ng-item" data-ng-level="{_esc_txt(tlv)}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
@@ -1589,7 +1626,7 @@ def build_command_center() -> Path:
             <span class="muted" style="font-size:10.3px;">{trk} · {_esc_txt(nit.get('channel', ''))}</span>
           </div>
           <div class="ng-item-title">{title_html}</div>
-          <div class="ng-item-note">{_esc_txt(nit.get('cross_check_note', ''))}</div>
+          {note_html}
           {f'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">{tks}</div>' if tks else ''}
         </div>""")
     # v4.2.0 Noise Gate Stage 3: Source trust & 5D post-hoc scoring strip
@@ -1629,7 +1666,7 @@ def build_command_center() -> Path:
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">주의 {_ng_show_rum}</button>
         </div>
       </div>
-      <div class="explain"><b>이 카드 읽는 법:</b> 터미널 자체 수집 피드와 외부 커뮤니티·뉴스 피드를 교차검증해, 방문자 추가 과금 없이 <b>공식 근거 vs 시장 기대 vs 미확인 주의</b>로 나눠 보여줍니다.</div>
+      <div class="explain"><b>이 카드 읽는 법:</b> 자체 수집 + 외부 피드를 교차검증해 <b>공식·기대·주의</b>로 분류합니다. (공통 기준점: <b>{_ng_shared_anchor}</b>)</div>
       <div class="ng-list">{''.join(narr_cards_html)}</div>
       {ng_trust_html}
       <div class="sec-src">자체 수집 {eng13_narr.get('track_a_count', 0)}건 · 외부 피드 {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_label)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 갱신: {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
@@ -1684,7 +1721,22 @@ def build_command_center() -> Path:
       </table></div>
       <div class="sec-src">출처: 주요 26종목 장후 스캔 집계 &nbsp;|&nbsp; 기준: {_esc_txt(eng15_morning.get('generated_at_kst', gen_ts))}</div>
     </div>"""
+        morning_scan_preview_html = f"""
+    <div class="card" id="morningScanPreviewCard" style="margin-bottom:14px;">
+      <div class="card-hdr">
+        <h2><span class="sec-num">스캔</span>장후 자동 스캔 TOP 3 — 아침 체크리스트</h2>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="tag-neu" style="font-size:10.5px;">포착 {eng15_morning.get('flagged_count', len(m_items))}/{eng15_morning.get('scanned_count',26)}</span>
+          <button type="button" class="radar-fbtn" style="padding:2px 8px;font-size:11px;" onclick="openFullMorningScan()">전체 {len(m_items)}종목 보기 ▾</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table style="font-size:12px;">
+        <tr><th class="nw">종목</th><th class="nw">일간</th><th class="nw">거래량 · RSI</th><th>포착 사유</th><th class="nw">내 아침 결정</th></tr>
+        {''.join(m_rows[:3])}
+      </table></div>
+    </div>"""
     else:
+        morning_scan_preview_html = ""
         morning_scan_card_html = """
     <div class="card" id="morningScanCard" style="margin-top:16px;margin-bottom:0;">
       <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트</h2>
@@ -1694,6 +1746,56 @@ def build_command_center() -> Path:
     from render_sections_v39d import render_by_finger_card, render_macro_v39d_split
     macro_4axis_html, macro_val_yc_html = render_macro_v39d_split(eng14_deep, gen_ts)
     by_finger_html = render_by_finger_card(eng5_league, eng6_evo, eng12_fj, gen_ts, eng16_rdlab)
+
+    # v4.8.0 Overview Hub for '전체' tab (1-card hub + optional full-stack toggle)
+    _hub_brief_val = f"참고 비중 <b>{orch_adj_pct}%</b> · 실효 <b>{round(float(orch_adj_pct) * deploy_pct / 100.0, 1)}%</b> · 경고 {orch_cb_cnt}/5"
+    _hub_scan_val = f"장후 포착 <b>{eng15_morning.get('flagged_count', len(m_items))}/{eng15_morning.get('scanned_count', 26)}</b> · QQQ 200일선 <b>{f'{float(qqq_vs_ma200_pct):+.1f}%' if qqq_vs_ma200_pct is not None else '-'}</b>"
+    _hub_macro_val = f"VIX <b>{vix_now:.2f}</b> · 나스닥 변동성 <b>{vol20_pct}%</b> · 공포·탐욕 <b>{round(float((eng7_tools.get('fear_greed') or {}).get('score') or 50), 1)}</b>"
+    _hub_league_val = f"{league_cnt}인 AI리그 · 1위 <b>{_esc_txt((eng5_league.get('top_ace') or {}).get('name_kr') or '에이스')}</b> · 5일 상승 <b>{float((eng5_league.get('ace_verdict') or {}).get('ace_5d_up_prob_pct') or 50.0):.1f}%</b>"
+    all_hub_html = f"""
+    <section class="tab-panel" id="allHubPanel" data-tab="all">
+      <div class="part-hdr" style="margin-top:4px;">
+        <span class="part-badge">00 OVERVIEW</span>
+        <span class="part-title">전체 목차 허브 — 한눈에 이동</span>
+        <span class="part-line"></span>
+        <button type="button" id="btnToggleAllStack" class="radar-fbtn" style="padding:3px 10px;font-size:11.5px;" onclick="toggleAllFullStack()">전체 펼쳐보기</button>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="muted" style="font-size:12px;">원하는 탭으로 바로 이동하거나, 우상단 <b>전체 펼쳐보기</b>로 모든 섹션을 한 화면에 펼쳐볼 수 있습니다.</div>
+        <div class="all-hub-grid">
+          <button type="button" class="all-hub-card" onclick="switchTab('part1')">
+            <div class="all-hub-top"><span class="sec-num">01</span><span class="all-hub-link">열기 ↗</span></div>
+            <div class="all-hub-title">브리핑 · 오늘의 결론</div>
+            <div class="all-hub-metric">{_hub_brief_val}</div>
+          </button>
+          <button type="button" class="all-hub-card" onclick="switchTab('part6')">
+            <div class="all-hub-top"><span class="sec-num">02</span><span class="all-hub-link">열기 ↗</span></div>
+            <div class="all-hub-title">테마수급 · 자금 흐름</div>
+            <div class="all-hub-metric">한·미 16대 테마 강도 · 선도주 vs 후발주 · 거래대금 Top 30</div>
+          </button>
+          <button type="button" class="all-hub-card" onclick="switchTab('part3')">
+            <div class="all-hub-top"><span class="sec-num">03</span><span class="all-hub-link">열기 ↗</span></div>
+            <div class="all-hub-title">차트 · 스윙 &amp; 맞대결</div>
+            <div class="all-hub-metric">{_hub_scan_val}</div>
+          </button>
+          <button type="button" class="all-hub-card" onclick="switchTab('part5')">
+            <div class="all-hub-top"><span class="sec-num">04</span><span class="all-hub-link">열기 ↗</span></div>
+            <div class="all-hub-title">내계좌 · 자산 &amp; 실행</div>
+            <div class="all-hub-metric">보유현황 · X-Ray · 보유뉴스 · 1:2 복기 · 헷징 · 리밸런싱</div>
+          </button>
+          <button type="button" class="all-hub-card" onclick="switchTab('part2')">
+            <div class="all-hub-top"><span class="sec-num">05</span><span class="all-hub-link">열기 ↗</span></div>
+            <div class="all-hub-title">거시·툴 · 4축 &amp; 리스크</div>
+            <div class="all-hub-metric">{_hub_macro_val}</div>
+          </button>
+          <button type="button" class="all-hub-card" onclick="switchTab('part4')">
+            <div class="all-hub-top"><span class="sec-num">06</span><span class="all-hub-link">열기 ↗</span></div>
+            <div class="all-hub-title">AI리그 · 검증 &amp; 40년 배틀</div>
+            <div class="all-hub-metric">{_hub_league_val}</div>
+          </button>
+        </div>
+      </div>
+    </section>"""
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -1718,6 +1820,7 @@ __TERMINAL_CSS__
       <span class="ver-tag">{TERMINAL_VERSION}</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: {brief['us_market_close_date']}</span>
+      {health_chip_html}
     </div>
     <div class="top-search">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1772,9 +1875,10 @@ __TERMINAL_CSS__
     </button>
   </aside>
   <div class="tape" id="macroTape" title="실시간 장중 시세 전광판 (마우스로 좌우 드래그하거나 올려두면 멈춥니다)"><div class="tape-track" id="macroTapeTrack"><span class="tape-item" style="color:var(--primary);font-weight:700;">LIVE 실시간</span>{tape_html}<span class="tape-item" style="color:var(--primary);font-weight:700;">LIVE 실시간</span>{tape_html}</div></div>
+  {health_popover_html}
 
   <div class="wrap">
-    {health_html}
+    {all_hub_html}
 
     <!-- PART 1: EXECUTIVE VERDICT -->
     <section class="tab-panel active" data-tab="part1">
@@ -1794,20 +1898,7 @@ __TERMINAL_CSS__
     </div>
     {orchestrator_html}
     {one_line_html}
-    <div class="card" style="margin-bottom:14px; border-left: 4px solid {dual_color};">
-      <h2><span class="sec-num">신호등</span>오늘의 핵심 신호등 (대기현금 투입 여부)</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 나스닥 변동성이 <b>28% 이하</b>로 차분할 때만 대기현금을 레버리지(QLD/SOXL)에 넣고, 높을 땐 현금으로 지키는 폭락 방어 신호등입니다.</div>
-      <div style="font-size:18.5px;font-weight:800;color:#fff;margin-bottom:8px;">{dual_title}</div>
-      <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:8px;">{dual_action}</div>
-      <div class="muted" style="font-size:11.8px;margin-bottom:14px;padding:7px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);">분모 구분: 위 비율(<b>{deploy_pct}%</b>)은 변동성 신호등 단독 기준(투입금 내 배분)이며, 상단 AI 종합 참고 비중(<b>{orch_adj_pct}%</b>)을 함께 적용한 <b>전체 대기현금 대비 실효 레버리지 비중은 약 {round(float(orch_adj_pct) * deploy_pct / 100.0, 1)}%</b>입니다.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
-        <span class="pill">나스닥 연변동성 <b>{vol20_pct}%</b> (기준 18%/28%)</span>
-        <span class="pill">VIX 공포지수(마감) <b>{vix_now:.2f}</b> (특급찬스 40+)</span>
-        <span class="pill">고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)}</span>
-      </div>
-      {zbt_inline_html}
-      <div class="sec-src">📡 출처: Yahoo Finance (^NDX · ^VIX) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts} &nbsp;|&nbsp; 기준일: {brief['us_market_close_date']}</div>
-    </div>
+    {morning_scan_preview_html}
 
     <details class="brief-more-drawer" id="briefMoreDrawer">
       <summary>
@@ -2644,7 +2735,7 @@ __TERMINAL_CSS__
         <tr><th>종목</th><th>5일 (단기)</th><th>20일 (중기)</th><th>200일 (장기)</th></tr>
         {''.join(ml_rows)}
       </table></div>
-      <div class="sec-src">📡 출처: Yahoo Finance 60개 선물 (성공 {health.get('yahoo_ok_count','-')}개) · FRED {health.get('fred_ok_count',0)}/7개 {'(❌ FRED 타임아웃 → Yahoo 금리/신용 대체)' if h_fred_fail else '(정상)'} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+      <div class="sec-src">출처: Yahoo Finance 60개 선물 · FRED 매크로 &nbsp;|&nbsp; 기준: {gen_ts}</div>
     </div>
 
     <div class="card">
@@ -2655,7 +2746,7 @@ __TERMINAL_CSS__
         <tr><th class="nw">#</th><th class="nw">역사 날짜</th><th class="nw">유사도</th><th class="nw">3달 뒤</th><th class="nw">6달 뒤 (중간 최저)</th><th class="nw">1년 뒤</th></tr>
         {''.join(twin_rows)}
       </table></div>
-      <div class="sec-src">📡 출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB {'(❌ 금일 FRED 미수신 → 기존 66년 캐시 유지)' if h_fred_fail else ''} &nbsp;|&nbsp; 🕒 {gen_ts}</div>
+      <div class="sec-src">출처: Yahoo Finance (^GSPC 1960~2026) + FRED 거시 역사 DB &nbsp;|&nbsp; 기준: {gen_ts}</div>
     </div>
 
     <div class="card">

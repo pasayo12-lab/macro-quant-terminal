@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v4.7.6`)
-- **Version:** `v4.7.6` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v4.7.6` (교차 QA 96→100점 최종 마감: 차트 상세·측정·포트폴리오 `▼ -` 0건 · `↶`/`↷`/`⛶` 인라인 SVG · `#pfCashMan` 빈 칸 부팅 · 실시간/전일마감 RSI·OHLCV 기준 라벨 · AI 리그 발언권 합계 명시)
+## 2. 현재 라이브 스냅샷 (`v4.8.0`)
+- **Version:** `v4.8.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v4.8.0` (UI·문구 압축 3팩 중 팩 1/3 완료: 헤더 단일 데이터 상태 칩+팝오버 · 실전 모드 입문 스트립 숨김 · 브리핑 결론+신호등 통합·TOP 3 스캔·노이즈게이트 중복 문구 제거 · `전체` 탭 목차 허브+`[전체 펼쳐보기]` 토글)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
