@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "updated_at_kst": "2026-12-31 01:04 KST",
-  "total_snapshots": 1,
+  "updated_at_kst": "2026-12-31 01:15 KST",
+  "total_snapshots": 2,
   "appended_today": true,
   "scored_5d": 0,
   "scored_20d": 0,
@@ -10,6 +10,25 @@
   "agg_5d": null,
   "agg_20d": null,
   "recent": [
+    {
+      "date": "2026-12-30",
+      "verdict_label": "중립 · 관망",
+      "orch_adj_pct": 19,
+      "effective_lev_pct": 13.3,
+      "use_qld": true,
+      "vix": 15.99,
+      "qqq_price": 671.36,
+      "spy_price": 732.23,
+      "usdkrw": 1334.85,
+      "scan_top3": [
+        "PLTR",
+        "AVGO",
+        "GLD"
+      ],
+      "snapshot_sha256": "8f8b1ac0fc7c5b98",
+      "grade_5d": null,
+      "grade_20d": null
+    },
     {
       "date": "2026-12-29",
       "verdict_label": "중립 · 관망",

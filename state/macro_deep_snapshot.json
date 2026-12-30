@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v4.7.6",
+  "patch_version": "v5.2.0",
   "status": "OK",
-  "generated_at_kst": "2026-12-30 15:40 KST",
+  "generated_at_kst": "2026-12-31 01:15 KST",
   "axes_2x2": {
     "growth": {
       "title": "성장 · 기업이익",
@@ -22,7 +22,7 @@
         },
         {
           "label": "구리 20일 변화",
-          "value": "+0.55%",
+          "value": "+0.09%",
           "sub": "실물 경기 교차 확인"
         }
       ],
@@ -73,14 +73,14 @@
     },
     "liquidity": {
       "title": "유동성 · 자금 압박",
-      "status": "🟡 유동성 숨고르기",
-      "tone": "neu",
-      "note": "급한 위기는 아니지만 역레포 잔액과 단기금리 튀김을 살필 구간입니다.",
+      "status": "🟢 단기자금 안정",
+      "tone": "up",
+      "note": "SOFR-EFFR 격차와 신용스프레드가 차분해 유동성 마찰이 낮습니다.",
       "metrics": [
         {
           "label": "EFFR / SOFR",
-          "value": "4.14% / 4.22%",
-          "sub": "격차 +8.0bp (2026-12-28)"
+          "value": "4.14% / 4.21%",
+          "sub": "격차 +7.0bp (2026-12-29)"
         },
         {
           "label": "역레포 (ON RRP)",
@@ -89,7 +89,7 @@
         },
         {
           "label": "하이일드 스프레드",
-          "value": "3.43%",
+          "value": "3.35%",
           "sub": "4.0%↑ 경계 · 5.0%↑ 위험"
         }
       ],
@@ -502,19 +502,19 @@
   },
   "yen_carry": {
     "status": "OK",
-    "risk_score": 33,
+    "risk_score": 23,
     "badge": "🟢 안정 구간",
     "tone": "up",
     "note": "엔화 급등이나 급격한 금리차 축소 신호는 낮습니다. SNS의 '엔캐리 폭락설'은 노이즈게이트로 분리해 확인하세요.",
     "usd_jpy": {
-      "now": 162.45,
-      "chg_5d_pct": 0.47,
-      "chg_20d_pct": 1.78,
-      "dist_ma20_pct": 0.62
+      "now": 162.35,
+      "chg_5d_pct": 0.41,
+      "chg_20d_pct": 1.72,
+      "dist_ma20_pct": 0.56
     },
     "us_10y": {
-      "now": 5.06,
-      "chg_20d_bp": 14.1
+      "now": 5.07,
+      "chg_20d_bp": 1.4
     },
     "jp_10y": {
       "val": 2.765,
@@ -522,10 +522,10 @@
       "date": "2026-12-25",
       "source": "일본 재무성 공식 JGB (jgbcme.csv)"
     },
-    "us_jp_spread_10y": 2.29,
+    "us_jp_spread_10y": 2.31,
     "vix": {
-      "now": 15.55,
-      "chg_5d_pct": -8.53
+      "now": 15.99,
+      "chg_5d_pct": -7.84
     },
     "source": "Yahoo Finance (JPY=X · ^TNX · ^VIX) · 일본 재무성 공식 JGB"
   }
