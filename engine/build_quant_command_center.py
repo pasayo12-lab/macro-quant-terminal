@@ -1600,7 +1600,7 @@ def build_command_center() -> Path:
         "실시간 연동 중" if narr_tb_status.startswith("ACTIVE") else narr_tb_status,
     )
     narr_mode_lbl = "Gemini 1회 배치 검증" if eng13_narr.get("cross_check_mode") == "gemini" else "정량 룰 자동 분류"
-    shown_narr = narr_items[:16]
+    shown_narr = narr_items[:24]
     _ng_show_off = sum(1 for x in shown_narr if str(x.get("trust_level") or "consensus") == "official")
     _ng_show_con = sum(1 for x in shown_narr if str(x.get("trust_level") or "consensus") == "consensus")
     _ng_show_rum = sum(1 for x in shown_narr if str(x.get("trust_level") or "consensus") == "rumor")

@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v4.9.1`)
-- **Version:** `v4.9.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v4.9.1` (뮤즈·제미나이 `Macro_Bee_Inbox` 실전 연동 3대 보완: `l.meta.ai` URL 자동 언래핑 · 한국 6자리 코드 `.KS` 자동 보정 & `MACRO` 필터 · `뮤즈/제미나이` 출처 배지 및 상단 우선 배치)
+## 2. 현재 라이브 스냅샷 (`v4.9.2`)
+- **Version:** `v4.9.2` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v4.9.2` (노이즈게이트 대용량 스펙트럼 확장: Track B 읽기 `50건` · 전량 5일 사후 학습 아카이브 적재 · 화면 `24건` 노출 · Apps Script RSS 1시간 주기 & 80행 반환 상향)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

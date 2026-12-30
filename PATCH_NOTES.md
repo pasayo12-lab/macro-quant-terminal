@@ -4,6 +4,7 @@ Every major upgrade is tagged with a Git version (`v1.0`, `v1.1`, ...) so we can
 
 | Patch | Date (KST) | Summary | Git Tag |
 |---|---|---|---|
+| **v4.9.2** | 2026-12-31 | **노이즈게이트 대용량 스펙트럼 확장 (`narrative_refiner.py` · `bee_apps_script.gs`):** Track B 시트 읽기 `20→50건` · 들어온 전량(중복 제외) 5일 사후 적중률 학습 아카이브 적재 · 화면 `#noiseGateCard` 표시 `16→24건`(Track B 최대 `14건` 우선 노출 + Track A `10건`) · 로컬 `secrets/bee_apps_script.gs` 무료 공개 RSS `1시간 주기` 및 `doGet` 최신 `80행` 반환 상향 | `v4.9.2` |
 | **v4.9.1** | 2026-12-31 | **뮤즈·제미나이 시트 실전 연동 3대 보완 (`narrative_refiner.py`):** `l.meta.ai/?u=`·`google.com/url?q=` 리다이렉트 URL 자동 언래핑 · 한국 6자리 코드(`.KS`) 자동 보정 및 `MACRO` 태그 차트 버튼 제외 · `뮤즈`/`제미나이`/`직접 입력` 출처 배지 구분 및 AI 큐레이션 행 상단 우선 배치 | `v4.9.1` |
 | **v4.9.0** | 2026-12-30 | **전수 스레드 감사 마감 팩 (`#70` 5분/15분 인트라데이 세션 VWAP + 커뮤니티 RSS 16종 확장 + 카카오페이/토스 CSV 파서 강화 + `PRD.md` 최신화):** `api/chart.js`에 `5m`/`15m` 분봉 허용 + 차트 툴바 `5분`/`15분` 버튼 및 세션 자동 리셋 `VWAP ±1σ` 4단계(`01_core_indicators.js` · `02_chart_and_draw.js`) 구현 · `secrets/bee_apps_script.gs` 무료 공개 RSS `12→16종` 확장(한국 커뮤니티·실적·MarketWatch·HackerNews 추가, Gmail `macro-bee` 2시간 트리거 내장) · 카카오페이·토스·키움 CSV 메타행 자동 스킵/BOM·종목코드 정규화/비동기 한글 티커 변환 강화 · `PRD.md` `v4.9.0` 완전 동기화 | `v4.9.0` |
 | **v4.8.2** | 2026-12-30 | **UI·문구 압축 3팩 중 팩 3/3 완주 (AI리그·거시 문구 최종 정제):** AI리그 3서브탭(`리그·실전 성과 / 56선물 AI / 66년 역사·40년 배틀`) 신설 + `순위표 ↔ By finger 성적` 1클릭 전환으로 13모델 중복 나열 제거 + 주간 진화·GAN·오답 메모리 접이식 정리 · 56선물 AI 표 `바닥(쌈)/꼭대기(비쌈)` → `저평가/과열` 축약 · 거시 대표 12카드 반복 출처·시각을 각 카드 `ⓘ 기준·출처 ▾` 내부로 정돈 | `v4.8.2` |

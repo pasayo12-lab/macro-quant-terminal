@@ -41,7 +41,7 @@ RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,SO
 ARCHIVE_PATH = STATE_DIR / "narrative_archive.jsonl"
 FEED_PATH = STATE_DIR / "narrative_feed.json"
 MANUAL_INBOX_PATH = STATE_DIR / "bee_inbox_manual.json"
-MAX_FEED_ITEMS = 16
+MAX_FEED_ITEMS = 24
 MAX_ARCHIVE_LINES = 5000
 KST = timezone(timedelta(hours=9))
 
@@ -355,7 +355,7 @@ def _collect_track_b() -> tuple[list[dict], str]:
         manual_data = load_json_safe(MANUAL_INBOX_PATH, default=[])
         rows = manual_data.get("rows", []) if isinstance(manual_data, dict) else (manual_data if isinstance(manual_data, list) else [])
         added = 0
-        for r in rows[:20]:
+        for r in rows[:50]:
             norm = _normalize_bee_row(r, "Workspace 로컬 동기화")
             if norm:
                 items.append(norm)
@@ -390,7 +390,7 @@ def _collect_track_b() -> tuple[list[dict], str]:
                 reader = csv.DictReader(io.StringIO(stripped))
                 raw_rows = list(reader)
             added = 0
-            for r in raw_rows[:20]:
+            for r in raw_rows[:50]:
                 norm = _normalize_bee_row(r, "Macro_Bee_Inbox")
                 if norm:
                     items.append(norm)
@@ -710,17 +710,21 @@ def run_narrative_refiner() -> dict:
     # Prioritize curated AI/manual Track B rows (muse/gemini/manual) ahead of automated RSS
     _prio = {"muse": 0, "gemini": 0, "manual": 1}
     track_b_sorted = sorted(track_b_raw, key=lambda r: _prio.get(r.get("source_type", ""), 2))
-    combined_raw = track_b_sorted[:8] + track_a_raw
-    deduped: list[dict] = []
-    seen_ids: set[str] = set()
-    for raw in combined_raw:
+
+    # Archive ALL deduplicated Track B + Track A items for maximum 5D trust-learning coverage
+    all_deduped: list[dict] = []
+    seen_all: set[str] = set()
+    for raw in track_b_sorted + track_a_raw:
         cid = _item_id(raw["track"], raw.get("dedup_key") or raw["title"], raw.get("url", ""))
-        if cid in seen_ids:
+        if cid in seen_all:
             continue
-        seen_ids.add(cid)
-        deduped.append(_classify_trust_and_crosscheck(raw, ctx))
-        if len(deduped) >= MAX_FEED_ITEMS:
-            break
+        seen_all.add(cid)
+        all_deduped.append(_classify_trust_and_crosscheck(raw, ctx))
+
+    # Select top MAX_FEED_ITEMS (24) for public display: up to 14 prioritized Track B + Track A
+    tb_display = [x for x in all_deduped if x["track"] == "B"][:14]
+    ta_display = [x for x in all_deduped if x["track"] == "A"]
+    deduped = (tb_display + ta_display)[:MAX_FEED_ITEMS]
 
     enriched, mode = _enrich_with_gemini_once(deduped, ctx)
 
@@ -751,7 +755,7 @@ def run_narrative_refiner() -> dict:
         },
     }
 
-    _append_archive(date_str, enriched)
+    _append_archive(date_str, all_deduped)
     source_trust = _score_archive_and_compute_source_trust()
     feed["source_trust"] = source_trust
     write_json_atomic(FEED_PATH, feed)
