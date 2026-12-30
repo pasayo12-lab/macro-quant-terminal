@@ -1675,19 +1675,23 @@ def build_command_center() -> Path:
         else:
             _g5_txt = "<span class='muted'>채점 대기(D+5)</span>"
         _fx_txt = f"{float(_lr['usdkrw']):,.1f}" if _lr.get("usdkrw") else "-"
+        _qld_txt = "QLD 포함" if _lr.get("use_qld") else "현물 1x"
+        _vix_u10 = f"{_lr.get('vix', '-')} / {_lr.get('us10y', '-')}%"
+        _top3_txt = ", ".join(_lr.get("scan_top3") or []) or "-"
         _sha = str(_lr.get("snapshot_sha256") or "")[:8]
         _lg_rows_html.append(
             f"<tr>"
             f"<td style='white-space:nowrap;'>{_lr.get('date','')}</td>"
-            f"<td class='num' style='white-space:nowrap;'><b>{int(_lr.get('orch_adj_pct',0))}%</b> <span class='muted'>(실효 {float(_lr.get('effective_lev_pct',0)):.1f}%)</span></td>"
-            f"<td class='num' style='white-space:nowrap;'>${float(_lr.get('qqq_price',0)):.2f} / ${float(_lr.get('spy_price',0)):.2f}</td>"
-            f"<td class='num' style='white-space:nowrap;'>{_fx_txt}원</td>"
+            f"<td class='num' style='white-space:nowrap;'><b>{int(_lr.get('orch_adj_pct',0))}%</b> <span class='muted'>(실효 {float(_lr.get('effective_lev_pct',0)):.1f}% · {_qld_txt})</span></td>"
+            f"<td class='num' style='white-space:nowrap;'>{_vix_u10}</td>"
+            f"<td class='num' style='white-space:nowrap;'>${float(_lr.get('qqq_price',0)):.2f} / ${float(_lr.get('spy_price',0)):.2f} · {_fx_txt}원</td>"
+            f"<td style='white-space:nowrap;font-size:10.8px;'>{_top3_txt}</td>"
             f"<td>{_g5_txt}</td>"
             f"<td class='muted' style='font-family:monospace;font-size:10.5px;'>{_sha}</td>"
             f"</tr>"
         )
     if not _lg_rows_html:
-        _lg_rows_html.append("<tr><td colspan='6' class='muted' style='text-align:center;padding:8px;'>첫 일일 스냅샷 기록 대기 중</td></tr>")
+        _lg_rows_html.append("<tr><td colspan='7' class='muted' style='text-align:center;padding:8px;'>첫 일일 스냅샷 기록 대기 중</td></tr>")
 
     ledger_inline_html = f"""
         <details class="zbt-inline-strip" id="decisionLedgerDrawer" style="margin-top:6px;">
@@ -1697,11 +1701,11 @@ def build_command_center() -> Path:
           </summary>
           <div class="zbt-inline-body">
             <div style="font-size:11.3px;color:var(--text-2);line-height:1.55;">
-              • <b>사후 수정 불가(Append-Only · SHA-256 봉인):</b> 매일 참고 비중·실효 레버리지·QQQ/SPY·원/달러 환율을 동일 시점에 고정 기록하고, 5·20거래일 뒤 <b>원화 환산·왕복 비용 {eng17_ledger.get('fee_assumption_pct', 0.25)}%·대기현금 연 {eng17_ledger.get('cash_annual_pct', 4.0)}%</b>를 반영해 QQQ/SPY 단순 보유 및 <b>동일 위험 현금 혼합</b>과 자동 비교합니다.
+              • <b>사후 수정 불가(Append-Only · SHA-256 봉인):</b> 매일 참고 비중·실효 레버리지·QLD 여부·VIX/US10Y·스캔 TOP3·QQQ/SPY·원/달러 환율을 동일 시점에 고정 기록하고, 5·20거래일 뒤 <b>원화 환산·왕복 비용 {eng17_ledger.get('fee_assumption_pct', 0.25)}%·대기현금 연 {eng17_ledger.get('cash_annual_pct', 4.0)}%</b>를 반영해 QQQ/SPY 단순 보유 및 <b>동일 위험 현금 혼합</b>과 자동 비교합니다.
             </div>
             <div class="tbl-wrap" style="margin-top:6px;">
-              <table style="font-size:11.1px;">
-                <thead><tr><th>기준일</th><th>비중(실효)</th><th>QQQ / SPY</th><th>환율</th><th>5D 원화 실전 (비교)</th><th>봉인</th></tr></thead>
+              <table style="font-size:11.0px;">
+                <thead><tr><th>기준일</th><th>비중(실효·QLD)</th><th>VIX / 10Y</th><th>QQQ / SPY · 환율</th><th>스캔 TOP3</th><th>5D 원화 실전</th><th>봉인</th></tr></thead>
                 <tbody>{''.join(_lg_rows_html)}</tbody>
               </table>
             </div>

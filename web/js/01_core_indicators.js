@@ -417,7 +417,7 @@ function analyzeYahooForWatchlist(res, ticker) {
   score = Math.max(10, Math.min(95, Math.round(score)));
 
   let verdict = '중립 / 방향성 탐색', vColor = '#eab308';
-  if (score >= 70) { verdict = '매수 타이밍 유리'; vColor = '#10b981'; }
+  if (score >= 70) { verdict = '흐름 우호 · 관심 구간'; vColor = '#10b981'; }
   else if (score <= 42) { verdict = '과열·하락 경계'; vColor = '#ef4444'; }
   const pat = dRet >= 1.5 && volRatio >= 1.2 ? '거래량 동반 강세 양봉' : (dRet <= -1.5 ? '단기 매도 압력' : '숨 고르기 캔들');
 

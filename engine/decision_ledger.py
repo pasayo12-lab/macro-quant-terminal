@@ -290,6 +290,7 @@ def run_decision_ledger() -> dict:
             "effective_lev_pct": r.get("effective_lev_pct"),
             "use_qld": r.get("use_qld"),
             "vix": r.get("vix"),
+            "us10y": r.get("us10y"),
             "qqq_price": r.get("qqq_price"),
             "spy_price": r.get("spy_price"),
             "usdkrw": r.get("usdkrw"),

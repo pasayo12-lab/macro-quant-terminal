@@ -2111,7 +2111,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.2.0</span>
+      <span class="ver-tag">v5.2.1</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-30</span>
       <button type='button' id='dataHealthChip' class='health-chip warn' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'>⚠ FRED 2건 대체 ⓘ</button>
@@ -2206,7 +2206,7 @@
           <button type="button" class="all-hub-card" onclick="switchTab('part2')">
             <div class="all-hub-top"><span class="sec-num">05</span><span class="all-hub-link">열기 ↗</span></div>
             <div class="all-hub-title">거시·툴 · 4축 &amp; 리스크</div>
-            <div class="all-hub-metric">VIX <b>15.99</b> · 나스닥 변동성 <b>27.4%</b> · 공포·탐욕 <b>50.0</b></div>
+            <div class="all-hub-metric">VIX <b>15.99</b> · 나스닥 변동성 <b>27.8%</b> · 공포·탐욕 <b>50.0</b></div>
           </button>
           <button type="button" class="all-hub-card" onclick="switchTab('part4')">
             <div class="all-hub-top"><span class="sec-num">06</span><span class="all-hub-link">열기 ↗</span></div>
@@ -2263,14 +2263,14 @@
               <span>AI 보정 <b>19%</b></span>
               <span class="muted">→</span>
               <span>실효 레버리지 <b style="color:#eab308;">13.3%</b></span>
-              <span class="pill" style="padding:1px 6px;font-size:10.8px;" title="대기현금 기준 AI 보정 19% × 변동성 신호등 70% = 실효 레버리지 13.3% (나스닥 고점 대비 <span class='dn'>▼ 11.5%</span>)">? 분모</span>
+              <span class="pill" style="padding:1px 6px;font-size:10.8px;" title="대기현금 기준 AI 보정 19% × 변동성 신호등 70% = 실효 레버리지 13.3% (나스닥 고점 대비 <span class='dn'>▼ 10.7%</span>)">? 분모</span>
             </div>
-            <span class="muted" style="font-size:11.2px;">고점 대비 <span class='dn'>▼ 11.5%</span> · 노란불 (보통 흔들림 · 연변동성 27.4%) — 2배(QLD) 중립 구간</span>
+            <span class="muted" style="font-size:11.2px;">고점 대비 <span class='dn'>▼ 10.7%</span> · 노란불 (보통 흔들림 · 연변동성 27.8%) — 2배(QLD) 중립 구간</span>
           </div>
           <div class="hero-v2-kpis">
             <div class="hero-v2-kpi">
               <div class="hero-v2-kpi-lbl">NASDAQ VOL</div>
-              <div class="hero-v2-kpi-val">27.4%</div>
+              <div class="hero-v2-kpi-val">27.8%</div>
               <div class="hero-v2-kpi-sub neu">주의 구간</div>
             </div>
             <div class="hero-v2-kpi">
@@ -2317,12 +2317,12 @@
           </summary>
           <div class="zbt-inline-body">
             <div style="font-size:11.3px;color:var(--text-2);line-height:1.55;">
-              • <b>사후 수정 불가(Append-Only · SHA-256 봉인):</b> 매일 참고 비중·실효 레버리지·QQQ/SPY·원/달러 환율을 동일 시점에 고정 기록하고, 5·20거래일 뒤 <b>원화 환산·왕복 비용 0.25%·대기현금 연 4.0%</b>를 반영해 QQQ/SPY 단순 보유 및 <b>동일 위험 현금 혼합</b>과 자동 비교합니다.
+              • <b>사후 수정 불가(Append-Only · SHA-256 봉인):</b> 매일 참고 비중·실효 레버리지·QLD 여부·VIX/US10Y·스캔 TOP3·QQQ/SPY·원/달러 환율을 동일 시점에 고정 기록하고, 5·20거래일 뒤 <b>원화 환산·왕복 비용 0.25%·대기현금 연 4.0%</b>를 반영해 QQQ/SPY 단순 보유 및 <b>동일 위험 현금 혼합</b>과 자동 비교합니다.
             </div>
             <div class="tbl-wrap" style="margin-top:6px;">
-              <table style="font-size:11.1px;">
-                <thead><tr><th>기준일</th><th>비중(실효)</th><th>QQQ / SPY</th><th>환율</th><th>5D 원화 실전 (비교)</th><th>봉인</th></tr></thead>
-                <tbody><tr><td style='white-space:nowrap;'>2026-12-30</td><td class='num' style='white-space:nowrap;'><b>19%</b> <span class='muted'>(실효 13.3%)</span></td><td class='num' style='white-space:nowrap;'>$671.36 / $732.23</td><td class='num' style='white-space:nowrap;'>1,334.8원</td><td><span class='muted'>채점 대기(D+5)</span></td><td class='muted' style='font-family:monospace;font-size:10.5px;'>8f8b1ac0</td></tr><tr><td style='white-space:nowrap;'>2026-12-29</td><td class='num' style='white-space:nowrap;'><b>24%</b> <span class='muted'>(실효 16.8%)</span></td><td class='num' style='white-space:nowrap;'>$674.72 / $736.27</td><td class='num' style='white-space:nowrap;'>1,334.3원</td><td><span class='muted'>채점 대기(D+5)</span></td><td class='muted' style='font-family:monospace;font-size:10.5px;'>9ed8bbb1</td></tr></tbody>
+              <table style="font-size:11.0px;">
+                <thead><tr><th>기준일</th><th>비중(실효·QLD)</th><th>VIX / 10Y</th><th>QQQ / SPY · 환율</th><th>스캔 TOP3</th><th>5D 원화 실전</th><th>봉인</th></tr></thead>
+                <tbody><tr><td style='white-space:nowrap;'>2026-12-30</td><td class='num' style='white-space:nowrap;'><b>19%</b> <span class='muted'>(실효 13.3% · QLD 포함)</span></td><td class='num' style='white-space:nowrap;'>15.99 / 5.07%</td><td class='num' style='white-space:nowrap;'>$671.36 / $732.23 · 1,334.8원</td><td style='white-space:nowrap;font-size:10.8px;'>PLTR, AVGO, GLD</td><td><span class='muted'>채점 대기(D+5)</span></td><td class='muted' style='font-family:monospace;font-size:10.5px;'>8f8b1ac0</td></tr><tr><td style='white-space:nowrap;'>2026-12-29</td><td class='num' style='white-space:nowrap;'><b>24%</b> <span class='muted'>(실효 16.8% · QLD 포함)</span></td><td class='num' style='white-space:nowrap;'>15.55 / 5.06%</td><td class='num' style='white-space:nowrap;'>$674.72 / $736.27 · 1,334.3원</td><td style='white-space:nowrap;font-size:10.8px;'>PLTR, 005380.KS, AVGO</td><td><span class='muted'>채점 대기(D+5)</span></td><td class='muted' style='font-family:monospace;font-size:10.5px;'>9ed8bbb1</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -4753,7 +4753,7 @@ function analyzeYahooForWatchlist(res, ticker) {
   score = Math.max(10, Math.min(95, Math.round(score)));
 
   let verdict = '중립 / 방향성 탐색', vColor = '#eab308';
-  if (score >= 70) { verdict = '매수 타이밍 유리'; vColor = '#10b981'; }
+  if (score >= 70) { verdict = '흐름 우호 · 관심 구간'; vColor = '#10b981'; }
   else if (score <= 42) { verdict = '과열·하락 경계'; vColor = '#ef4444'; }
   const pat = dRet >= 1.5 && volRatio >= 1.2 ? '거래량 동반 강세 양봉' : (dRet <= -1.5 ? '단기 매도 압력' : '숨 고르기 캔들');
 
@@ -5623,12 +5623,12 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
       : '';
     const cons3Val = (typeof calcSwing3AxisConsensus === 'function') ? calcSwing3AxisConsensus(candles, volumes, isIntra) : null;
     const cons3Tag = cons3Val
-      ? `<span class="swing-step" title="${escapeHtml(cons3Val.tooltip)}"><b>3축합의</b> <span class="${cons3Val.tone === 'up' ? 'tag-up' : (cons3Val.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(cons3Val.label)}</span></span>`
+      ? `<span class="swing-step" title="${escapeHtml(cons3Val.tooltip)}"><b>3축합의</b> <span class="${cons3Val.tone === 'up' ? 'tag-up' : (cons3Val.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(cons3Val.label)}</span> <span class="muted" style="font-size:10.3px;">(${escapeHtml(cons3Val.detail)})</span></span>`
       : '';
     const tpBtn = scenarioProbVal
       ? `<button type="button" class="tv-icon-btn" style="height:22px;font-size:10.4px;padding:0 7px;border-color:var(--up);color:var(--up);" onclick="applyQuickTpLinesToChart()" title="ATR 기반 참고 손절·TP1·TP2 선을 차트에 바로 긋습니다">TP1·TP2 선 긋기</button>`
       : '';
-    stripEl.innerHTML = `<span class="swing-step"><b>BIAS</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>SETUP</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>ACTION</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${cons3Tag}${tsMomTag}${avwapTag}${alignTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
+    stripEl.innerHTML = `<span class="swing-step"><b>추세</b> <span class="${biasCls}" style="font-size:10.5px;padding:1px 6px;">${biasTxt}</span></span><span class="muted">→</span><span class="swing-step"><b>자리</b> ${setupTxt}</span><span class="muted">→</span><span class="swing-step"><b>구간</b> <span class="${actionCls}" style="font-size:10.5px;padding:1px 6px;">${actionTxt}</span></span>${cons3Tag}${tsMomTag}${avwapTag}${candleTag}${probTag}${dragTag}${tpBtn}${bbTag}`;
   }
   // Store deterministic quant snapshot for Stock AI Mentor (shared ATR-14 helper)
   let vpvrPocVal = null;
