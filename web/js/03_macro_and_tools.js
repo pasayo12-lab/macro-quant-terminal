@@ -562,11 +562,59 @@ let radarFilter = 'signals';
 let radarSort = 'signal';
 let radarScanning = false;
 
+function switchChartExplorerTab(tab) {
+  const mode = tab === 'radar' ? 'radar' : 'watchlist';
+  document.querySelectorAll('#chartExplorerTabs .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.exptab === mode));
+  const wPane = document.getElementById('chartExpWatchPane');
+  const rPane = document.getElementById('chartExpRadarPane');
+  if (wPane) wPane.style.display = mode === 'watchlist' ? 'block' : 'none';
+  if (rPane) rPane.style.display = mode === 'radar' ? 'block' : 'none';
+  if (mode === 'radar' && typeof scanAllRadarSymbols === 'function') scanAllRadarSymbols(false);
+}
+
+function switchAccountSubTab(sub) {
+  const valid = ['xray', 'news_rr', 'hedge', 'calc'].includes(sub) ? sub : 'xray';
+  document.querySelectorAll('#accountSubNav .chart-subbtn').forEach(b => b.classList.toggle('active', b.dataset.asub === valid));
+  ['xray', 'news_rr', 'hedge', 'calc'].forEach(k => {
+    const el = document.getElementById(`accSub_${k}`);
+    if (el) el.style.display = k === valid ? 'block' : 'none';
+  });
+}
+
+function fillHedgeFromPortfolio() {
+  if (typeof portfolioHoldings === 'undefined' || !Array.isArray(portfolioHoldings) || !portfolioHoldings.length) {
+    alert('먼저 위 내 계좌에 보유 종목을 1개 이상 추가해 주세요.');
+    return;
+  }
+  const h = portfolioHoldings[0];
+  const tk = document.getElementById('hedgeTicker');
+  const avg = document.getElementById('hedgeAvg');
+  const qty = document.getElementById('hedgeQty');
+  if (tk) tk.value = h.ticker || '';
+  if (avg) avg.value = h.avgPrice || '';
+  if (qty) qty.value = h.qty || '';
+  if (typeof runHedgeCoach === 'function') runHedgeCoach();
+}
+
+function syncCashToCalc() {
+  const pfCash = document.getElementById('pfCashMan');
+  const curCash = document.getElementById('curCash');
+  const val = pfCash ? String(pfCash.value || '').trim() : '';
+  if (!val) {
+    alert('위 내 계좌의 보유 대기현금(만 원)을 먼저 입력해 주세요.');
+    return;
+  }
+  if (curCash) curCash.value = val;
+  if (typeof calcAction === 'function') calcAction(true);
+}
+
 function jumpToRadarCard() {
   switchTab('part3');
   setTimeout(() => {
-    const el = document.getElementById('signalRadarCard');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const exp = document.getElementById('chartExplorerCard');
+    if (exp) exp.open = true;
+    switchChartExplorerTab('radar');
+    if (exp) exp.scrollIntoView({ behavior: 'smooth', block: 'start' });
     scanAllRadarSymbols(false);
   }, 80);
 }

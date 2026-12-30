@@ -232,6 +232,8 @@ function switchChartSubTab(mode) {
   if (secChart) secChart.style.display = valid === 'chart' ? 'block' : 'none';
   if (secCmp) secCmp.style.display = valid === 'compare' ? 'block' : 'none';
   if (secRes) secRes.style.display = valid === 'research' ? 'block' : 'none';
+  const expCard = document.getElementById('chartExplorerCard');
+  if (expCard) expCard.open = (valid === 'chart');
 
   if (valid === 'chart') {
     setTimeout(() => { if (typeof resizeAllCharts === 'function') resizeAllCharts(); }, 45);

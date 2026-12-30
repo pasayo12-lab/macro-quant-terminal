@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v4.8.0`)
-- **Version:** `v4.8.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v4.8.0` (UI·문구 압축 3팩 중 팩 1/3 완료: 헤더 단일 데이터 상태 칩+팝오버 · 실전 모드 입문 스트립 숨김 · 브리핑 결론+신호등 통합·TOP 3 스캔·노이즈게이트 중복 문구 제거 · `전체` 탭 목차 허브+`[전체 펼쳐보기]` 토글)
+## 2. 현재 라이브 스냅샷 (`v4.8.1`)
+- **Version:** `v4.8.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v4.8.1` (UI·문구 압축 3팩 중 팩 2/3 완료: 차트 `종목 탐색` 1카드 통합+하위탭 자동 접힘 · 테마수급 한국 기본 토글 · 내계좌 하단 4서브탭+1클릭 입력 연동)
 - **Pipeline Health:** `state/pipeline_health.json` **`16/16` 단계 `OK`** (`2026-12-30 00:08 KST`, CI `52548351167`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + 2시간 RSS 자동 수집 `ACTIVE (Google Sheets(8))`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중 · `docs/40yr_strategy_battle.html` **17전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

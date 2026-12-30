@@ -52,7 +52,7 @@ async function runGlobalTickerSearch() {
 
 // --- 9. PATCH v3.9.2 (v3.9-C) KR & US THEME MONEY FLOW / EVOLUTION / QUANT SCAN ---
 let themeFlowData = null;
-let themeMarketFilter = 'all';
+let themeMarketFilter = 'kr';
 let themeKrPeriod = '5d';
 let themeLoading = false;
 let themeCleanMode = (() => { try { return localStorage.getItem('qcc_theme_clean_v1') === '1'; } catch (e) { return false; } })();
@@ -329,6 +329,7 @@ function renderThemeQuantScan(d) {
 
 function renderThemeMoneyFlow(d) {
   applyThemeCleanModeUi();
+  setThemeMarketFilter(themeMarketFilter);
   const fmtBizDate = (s) => /^\d{8}$/.test(String(s || '')) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : String(s || '');
   const isPro = (typeof getDepthMode === 'function') ? getDepthMode() === 'pro' : false;
 

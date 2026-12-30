@@ -1943,9 +1943,9 @@ __TERMINAL_CSS__
         <h2><span class="sec-num">테마</span>한·미 테마별 수급 쏠림 &amp; 관련주</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <div class="tf-group" id="themeMktToggle">
-            <button class="tf-btn active" data-mkt="all" onclick="setThemeMarketFilter('all')">전체</button>
-            <button class="tf-btn" data-mkt="kr" onclick="setThemeMarketFilter('kr')">🇰🇷 한국</button>
+            <button class="tf-btn active" data-mkt="kr" onclick="setThemeMarketFilter('kr')">🇰🇷 한국</button>
             <button class="tf-btn" data-mkt="us" onclick="setThemeMarketFilter('us')">🇺🇸 미국</button>
+            <button class="tf-btn" data-mkt="all" onclick="setThemeMarketFilter('all')">전체</button>
           </div>
           <div class="tf-group" id="themeKrPeriod">
             <button class="tf-btn active" data-p="5d" onclick="setThemeKrPeriod('5d')">5일 누적</button>
@@ -1981,7 +1981,7 @@ __TERMINAL_CSS__
         </div>
       </div>
 
-      <div id="usThemesSection">
+      <div id="usThemesSection" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
           <b style="font-size:14px;color:var(--text);">🇺🇸 미국 테마 ETF 자금 유입 &amp; 상대강도</b>
           <span id="usSpyRefTxt" class="muted" style="font-size:11.5px;">SPY 대비 상대강도(5일) + 거래량 급증률</span>
@@ -2064,7 +2064,7 @@ __TERMINAL_CSS__
           <div class="tv-tb-group">
             <span id="chartStatus" class="muted" style="font-size:11.5px;">로딩 중...</span>
             <span id="drawSyncBadge" class="pill" style="font-size:11px;padding:2px 8px;">💾 로컬 저장</span>
-            <button class="tv-icon-btn" onclick="switchTab('part5'); setTimeout(() => {{ const el = document.getElementById('rrReviewCard'); if (el) el.scrollIntoView({{ behavior: 'smooth', block: 'start' }}); }}, 80);" title="저장한 1:2 손익비 타점 자동 복기 보기" style="font-size:11px;padding:0 7px;">📋 1:2 복기</button>
+            <button class="tv-icon-btn" onclick="switchTab('part5'); if(typeof switchAccountSubTab==='function') switchAccountSubTab('news_rr'); setTimeout(() => {{ const el = document.getElementById('rrReviewCard'); if (el) el.scrollIntoView({{ behavior: 'smooth', block: 'start' }}); }}, 80);" title="저장한 1:2 손익비 타점 자동 복기 보기" style="font-size:11px;padding:0 7px;">📋 1:2 복기</button>
             <button class="tv-icon-btn" onclick="undoDrawing()" title="되돌리기 (Ctrl+Z)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="vertical-align:-2px;"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>
             <button class="tv-icon-btn" onclick="redoDrawing()" title="다시 실행 (Ctrl+Y)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="vertical-align:-2px;"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></button>
             <button class="tv-icon-btn active" id="btnTvSidebar" onclick="toggleTvSidebar()" title="우측 와치리스트 열기/닫기"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="vertical-align:-2px;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg></button>
@@ -2207,7 +2207,10 @@ __TERMINAL_CSS__
           <div id="chartMentorOut" style="display:none;margin-top:9px;"></div>
         </div>
       </div>
-      <div class="grid3" style="margin-top:14px;">{''.join(ohlcv_cards)}</div>
+      <details class="mini-help" style="margin-top:10px;">
+        <summary>3대 지수 전일 마감 요약 (SPY · QQQ · SOXX) ▾</summary>
+        <div class="grid3" style="margin-top:8px;">{''.join(ohlcv_cards)}</div>
+      </details>
       </div>
 
       <div id="chartSubCompare" style="display:none;">
@@ -2279,75 +2282,87 @@ __TERMINAL_CSS__
       <div class="sec-src">📡 출처: Yahoo Finance 일봉·주봉·월봉 OHLCV + Supabase 클라우드 작도 동기화(RLS 본인 전용) &nbsp;|&nbsp; 🕒 수집시각: {gen_ts}</div>
     </div>
 
-    <div class="card" id="signalRadarCard">
-      <div class="card-hdr">
-        <h2><span class="sec-num">스캔</span>관심·보유종목 멀티 시그널 스캐너</h2>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <select id="radarSortSel" class="tv-cmp-sel" onchange="setRadarSort(this.value)" title="시그널 정렬 기준">
-            <option value="signal">시그널 강도순</option>
-            <option value="score">타이밍 점수순</option>
-            <option value="ret">등락폭순</option>
-            <option value="vol">거래량 배수순</option>
-          </select>
-          <button type="button" class="tv-icon-btn" onclick="scanAllRadarSymbols(true)" title="관심·보유종목 전체 다시 스캔"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>전체 스캔</button>
+    <details class="card" id="chartExplorerCard" open>
+      <summary style="list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;"><span class="sec-num">탐색</span>종목 탐색 — 와치리스트 &amp; 멀티 시그널 스캐너</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" onclick="event.stopPropagation()">
+          <div class="tf-group" id="chartExplorerTabs">
+            <button type="button" class="tf-btn active" data-exptab="watchlist" onclick="switchChartExplorerTab('watchlist')">관심 와치리스트</button>
+            <button type="button" class="tf-btn" data-exptab="radar" onclick="switchChartExplorerTab('radar')">멀티 시그널 스캐너</button>
+          </div>
+          <span class="muted" style="font-size:11px;">접기/펼치기 ▾</span>
         </div>
-      </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 내 관심종목(KR/US)과 내 계좌 보유종목 전체를 한 번에 스캔해 <b>RSI 과매도(≤32)/과열(≥70) · Adaptive T3 추세 전환 · MACD 0선 돌파/이탈 · 거래량 급증(1.5x+)</b>이 포착된 종목만 뱃지로 모아 보여줍니다. 카드를 눌러 바로 차트나 <b>1:2 RR 팝업</b>으로 이동하세요.</div>
-      <div class="radar-filters" id="radarFilterBar"></div>
-      <div id="radarStatus" class="muted" style="font-size:12px;margin-bottom:9px;">관심·보유종목 스캔 대기 중...</div>
-      <div class="radar-grid" id="radarGrid">
-        <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 관심종목 및 내 계좌 보유종목 데이터를 모으는 중입니다...</div>
-      </div>
-    </div>
+      </summary>
 
-    <div class="card">
-      <div class="card-hdr">
-        <h2><span class="sec-num">관심</span>내 관심 종목 와치리스트 — 실시간 투자 타이밍표</h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn dark" onclick="resetWatchlist()">↺ 기본 6종목 초기화</button>
-          <button class="btn dark" onclick="refreshWatchlist()">🔄 와치리스트 새로고침</button>
+      <div id="chartExpWatchPane">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="display:flex;gap:8px;flex:1;min-width:260px;">
+            <input id="customTicker" type="text" placeholder="추가할 티커 또는 한글 종목명 (예: NVDA, TSLA, 삼성전자, 005930)"
+                   style="flex:1;min-width:200px;padding:8px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#070b14;color:#fff;font-size:13.5px;"
+                   onkeydown="if(event.key==='Enter') addToWatchlist()">
+            <button class="btn" onclick="addToWatchlist()">+ 추가</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn dark" onclick="resetWatchlist()">↺ 기본 6종목</button>
+            <button class="btn dark" onclick="refreshWatchlist()">새로고침</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+          <span class="muted">빠른 추가:</span>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('QLD')">+ QLD</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('SOXL')">+ SOXL</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TQQQ')">+ TQQQ</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('NVDA')">+ NVDA</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TSLA')">+ TSLA</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('AAPL')">+ AAPL</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('MSFT')">+ MSFT</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('AVGO')">+ AVGO</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TLT')">+ TLT(채권)</button>
+          <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('035420.KS')">+ 네이버</button>
+        </div>
+        <div id="customStatus" class="muted" style="margin-bottom:8px;"></div>
+        <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>종목</th>
+                <th>현재가</th>
+                <th>타이밍 점수</th>
+                <th>한 줄 판정</th>
+                <th>일봉 (등락 · 거래량 · RSI)</th>
+                <th>주봉 (등락 · 거래량 · RSI)</th>
+                <th>52주 낙폭 / 변동성</th>
+                <th>삭제</th>
+              </tr>
+            </thead>
+            <tbody id="watchBody"></tbody>
+          </table>
         </div>
       </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 미국 티커(예: <b>NVDA</b>)나 한글 이름(예: <b>삼성전자, 하이닉스, 엔비디아</b>)을 입력하거나 아래 빠른 추가 버튼을 눌러 자유롭게 추가·삭제할 수 있습니다. <b>종목 이름을 클릭하면 바로 위 캔들차트가 바뀝니다!</b></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-        <input id="customTicker" type="text" placeholder="추가할 티커 또는 한글 종목명 (예: NVDA, TSLA, 삼성전자, 하이닉스, 005930)"
-               style="flex:1;min-width:260px;padding:9px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#070b14;color:#fff;font-size:14px;"
-               onkeydown="if(event.key==='Enter') addToWatchlist()">
-        <button class="btn" onclick="addToWatchlist()">+ 와치리스트 추가</button>
+
+      <div id="chartExpRadarPane" style="display:none;">
+        <div id="signalRadarCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="muted" style="font-size:12px;">관심·보유종목 RSI 극단값 · T3 전환 · MACD 0선 · 거래량 급증(1.5x+) 자동 포착</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <select id="radarSortSel" class="tv-cmp-sel" onchange="setRadarSort(this.value)" title="시그널 정렬 기준">
+                <option value="signal">시그널 강도순</option>
+                <option value="score">타이밍 점수순</option>
+                <option value="ret">등락폭순</option>
+                <option value="vol">거래량 배수순</option>
+              </select>
+              <button type="button" class="tv-icon-btn" onclick="scanAllRadarSymbols(true)" title="관심·보유종목 전체 다시 스캔"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>전체 스캔</button>
+            </div>
+          </div>
+          <div class="radar-filters" id="radarFilterBar"></div>
+          <div id="radarStatus" class="muted" style="font-size:12px;margin-bottom:9px;">관심·보유종목 스캔 대기 중...</div>
+          <div class="radar-grid" id="radarGrid">
+            <div class="subcard muted" style="grid-column:1/-1;text-align:center;">⏳ 관심종목 및 내 계좌 보유종목 데이터를 모으는 중입니다...</div>
+          </div>
+        </div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-        <span class="muted">빠른 추가:</span>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('QLD')">+ QLD</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('SOXL')">+ SOXL</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TQQQ')">+ TQQQ</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('NVDA')">+ NVDA</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TSLA')">+ TSLA</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('AAPL')">+ AAPL</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('MSFT')">+ MSFT</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('AVGO')">+ AVGO</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('TLT')">+ TLT(채권)</button>
-        <button class="nav-pill" style="cursor:pointer;" onclick="quickAdd('035420.KS')">+ 네이버</button>
-      </div>
-      <div id="customStatus" class="muted" style="margin-bottom:8px;"></div>
-      <div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>종목 (클릭=위 차트)</th>
-              <th>현재가</th>
-              <th>타이밍 점수</th>
-              <th>한 줄 판정</th>
-              <th>일봉 (등락 · 거래량 · RSI)</th>
-              <th>주봉 (등락 · 거래량 · RSI)</th>
-              <th>52주 낙폭 / 변동성</th>
-              <th>삭제</th>
-            </tr>
-          </thead>
-          <tbody id="watchBody"></tbody>
-        </table>
-      </div>
-    </div>
+    </details>
 
     </section>
 
@@ -2550,91 +2565,113 @@ __TERMINAL_CSS__
       <div class="subcard" id="pfAiAdvice" style="font-size:13.5px;line-height:1.65;">
         <span class="muted">🤖 종목을 1개 이상 추가하시면 오늘 시장 안전 점검 결과 + 내 보유 종목 차트 + 선택한 헷징 방식에 맞춘 종합 조언이 자동으로 표시됩니다.</span>
       </div>
-      <div class="subcard" id="pfHoldingNewsBox" style="margin-top:10px;padding:11px 13px;font-size:12.5px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-          <b style="color:var(--text);font-size:12.8px;">📰 내 보유종목 통합 뉴스 AI 비서</b>
-          <button type="button" class="pf-mini-btn" id="btnPfHoldingNews" onclick="loadPortfolioHoldingNews(true)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>보유종목 뉴스 요약</button>
-        </div>
-        <div id="pfHoldingNewsOut" class="muted" style="font-size:12px;margin-top:6px;">보유 종목이 등록되면 <b>[보유종목 뉴스 요약]</b>을 눌러 핵심 소식과 시장 분위기를 한 화면에 확인하세요.</div>
-      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
         <span class="muted" id="pfFxNote" style="font-size:11.5px;">💱 원/달러 환율 자동 반영 · 개인정보 수집 없음</span>
-        <button class="btn dark" style="padding:5px 11px;font-size:12px;" onclick="refreshPortfolioSandbox()">🔄 계좌 시세·AI 조언 새로고침</button>
+        <button class="btn dark" style="padding:5px 11px;font-size:12px;" onclick="refreshPortfolioSandbox()">계좌 시세·AI 조언 새로고침</button>
       </div>
     </div>
 
-    <div class="card" id="pfXrayCard">
-      <div class="card-hdr">
-        <h2><span class="sec-num">진단</span>포트폴리오 리스크 X-Ray — 편중 진단 &amp; 스트레스 테스트</h2>
-        <span class="pill" id="pfXrayBadge" style="font-size:11.2px;">종목 대기 중</span>
-      </div>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 내 보유종목의 <b>USD vs KRW 환율 노출 · 레버리지(2X/3X) vs 현물 비중 · 섹터 편중도(HHI)</b>를 한눈에 진단하고, <b>나스닥 -10% / VIX 30 급락장 / 침체 폭락장</b> 시나리오별 예상 손익(달러 환율 완충 반영)을 미리 시뮬레이션합니다.</div>
-      <div id="pfXrayBody">
-        <div class="subcard muted" style="font-size:13px;text-align:center;">위 계좌에 보유 종목을 1개 이상 추가하시면 리스크 X-Ray 진단과 스트레스 테스트 결과가 표시됩니다.</div>
+    <div class="chart-subnav" id="accountSubNav" style="margin-bottom:12px;">
+      <button type="button" class="chart-subbtn active" data-asub="xray" onclick="switchAccountSubTab('xray')">X-Ray 진단</button>
+      <button type="button" class="chart-subbtn" data-asub="news_rr" onclick="switchAccountSubTab('news_rr')">보유뉴스 · 복기</button>
+      <button type="button" class="chart-subbtn" data-asub="hedge" onclick="switchAccountSubTab('hedge')">손실 헷징</button>
+      <button type="button" class="chart-subbtn" data-asub="calc" onclick="switchAccountSubTab('calc')">리밸런싱 계산</button>
+    </div>
+
+    <div id="accSub_xray">
+      <div class="card" id="pfXrayCard">
+        <div class="card-hdr">
+          <h2><span class="sec-num">진단</span>포트폴리오 리스크 X-Ray — 편중 진단 &amp; 스트레스 테스트</h2>
+          <span class="pill" id="pfXrayBadge" style="font-size:11.2px;">종목 대기 중</span>
+        </div>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 내 보유종목의 <b>USD vs KRW 환율 노출 · 레버리지(2X/3X) vs 현물 비중 · 섹터 편중도(HHI)</b>를 한눈에 진단하고, <b>나스닥 -10% / VIX 30 급락장 / 침체 폭락장</b> 시나리오별 예상 손익(달러 환율 완충 반영)을 미리 시뮬레이션합니다.</div>
+        <div id="pfXrayBody">
+          <div class="subcard muted" style="font-size:13px;text-align:center;">위 계좌에 보유 종목을 1개 이상 추가하시면 리스크 X-Ray 진단과 스트레스 테스트 결과가 표시됩니다.</div>
+        </div>
       </div>
     </div>
 
-    <div class="card" id="rrReviewCard">
-      <div class="card-hdr">
-        <h2><span class="sec-num">복기</span>내 1:2 손익비 타점 자동 복기</h2>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span class="pill" id="rrReviewSummary" style="font-size:11.2px;">저장된 타점 없음</span>
-          <button class="tv-icon-btn" onclick="renderRrReviewBoard(true)" title="실시간 시세로 다시 채점"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>채점 갱신</button>
+    <div id="accSub_news_rr" style="display:none;">
+      <div class="card" id="pfHoldingNewsBox" style="margin-bottom:14px;">
+        <div class="card-hdr">
+          <h2><span class="sec-num">뉴스</span>내 보유종목 통합 뉴스 AI 비서</h2>
+          <button type="button" class="pf-mini-btn" id="btnPfHoldingNews" onclick="loadPortfolioHoldingNews(true)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>보유종목 뉴스 요약</button>
         </div>
+        <div id="pfHoldingNewsOut" class="muted" style="font-size:12.5px;">보유 종목이 등록되면 <b>[보유종목 뉴스 요약]</b>을 눌러 핵심 소식과 시장 분위기를 한 화면에 확인하세요.</div>
       </div>
-      <div class="explain">👉 <b>자동 복기 채점:</b> 위 계좌 처방에서 종목명을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 여기에서 이후 캔들 고가·저가와 현재가를 추적해 <b>🎯 2R 목표 달성 / 🛑 1R 지지 이탈 / ⏳ 진행 중</b>을 자동으로 채점합니다. (구글 로그인 시 PC·폰 클라우드 동기화)</div>
-      <div id="rrReviewBody" class="subcard" style="padding:12px 14px;font-size:13px;">
-        <span class="muted">내 계좌 종합 처방에서 종목 이름을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 자동으로 복기 리스트에 등록됩니다.</span>
+
+      <div class="card" id="rrReviewCard">
+        <div class="card-hdr">
+          <h2><span class="sec-num">복기</span>내 1:2 손익비 타점 자동 복기</h2>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="pill" id="rrReviewSummary" style="font-size:11.2px;">저장된 타점 없음</span>
+            <button class="tv-icon-btn" onclick="renderRrReviewBoard(true)" title="실시간 시세로 다시 채점"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>채점 갱신</button>
+          </div>
+        </div>
+        <div class="explain">👉 <b>자동 복기 채점:</b> 위 계좌 처방에서 종목명을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 여기에서 이후 캔들 고가·저가와 현재가를 추적해 <b>🎯 2R 목표 달성 / 🛑 1R 지지 이탈 / ⏳ 진행 중</b>을 자동으로 채점합니다. (구글 로그인 시 PC·폰 클라우드 동기화)</div>
+        <div id="rrReviewBody" class="subcard" style="padding:12px 14px;font-size:13px;">
+          <span class="muted">내 계좌 종합 처방에서 종목 이름을 눌러 <b>[메인 차트에 이 1:2 작도선 옮기기]</b>를 실행하면 자동으로 복기 리스트에 등록됩니다.</span>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <h2><span class="sec-num">헷지</span>손실 종목 정밀 진단 &amp; 분할 헷징 시뮬레이터</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 물려 있거나 하락 중인 종목의 <b>티커(또는 한글명)·내 평단가·보유 수량</b>을 입력하면, AI가 실시간 차트를 분석해 <b>① 지금 팔면 바닥 투매인지 vs 추가 하락 위험이 큰지</b> 판정하고, <b>② 전량 손절 대신 25~30%만 부분 현금화해 아래 지지선에서 재매수하는 평단가 개선 시나리오</b>를 계산해 드립니다.</div>
-      <div class="calc-grid" style="grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end;">
-        <div>
-          <label>보유 종목 (티커 또는 한글명)</label>
-          <input id="hedgeTicker" type="text" placeholder="예: NVDA, TSLA, SOXL, 삼성전자" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+    <div id="accSub_hedge" style="display:none;">
+      <div class="card">
+        <div class="card-hdr">
+          <h2><span class="sec-num">헷지</span>손실 종목 정밀 진단 &amp; 분할 헷징 시뮬레이터</h2>
+          <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="fillHedgeFromPortfolio()">내 계좌 첫 종목 불러오기</button>
         </div>
-        <div>
-          <label>내 평균 매수가 ($ 또는 원)</label>
-          <input id="hedgeAvg" type="number" step="any" placeholder="예: 150 또는 75000" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 물려 있거나 하락 중인 종목의 <b>티커(또는 한글명)·내 평단가·보유 수량</b>을 입력하면, AI가 실시간 차트를 분석해 <b>① 지금 팔면 바닥 투매인지 vs 추가 하락 위험이 큰지</b> 판정하고, <b>② 전량 손절 대신 25~30%만 부분 현금화해 아래 지지선에서 재매수하는 평단가 개선 시나리오</b>를 계산해 드립니다.</div>
+        <div class="calc-grid" style="grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end;">
+          <div>
+            <label>보유 종목 (티커 또는 한글명)</label>
+            <input id="hedgeTicker" type="text" placeholder="예: NVDA, TSLA, SOXL, 삼성전자" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+          </div>
+          <div>
+            <label>내 평균 매수가 ($ 또는 원)</label>
+            <input id="hedgeAvg" type="number" step="any" placeholder="예: 150 또는 75000" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+          </div>
+          <div>
+            <label>보유 수량 (주)</label>
+            <input id="hedgeQty" type="number" step="any" placeholder="예: 20" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+          </div>
+          <div>
+            <button class="btn" style="width:100%;height:42px;" onclick="runHedgeCoach()">🔍 AI 진단</button>
+          </div>
         </div>
-        <div>
-          <label>보유 수량 (주)</label>
-          <input id="hedgeQty" type="number" step="any" placeholder="예: 20" onkeydown="if(event.key==='Enter') runHedgeCoach()">
+        <div class="subcard" id="hedgeOut" style="font-size:13.8px;line-height:1.65;">
+          <span class="muted">보유 중인 종목과 평단가, 수량을 입력하고 <b>[🔍 AI 진단]</b>을 누르시면 실시간 차트 기반 분할 헷징 전략을 바로 계산해 드립니다. (미국 주식은 달러 기준, 한국 주식은 원화 기준으로 입력)</span>
         </div>
-        <div>
-          <button class="btn" style="width:100%;height:42px;" onclick="runHedgeCoach()">🔍 AI 진단</button>
-        </div>
-      </div>
-      <div class="subcard" id="hedgeOut" style="font-size:13.8px;line-height:1.65;">
-        <span class="muted">보유 중인 종목과 평단가, 수량을 입력하고 <b>[🔍 AI 진단]</b>을 누르시면 실시간 차트 기반 분할 헷징 전략을 바로 계산해 드립니다. (미국 주식은 달러 기준, 한국 주식은 원화 기준으로 입력)</span>
       </div>
     </div>
 
-    <div class="card">
-      <h2><span class="sec-num">계산</span>내 계좌 맞춤 리밸런싱 &amp; 대기현금 계산기</h2>
-      <div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
-      <div class="calc-grid">
-        <div>
-          <label>목표 바벨 비율</label>
-          <select id="preset" onchange="calcAction()">
-            <option value="30,20,50">총알형 (30 / 20 / 50)</option>
-            <option value="40,20,40">균형형 (40 / 20 / 40)</option>
-            <option value="50,20,30">안정형 (50 / 20 / 30)</option>
-          </select>
+    <div id="accSub_calc" style="display:none;">
+      <div class="card">
+        <div class="card-hdr">
+          <h2><span class="sec-num">계산</span>내 계좌 맞춤 리밸런싱 &amp; 대기현금 계산기</h2>
+          <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="syncCashToCalc()">내 계좌 대기현금 연동</button>
         </div>
-        <div><label>현재 SCHD 보유액 (만 원)</label><input id="curSchd" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>
-        <div><label>현재 QLD 보유액 (만 원)</label><input id="curQld" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>
-        <div><label>현재 대기현금+월적립금 (만 원)</label><input id="curCash" type="number" value="" placeholder="예: 300" oninput="calcAction()"></div>
+        <div class="explain">👉 <b>이 카드 읽는 법:</b> 위에서 시장 상황·차트·AI 검증을 모두 확인한 뒤, 현재 가지고 계신 금액만 입력하시면 <b>이번 주 얼마를 사고팔지</b> 자동으로 계산해 드립니다. (입력한 금액은 자동 저장)</div>
+        <div class="calc-grid">
+          <div>
+            <label>목표 바벨 비율</label>
+            <select id="preset" onchange="calcAction()">
+              <option value="30,20,50">총알형 (30 / 20 / 50)</option>
+              <option value="40,20,40">균형형 (40 / 20 / 40)</option>
+              <option value="50,20,30">안정형 (50 / 20 / 30)</option>
+            </select>
+          </div>
+          <div><label>현재 SCHD 보유액 (만 원)</label><input id="curSchd" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>
+          <div><label>현재 QLD 보유액 (만 원)</label><input id="curQld" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>
+          <div><label>현재 대기현금+월적립금 (만 원)</label><input id="curCash" type="number" value="" placeholder="예: 300" oninput="calcAction()"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="fillCalcExample()">예시 금액 체험 (500 / 500 / 300)</button>
+          <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="clearCalcInputs()">초기화</button>
+          <span class="muted" style="font-size:11.5px;">처음 방문 시 빈 상태로 시작하며, 예시 체험 값은 저장되지 않습니다.</span>
+        </div>
+        <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-        <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="fillCalcExample()">예시 금액 체험 (500 / 500 / 300)</button>
-        <button type="button" class="tv-icon-btn" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="clearCalcInputs()">초기화</button>
-        <span class="muted" style="font-size:11.5px;">처음 방문 시 빈 상태로 시작하며, 예시 체험 값은 저장되지 않습니다.</span>
-      </div>
-      <div class="subcard" id="calcOut" style="font-size:14.5px;">계산 중...</div>
     </div>
     </section>
 
