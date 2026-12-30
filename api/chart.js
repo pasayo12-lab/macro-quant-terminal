@@ -7,8 +7,8 @@
 
 import { applyCorsAndSecurityHeaders, fetchJsonWithTimeout, fetchTextWithTimeout } from "./_shared.js";
 
-const ALLOWED_RANGES = new Set(["5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "max"]);
-const ALLOWED_INTERVALS = new Set(["1d", "1wk", "1mo"]);
+const ALLOWED_RANGES = new Set(["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "max"]);
+const ALLOWED_INTERVALS = new Set(["5m", "15m", "1d", "1wk", "1mo"]);
 
 async function handleStockSearch(req, res) {
   const q = String(req.query.q || "").trim();

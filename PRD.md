@@ -1,6 +1,6 @@
 # Macro Quant Terminal — Product & Architecture Spec (`PRD.md`)
 
-Current Version: **`v3.8`** (see `TERMINAL_VERSION` in `engine/config.py`)
+Current Version: **`v4.9.0`** (see `TERMINAL_VERSION` in `engine/config.py`)
 
 ## 1. Product Overview & Live Endpoints
 Personal macro-quant intelligence terminal ("데이터·ML·채점은 AI가, 판단은 내가") combining automated daily/hourly macro-quant ML scoring, interactive charting with cloud-synced drawings, live theme money-flow tracking, and a private AI portfolio sandbox.
@@ -10,15 +10,15 @@ Personal macro-quant intelligence terminal ("데이터·ML·채점은 AI가, 판
 - **Repository:** https://github.com/pasayo12-lab/macro-quant-terminal (`main`)
 - **Database / Auth:** Supabase project `macro-quant-terminal` (ref `yugmefcgtawwtgfxvmpj`, region `ap-northeast-2`, Google OAuth + owner-only RLS; no secrets stored in repo).
 
-## 2. UX Navigation (6 Tabs + Full View)
+## 2. UX Navigation (6 Tabs + Overview Hub)
 Tab order across desktop rail, mobile dock, and DOM `<section class="tab-panel">`:
-1. **`part1` 브리핑**: Dual-engine traffic light, US close summary, live translated breaking news (`[tag] EN (한국어) ↗` + impact badge/note), macro event countdown strip (`#macroCalMiniStrip`), watchlist/holding signal radar strip (`#briefingRadarStrip`), macro pulse marquee, orchestrator action card.
-2. **`part6` 테마수급**: KR/US theme money-flow board (foreign/institutional/retail net flow), clickable KR hot themes opening constituent stock drawers (`GET /api/themes?themeNo=<id>`).
-3. **`part3` 차트**: TradingView-style Lightweight Charts (`1D / 1W / 1M`), volume, MA 20/60/200, RSI-Adaptive T3 `[ChartPrime]`, 4-color MACD histogram, RSI, `VPVR`+`POC` volume profile toggle, auto Pivot `S/R`, compare overlays, magnet-snap drawing tools + 1-click draggable `1:2` RR tool synced to Supabase, AI chart commentary, and Watchlist/Portfolio Multi-Signal Scanner (`#signalRadarCard`).
-4. **`part5` 내계좌**: Private portfolio sandbox (Google login), brokerage screenshot AI auto-importer (up to 5 images, 0-byte retention), customizable investment style (dropdown + free-text), AI coach advice, **Portfolio Risk X-Ray & 3-scenario stress test (`#pfXrayCard`)**, **`1:2` Risk-Reward popup** & auto-graded drawing review (`#rrReviewCard`).
-5. **`part2` 거시·툴**: Macro pulse cards, **Macro Economic Calendar & D-Day countdown (`#macroCalCard` via `/api/calendar`)**, Polymarket live gambler consensus, split/hedge calculators, 66-year historical twins, 40-year strategy battle link.
-6. **`part4` AI리그**: Dynamic N-expert daily scoring league, reflection memory, DGM weekly evolution panel, transparent AI performance & evolution proof card (`#aiProofCard`, SVG bar chart vs `50.0%` baseline).
-7. **`전체`**: Shows all 6 panels stacked.
+1. **`part1` 브리핑**: 3-card compressed layout — Executive Verdict Hero (`#orchHeroCard`, integrating signal breakdown row `신호등→AI 보정→실효 레버리지`, 4-KPI strip, ZBT/VRP inline strip, `NEXT EVENT` D-Day strip), US close summary + live translated breaking news + signal radar strip, Top 3 Post-Close Morning Scan checklist (`#morningScanPreviewCard`), plus collapsible `#briefMoreDrawer` (AI directional probabilities, A+B Noise Gate briefing with 3-stage source trust, full 10-row morning scan).
+2. **`part6` 테마수급**: KR/US 16-theme money-flow board (default KR toggle with 1-click `🇰🇷/🇺🇸/전체`, strength score, mini SVG sparklines, 3D persistence, role badges, AI explain via `POST /api/themes`, leader vs laggard duel link, Top 30 turnover, JSON import/export, clean mode).
+3. **`part3` 차트**: TradingView-style Lightweight Charts (`5m / 15m / 1D / 1W / 1M`), **Intraday Session VWAP ±1σ (`5m`/`15m`) & Rolling AVWAP(20) ±1σ (`1D+`)**, TS-Momentum 6-stage, Bollinger(20)+Volume, RSI-Adaptive T3 `[ChartPrime]`, 4-color MACD, RSI, VPVR+POC, auto Pivot S/R, magnet-snap drawings + `1:2` RR synced to Supabase, `Stock AI Mentor`, independent `2종목 맞대결` & `어닝스/간이 DCF/산업→수혜주` subtabs, plus unified collapsible `종목 탐색` card (Watchlist with drag-and-drop reorder + Multi-Signal Scanner).
+4. **`part5` 내계좌**: Private Read-Only wealth sandbox (Google OAuth + owner-only RLS, Adapter A: 0-byte 5-image screenshot OCR + KakaoPay/Toss/brokerage local CSV parser + Snapshot Diff + `failure_journal` 2nd axis; Adapter B: KIS/Kiwoom Read-Only BYOK Stateless Proxy + AES-GCM backup), plus 4-subtab bottom deck (`X-Ray 진단` / `보유뉴스·복기` / `손실 헷징` / `리밸런싱 계산`) with 1-click account data sync.
+5. **`part2` 거시·툴**: 3-subtab layout (`거시 핵심` / `심리·토론` / `밸류·엔캐리·툴`) — 12 live macro cards (60-asset universe), Macro Economic Calendar (`/api/calendar` incl. FOMC minutes), US 4-Axis 2×2 snapshot, Polymarket consensus, 3-agent Macro Debate, S&P500 vs EPS log SVG, Yen Carry quantitative alarm, and Quant TOOLS.
+6. **`part4` AI리그**: 3-subtab layout (`리그·실전 성과` / `56선물 AI` / `66년 역사·40년 배틀`) — 13-expert daily scoring league with `순위표 ↔ By finger` toggle, `Market Reality Verifier` friction audit, collapsible `CPCV 15-fold` overfit shield / reward-hacking guard / 4-regime router / `RD-Agent` hypothesis lab, 56-asset ML gauges, 66-year twins, and 40-year 21-strategy battle (`docs/40yr_strategy_battle.html`).
+7. **`전체`**: 1-card 6-tab Overview Hub (`#allHubPanel`) with optional `[전체 펼쳐보기]` toggle.
 
 ## 3. Modular Repository Architecture
 ```text
@@ -59,15 +59,19 @@ macro-valley-model/
 │       ├── 03_macro_and_tools.js  # Calculator, watchlist, macro refresh, news, marquee
 │       ├── 04_portfolio_and_rr.js # Supabase auth, portfolio, OCR, 1:2 RR popup & review
 │       └── 05_themes_and_init.js  # Theme mode, global search, theme flows, boot
-├── api/                       # Vercel serverless functions (zero-cost tier)
-│   ├── calendar.js            # Official 2027 FOMC/NFP/CPI/PCE schedule + FRED actuals
-│   ├── chart.js               # Live Yahoo OHLCV proxy
+├── api/                       # Vercel serverless functions (Hobby 12/12 limit enforced)
+│   ├── _shared.js             # Shared CORS allowlist, security headers, timeouts, Gemini cascade
+│   ├── broker-proxy.js        # Read-Only BYOK KIS/Kiwoom proxy (order URLs hard-blocked)
+│   ├── calendar.js            # Official FOMC/FOMC_MIN/NFP/CPI/PCE schedule + actuals
+│   ├── chart.js               # Live Yahoo OHLCV (5m/15m/1d/1wk/1mo) + KR/US search autocomplete
+│   ├── holding-news.js        # Portfolio holding integrated news AI assistant
 │   ├── macro.js               # Live macro indicators proxy
 │   ├── news.js                # Breaking news + cached Gemini KR translation/impact
-│   ├── parse-screenshot.js    # Brokerage screenshot OCR (Gemini Vision, 0-byte store)
+│   ├── parse-screenshot.js    # Multi-asset screenshot OCR (Gemini Vision, 0-byte store)
 │   ├── polymarket.js          # Live Polymarket consensus proxy
 │   ├── portfolio-coach.js     # Deep AI portfolio strategy coach (Gemini)
-│   ├── themes.js              # KR/US theme money flow & constituent drawer API
+│   ├── stock-mentor.js        # Swing AI Mentor + 2-stock duel + earnings/DCF/industry router
+│   ├── themes.js              # KR/US theme money flow, constituent drawer & POST AI explain
 │   └── visits.js              # Lightweight visit counter
 ├── scripts/
 │   └── verify_terminal.py     # Permanent syntax, balance, DOM, & state invariant gate
@@ -96,6 +100,6 @@ flowchart LR
 - `public.user_chart_drawings`: `user_id`, `symbol`, `timeframe`, `drawings` (jsonb; includes optional `rrMeta` for `1:2` auto-review), `updated_at`.
 
 ## 6. Roadmap Status (Single Source of Truth: `ROADMAP.md`)
-- **Stage 1 (`v3.0`–`v3.3`) & Stage 2 (`v3.4`–`v3.5.3`) & Stage 2.5 (`v3.6`–`v3.6.3`):** Complete.
-- **Stage 2.8 (`v3.7`–`v3.8`):** Complete (`Stock AI Mentor`, `api/_shared.js`, security lockdown, crash-proof pipeline, official WSJ ZBT + VRP, Battle v2 17 strategies + Martin Ratio, `failure_journal`, Bollinger+Volume).
-- **Stage 3+ (`v3.9`–`v4.0+`):** See **`ROADMAP.md`** (KakaoPay Securities legal 2-track real-account scan, integrated holding news assistant, standalone 2-stock compare, bee-collector + Workspace `narrative_feed.json` noise gate, `Market Reality Verifier`/`CPCV`, and legal/regulatory guardrails).
+- **Stage 1 (`v3.0`–`v3.3`) · Stage 2 (`v3.4`–`v3.8.1`) · `v3.9-A~D` (`v3.9`–`v3.9.11`):** Complete.
+- **`v4.0`–`v4.9.0` (Reality Verifier · CPCV · Morning Scan · TS-Momentum · AVWAP/Intraday VWAP · RD-Agent · Dual-QA · UI 3-Pack Compression):** Complete.
+- **Drawer / Deferred (reopen only on explicit user request):** Telegram push bot (`#67`), local KIS paper/live trading (`engine/kis_paper_trader.py` & `failure_journal` 3rd axis).

@@ -1933,22 +1933,31 @@ async function handlePortfolioCsvFile(file) {
   const st = document.getElementById('pfScanStatus');
   try {
     const buf = await file.arrayBuffer();
-    let txt = new TextDecoder('utf-8').decode(buf);
-    if (!/(종목|티커|수량|평단|매입|ticker|symbol|qty|shares|avg)/i.test(txt)) {
-      try { txt = new TextDecoder('euc-kr').decode(buf); } catch (_e) {}
+    let txt = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, '');
+    if (!/(종목|티커|주식명|자산명|수량|잔고|평단|매입|구매단가|ticker|symbol|qty|shares|avg)/i.test(txt)) {
+      try { txt = new TextDecoder('euc-kr').decode(buf).replace(/^\uFEFF/, ''); } catch (_e) {}
     }
     const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     if (lines.length < 2) {
       if (st) st.innerHTML = '<span class="dn">⚠️ CSV 행이 부족합니다. (헤더 + 1개 이상 종목 필요)</span>';
       return;
     }
-    const hdr = parseCsvLine(lines[0]).map(h => h.replace(/\s+/g, '').toLowerCase());
+    // KakaoPay / Toss / Kiwoom CSVs sometimes place 1~4 metadata rows above the actual column header
+    let hdrIdx = 0;
+    for (let r = 0; r < Math.min(lines.length - 1, 6); r++) {
+      const cand = parseCsvLine(lines[r]).map(h => h.replace(/\s+/g, '').toLowerCase());
+      const hasName = cand.some(h => /티커|종목|주식명|자산명|상품명|ticker|symbol|code|name|stock/.test(h));
+      const hasQty = cand.some(h => /수량|잔고|보유수량|보유주수|주수|qty|shares|quantity/.test(h));
+      const hasAvg = cand.some(h => /평단|평균매입|매입가|매입단가|평균단가|구매단가|내평균|avg|cost|price/.test(h));
+      if (hasName && hasQty && hasAvg) { hdrIdx = r; break; }
+    }
+    const hdr = parseCsvLine(lines[hdrIdx]).map(h => h.replace(/\s+/g, '').toLowerCase());
     const findCol = (re) => hdr.findIndex(h => re.test(h));
-    const cTk = findCol(/티커|종목코드|ticker|symbol|code/);
-    const cNm = findCol(/종목명|상품명|name|stock/);
-    const cQty = findCol(/수량|잔고|보유수량|qty|shares|quantity/);
-    const cAvg = findCol(/평단|매입가|매입단가|평균단가|avg|cost|price/);
-    const cCur = findCol(/통화|화폐|currency|cur/);
+    const cTk = findCol(/티커|종목코드|단축코드|ticker|symbol|code/);
+    const cNm = findCol(/종목명|주식명|자산명|상품명|종목|name|stock/);
+    const cQty = findCol(/보유수량|보유주수|수량|잔고|주수|qty|shares|quantity/);
+    const cAvg = findCol(/평균매입|매입단가|평균단가|구매단가|내평균|평단|매입가|avg|cost|price/);
+    const cCur = findCol(/통화|화폐|결제통화|currency|cur/);
 
     if ((cTk < 0 && cNm < 0) || cQty < 0 || cAvg < 0) {
       if (st) st.innerHTML = '<span class="dn">⚠️ CSV 열을 찾지 못했습니다. (필수: 종목/티커, 수량, 평단/매입단가)</span>';
@@ -1956,23 +1965,26 @@ async function handlePortfolioCsvFile(file) {
     }
     const parsed = [];
     const seen = new Set();
-    for (let i = 1; i < lines.length; i++) {
+    for (let i = hdrIdx + 1; i < lines.length; i++) {
       const cols = parseCsvLine(lines[i]);
-      const rawTk = cTk >= 0 ? cols[cTk] : '';
-      const rawNm = cNm >= 0 ? cols[cNm] : rawTk;
-      const tk = normalizeTicker(rawTk || rawNm || '');
+      const rawTk = cTk >= 0 ? String(cols[cTk] || '').replace(/^['`A](?=\d{6}$)/i, '').trim() : '';
+      const rawNm = cNm >= 0 ? String(cols[cNm] || '').trim() : rawTk;
+      let tk = normalizeTicker(rawTk || rawNm || '');
+      if (tk && /[가-힣]/.test(tk) && typeof resolveTickerAsync === 'function') {
+        try { tk = (await resolveTickerAsync(rawNm || rawTk)) || tk; } catch (_e) {}
+      }
       const qty = Number(String(cols[cQty] || '0').replace(/[,주\s]/g, ''));
       const avgRaw = String(cols[cAvg] || '0');
       const avg_price = Number(avgRaw.replace(/[,$원₩\s]/g, ''));
       if (!tk || !(qty > 0) || !(avg_price > 0) || seen.has(tk)) continue;
       seen.add(tk);
       const curRaw = cCur >= 0 ? String(cols[cCur] || '') : '';
-      const avg_currency = (/usd|\$/i.test(curRaw) || avgRaw.includes('$')) ? 'USD' : 'KRW';
+      const avg_currency = (/usd|\$|달러/i.test(curRaw) || avgRaw.includes('$')) ? 'USD' : 'KRW';
       parsed.push({ ticker: tk, name_kr: String(rawNm || tk).slice(0, 50), qty, avg_price, avg_currency });
       if (parsed.length >= 30) break;
     }
     renderScanPreview(parsed, 'CSV 로컬 파싱 (서버 전송 0B)');
-    if (st) st.innerHTML = `✅ CSV <b>${parsed.length}개 종목</b> 로컬 분석 완료 (서버 전송 없음)! 확인 후 등록하세요.`;
+    if (st) st.innerHTML = `✅ CSV <b>${parsed.length}개 종목</b> 로컬 분석 완료 (카카오페이·토스·국내외 증권사 호환 · 서버 전송 0B)! 확인 후 등록하세요.`;
   } catch (e) {
     if (st) st.innerHTML = '<span class="dn">⚠️ CSV 읽기 실패: 파일 인코딩을 확인해 주세요.</span>';
   }

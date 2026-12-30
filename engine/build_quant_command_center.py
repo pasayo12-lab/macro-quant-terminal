@@ -2036,6 +2036,8 @@ __TERMINAL_CSS__
           <div class="tv-tb-group">
             <input id="tvSymInput" class="tv-sym-inp" type="text" value="QQQ" placeholder="티커/한글명" title="종목 입력 후 Enter" onkeydown="if(event.key==='Enter') jumpChartSymbol()" />
             <div class="tf-group" id="tfBtns">
+              <button class="tf-btn" data-tf="5m" onclick="setTimeframe('5m', this)" title="5분봉 장중 세션 VWAP ±1σ">5분</button>
+              <button class="tf-btn" data-tf="15m" onclick="setTimeframe('15m', this)" title="15분봉 장중 세션 VWAP ±1σ">15분</button>
               <button class="tf-btn active" data-tf="1d" onclick="setTimeframe('1d', this)">일봉</button>
               <button class="tf-btn" data-tf="1wk" onclick="setTimeframe('1wk', this)">주봉</button>
               <button class="tf-btn" data-tf="1mo" onclick="setTimeframe('1mo', this)">월봉</button>

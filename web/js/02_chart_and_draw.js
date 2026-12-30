@@ -537,7 +537,8 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     const tsMomTag = tsMomVal
       ? `<span class="swing-step" title="${escapeHtml(tsMomVal.detail)} (Z=${tsMomVal.zNow} vs 5봉전 ${tsMomVal.zPrev5})"><b>TS모멘텀</b> <span class="${tsMomVal.tone === 'up' ? 'tag-up' : (tsMomVal.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(tsMomVal.stage)} (${tsMomVal.zNow >= 0 ? '+' : ''}${tsMomVal.zNow})</span></span>`
       : '';
-    const avwapVal = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20) : null;
+    const isIntra = currentTimeframe === '5m' || currentTimeframe === '15m';
+    const avwapVal = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20, isIntra) : null;
     const avwapTag = avwapVal
       ? `<span class="swing-step" title="${escapeHtml(avwapVal.detail)} (AVWAP ${avwapVal.avwap} · ${avwapVal.zDist >= 0 ? '+' : ''}${avwapVal.zDist}σ)"><b>AVWAP</b> <span class="${avwapVal.tone === 'up' ? 'tag-up' : (avwapVal.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(avwapVal.label)}</span></span>`
       : '';
@@ -567,7 +568,8 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     }
   }
   const _tsMomSnap = (typeof calcTsMomentum6Stage === 'function') ? calcTsMomentum6Stage(candles, 20) : null;
-  const _avwapSnap = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20) : null;
+  const _isIntraSnap = currentTimeframe === '5m' || currentTimeframe === '15m';
+  const _avwapSnap = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20, _isIntraSnap) : null;
   lastChartSnapshot = {
     ticker,
     tf,
@@ -625,31 +627,34 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     btnEl.classList.add('active');
   }
   const tfMeta = {
-    '1d': { label: '일봉 (2년)', range: '2y', interval: '1d' },
-    '1wk': { label: '주봉 (5년)', range: '5y', interval: '1wk' },
-    '1mo': { label: '월봉 (장기)', range: 'max', interval: '1mo' },
-  }[currentTimeframe] || { label: '일봉 (2년)', range: '2y', interval: '1d' };
+    '5m': { label: '5분봉 (5일 · VWAP)', range: '5d', interval: '5m', intraday: true },
+    '15m': { label: '15분봉 (5일 · VWAP)', range: '5d', interval: '15m', intraday: true },
+    '1d': { label: '일봉 (2년)', range: '2y', interval: '1d', intraday: false },
+    '1wk': { label: '주봉 (5년)', range: '5y', interval: '1wk', intraday: false },
+    '1mo': { label: '월봉 (장기)', range: 'max', interval: '1mo', intraday: false },
+  }[currentTimeframe] || { label: '일봉 (2년)', range: '2y', interval: '1d', intraday: false };
   document.getElementById('chartTitle').textContent = `📊 ${ticker} ${tfMeta.label} 캔들차트`;
   document.getElementById('chartStatus').textContent = '⏳ 차트 불러오는 중...';
   try {
     let d = null;
     if (IS_VERCEL || LIVE_RELAY_BASE) {
       const live = await fetchLiveYahooChart(ticker, tfMeta.range, tfMeta.interval);
-      if (live) d = parseYahooToChartData(live.res, live.resolvedTicker);
+      if (live) d = parseYahooToChartData(live.res, live.resolvedTicker, !!tfMeta.intraday);
     }
-    if (!d && IS_LOCAL_SERVER) {
+    if (!d && !tfMeta.intraday && IS_LOCAL_SERVER) {
       const r = await fetch(`${API_BASE}/api/ohlcv?ticker=${encodeURIComponent(ticker)}`);
       if (r.ok) d = await r.json();
     }
-    if (!d) {
+    if (!d && !tfMeta.intraday) {
       const r = await fetch(`static_api/ohlcv_${encodeURIComponent(ticker)}.json`);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       d = await r.json();
     }
+    if (!d) throw new Error('분봉 데이터를 불러오지 못했습니다. (장외 시간 또는 지원 불가 티커)');
     if (d.error) throw new Error(d.error);
 
     let candles = d.candles, volumes = d.volumes;
-    if (currentTimeframe !== '1d' && candles.length > 60) {
+    if (!tfMeta.intraday && currentTimeframe !== '1d' && candles.length > 60) {
       const d0 = new Date(candles[0].time), d1 = new Date(candles[1].time);
       const dayGap = (d1 - d0) / 86400000;
       if (dayGap <= 4) {
@@ -658,6 +663,10 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
         volumes = agg.volumes;
       }
     }
+    const tsOpts = { timeScale: { timeVisible: !!tfMeta.intraday, secondsVisible: false } };
+    if (chart) chart.applyOptions(tsOpts);
+    if (rsiChart) rsiChart.applyOptions(tsOpts);
+    if (macdChart) macdChart.applyOptions(tsOpts);
     const ma5 = calcMA(candles, 5);
     const ma20 = calcMA(candles, 20);
     const ma60 = calcMA(candles, 60);
@@ -686,11 +695,17 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     if (bbLowerSeries) bbLowerSeries.setData(bbData.lower);
     lastBollingerVolRegime = classifyBollingerVolRegime(candles, volumes, bbData.mid);
     [bbUpperSeries, bbMidSeries, bbLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showBB }); });
-    const avBand = (typeof computeAvwapBandSeries === 'function') ? computeAvwapBandSeries(candles, volumes, 20) : { mid: [], upper: [], lower: [] };
+    const avBand = (typeof computeAvwapBandSeries === 'function') ? computeAvwapBandSeries(candles, volumes, 20, !!tfMeta.intraday) : { mid: [], upper: [], lower: [] };
     if (avwapMidSeries) avwapMidSeries.setData(avBand.mid);
     if (avwapUpperSeries) avwapUpperSeries.setData(avBand.upper);
     if (avwapLowerSeries) avwapLowerSeries.setData(avBand.lower);
-    [avwapMidSeries, avwapUpperSeries, avwapLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showAvwap }); });
+    const avVisible = tfMeta.intraday ? true : showAvwap;
+    [avwapMidSeries, avwapUpperSeries, avwapLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: avVisible }); });
+    const btnAv = document.getElementById('btnToggleAvwap');
+    if (btnAv) {
+      btnAv.classList.toggle('active', avVisible);
+      btnAv.textContent = tfMeta.intraday ? 'VWAP' : 'AVWAP';
+    }
     if (t3MainSeries) {
       t3MainSeries.setData(t3Data.main);
       t3MainSeries.setMarkers((showT3Lines && !cleanSwingMode) ? lastLoadedT3Markers : []);

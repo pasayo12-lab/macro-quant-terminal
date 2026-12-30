@@ -131,24 +131,27 @@ async function fetchLiveYahooChart(ticker, range = '1y', interval = '1d') {
   return p;
 }
 
-function parseYahooToChartData(res, ticker) {
+function parseYahooToChartData(res, ticker, isIntraday = false) {
   const ts = res.timestamp || [];
   const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
-  const byDate = new Map();
+  const byKey = new Map();
   const isKrVol = document.body.classList.contains('kr-colors');
   for (let i = 0; i < ts.length; i++) {
     const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], v = q.volume[i] || 0;
     if (o == null || h == null || l == null || c == null) continue;
     const dec = Math.abs(c) < 2 ? 4 : 2;
-    const dStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
-    byDate.set(dStr, {
-      candle: { time: dStr, open: +o.toFixed(dec), high: +h.toFixed(dec), low: +l.toFixed(dec), close: +c.toFixed(dec) },
-      vol: { time: dStr, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.40)' : 'rgba(34,197,94,0.40)') : (isKrVol ? 'rgba(96,165,250,0.40)' : 'rgba(239,68,68,0.40)') },
+    const tKey = isIntraday ? Number(ts[i]) : new Date(ts[i] * 1000).toISOString().slice(0, 10);
+    if (isIntraday && (!Number.isFinite(tKey) || tKey <= 0)) continue;
+    byKey.set(tKey, {
+      candle: { time: tKey, open: +o.toFixed(dec), high: +h.toFixed(dec), low: +l.toFixed(dec), close: +c.toFixed(dec) },
+      vol: { time: tKey, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.40)' : 'rgba(34,197,94,0.40)') : (isKrVol ? 'rgba(96,165,250,0.40)' : 'rgba(239,68,68,0.40)') },
     });
   }
-  const sortedKeys = Array.from(byDate.keys()).sort();
-  const candles = sortedKeys.map(k => byDate.get(k).candle);
-  const volumes = sortedKeys.map(k => byDate.get(k).vol);
+  const sortedKeys = isIntraday
+    ? Array.from(byKey.keys()).sort((a, b) => a - b)
+    : Array.from(byKey.keys()).sort();
+  const candles = sortedKeys.map(k => byKey.get(k).candle);
+  const volumes = sortedKeys.map(k => byKey.get(k).vol);
   return {
     ticker,
     candles,
@@ -548,9 +551,36 @@ function calcTsMomentum6Stage(candles, k = 20) {
   };
 }
 
-// --- v4.7.0 (#70) Rolling AVWAP ±1σ Bounce 4-Stage State Machine (SLOPE -> PULLBACK -> HOLD -> ENTRY) ---
-function calcAvwapBounce4Stage(candles, volumes, win = 20) {
-  if (!candles || candles.length < win + 6 || !volumes || volumes.length < win + 6) return null;
+// --- v4.7.0 / v4.9.0 (#70) Rolling AVWAP (daily+) & Session VWAP (5m/15m intraday) ±1σ Bounce 4-Stage ---
+function calcAvwapBounce4Stage(candles, volumes, win = 20, isIntraday = false) {
+  if (!candles || !volumes || candles.length < 10) return null;
+  if (isIntraday) {
+    const band = computeAvwapBandSeries(candles, volumes, win, true);
+    if (!band.mid || band.mid.length < 6) return null;
+    const mNow = band.mid[band.mid.length - 1].value;
+    const mPrev = band.mid[band.mid.length - 6].value;
+    const sdNow = Math.max(band.upper[band.upper.length - 1].value - mNow, candles[candles.length - 1].close * 0.002);
+    const last = candles[candles.length - 1];
+    const slopeUp = mNow > mPrev * 1.0005;
+    const slopeDn = mNow < mPrev * 0.9995;
+    const zDist = (last.close - mNow) / sdNow;
+    const inPullbackZone = last.low <= mNow + 0.35 * sdNow && last.close >= mNow - 1.0 * sdNow;
+    const holding = last.close >= mNow || (last.close > last.open && last.low <= mNow);
+    let step = 1, label = '세션 VWAP 탐색', tone = 'neu', detail = '장중 세션 VWAP 방향 확인 중';
+    if (slopeDn && last.close < mNow - sdNow) {
+      step = 0; label = 'VWAP 하단(-1σ) 이탈'; tone = 'dn'; detail = '세션 VWAP 하향·-1σ 이탈 — 단기 방어 점검';
+    } else if (slopeUp && inPullbackZone && holding) {
+      step = 4; label = '4/4 분봉 바운스 관심'; tone = 'up'; detail = '세션 VWAP 우상향 + 눌림 도달 + 지지 마감 충족';
+    } else if (slopeUp && inPullbackZone) {
+      step = 3; label = '3/4 VWAP 지지 확인 중'; tone = 'neu'; detail = '세션 VWAP 눌림 도달 — 양봉 지지 확인 필요';
+    } else if (slopeUp && zDist > 1.0) {
+      step = 2; label = '2/4 +1σ 상단 이격'; tone = 'neu'; detail = '세션 VWAP +1σ 상단 — 추격보다 눌림 대기';
+    } else if (slopeUp) {
+      step = 2; label = '2/4 VWAP 상승 유지'; tone = 'up'; detail = '세션 VWAP 위 우상향 흐름 유지';
+    }
+    return { step, label, tone, avwap: Math.round(mNow * 100) / 100, zDist: Math.round(zDist * 100) / 100, detail, mode: 'intraday_vwap' };
+  }
+  if (candles.length < win + 6 || volumes.length < win + 6) return null;
   const n = candles.length;
   const avwapAt = (endIdx) => {
     let sumPV = 0, sumV = 0;
@@ -604,9 +634,34 @@ function calcAvwapBounce4Stage(candles, volumes, win = 20) {
   };
 }
 
-function computeAvwapBandSeries(candles, volumes, win = 20) {
+function computeAvwapBandSeries(candles, volumes, win = 20, isIntraday = false) {
   const mid = [], upper = [], lower = [];
-  if (!candles || !volumes || candles.length < win) return { mid, upper, lower };
+  if (!candles || !volumes || candles.length < 2) return { mid, upper, lower };
+  if (isIntraday) {
+    // True Intraday Session VWAP ±1σ: resets automatically at session breaks (>4h gap between bars)
+    let sumPV = 0, sumV = 0, sumPV2 = 0, prevT = null;
+    for (let i = 0; i < candles.length; i++) {
+      const c = candles[i];
+      const t = Number(c.time);
+      if (prevT !== null && (t - prevT) > 4 * 3600) {
+        sumPV = 0; sumV = 0; sumPV2 = 0;
+      }
+      prevT = t;
+      const typ = (c.high + c.low + c.close) / 3;
+      const v = Math.max(Number((volumes[i] && volumes[i].value) || 0), 1);
+      sumPV += typ * v;
+      sumPV2 += typ * typ * v;
+      sumV += v;
+      const m = sumPV / Math.max(sumV, 1);
+      const variance = Math.max(0, (sumPV2 / Math.max(sumV, 1)) - m * m);
+      const sd = Math.sqrt(variance);
+      mid.push({ time: c.time, value: Math.round(m * 100) / 100 });
+      upper.push({ time: c.time, value: Math.round((m + sd) * 100) / 100 });
+      lower.push({ time: c.time, value: Math.round((m - sd) * 100) / 100 });
+    }
+    return { mid, upper, lower };
+  }
+  if (candles.length < win) return { mid, upper, lower };
   for (let end = win - 1; end < candles.length; end++) {
     let sumPV = 0, sumV = 0;
     for (let i = end - win + 1; i <= end; i++) {

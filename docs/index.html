@@ -2111,7 +2111,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v4.8.2</span>
+      <span class="ver-tag">v4.9.0</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-29</span>
       <button type='button' id='dataHealthChip' class='health-chip warn' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'>⚠ FRED 3건 대체 ⓘ</button>
@@ -2688,6 +2688,8 @@
           <div class="tv-tb-group">
             <input id="tvSymInput" class="tv-sym-inp" type="text" value="QQQ" placeholder="티커/한글명" title="종목 입력 후 Enter" onkeydown="if(event.key==='Enter') jumpChartSymbol()" />
             <div class="tf-group" id="tfBtns">
+              <button class="tf-btn" data-tf="5m" onclick="setTimeframe('5m', this)" title="5분봉 장중 세션 VWAP ±1σ">5분</button>
+              <button class="tf-btn" data-tf="15m" onclick="setTimeframe('15m', this)" title="15분봉 장중 세션 VWAP ±1σ">15분</button>
               <button class="tf-btn active" data-tf="1d" onclick="setTimeframe('1d', this)">일봉</button>
               <button class="tf-btn" data-tf="1wk" onclick="setTimeframe('1wk', this)">주봉</button>
               <button class="tf-btn" data-tf="1mo" onclick="setTimeframe('1mo', this)">월봉</button>
@@ -4375,24 +4377,27 @@ async function fetchLiveYahooChart(ticker, range = '1y', interval = '1d') {
   return p;
 }
 
-function parseYahooToChartData(res, ticker) {
+function parseYahooToChartData(res, ticker, isIntraday = false) {
   const ts = res.timestamp || [];
   const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
-  const byDate = new Map();
+  const byKey = new Map();
   const isKrVol = document.body.classList.contains('kr-colors');
   for (let i = 0; i < ts.length; i++) {
     const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], v = q.volume[i] || 0;
     if (o == null || h == null || l == null || c == null) continue;
     const dec = Math.abs(c) < 2 ? 4 : 2;
-    const dStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
-    byDate.set(dStr, {
-      candle: { time: dStr, open: +o.toFixed(dec), high: +h.toFixed(dec), low: +l.toFixed(dec), close: +c.toFixed(dec) },
-      vol: { time: dStr, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.40)' : 'rgba(34,197,94,0.40)') : (isKrVol ? 'rgba(96,165,250,0.40)' : 'rgba(239,68,68,0.40)') },
+    const tKey = isIntraday ? Number(ts[i]) : new Date(ts[i] * 1000).toISOString().slice(0, 10);
+    if (isIntraday && (!Number.isFinite(tKey) || tKey <= 0)) continue;
+    byKey.set(tKey, {
+      candle: { time: tKey, open: +o.toFixed(dec), high: +h.toFixed(dec), low: +l.toFixed(dec), close: +c.toFixed(dec) },
+      vol: { time: tKey, value: v, color: c >= o ? (isKrVol ? 'rgba(251,113,133,0.40)' : 'rgba(34,197,94,0.40)') : (isKrVol ? 'rgba(96,165,250,0.40)' : 'rgba(239,68,68,0.40)') },
     });
   }
-  const sortedKeys = Array.from(byDate.keys()).sort();
-  const candles = sortedKeys.map(k => byDate.get(k).candle);
-  const volumes = sortedKeys.map(k => byDate.get(k).vol);
+  const sortedKeys = isIntraday
+    ? Array.from(byKey.keys()).sort((a, b) => a - b)
+    : Array.from(byKey.keys()).sort();
+  const candles = sortedKeys.map(k => byKey.get(k).candle);
+  const volumes = sortedKeys.map(k => byKey.get(k).vol);
   return {
     ticker,
     candles,
@@ -4792,9 +4797,36 @@ function calcTsMomentum6Stage(candles, k = 20) {
   };
 }
 
-// --- v4.7.0 (#70) Rolling AVWAP ±1σ Bounce 4-Stage State Machine (SLOPE -> PULLBACK -> HOLD -> ENTRY) ---
-function calcAvwapBounce4Stage(candles, volumes, win = 20) {
-  if (!candles || candles.length < win + 6 || !volumes || volumes.length < win + 6) return null;
+// --- v4.7.0 / v4.9.0 (#70) Rolling AVWAP (daily+) & Session VWAP (5m/15m intraday) ±1σ Bounce 4-Stage ---
+function calcAvwapBounce4Stage(candles, volumes, win = 20, isIntraday = false) {
+  if (!candles || !volumes || candles.length < 10) return null;
+  if (isIntraday) {
+    const band = computeAvwapBandSeries(candles, volumes, win, true);
+    if (!band.mid || band.mid.length < 6) return null;
+    const mNow = band.mid[band.mid.length - 1].value;
+    const mPrev = band.mid[band.mid.length - 6].value;
+    const sdNow = Math.max(band.upper[band.upper.length - 1].value - mNow, candles[candles.length - 1].close * 0.002);
+    const last = candles[candles.length - 1];
+    const slopeUp = mNow > mPrev * 1.0005;
+    const slopeDn = mNow < mPrev * 0.9995;
+    const zDist = (last.close - mNow) / sdNow;
+    const inPullbackZone = last.low <= mNow + 0.35 * sdNow && last.close >= mNow - 1.0 * sdNow;
+    const holding = last.close >= mNow || (last.close > last.open && last.low <= mNow);
+    let step = 1, label = '세션 VWAP 탐색', tone = 'neu', detail = '장중 세션 VWAP 방향 확인 중';
+    if (slopeDn && last.close < mNow - sdNow) {
+      step = 0; label = 'VWAP 하단(-1σ) 이탈'; tone = 'dn'; detail = '세션 VWAP 하향·-1σ 이탈 — 단기 방어 점검';
+    } else if (slopeUp && inPullbackZone && holding) {
+      step = 4; label = '4/4 분봉 바운스 관심'; tone = 'up'; detail = '세션 VWAP 우상향 + 눌림 도달 + 지지 마감 충족';
+    } else if (slopeUp && inPullbackZone) {
+      step = 3; label = '3/4 VWAP 지지 확인 중'; tone = 'neu'; detail = '세션 VWAP 눌림 도달 — 양봉 지지 확인 필요';
+    } else if (slopeUp && zDist > 1.0) {
+      step = 2; label = '2/4 +1σ 상단 이격'; tone = 'neu'; detail = '세션 VWAP +1σ 상단 — 추격보다 눌림 대기';
+    } else if (slopeUp) {
+      step = 2; label = '2/4 VWAP 상승 유지'; tone = 'up'; detail = '세션 VWAP 위 우상향 흐름 유지';
+    }
+    return { step, label, tone, avwap: Math.round(mNow * 100) / 100, zDist: Math.round(zDist * 100) / 100, detail, mode: 'intraday_vwap' };
+  }
+  if (candles.length < win + 6 || volumes.length < win + 6) return null;
   const n = candles.length;
   const avwapAt = (endIdx) => {
     let sumPV = 0, sumV = 0;
@@ -4848,9 +4880,34 @@ function calcAvwapBounce4Stage(candles, volumes, win = 20) {
   };
 }
 
-function computeAvwapBandSeries(candles, volumes, win = 20) {
+function computeAvwapBandSeries(candles, volumes, win = 20, isIntraday = false) {
   const mid = [], upper = [], lower = [];
-  if (!candles || !volumes || candles.length < win) return { mid, upper, lower };
+  if (!candles || !volumes || candles.length < 2) return { mid, upper, lower };
+  if (isIntraday) {
+    // True Intraday Session VWAP ±1σ: resets automatically at session breaks (>4h gap between bars)
+    let sumPV = 0, sumV = 0, sumPV2 = 0, prevT = null;
+    for (let i = 0; i < candles.length; i++) {
+      const c = candles[i];
+      const t = Number(c.time);
+      if (prevT !== null && (t - prevT) > 4 * 3600) {
+        sumPV = 0; sumV = 0; sumPV2 = 0;
+      }
+      prevT = t;
+      const typ = (c.high + c.low + c.close) / 3;
+      const v = Math.max(Number((volumes[i] && volumes[i].value) || 0), 1);
+      sumPV += typ * v;
+      sumPV2 += typ * typ * v;
+      sumV += v;
+      const m = sumPV / Math.max(sumV, 1);
+      const variance = Math.max(0, (sumPV2 / Math.max(sumV, 1)) - m * m);
+      const sd = Math.sqrt(variance);
+      mid.push({ time: c.time, value: Math.round(m * 100) / 100 });
+      upper.push({ time: c.time, value: Math.round((m + sd) * 100) / 100 });
+      lower.push({ time: c.time, value: Math.round((m - sd) * 100) / 100 });
+    }
+    return { mid, upper, lower };
+  }
+  if (candles.length < win) return { mid, upper, lower };
   for (let end = win - 1; end < candles.length; end++) {
     let sumPV = 0, sumV = 0;
     for (let i = end - win + 1; i <= end; i++) {
@@ -5415,7 +5472,8 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     const tsMomTag = tsMomVal
       ? `<span class="swing-step" title="${escapeHtml(tsMomVal.detail)} (Z=${tsMomVal.zNow} vs 5봉전 ${tsMomVal.zPrev5})"><b>TS모멘텀</b> <span class="${tsMomVal.tone === 'up' ? 'tag-up' : (tsMomVal.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(tsMomVal.stage)} (${tsMomVal.zNow >= 0 ? '+' : ''}${tsMomVal.zNow})</span></span>`
       : '';
-    const avwapVal = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20) : null;
+    const isIntra = currentTimeframe === '5m' || currentTimeframe === '15m';
+    const avwapVal = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20, isIntra) : null;
     const avwapTag = avwapVal
       ? `<span class="swing-step" title="${escapeHtml(avwapVal.detail)} (AVWAP ${avwapVal.avwap} · ${avwapVal.zDist >= 0 ? '+' : ''}${avwapVal.zDist}σ)"><b>AVWAP</b> <span class="${avwapVal.tone === 'up' ? 'tag-up' : (avwapVal.tone === 'dn' ? 'tag-dn' : 'tag-neu')}" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(avwapVal.label)}</span></span>`
       : '';
@@ -5445,7 +5503,8 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     }
   }
   const _tsMomSnap = (typeof calcTsMomentum6Stage === 'function') ? calcTsMomentum6Stage(candles, 20) : null;
-  const _avwapSnap = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20) : null;
+  const _isIntraSnap = currentTimeframe === '5m' || currentTimeframe === '15m';
+  const _avwapSnap = (typeof calcAvwapBounce4Stage === 'function') ? calcAvwapBounce4Stage(candles, volumes, 20, _isIntraSnap) : null;
   lastChartSnapshot = {
     ticker,
     tf,
@@ -5503,31 +5562,34 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     btnEl.classList.add('active');
   }
   const tfMeta = {
-    '1d': { label: '일봉 (2년)', range: '2y', interval: '1d' },
-    '1wk': { label: '주봉 (5년)', range: '5y', interval: '1wk' },
-    '1mo': { label: '월봉 (장기)', range: 'max', interval: '1mo' },
-  }[currentTimeframe] || { label: '일봉 (2년)', range: '2y', interval: '1d' };
+    '5m': { label: '5분봉 (5일 · VWAP)', range: '5d', interval: '5m', intraday: true },
+    '15m': { label: '15분봉 (5일 · VWAP)', range: '5d', interval: '15m', intraday: true },
+    '1d': { label: '일봉 (2년)', range: '2y', interval: '1d', intraday: false },
+    '1wk': { label: '주봉 (5년)', range: '5y', interval: '1wk', intraday: false },
+    '1mo': { label: '월봉 (장기)', range: 'max', interval: '1mo', intraday: false },
+  }[currentTimeframe] || { label: '일봉 (2년)', range: '2y', interval: '1d', intraday: false };
   document.getElementById('chartTitle').textContent = `📊 ${ticker} ${tfMeta.label} 캔들차트`;
   document.getElementById('chartStatus').textContent = '⏳ 차트 불러오는 중...';
   try {
     let d = null;
     if (IS_VERCEL || LIVE_RELAY_BASE) {
       const live = await fetchLiveYahooChart(ticker, tfMeta.range, tfMeta.interval);
-      if (live) d = parseYahooToChartData(live.res, live.resolvedTicker);
+      if (live) d = parseYahooToChartData(live.res, live.resolvedTicker, !!tfMeta.intraday);
     }
-    if (!d && IS_LOCAL_SERVER) {
+    if (!d && !tfMeta.intraday && IS_LOCAL_SERVER) {
       const r = await fetch(`${API_BASE}/api/ohlcv?ticker=${encodeURIComponent(ticker)}`);
       if (r.ok) d = await r.json();
     }
-    if (!d) {
+    if (!d && !tfMeta.intraday) {
       const r = await fetch(`static_api/ohlcv_${encodeURIComponent(ticker)}.json`);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       d = await r.json();
     }
+    if (!d) throw new Error('분봉 데이터를 불러오지 못했습니다. (장외 시간 또는 지원 불가 티커)');
     if (d.error) throw new Error(d.error);
 
     let candles = d.candles, volumes = d.volumes;
-    if (currentTimeframe !== '1d' && candles.length > 60) {
+    if (!tfMeta.intraday && currentTimeframe !== '1d' && candles.length > 60) {
       const d0 = new Date(candles[0].time), d1 = new Date(candles[1].time);
       const dayGap = (d1 - d0) / 86400000;
       if (dayGap <= 4) {
@@ -5536,6 +5598,10 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
         volumes = agg.volumes;
       }
     }
+    const tsOpts = { timeScale: { timeVisible: !!tfMeta.intraday, secondsVisible: false } };
+    if (chart) chart.applyOptions(tsOpts);
+    if (rsiChart) rsiChart.applyOptions(tsOpts);
+    if (macdChart) macdChart.applyOptions(tsOpts);
     const ma5 = calcMA(candles, 5);
     const ma20 = calcMA(candles, 20);
     const ma60 = calcMA(candles, 60);
@@ -5564,11 +5630,17 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     if (bbLowerSeries) bbLowerSeries.setData(bbData.lower);
     lastBollingerVolRegime = classifyBollingerVolRegime(candles, volumes, bbData.mid);
     [bbUpperSeries, bbMidSeries, bbLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showBB }); });
-    const avBand = (typeof computeAvwapBandSeries === 'function') ? computeAvwapBandSeries(candles, volumes, 20) : { mid: [], upper: [], lower: [] };
+    const avBand = (typeof computeAvwapBandSeries === 'function') ? computeAvwapBandSeries(candles, volumes, 20, !!tfMeta.intraday) : { mid: [], upper: [], lower: [] };
     if (avwapMidSeries) avwapMidSeries.setData(avBand.mid);
     if (avwapUpperSeries) avwapUpperSeries.setData(avBand.upper);
     if (avwapLowerSeries) avwapLowerSeries.setData(avBand.lower);
-    [avwapMidSeries, avwapUpperSeries, avwapLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: showAvwap }); });
+    const avVisible = tfMeta.intraday ? true : showAvwap;
+    [avwapMidSeries, avwapUpperSeries, avwapLowerSeries].forEach(s => { if (s) s.applyOptions({ visible: avVisible }); });
+    const btnAv = document.getElementById('btnToggleAvwap');
+    if (btnAv) {
+      btnAv.classList.toggle('active', avVisible);
+      btnAv.textContent = tfMeta.intraday ? 'VWAP' : 'AVWAP';
+    }
     if (t3MainSeries) {
       t3MainSeries.setData(t3Data.main);
       t3MainSeries.setMarkers((showT3Lines && !cleanSwingMode) ? lastLoadedT3Markers : []);
@@ -11981,22 +12053,31 @@ async function handlePortfolioCsvFile(file) {
   const st = document.getElementById('pfScanStatus');
   try {
     const buf = await file.arrayBuffer();
-    let txt = new TextDecoder('utf-8').decode(buf);
-    if (!/(종목|티커|수량|평단|매입|ticker|symbol|qty|shares|avg)/i.test(txt)) {
-      try { txt = new TextDecoder('euc-kr').decode(buf); } catch (_e) {}
+    let txt = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, '');
+    if (!/(종목|티커|주식명|자산명|수량|잔고|평단|매입|구매단가|ticker|symbol|qty|shares|avg)/i.test(txt)) {
+      try { txt = new TextDecoder('euc-kr').decode(buf).replace(/^\uFEFF/, ''); } catch (_e) {}
     }
     const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     if (lines.length < 2) {
       if (st) st.innerHTML = '<span class="dn">⚠️ CSV 행이 부족합니다. (헤더 + 1개 이상 종목 필요)</span>';
       return;
     }
-    const hdr = parseCsvLine(lines[0]).map(h => h.replace(/\s+/g, '').toLowerCase());
+    // KakaoPay / Toss / Kiwoom CSVs sometimes place 1~4 metadata rows above the actual column header
+    let hdrIdx = 0;
+    for (let r = 0; r < Math.min(lines.length - 1, 6); r++) {
+      const cand = parseCsvLine(lines[r]).map(h => h.replace(/\s+/g, '').toLowerCase());
+      const hasName = cand.some(h => /티커|종목|주식명|자산명|상품명|ticker|symbol|code|name|stock/.test(h));
+      const hasQty = cand.some(h => /수량|잔고|보유수량|보유주수|주수|qty|shares|quantity/.test(h));
+      const hasAvg = cand.some(h => /평단|평균매입|매입가|매입단가|평균단가|구매단가|내평균|avg|cost|price/.test(h));
+      if (hasName && hasQty && hasAvg) { hdrIdx = r; break; }
+    }
+    const hdr = parseCsvLine(lines[hdrIdx]).map(h => h.replace(/\s+/g, '').toLowerCase());
     const findCol = (re) => hdr.findIndex(h => re.test(h));
-    const cTk = findCol(/티커|종목코드|ticker|symbol|code/);
-    const cNm = findCol(/종목명|상품명|name|stock/);
-    const cQty = findCol(/수량|잔고|보유수량|qty|shares|quantity/);
-    const cAvg = findCol(/평단|매입가|매입단가|평균단가|avg|cost|price/);
-    const cCur = findCol(/통화|화폐|currency|cur/);
+    const cTk = findCol(/티커|종목코드|단축코드|ticker|symbol|code/);
+    const cNm = findCol(/종목명|주식명|자산명|상품명|종목|name|stock/);
+    const cQty = findCol(/보유수량|보유주수|수량|잔고|주수|qty|shares|quantity/);
+    const cAvg = findCol(/평균매입|매입단가|평균단가|구매단가|내평균|평단|매입가|avg|cost|price/);
+    const cCur = findCol(/통화|화폐|결제통화|currency|cur/);
 
     if ((cTk < 0 && cNm < 0) || cQty < 0 || cAvg < 0) {
       if (st) st.innerHTML = '<span class="dn">⚠️ CSV 열을 찾지 못했습니다. (필수: 종목/티커, 수량, 평단/매입단가)</span>';
@@ -12004,23 +12085,26 @@ async function handlePortfolioCsvFile(file) {
     }
     const parsed = [];
     const seen = new Set();
-    for (let i = 1; i < lines.length; i++) {
+    for (let i = hdrIdx + 1; i < lines.length; i++) {
       const cols = parseCsvLine(lines[i]);
-      const rawTk = cTk >= 0 ? cols[cTk] : '';
-      const rawNm = cNm >= 0 ? cols[cNm] : rawTk;
-      const tk = normalizeTicker(rawTk || rawNm || '');
+      const rawTk = cTk >= 0 ? String(cols[cTk] || '').replace(/^['`A](?=\d{6}$)/i, '').trim() : '';
+      const rawNm = cNm >= 0 ? String(cols[cNm] || '').trim() : rawTk;
+      let tk = normalizeTicker(rawTk || rawNm || '');
+      if (tk && /[가-힣]/.test(tk) && typeof resolveTickerAsync === 'function') {
+        try { tk = (await resolveTickerAsync(rawNm || rawTk)) || tk; } catch (_e) {}
+      }
       const qty = Number(String(cols[cQty] || '0').replace(/[,주\s]/g, ''));
       const avgRaw = String(cols[cAvg] || '0');
       const avg_price = Number(avgRaw.replace(/[,$원₩\s]/g, ''));
       if (!tk || !(qty > 0) || !(avg_price > 0) || seen.has(tk)) continue;
       seen.add(tk);
       const curRaw = cCur >= 0 ? String(cols[cCur] || '') : '';
-      const avg_currency = (/usd|\$/i.test(curRaw) || avgRaw.includes('$')) ? 'USD' : 'KRW';
+      const avg_currency = (/usd|\$|달러/i.test(curRaw) || avgRaw.includes('$')) ? 'USD' : 'KRW';
       parsed.push({ ticker: tk, name_kr: String(rawNm || tk).slice(0, 50), qty, avg_price, avg_currency });
       if (parsed.length >= 30) break;
     }
     renderScanPreview(parsed, 'CSV 로컬 파싱 (서버 전송 0B)');
-    if (st) st.innerHTML = `✅ CSV <b>${parsed.length}개 종목</b> 로컬 분석 완료 (서버 전송 없음)! 확인 후 등록하세요.`;
+    if (st) st.innerHTML = `✅ CSV <b>${parsed.length}개 종목</b> 로컬 분석 완료 (카카오페이·토스·국내외 증권사 호환 · 서버 전송 0B)! 확인 후 등록하세요.`;
   } catch (e) {
     if (st) st.innerHTML = '<span class="dn">⚠️ CSV 읽기 실패: 파일 인코딩을 확인해 주세요.</span>';
   }
