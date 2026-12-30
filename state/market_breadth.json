@@ -2,34 +2,34 @@
   "schema_version": "1.0",
   "status": "OK",
   "source": "WSJ Markets Diary (공식 NYSE/NASDAQ 거래소 집계)",
-  "fetched_at": "2026-12-31 01:15 KST",
-  "as_of_date": "2026-12-29",
+  "fetched_at": "2026-12-31 07:50 KST",
+  "as_of_date": "2026-12-30",
   "latest": {
-    "date": "2026-12-29",
-    "nyse_adv": 1122,
-    "nyse_dec": 1560,
-    "nyse_unch": 80,
-    "nyse_ratio": 0.4183,
-    "new_highs": 22,
-    "new_lows": 60,
-    "nasdaq_adv": 1910,
-    "nasdaq_dec": 3020,
-    "nasdaq_ratio": 0.3874
+    "date": "2026-12-30",
+    "nyse_adv": 629,
+    "nyse_dec": 2073,
+    "nyse_unch": 64,
+    "nyse_ratio": 0.2328,
+    "new_highs": 28,
+    "new_lows": 30,
+    "nasdaq_adv": 1432,
+    "nasdaq_dec": 3499,
+    "nasdaq_ratio": 0.2904
   },
   "prev_close_snapshot": {
-    "nyse_adv": 1221,
-    "nyse_dec": 1449,
-    "nyse_ratio": 0.4573
+    "nyse_adv": 1122,
+    "nyse_dec": 1560,
+    "nyse_ratio": 0.4183
   },
   "zbt": {
     "state": "BUILDING_HISTORY",
-    "ema10": 0.6716,
-    "days_collected": 3,
+    "ema10": 0.5918,
+    "days_collected": 4,
     "days_left": null,
-    "gap_to_0615": -0.0566,
+    "gap_to_0615": 0.0232,
     "armed_date": null,
     "triggered_date": null,
-    "label_kr": "공식 NYSE 일봉 누적 중 (3/10일) · 대용 추정 없음"
+    "label_kr": "공식 NYSE 일봉 누적 중 (4/10일) · 대용 추정 없음"
   },
   "event_study": {
     "period": "1943~2025",
@@ -108,6 +108,18 @@
       "nasdaq_adv": 1910,
       "nasdaq_dec": 3020,
       "nasdaq_ratio": 0.3874
+    },
+    {
+      "date": "2026-12-30",
+      "nyse_adv": 629,
+      "nyse_dec": 2073,
+      "nyse_unch": 64,
+      "nyse_ratio": 0.2328,
+      "new_highs": 28,
+      "new_lows": 30,
+      "nasdaq_adv": 1432,
+      "nasdaq_dec": 3499,
+      "nasdaq_ratio": 0.2904
     }
   ]
 }
