@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 07:46:07",
+  "updated_at": "2026-12-30 15:40:56",
   "targets": {
     "SPY": {
       "last_date": "2026-12-29",
@@ -8,7 +8,7 @@
         "ret_pct": -0.31,
         "is_green": false,
         "vol_ratio_20d": 0.64,
-        "volume_m": 32.4,
+        "volume_m": 32.7,
         "rsi14": 56.9,
         "vs_ma20_pct": 2.0,
         "vs_ma60_pct": -0.7,
@@ -20,7 +20,7 @@
         "ret_pct": -0.53,
         "is_green": false,
         "vol_ratio_10w": 0.28,
-        "volume_m": 70.7,
+        "volume_m": 70.9,
         "rsi14": 43.2,
         "vs_ma20w_pct": -1.3,
         "vs_ma40w_pct": -0.2,
@@ -35,20 +35,20 @@
       "daily": {
         "ret_pct": -0.58,
         "is_green": false,
-        "vol_ratio_20d": 0.58,
-        "volume_m": 24.8,
+        "vol_ratio_20d": 0.59,
+        "volume_m": 24.9,
         "rsi14": 60.4,
         "vs_ma20_pct": 2.5,
         "vs_ma60_pct": -1.1,
         "vs_ma200_pct": -1.9,
-        "pattern": "윗꼬리 음봉 (고점 매도 압력) · 거래량 급감(0.58배)"
+        "pattern": "윗꼬리 음봉 (고점 매도 압력) · 거래량 급감(0.59배)"
       },
       "weekly": {
         "week_end": "2027-01-01",
         "ret_pct": -0.9,
         "is_green": false,
         "vol_ratio_10w": 0.23,
-        "volume_m": 53.1,
+        "volume_m": 53.2,
         "rsi14": 38.7,
         "vs_ma20w_pct": -2.5,
         "vs_ma40w_pct": -2.5,
@@ -64,7 +64,7 @@
         "ret_pct": -1.85,
         "is_green": false,
         "vol_ratio_20d": 0.43,
-        "volume_m": 15.2,
+        "volume_m": 15.3,
         "rsi14": 58.0,
         "vs_ma20_pct": 0.8,
         "vs_ma60_pct": -7.6,
@@ -76,7 +76,7 @@
         "ret_pct": -1.26,
         "is_green": true,
         "vol_ratio_10w": 0.2,
-        "volume_m": 37.3,
+        "volume_m": 37.4,
         "rsi14": 32.6,
         "vs_ma20w_pct": -11.5,
         "vs_ma40w_pct": -15.3,
