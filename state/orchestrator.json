@@ -2,15 +2,15 @@
   "patch_version": "v5.4.4",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2026-12-31 15:36 KST",
+  "computed_at": "2027-01-01 01:31 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 51.5,
+      "score": 49.8,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 43.5% · 베이시스 +43.3"
+      "basis": "폴리마켓 44.8% · 베이시스 +67.7"
     },
     {
       "key": "short",
@@ -23,29 +23,29 @@
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 55.8,
+      "score": 54.8,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 55.8% · 공포탐욕 56.3점"
+      "basis": "56선물 54.8% · 공포탐욕 52.9점"
     },
     {
       "key": "long",
       "name": "장기 (6개월~1년)",
-      "score": 48.4,
+      "score": 52.7,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "66년 AI 49.4% · 코폭 +30.4"
+      "basis": "66년 AI 53.7% · 코폭 +30.0"
     }
   ],
   "alignment_kr": "🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제",
   "vrp": {
-    "vix": 16.82,
-    "rv20_pct": 20.4,
+    "vix": 18.56,
+    "rv20_pct": 20.8,
     "rv_basis": "S&P500 20일 실현변동성",
-    "rv_as_of": "2026-12-30",
-    "spread_pct": -3.6,
-    "tone": "dn",
-    "label_kr": "🔴 실제 변동성 폭발 (VRP -3.6%p · 위험)"
+    "rv_as_of": "2026-12-31",
+    "spread_pct": -2.2,
+    "tone": "neu",
+    "label_kr": "🟡 변동성 균형 (VRP -2.2%p)"
   },
   "zbt_summary": {
     "status": "OK",
@@ -59,8 +59,7 @@
   },
   "skip_audit_log": [
     "AI 의견 합의도 부족 (59%) → 비중 70%로 축소",
-    "직전 오답 반성 제동 → 확신도 88%로 감쇠",
-    "VRP 역전(-3.6%p): 실제 변동성이 공포지수(VIX)를 초과"
+    "직전 오답 반성 제동 → 확신도 88%로 감쇠"
   ],
   "circuit_breaker": {
     "level": "NORMAL",
@@ -72,27 +71,27 @@
       {
         "name": "나스닥 연변동성 ≥ 28%",
         "triggered": false,
-        "val": "27.5%"
+        "val": "27.9%"
       },
       {
         "name": "하이일드 신용경색 ≥ 5.5%",
         "triggered": false,
-        "val": "3.51%"
+        "val": "3.56%"
       },
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+43.3pt"
+        "val": "+67.7pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",
         "triggered": false,
-        "val": "0.880"
+        "val": "0.924"
       },
       {
         "name": "주식·국채·금 하락 동반 붕괴",
         "triggered": false,
-        "val": "상관 -0.14"
+        "val": "상관 -0.06"
       }
     ],
     "factor": 1.0
@@ -108,7 +107,7 @@
     "raw_kelly_pct": 27,
     "reflection_factor": 0.88,
     "atr_factor": 1.0,
-    "atr_ratio": 1.16,
+    "atr_ratio": 1.06,
     "bottleneck_name": "AI합의도",
     "bottleneck_factor": 0.7,
     "adjusted_deploy_pct": 19,

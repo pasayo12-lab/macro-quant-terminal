@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
   "patch_version": "v5.4.4",
-  "generated_at_kst": "2026-12-31 15:36 KST",
+  "generated_at_kst": "2027-01-01 01:31 KST",
   "scanned_count": 26,
   "flagged_count": 11,
   "shadow_consensus": {
     "schema_version": "1.0",
     "mode": "SHADOW_VALIDATION",
-    "updated_at_kst": "2026-12-31 15:36 KST",
+    "updated_at_kst": "2027-01-01 01:31 KST",
     "fee_assumption_pct": 0.25,
     "total_records": 52,
     "appended_today": 0,
@@ -48,7 +48,7 @@
     "fear_greed_label": "보통",
     "fear_greed_extreme": null,
     "circuit_breaker_warnings": 0,
-    "noise_rumor_count": 7
+    "noise_rumor_count": 12
   },
   "items": [
     {
