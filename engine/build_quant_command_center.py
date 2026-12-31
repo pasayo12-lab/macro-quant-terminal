@@ -1823,9 +1823,9 @@ def build_command_center() -> Path:
         <div class="mini-help-body" style="font-size:11.3px;line-height:1.55;">
           <div style="margin-bottom:4px;"><span class="tag-neu" style="font-size:10px;padding:1px 6px;">{_se_status_lbl}</span> <span class="muted">누적 아카이브 {_se_arch_cnt}건 · 표본 100건 미만 구간은 순위표를 만들지 않습니다.</span></div>
           <div>• <b>사건 병합:</b> {_esc_txt(_se_defs.get('event_merge_rule') or '동일 티커 또는 제목 유사도 ≥ 0.45 + 48시간 창 병합')}</div>
-          <div>• <b>선행성:</b> {_esc_txt(_se_defs.get('lead_metric') or '다출처 병합 사건 중 최초 포착 비율')}</div>
-          <div>• <b>신규성:</b> {_esc_txt(_se_defs.get('novelty_metric') or '기존 48시간 사건 중복이 아닌 신규 개시 비율')}</div>
-          <div>• <b>방향성:</b> {_esc_txt(_se_defs.get('direction_metric') or '5거래일 실측 방향 일치율 + 95% Wilson 신뢰구간')}</div>
+          <div>• {_esc_txt(_se_defs.get('lead_metric') or '선행성(Lead): 다출처 병합 사건 중 최초 포착 비율')}</div>
+          <div>• {_esc_txt(_se_defs.get('novelty_metric') or '신규성(Novelty): 기존 48시간 사건 중복이 아닌 신규 개시 비율')}</div>
+          <div>• {_esc_txt(_se_defs.get('direction_metric') or '방향성(Direction): 5거래일 실측 방향 일치율 + 95% Wilson 신뢰구간')}</div>
         </div>
       </details>"""
 

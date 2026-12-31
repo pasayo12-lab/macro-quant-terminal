@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.3.0`)
-- **Version:** `v5.3.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.3.0` (`v5.0` 5-4단계 골격 선구축 완료: 출처 선행성·신규성·방향성 채점 정의 & 48h 사건 병합 `WARMING UP (0/100건)` + `RD-Agent` Append-Only 섀도 원장 & 사람 승인 게이트)
+## 2. 현재 라이브 스냅샷 (`v5.3.1`)
+- **Version:** `v5.3.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.3.1` (`v5.0` 5-1~5-4 전체 골격 완료 · 뮤즈 & 제미나이 태스크 전원 통과 · `#sourceEvalDrawer` 중복 라벨 정리 마감)
 - **Pipeline Health:** `state/pipeline_health.json` **`18/18` 단계 `OK`** (`2026-12-31 01:15 KST`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + RSS·뮤즈·제미나이 자동 수집 `ACTIVE`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중(`3/10일`) · `docs/40yr_strategy_battle.html` **21전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

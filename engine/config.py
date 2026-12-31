@@ -7,7 +7,7 @@ DATA_DIR = PROJECT_DIR / "data"
 OUTPUT_DIR = PROJECT_DIR / "outputs"
 STATE_DIR = PROJECT_DIR / "state"
 WEB_DIR = PROJECT_DIR / "web"
-TERMINAL_VERSION = "v5.3.0"
+TERMINAL_VERSION = "v5.3.1"
 
 for _d in (DATA_DIR, OUTPUT_DIR, STATE_DIR):
     _d.mkdir(parents=True, exist_ok=True)
