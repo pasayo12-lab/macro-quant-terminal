@@ -450,8 +450,48 @@ def run_daily_expert_league(
     poly_weight = 0.10 if poly_ok else 0.0
     quant_scale = 1.0 - poly_weight
 
+    # v5.4.0 By-finger 0.20% friction soft-cap (gentle damping for friction-flipped models + full before/after audit)
+    before_weights_map = {}
     for idx, item in enumerate(leaderboard):
-        item["weight_pct"] = round(float(quant_weights[idx] * quant_scale * 100.0), 1)
+        before_weights_map[item["id"]] = round(float(quant_weights[idx] * quant_scale * 100.0), 1)
+
+    before_w5, before_p5 = 0.0, 0.0
+    for idx, item in enumerate(leaderboard):
+        bw = float(quant_weights[idx] * quant_scale)
+        if item["today_p5_up_pct"] is not None and bw > 0:
+            before_w5 += bw
+            before_p5 += bw * float(item["today_p5_up_pct"])
+    if poly_ok and polymarket_res.get("gambler_up_prob_pct") is not None:
+        before_w5 += poly_weight
+        before_p5 += poly_weight * float(polymarket_res["gambler_up_prob_pct"])
+    before_5d_prob = round(before_p5 / before_w5, 1) if before_w5 > 0 else 50.0
+
+    # Gentle soft cap: models with >=5 trades whose 0.20% net PnL <= 0 get 0.85x damping & <= 6.0% cap
+    adj_q_weights = quant_weights.copy()
+    penalized_models = []
+    cap_frac = 0.06 / max(quant_scale, 0.5)
+    for idx, item in enumerate(leaderboard):
+        if int(item.get("trades_5d") or 0) >= 5 and item.get("net_closed_pnl_pct") is not None:
+            if float(item["net_closed_pnl_pct"]) <= 0.0:
+                orig_w = float(adj_q_weights[idx])
+                new_w = min(orig_w * 0.85, cap_frac)
+                adj_q_weights[idx] = new_w
+                penalized_models.append({
+                    "id": item["id"],
+                    "name_kr": item["name_kr"],
+                    "net_closed_pnl_pct": float(item["net_closed_pnl_pct"]),
+                    "before_weight_pct": before_weights_map[item["id"]],
+                })
+    if float(np.sum(adj_q_weights)) > 0:
+        adj_q_weights = adj_q_weights / float(np.sum(adj_q_weights))
+    else:
+        adj_q_weights = quant_weights
+
+    for idx, item in enumerate(leaderboard):
+        item["weight_pct"] = round(float(adj_q_weights[idx] * quant_scale * 100.0), 1)
+    for pm in penalized_models:
+        hit_m = next((x for x in leaderboard if x["id"] == pm["id"]), None)
+        pm["after_weight_pct"] = hit_m["weight_pct"] if hit_m else pm["before_weight_pct"]
 
     # Append 9th member: Polymarket Gambler Consensus
     poly_log_path = STATE_DIR / "league_daily_log.parquet"
@@ -610,6 +650,8 @@ def run_daily_expert_league(
     )
 
     audited_rows = [x for x in leaderboard if x.get("trades_5d", 0) > 0 and x.get("net_closed_pnl_pct") is not None]
+    before_edge = max(0.0, (before_5d_prob / 100.0) * 2.0 - 1.0)
+    before_deploy_pct = int(round(min(100.0, before_edge * 0.25 * 100.0 * 6.0)))
     rv_summary = {
         "assumptions": FRICTION_ASSUMPTIONS,
         "total_audited": len(audited_rows),
@@ -620,6 +662,15 @@ def run_daily_expert_league(
         "avg_friction_drag_pct": round(
             float(np.mean([float(x.get("friction_drag_pct") or 0.0) for x in audited_rows])), 1
         ) if audited_rows else 0.0,
+        "friction_penalty_audit": {
+            "mode": "SOFT_CAP_085X_MAX_6PCT",
+            "penalized_count": len(penalized_models),
+            "before_5d_up_prob_pct": before_5d_prob,
+            "after_5d_up_prob_pct": ace_5d_up,
+            "before_tactical_deploy_pct": before_deploy_pct,
+            "after_tactical_deploy_pct": tactical_deploy_pct,
+            "penalized_models": penalized_models,
+        },
     }
 
     result = {

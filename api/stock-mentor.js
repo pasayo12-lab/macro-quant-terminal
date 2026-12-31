@@ -68,6 +68,25 @@ function cleanBrain(rb) {
     zbtEma10: numOrNull(b.zbt_ema10),
     zbtLabel: String(b.zbt_label || "").slice(0, 80),
     vrpSpreadPct: numOrNull(b.vrp_spread_pct),
+    yenCarry: (b.yen_carry && typeof b.yen_carry === "object") ? {
+      score: numOrNull(b.yen_carry.score),
+      levelKr: String(b.yen_carry.level_kr || "").slice(0, 48),
+      usdjpy: numOrNull(b.yen_carry.usdjpy),
+      spreadPct: numOrNull(b.yen_carry.spread_pct),
+    } : null,
+    spxEps: (b.spx_eps && typeof b.spx_eps === "object") ? {
+      peRatio: numOrNull(b.spx_eps.pe_ratio),
+      statusKr: String(b.spx_eps.status_kr || "").slice(0, 64),
+    } : null,
+    narrativeItems: Array.isArray(b.narrative_items)
+      ? b.narrative_items.slice(0, 5).map((it) => ({
+          title: String(it.title || "").slice(0, 110),
+          source: String(it.channel || it.source_type || "").slice(0, 32),
+          grade: String(it.trust_label || it.trust_level || "미확인 화제").slice(0, 16),
+          trustLevel: String(it.trust_level || "rumor").slice(0, 16),
+          timestamp: String(it.timestamp || "").slice(0, 16),
+        })).filter((it) => it.title)
+      : [],
   };
 }
 
@@ -111,7 +130,9 @@ const SWING_SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 냉철�
 5. hold_vs_reentry_note에는 volDrag(#74: 현물 1x 포함 -0.5*(L*sigma)^2 변동성 잠식 + 추세 효율비율)를 근거로 "추세가 살아있어 보유가 상대적으로 편한 자리"인지 "횡보 흔들림으로 잠식이 생겨 지지선·재진입 기준 점검이 유리한 자리"인지 비자문 톤으로 1~2문장 정리하세요.
 6. devil_advocate(제1원칙 반대 논리)에는 반드시 "이 흐름 해석이 틀렸음을 보여주는 첫 번째 가격 또는 조건 신호" 1줄을 구체적으로 적으세요.
 7. userThesis가 비어 있으면 thesis_status는 "미입력", 질문형("~할까?", "갈아탈까?", "묻어두는건?")이면 해당 자리의 위험도와 체크 포인트를 직접 설명하고 thesis_status는 "질문", 매수 근거 문장이면 현재 차트·손익·거시 대비 "유지" | "주의" | "훼손" 중 하나로 냉정히 판정하세요.
-8. 거시 서킷브레이커(cbCount >= 1)나 3일 이내 FOMC/CPI/PCE/NFP/실적 이벤트가 있으면 macro_event_note에 흔들림 주의 포인트를 포함하세요. brainContext.zbtState가 "TRIGGERED" 또는 "ARMED"이면 공식 NYSE 시장 폭(ZBT) 강세 초입/임박 가능성을 자연스럽게 녹여 성급한 패닉 이탈을 경계하세요.
+8. 거시 서킷브레이커(cbCount >= 1)나 3일 이내 FOMC/CPI/PCE/NFP/실적 이벤트가 있으면 macro_event_note에 흔들림 주의 포인트를 포함하세요. brainContext.zbtState가 "TRIGGERED" 또는 "ARMED"이면 공식 NYSE 시장 폭(ZBT) 강세 초입/임박 가능성을 자연스럽게 녹여 성급한 패닉 이탈을 경계하세요. brainContext.yenCarry(엔캐리 경보)나 brainContext.spxEps(S&P500 vs EPS 밸류 상태)가 있으면 거시 배경에 함께 반영하세요.
+8-1. [노이즈게이트 인용 규칙] brainContext.narrativeItems(뮤즈·제미나이·RSS 정제 이슈)가 전달되면 news_summary 또는 macro_event_note에 인용할 때 반드시 출처·등급(공식/시장 기대/미확인 화제)·시각을 함께 밝히세요. 특히 등급이 "미확인 화제"(trustLevel === "rumor")인 항목은 비중이나 판단을 직접 바꾸지 말고, 실제 차트·정량 흐름과 대조하는 참고로만 언급하세요.
+8-2. [스윙 3축 합의 일치] swing3Axis(추세·가격위치·손익비 3축 합의, SHADOW)가 전달되면 화면의 3축 합의 칩과 모순되지 않도록 같은 3축 기준으로 차트 자리를 설명하세요.
 9. [4원칙 법적 안전선 & 친절·직설 '날씨·자리 브리핑' 말투] "사세요/파세요/갈아타세요/AI인 나는 아마 샀을듯" 같은 직접·우회 투자 권유 표현을 절대 쓰지 마세요. 대신 주어를 '지금 차트·시장의 자리(날씨·체력)'로 두어 직설적이고 친절하게 설명하세요.
 10. 쉬운 한국어만 사용하고, 반드시 아래 JSON 형식으로만 응답하세요 (다른 텍스트 금지):
 {
@@ -136,7 +157,7 @@ const SWING_SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 냉철�
 function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbackT2, recentHeadlines, lastErr) {
   const {
     ticker, price, ma20, ma60, ma200, rsi14, t3Trend, aboveT3, volRatio, macdState,
-    bollingerVolRegime, tsMomentum, avwapBounce, candlePattern, volDrag, alignScore, brainContext, upcomingEvents,
+    bollingerVolRegime, tsMomentum, avwapBounce, swing3Axis, candlePattern, volDrag, alignScore, brainContext, upcomingEvents,
     userThesis, mode, holdingMeta,
   } = userPayload;
   const isQuestion = /[?？]|갈아타|묻어|올인|몰빵|다팔|팔고|살까|들어갈/.test(String(userThesis || ""));
@@ -178,7 +199,8 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
   const bbTxt = bollingerVolRegime ? ` · 볼린저+거래량 [${bollingerVolRegime}]` : "";
   const tsTxt = tsMomentum && tsMomentum.stage ? ` · TS모멘텀 [${tsMomentum.stage}, Z=${tsMomentum.zNow ?? "-"}]` : "";
   const avTxt = avwapBounce && avwapBounce.label ? ` · AVWAP [${avwapBounce.label}]` : "";
-  const maSummary = `현재가(${pTxt}) 기준 MA20(${m20Txt}) ${aboveMa20 ? "위" : "아래"}, MA60(${m60Txt}) ${aboveMa60 ? "위" : "아래"}, MA200(${m200Txt}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}${alignTxt}${bbTxt}${tsTxt}${avTxt}.`;
+  const s3Txt = swing3Axis && swing3Axis.label ? ` · 스윙 3축합의 [${swing3Axis.label}${swing3Axis.detail ? `: ${swing3Axis.detail}` : ""}]` : "";
+  const maSummary = `현재가(${pTxt}) 기준 MA20(${m20Txt}) ${aboveMa20 ? "위" : "아래"}, MA60(${m60Txt}) ${aboveMa60 ? "위" : "아래"}, MA200(${m200Txt}) 참고 · RSI ${rsi14 ?? "-"} · MACD ${macdState || "-"} · ${volTxt}${alignTxt}${bbTxt}${tsTxt}${avTxt}${s3Txt}.`;
   const qNote = isAllInQ
     ? " 특히 기존 자산을 한 종목에 몰아두면 하락 시 회복 부담이 크게 커지는 구조이므로 분산 기준과 손실 한도를 먼저 확인해볼 구간입니다."
     : (volRatio != null && volRatio < 0.7 ? " 거래량이 한산해 가짜 반등·흔들림 가능성이 높습니다." : "");
@@ -195,10 +217,22 @@ function buildDeterministicMentor(userPayload, fallbackStop, fallbackT1, fallbac
   const zbtNote = brainContext.zbtState === "TRIGGERED"
     ? " · ⚡ 공식 NYSE ZBT 강세 초입 신호(성급한 이탈보다 시장 폭 확인)"
     : (brainContext.zbtState === "ARMED" ? " · ⚡ 공식 NYSE ZBT 임박 관찰 구간" : "");
-  const macroNote = `거시 체제 [${brainContext.macroRegime || "탐색"}] · 서킷브레이커 ${brainContext.cbCount || 0}개 · 참고 투입비중 ${brainContext.adjDeployPct ?? "-"}%${zbtNote}${nearEv ? ` · ⚠️ ${nearEv.title}(D-${nearEv.dDay}) 임박으로 흔들림 주의` : ""}.`;
-  const newsSum = recentHeadlines.length
-    ? `최근 영문 속보 ${recentHeadlines.length}건 감지: ${recentHeadlines[0].slice(0, 85)} (AI 혼잡으로 원문 요약 대기)`
-    : "최근 영문 속보 없음 — 가격·수급·거시 지표 중심으로 판단";
+  const ycNote = brainContext.yenCarry && brainContext.yenCarry.score != null
+    ? ` · 엔캐리 ${brainContext.yenCarry.score}/100(${brainContext.yenCarry.levelKr || "-"})`
+    : "";
+  const spxNote = brainContext.spxEps && brainContext.spxEps.peRatio != null
+    ? ` · S&P PER ${brainContext.spxEps.peRatio}x`
+    : "";
+  const macroNote = `거시 체제 [${brainContext.macroRegime || "탐색"}] · 서킷브레이커 ${brainContext.cbCount || 0}개 · 참고 투입비중 ${brainContext.adjDeployPct ?? "-"}%${zbtNote}${ycNote}${spxNote}${nearEv ? ` · ⚠️ ${nearEv.title}(D-${nearEv.dDay}) 임박으로 흔들림 주의` : ""}.`;
+  const narrHit = Array.isArray(brainContext.narrativeItems) && brainContext.narrativeItems.length ? brainContext.narrativeItems[0] : null;
+  const narrTxt = narrHit
+    ? `[노이즈게이트 · ${narrHit.source || "피드"} · ${narrHit.grade} · ${narrHit.timestamp || "최근"}] ${narrHit.title.slice(0, 80)}${narrHit.trustLevel === "rumor" ? " (미확인 화제: 비중 변경 없이 차트 흐름과 대조 참고)" : ""}`
+    : "";
+  const newsSum = narrTxt
+    ? `${narrTxt}${recentHeadlines.length ? ` | 영문 속보: ${recentHeadlines[0].slice(0, 60)}` : ""}`
+    : (recentHeadlines.length
+      ? `최근 영문 속보 ${recentHeadlines.length}건 감지: ${recentHeadlines[0].slice(0, 85)} (AI 혼잡으로 원문 요약 대기)`
+      : "최근 영문 속보 없음 — 가격·수급·거시 지표 중심으로 판단");
   const devil = aboveMa20 && ma20 != null
     ? `MA20(${m20Txt}) 및 참고 기준선(${sTxt}) 종가 하향 이탈 시 단기 상승 흐름 약화.`
     : `참고 기준선(${sTxt}) 이탈 시 하락 압력이 더 커질 수 있는 자리 — 방어 기준 점검 필요.`;
@@ -820,6 +854,12 @@ export default async function handler(req, res) {
       plainKr: String(body.volDrag.plainKr || "").slice(0, 140),
     } : null;
 
+    const swing3Axis = (body.swing3Axis && typeof body.swing3Axis === "object") ? {
+      label: String(body.swing3Axis.label || "").slice(0, 32),
+      detail: String(body.swing3Axis.detail || "").slice(0, 80),
+      passedCount: numOrNull(body.swing3Axis.passedCount),
+    } : null;
+
     const brainContext = cleanBrain(body.brainContext);
 
     const userPayload = {
@@ -843,6 +883,7 @@ export default async function handler(req, res) {
       bollingerVolRegime: String(body.bollingerVolRegime || "").slice(0, 60),
       tsMomentum,
       avwapBounce,
+      swing3Axis,
       candlePattern,
       alignScore,
       scenarioProb,

@@ -1623,6 +1623,21 @@ def build_command_center() -> Path:
     mkt_q_txt = f"QQQ 200일선 대비 <b>{float(qqq_vs_ma200_pct):+.1f}%</b>" if qqq_vs_ma200_pct is not None else "QQQ 200일선 참고"
     mkt_s_txt = f" · SPY <b>{float(spy_vs_ma200_pct):+.1f}%</b>" if spy_vs_ma200_pct is not None else ""
     mkt_z_txt = ' · <span class="up">⚡ ZBT 강세 초입</span>' if zbt_state == "TRIGGERED" else (' · <span class="neu">⚡ ZBT 임박</span>' if zbt_state == "ARMED" else "")
+    _yc_deep = (eng14_deep.get("yen_carry") or {}) if isinstance(eng14_deep, dict) else {}
+    _spx_deep = (eng14_deep.get("spx_eps") or {}) if isinstance(eng14_deep, dict) else {}
+    _narr_ctx_items = [
+        {
+            "title": str(it.get("title_ko") or it.get("title") or "")[:110],
+            "source_type": str(it.get("source_type") or ""),
+            "channel": str(it.get("channel") or "")[:32],
+            "trust_level": str(it.get("trust_level") or "rumor"),
+            "trust_label": "공식" if it.get("trust_level") == "official" else ("시장 기대" if it.get("trust_level") == "consensus" else "미확인 화제"),
+            "timestamp": str(it.get("timestamp") or "")[:16],
+            "tickers": [str(tk).upper() for tk in (it.get("tickers") or [])[:5]],
+        }
+        for it in ((eng13_narr.get("items") or [])[:16])
+        if it.get("title") or it.get("title_ko")
+    ]
     brain_ctx = {
         "evo_gen": int(eng6_evo.get("generation") or 1),
         "evo_champ_label": str((eng6_evo.get("champion_summary") or {}).get("label") or ""),
@@ -1647,6 +1662,17 @@ def build_command_center() -> Path:
         "qqq_vs_ma200_pct": float(qqq_vs_ma200_pct) if qqq_vs_ma200_pct is not None else None,
         "spy_vs_ma200_pct": float(spy_vs_ma200_pct) if spy_vs_ma200_pct is not None else None,
         "qqq_close": float(qqq_close_val) if qqq_close_val is not None else None,
+        "yen_carry": {
+            "score": _yc_deep.get("risk_score"),
+            "level_kr": str(_yc_deep.get("level_kr") or ""),
+            "usdjpy": _yc_deep.get("usdjpy"),
+            "spread_pct": _yc_deep.get("rate_spread_pct"),
+        } if _yc_deep else None,
+        "spx_eps": {
+            "pe_ratio": _spx_deep.get("current_pe"),
+            "status_kr": str(_spx_deep.get("status_kr") or _spx_deep.get("verdict_kr") or ""),
+        } if _spx_deep else None,
+        "narrative_feed": _narr_ctx_items,
     }
     brain_ctx_json = json.dumps(brain_ctx, ensure_ascii=False)
     orch_cb_cnt = int(eng8_orch.get("circuit_breaker", {}).get("triggered_count", 0)) if eng8_orch.get("status") == "OK" else 0

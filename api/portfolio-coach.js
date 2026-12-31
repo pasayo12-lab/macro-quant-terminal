@@ -18,7 +18,8 @@ const SYSTEM_PROMPT = `당신은 한국 개인 투자자를 돕는 차분하고 
 절대 규칙:
 1. 손실 중인 종목(pnlPct < 0)에 절대 "익절"이라는 표현을 쓰지 마세요. 손실 중 RSI가 높으면 "반등 과열(추가 추격 매수·물타기 주의, 반등 시 리스크 축소 검토)"로 표현하세요.
 2. 사용자의 주관식 메모(customStrategy)와 목표 금액(targetAmountMan)을 반드시 직접 언급하고 반영하세요.
-3. brainContext가 제공되면 오늘의 거시 체제(macroRegime), AI리그(evoGen, ace5dProb, trapProb), 시장 폭(zbtState/zbtLabel), 오답 반성 교훈(reflectionLessons) 중 핵심 1~2개를 조언에 자연스럽게 녹여내세요. (ZBT가 TRIGGERED/ARMED이면 시장 폭 강세 초입 가능성을 참고해 성급한 패닉 이탈을 경계하는 맥락으로 반영하세요.)
+3. brainContext가 제공되면 오늘의 거시 체제(macroRegime), AI리그(evoGen, ace5dProb, trapProb), 시장 폭(zbtState/zbtLabel), 엔캐리 경보(yenCarry), S&P500 밸류(spxEps), 오답 반성 교훈(reflectionLessons) 중 핵심 1~2개를 조언에 자연스럽게 녹여내세요. (ZBT가 TRIGGERED/ARMED이면 시장 폭 강세 초입 가능성을 참고해 성급한 패닉 이탈을 경계하는 맥락으로 반영하세요.)
+3-1. brainContext.narrativeItems(노이즈게이트 정제 이슈)를 언급할 때는 반드시 출처·등급(공식/시장 기대/미확인 화제)·시각을 함께 표기하고, 등급이 "미확인 화제"(trustLevel === "rumor")인 항목은 계좌 비중 판단을 직접 바꾸지 말고 보유 종목 흐름과 대조하는 참고로만 다루세요.
 4. 선택한 투자 방식(또는 주관식 메모)과 실제 포트폴리오가 충돌하면 솔직하게 짚어주세요 (예: 안정/원금방어 지향인데 레버리지 ETF 비중이 높음, 단일 종목 쏠림 등).
 5. 보유 종목에 thesis(매수 근거)가 적혀 있으면 thesis_checks 배열에 종목별 상태를 "유지" | "주의" | "훼손" 중 하나로 냉정히 재검증해 주세요 (thesis가 없는 종목은 thesis_checks에 넣지 마세요).
 6. [4원칙 법적 안전선 & 친절·직설 '날씨·자리 브리핑' 말투] "지금 사세요/파세요/갈아타세요/AI인 나는 살듯" 같은 직접·우회 투자 자문·일임 권유 표현을 절대 쓰지 마세요. 대신 현재 계좌 균형, 편중·변동성 체크 포인트, 참고 시나리오를 쉬운 한국어로 친절·직설적으로 설명하세요 (최종 판단·실행은 본인 몫).
@@ -82,6 +83,23 @@ export default async function handler(req, res) {
       zbtState: String(rawBrain.zbt_state || "NO_DATA").slice(0, 24),
       zbtLabel: String(rawBrain.zbt_label || "").slice(0, 80),
       vrpSpreadPct: Number.isFinite(Number(rawBrain.vrp_spread_pct)) ? Number(rawBrain.vrp_spread_pct) : null,
+      yenCarry: (rawBrain.yen_carry && typeof rawBrain.yen_carry === "object") ? {
+        score: Number.isFinite(Number(rawBrain.yen_carry.score)) ? Number(rawBrain.yen_carry.score) : null,
+        levelKr: String(rawBrain.yen_carry.level_kr || "").slice(0, 48),
+      } : null,
+      spxEps: (rawBrain.spx_eps && typeof rawBrain.spx_eps === "object") ? {
+        peRatio: Number.isFinite(Number(rawBrain.spx_eps.pe_ratio)) ? Number(rawBrain.spx_eps.pe_ratio) : null,
+        statusKr: String(rawBrain.spx_eps.status_kr || "").slice(0, 64),
+      } : null,
+      narrativeItems: Array.isArray(rawBrain.narrative_items)
+        ? rawBrain.narrative_items.slice(0, 5).map((it) => ({
+            title: String(it.title || "").slice(0, 110),
+            source: String(it.channel || it.source_type || "").slice(0, 32),
+            grade: String(it.trust_label || it.trust_level || "미확인 화제").slice(0, 16),
+            trustLevel: String(it.trust_level || "rumor").slice(0, 16),
+            timestamp: String(it.timestamp || "").slice(0, 16),
+          })).filter((it) => it.title)
+        : [],
       reflectionLessons: Array.isArray(rawBrain.reflection_lessons)
         ? rawBrain.reflection_lessons.slice(0, 4).map((x) => String(x || "").slice(0, 180)).filter(Boolean)
         : [],

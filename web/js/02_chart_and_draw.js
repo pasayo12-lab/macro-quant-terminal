@@ -625,9 +625,14 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
   `;
 }
 
+let _chartLoadSeq = 0;
+
 async function loadChart(ticker, btnEl, keepScroll = false) {
   if (!chart) initChart();
+  const reqId = ++_chartLoadSeq;
   currentChartTicker = ticker;
+  const _preSym = document.getElementById('tvSymInput');
+  if (_preSym) _preSym.value = ticker;
   if (btnEl) {
     document.querySelectorAll('#chartBtns button').forEach(b => b.classList.remove('active'));
     btnEl.classList.add('active');
@@ -645,17 +650,21 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     let d = null;
     if (IS_VERCEL || LIVE_RELAY_BASE) {
       const live = await fetchLiveYahooChart(ticker, tfMeta.range, tfMeta.interval);
+      if (reqId !== _chartLoadSeq) return;
       if (live) d = parseYahooToChartData(live.res, live.resolvedTicker, !!tfMeta.intraday);
     }
     if (!d && !tfMeta.intraday && IS_LOCAL_SERVER) {
       const r = await fetch(`${API_BASE}/api/ohlcv?ticker=${encodeURIComponent(ticker)}`);
+      if (reqId !== _chartLoadSeq) return;
       if (r.ok) d = await r.json();
     }
     if (!d && !tfMeta.intraday) {
       const r = await fetch(`static_api/ohlcv_${encodeURIComponent(ticker)}.json`);
+      if (reqId !== _chartLoadSeq) return;
       if (!r.ok) throw new Error('HTTP ' + r.status);
       d = await r.json();
     }
+    if (reqId !== _chartLoadSeq) return;
     if (!d) throw new Error('분봉 데이터를 불러오지 못했습니다. (장외 시간 또는 지원 불가 티커)');
     if (d.error) throw new Error(d.error);
 

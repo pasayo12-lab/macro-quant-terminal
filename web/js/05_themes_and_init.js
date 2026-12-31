@@ -233,6 +233,7 @@ function setThemeKrPeriod(p) {
 }
 
 function openThemeStockChart(ticker) {
+  if (typeof currentChartTicker !== 'undefined') currentChartTicker = ticker;
   switchTab('part3');
   loadChart(ticker, null, true);
 }

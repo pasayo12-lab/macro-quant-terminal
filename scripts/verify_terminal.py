@@ -395,6 +395,10 @@ def check_v5_auto_regression_qa() -> list[str]:
             exp_pct = int(((orch.get("final_allocation") or {}).get("adjusted_deploy_pct")) or 0)
             if f"const ORCH_ADJ_PCT = {exp_pct};" not in html:
                 errors.append(f"[qa_parity] JS ORCH_ADJ_PCT mismatch (expected {exp_pct})")
+            if f'<div class="hero-v2-pct">{exp_pct}<span>%</span></div>' not in body_only:
+                errors.append(f"[qa_parity] Briefing Hero 참고 비중 mismatch (expected {exp_pct}%)")
+            if f"최종 터미널 참고 비중: <b>{exp_pct}%</b>" not in body_only:
+                errors.append(f"[qa_parity] AI League 최종 참고 비중 mismatch (expected {exp_pct}%)")
             if f"참고 비중 <b>{exp_pct}%</b>" not in body_only:
                 errors.append(f"[qa_parity] All-Hub 참고 비중 mismatch (expected {exp_pct}%)")
 

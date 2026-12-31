@@ -1578,6 +1578,14 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
     }
     if (!j) {
       const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+      const _rawBrain = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX) ? BRAIN_CTX : {};
+      const _allNarr = Array.isArray(_rawBrain.narrative_feed) ? _rawBrain.narrative_feed : [];
+      const _tkUp = String(snap.ticker || '').toUpperCase();
+      const _tkBase = _tkUp.replace(/\.(KS|KQ)$/i, '');
+      const _tkMatched = _allNarr.filter(it => Array.isArray(it.tickers) && it.tickers.some(t => t === _tkUp || t === _tkBase)).slice(0, 3);
+      const _macroTop = _allNarr.filter(it => !_tkMatched.includes(it) && (it.trust_level === 'official' || it.trust_level === 'consensus')).slice(0, 2);
+      const _mentorBrain = { ..._rawBrain, narrative_items: [..._tkMatched, ..._macroTop] };
+      delete _mentorBrain.narrative_feed;
       const r = await fetch(`${base}/api/stock-mentor`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1588,7 +1596,7 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
           userThesis,
           holdingMeta,
           upcomingEvents,
-          brainContext: typeof BRAIN_CTX !== 'undefined' ? BRAIN_CTX : {},
+          brainContext: _mentorBrain,
         }),
       });
       j = await r.json();

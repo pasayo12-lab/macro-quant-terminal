@@ -1212,7 +1212,19 @@ async function requestDeepPortfolioCoach() {
     styleLabel,
     customStrategy: String(pfState.custom_strategy || '').trim(),
     marketNote,
-    brainContext: BRAIN_CTX,
+    brainContext: (() => {
+      const rb = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX) ? BRAIN_CTX : {};
+      const allN = Array.isArray(rb.narrative_feed) ? rb.narrative_feed : [];
+      const hTks = new Set(valid.flatMap(it => {
+        const up = String(it.ticker || '').toUpperCase();
+        return [up, up.replace(/\.(KS|KQ)$/i, '')];
+      }));
+      const matchedN = allN.filter(it => Array.isArray(it.tickers) && it.tickers.some(t => hTks.has(t))).slice(0, 3);
+      const macroN = allN.filter(it => !matchedN.includes(it) && (it.trust_level === 'official' || it.trust_level === 'consensus')).slice(0, 2);
+      const out = { ...rb, narrative_items: [...matchedN, ...macroN] };
+      delete out.narrative_feed;
+      return out;
+    })(),
     holdings: valid.map(it => {
       const cleanTk = String(it.ticker || '').replace(/\.(KS|KQ)$/, '');
       const nm = (it.name_kr && it.name_kr !== it.ticker && it.name_kr !== cleanTk) ? it.name_kr : (TICKER_LABELS[it.ticker] || it.yhName || cleanTk);
