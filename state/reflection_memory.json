@@ -1,7 +1,7 @@
 {
-  "patch_version": "v5.3.1",
+  "patch_version": "v5.4.4",
   "status": "OK",
-  "updated_at": "2026-12-31 14:45 KST",
+  "updated_at": "2026-12-31 15:36 KST",
   "today_regime": "횡보장",
   "confidence_factor": 0.88,
   "failure_journal_count": 10,

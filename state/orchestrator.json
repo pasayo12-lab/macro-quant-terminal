@@ -1,16 +1,16 @@
 {
-  "patch_version": "v5.3.1",
+  "patch_version": "v5.4.4",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2026-12-31 14:45 KST",
+  "computed_at": "2026-12-31 15:36 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 51.4,
+      "score": 51.5,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 43.4% · 베이시스 +46.1"
+      "basis": "폴리마켓 43.5% · 베이시스 +43.3"
     },
     {
       "key": "short",
@@ -23,10 +23,10 @@
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 55.9,
+      "score": 55.8,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 55.9% · 공포탐욕 56.3점"
+      "basis": "56선물 55.8% · 공포탐욕 56.3점"
     },
     {
       "key": "long",
@@ -82,7 +82,7 @@
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+46.1pt"
+        "val": "+43.3pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",

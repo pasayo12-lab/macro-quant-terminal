@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v5.3.1",
+  "patch_version": "v5.4.4",
   "status": "OK",
-  "generated_at_kst": "2026-12-31 14:45 KST",
+  "generated_at_kst": "2026-12-31 15:36 KST",
   "axes_2x2": {
     "growth": {
       "title": "성장 · 기업이익",
@@ -22,7 +22,7 @@
         },
         {
           "label": "구리 20일 변화",
-          "value": "+16.70%",
+          "value": "+14.70%",
           "sub": "실물 경기 교차 확인"
         }
       ],
@@ -507,10 +507,10 @@
     "tone": "up",
     "note": "엔화 급등이나 급격한 금리차 축소 신호는 낮습니다. SNS의 '엔캐리 폭락설'은 노이즈게이트로 분리해 확인하세요.",
     "usd_jpy": {
-      "now": 162.42,
+      "now": 162.41,
       "chg_5d_pct": 0.5,
       "chg_20d_pct": 1.06,
-      "dist_ma20_pct": 0.54
+      "dist_ma20_pct": 0.53
     },
     "us_10y": {
       "now": 5.06,

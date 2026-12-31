@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v5.3.1",
-  "updated_at": "2026-12-31 14:45 KST",
+  "patch_version": "v5.4.4",
+  "updated_at": "2026-12-31 15:36 KST",
   "status": "WARMING_UP",
   "status_label_kr": "WARMING UP (0/100건)",
   "leaderboard_enabled": false,
   "min_samples_required": 100,
   "graded_samples": 0,
-  "total_archived": 177,
-  "merged_events_total": 116,
+  "total_archived": 182,
+  "merged_events_total": 121,
   "multi_source_events_total": 3,
   "scoring_definitions": {
     "event_merge_rule": "동일 티커 1개 이상 일치 또는 제목 핵심 토큰 Jaccard >= 0.45 + 48시간(±2일) 창 내 복수 출처 글을 1개 사건으로 병합",
@@ -21,18 +21,18 @@
     {
       "source": "newsletter",
       "label_kr": "newsletter",
-      "archived_count": 69,
+      "archived_count": 70,
       "graded_count": 0,
-      "events_initiated": 48,
+      "events_initiated": 49,
       "multi_source_leads": 1,
       "multi_source_participations": 1
     },
     {
       "source": "rss_news",
       "label_kr": "RSS 뉴스",
-      "archived_count": 40,
+      "archived_count": 42,
       "graded_count": 0,
-      "events_initiated": 35,
+      "events_initiated": 37,
       "multi_source_leads": 0,
       "multi_source_participations": 1
     },
@@ -66,9 +66,9 @@
     {
       "source": "external",
       "label_kr": "external",
-      "archived_count": 11,
+      "archived_count": 13,
       "graded_count": 0,
-      "events_initiated": 6,
+      "events_initiated": 8,
       "multi_source_leads": 1,
       "multi_source_participations": 1
     },

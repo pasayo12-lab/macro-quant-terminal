@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
-  "generated_at_kst": "2026-12-31 14:45 KST",
+  "generated_at_kst": "2026-12-31 15:36 KST",
   "track_a_count": 10,
   "track_b_count": 14,
   "track_b_status": "ACTIVE (Google Sheets(50))",
   "cross_check_mode": "quant_rules",
   "counts": {
     "official": 9,
-    "consensus": 6,
-    "rumor": 9
+    "consensus": 8,
+    "rumor": 7
   },
-  "summary_kr": "공식 근거 9건 · 시장 기대 6건 · 루머 주의 9건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
+  "summary_kr": "공식 근거 9건 · 시장 기대 8건 · 루머 주의 7건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
   "items": [
     {
       "id": "7288c2b6c94a",
@@ -255,8 +255,8 @@
       "track": "A",
       "source_type": "official_quant",
       "channel": "FRED·선물 교차자산 체제",
-      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — 🕊️ 비둘기파 성장 논리(75.4점)가 매파(50.4점)보다 우세 → 건강한 확장 흐름",
-      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 🕊️ 비둘기파 성장 논리(75.4점)가 매파(50.4점)보다 우세 → 건강한 확장 흐름",
+      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — 🕊️ 비둘기파 성장 논리(71.8점)가 매파(50.8점)보다 우세 → 건강한 확장 흐름",
+      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 🕊️ 비둘기파 성장 논리(71.8점)가 매파(50.8점)보다 우세 → 건강한 확장 흐름",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
       "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
@@ -266,49 +266,77 @@
         "GLD"
       ],
       "url": "",
-      "timestamp": "2026-12-31 14:45 KST"
+      "timestamp": "2026-12-31 15:36 KST"
     },
     {
       "id": "0dda3bad014f",
       "track": "A",
       "source_type": "polymarket",
-      "channel": "Polymarket (연준/금리)",
+      "channel": "Polymarket (거시/지정학)",
       "title": "Fed Decision in January? → 25 bps increase (88.5%)",
-      "title_ko": "[연준/금리] Fed Decision in January? → 25 bps increase 88.5%",
+      "title_ko": "[거시/지정학] Fed Decision in January? → 25 bps increase 88.5%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $1,863K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
+      "cross_check_note": "실제 자금 $1,852K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-31 14:44 KST"
+      "timestamp": "2026-12-31 15:35 KST"
     },
     {
       "id": "d38d3838264c",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (크립토 위험선호)",
-      "title": "What price will Bitcoin hit in December? → ↑ 52,500 (37.7%)",
-      "title_ko": "[크립토 위험선호] What price will Bitcoin hit in December? → ↑ 52,500 37.7%",
+      "title": "What price will Bitcoin hit in December? → ↑ 52,500 (35.8%)",
+      "title_ko": "[크립토 위험선호] What price will Bitcoin hit in December? → ↑ 52,500 35.8%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $1,024K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
+      "cross_check_note": "실제 자금 $1,099K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-31 14:44 KST"
+      "timestamp": "2026-12-31 15:35 KST"
     },
     {
       "id": "fc8f002f337c",
       "track": "A",
       "source_type": "polymarket",
-      "channel": "Polymarket (연준/금리)",
+      "channel": "Polymarket (거시/지정학)",
       "title": "How many Fed rate cuts in 2026? → 0 (0 bps) (99.9%)",
-      "title_ko": "[연준/금리] How many Fed rate cuts in 2026? → 0 (0 bps) 99.9%",
+      "title_ko": "[거시/지정학] How many Fed rate cuts in 2026? → 0 (0 bps) 99.9%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $600K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
+      "cross_check_note": "실제 자금 $579K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-31 14:44 KST"
+      "timestamp": "2026-12-31 15:35 KST"
+    },
+    {
+      "id": "4ce4965307b6",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "Nvidia Stock Is Down About 25% This Year, but Vanguard's Tech ETF Is Up About 15%. Here's My Pick.",
+      "title_ko": "Nvidia Stock Is Down About 25% This Year, but Vanguard's Tech ETF Is Up About 15%. Here's My Pick.",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 16.82 · QQQ 200일선 -2.6% 자리 확인",
+      "tickers": [],
+      "url": "https://www.fool.com/investing/2026/12/31/nvidia-stock-is-down-about-25-this-year-but-vanguard-s-tech-etf-is-up-about-15-here-s-my-pick/?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 06:23:01"
+    },
+    {
+      "id": "fcbbed57a1e5",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "Michael Burry sends a strong signal to Nvidia stock investors",
+      "title_ko": "Michael Burry sends a strong signal to Nvidia stock investors",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 16.82 · QQQ 200일선 -2.6% 자리 확인",
+      "tickers": [],
+      "url": "https://www.thestreet.com/investing/stocks/michael-burry-nvidia-stock-investors-message?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 06:07:00"
     },
     {
       "id": "663e6f265030",
@@ -351,36 +379,6 @@
       "tickers": [],
       "url": "https://finance.yahoo.com/markets/stocks/articles/eigenq-holdings-eigq-joins-nasdaq-051055813.html?.tsrc=rss",
       "timestamp": "Thu, 31 Dec 2026 05:10:55"
-    },
-    {
-      "id": "240e76c94768",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "AMD Could Steal The Spotlight From Nvidia And Intel In 2027, Says SemiAnalysis — Sees AI’s ‘Most Underappreciated’ Trade Taking Off",
-      "title_ko": "AMD Could Steal The Spotlight From Nvidia And Intel In 2027, Says SemiAnalysis — Sees AI’s ‘Most Underappreciated’ Trade Taking Off",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "AMD"
-      ],
-      "url": "https://stocktwits.com/news-articles/markets/equity/amd-steal-spotlight-nvidia-intel-2027-semianalysis-ai-most-underappreciated-trade-taking-off/cN3GHcuRaXK?.tsrc=rss",
-      "timestamp": "Thu, 31 Dec 2026 04:43:31"
-    },
-    {
-      "id": "9400bfbf7d95",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "Tom Lee Bets On Tech To Power S&P 500 To 8,500 By May 2027 — Ryan Detrick Sees 3 Sectors Stealing The Spotlight",
-      "title_ko": "Tom Lee Bets On Tech To Power S&P 500 To 8,500 By May 2027 — Ryan Detrick Sees 3 Sectors Stealing The Spotlight",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://stocktwits.com/news-articles/markets/equity/tom-lee-tech-sp500-8500-may-2027-ryan-detrick-3-sectors-stealing-spotlight/cN3GsC8RaXa?.tsrc=rss",
-      "timestamp": "Thu, 31 Dec 2026 03:24:17"
     }
   ],
   "sources": {
@@ -388,7 +386,7 @@
     "track_b": "Google Workspace Macro_Bee_Inbox (수동 구글폼 · Gemini Pro · 뮤즈 Gmail 라벨)"
   },
   "source_trust": {
-    "total_archived": 177,
+    "total_archived": 182,
     "scored_5d": 0,
     "channels": [
       {
@@ -504,14 +502,14 @@
     ]
   },
   "pipeline_monitor": {
-    "updated_at_kst": "2026-12-31 14:45 KST",
+    "updated_at_kst": "2026-12-31 15:36 KST",
     "sources": [
       {
         "key": "muse",
         "label": "뮤즈 (해외)",
         "status": "OK",
-        "count_24h": 21,
-        "raw_total": 21,
+        "count_24h": 20,
+        "raw_total": 20,
         "last_success_kst": "12-31 07:31",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
@@ -532,9 +530,9 @@
         "key": "rss",
         "label": "RSS·뉴스레터",
         "status": "OK",
-        "count_24h": 18,
-        "raw_total": 18,
-        "last_success_kst": "12-31 13:58",
+        "count_24h": 19,
+        "raw_total": 19,
+        "last_success_kst": "12-31 14:58",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0

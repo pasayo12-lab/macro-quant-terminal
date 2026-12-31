@@ -1,5 +1,5 @@
 {
-  "generated_at_kst": "2026-12-31 14:45:44",
+  "generated_at_kst": "2026-12-31 15:36:26",
   "us_market_close_date": "2026-12-30",
   "data_health": {
     "status": "PARTIAL_FALLBACK",
@@ -17,19 +17,19 @@
     "predictions": {
       "SPY": {
         "5D": {
-          "pred_pos_0_100": 37.0,
-          "low_zone_prob_pct": 49.2,
-          "high_zone_warn_pct": 21.1
+          "pred_pos_0_100": 37.2,
+          "low_zone_prob_pct": 49.0,
+          "high_zone_warn_pct": 21.3
         },
         "20D": {
-          "pred_pos_0_100": 36.2,
-          "low_zone_prob_pct": 54.3,
-          "high_zone_warn_pct": 24.9
+          "pred_pos_0_100": 36.4,
+          "low_zone_prob_pct": 53.9,
+          "high_zone_warn_pct": 25.1
         },
         "200D": {
-          "pred_pos_0_100": 31.5,
-          "low_zone_prob_pct": 52.5,
-          "high_zone_warn_pct": 15.0
+          "pred_pos_0_100": 32.0,
+          "low_zone_prob_pct": 51.6,
+          "high_zone_warn_pct": 15.6
         }
       },
       "QQQ": {
@@ -39,31 +39,31 @@
           "high_zone_warn_pct": 25.8
         },
         "20D": {
-          "pred_pos_0_100": 38.3,
-          "low_zone_prob_pct": 56.1,
-          "high_zone_warn_pct": 22.5
+          "pred_pos_0_100": 38.4,
+          "low_zone_prob_pct": 55.8,
+          "high_zone_warn_pct": 22.4
         },
         "200D": {
-          "pred_pos_0_100": 29.5,
-          "low_zone_prob_pct": 53.3,
-          "high_zone_warn_pct": 4.9
+          "pred_pos_0_100": 29.9,
+          "low_zone_prob_pct": 52.9,
+          "high_zone_warn_pct": 5.4
         }
       },
       "SOXX": {
         "5D": {
-          "pred_pos_0_100": 39.4,
-          "low_zone_prob_pct": 47.3,
-          "high_zone_warn_pct": 23.8
+          "pred_pos_0_100": 39.5,
+          "low_zone_prob_pct": 47.2,
+          "high_zone_warn_pct": 24.0
         },
         "20D": {
           "pred_pos_0_100": 44.1,
-          "low_zone_prob_pct": 44.6,
+          "low_zone_prob_pct": 44.4,
           "high_zone_warn_pct": 32.2
         },
         "200D": {
           "pred_pos_0_100": 44.5,
           "low_zone_prob_pct": 40.8,
-          "high_zone_warn_pct": 29.5
+          "high_zone_warn_pct": 29.6
         }
       }
     },
@@ -73,7 +73,7 @@
         "chg_5d_pct": -3.05,
         "chg_20d_pct": -12.67,
         "source": "Yahoo Finance (^VIX)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "하이일드 신용스프레드": {
@@ -81,15 +81,15 @@
         "chg_5d_pct": -0.07,
         "chg_20d_pct": 0.94,
         "source": "FRED (BAMLH0A0HYM2)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "달러 인덱스": {
         "now": 107.03,
-        "chg_5d_pct": 0.87,
-        "chg_20d_pct": 2.21,
+        "chg_5d_pct": 0.86,
+        "chg_20d_pct": 2.2,
         "source": "Yahoo Finance (DX-Y.NYB)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "미국 10년물 금리": {
@@ -97,7 +97,7 @@
         "chg_5d_pct": 0.04,
         "chg_20d_pct": 0.0,
         "source": "FRED (DGS10)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "미국채 2년물 선물": {
@@ -105,7 +105,7 @@
         "chg_5d_pct": 0.05,
         "chg_20d_pct": 0.03,
         "source": "Yahoo Finance (ZT=F)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "S&P500 선물": {
@@ -113,31 +113,31 @@
         "chg_5d_pct": 0.11,
         "chg_20d_pct": -0.32,
         "source": "Yahoo Finance (ES=F)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "구리 선물": {
-        "now": 6.42,
-        "chg_5d_pct": 19.2,
-        "chg_20d_pct": 16.7,
+        "now": 6.31,
+        "chg_5d_pct": 17.16,
+        "chg_20d_pct": 14.7,
         "source": "Yahoo Finance (HG=F)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "WTI 원유": {
-        "now": 79.19,
-        "chg_5d_pct": -6.11,
-        "chg_20d_pct": -8.36,
+        "now": 79.39,
+        "chg_5d_pct": -5.87,
+        "chg_20d_pct": -8.12,
         "source": "Yahoo Finance (CL=F)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "금 선물": {
-        "now": 3588.0,
-        "chg_5d_pct": -0.54,
-        "chg_20d_pct": -1.09,
+        "now": 3576.1,
+        "chg_5d_pct": -0.86,
+        "chg_20d_pct": -1.42,
         "source": "Yahoo Finance (GC=F)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "은 선물": {
@@ -145,7 +145,7 @@
         "chg_5d_pct": -1.72,
         "chg_20d_pct": -5.9,
         "source": "Yahoo Finance (SI=F)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "옥수수 선물": {
@@ -153,7 +153,7 @@
         "chg_5d_pct": 0.28,
         "chg_20d_pct": -0.45,
         "source": "Yahoo Finance (ZC=F)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       },
       "대두 선물": {
@@ -161,7 +161,7 @@
         "chg_5d_pct": -0.1,
         "chg_20d_pct": -0.37,
         "source": "Yahoo Finance (ZS=F)",
-        "fetched_at": "2026-12-31 14:44 KST",
+        "fetched_at": "2026-12-31 15:35 KST",
         "status": "OK"
       }
     },
@@ -325,19 +325,19 @@
   "engine4_polymarket": {
     "status": "OK",
     "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-    "fetched_at": "2026-12-31 14:44 KST",
+    "fetched_at": "2026-12-31 15:35 KST",
     "errors": [],
     "total_scanned_events": 24,
-    "gambler_up_prob_pct": 43.4,
-    "risk_on_score_0_100": 37.1,
-    "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.4%)로 쏠려 있습니다.",
+    "gambler_up_prob_pct": 43.5,
+    "risk_on_score_0_100": 37.3,
+    "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.5%)로 쏠려 있습니다.",
     "top_markets": [
       {
-        "category": "연준/금리",
+        "category": "거시/지정학",
         "title": "Fed Decision in January?",
         "lead_outcome": "25 bps increase",
         "lead_prob_pct": 88.5,
-        "volume_24h_usd": 1862974.0,
+        "volume_24h_usd": 1851885.0,
         "sentiment_tilt": -0.619,
         "interp_kr": "금리 인상 경계 (주식 부담)",
         "slug": "fed-decision-in-january-20260729233815502"
@@ -346,18 +346,18 @@
         "category": "크립토 위험선호",
         "title": "What price will Bitcoin hit in December?",
         "lead_outcome": "↑ 52,500",
-        "lead_prob_pct": 37.7,
-        "volume_24h_usd": 1023541.0,
+        "lead_prob_pct": 35.8,
+        "volume_24h_usd": 1099091.0,
         "sentiment_tilt": -0.15,
         "interp_kr": "크립토 위험자산 심리 반영",
         "slug": "what-price-will-bitcoin-hit-in-december-2026"
       },
       {
-        "category": "연준/금리",
+        "category": "거시/지정학",
         "title": "How many Fed rate cuts in 2026?",
         "lead_outcome": "0 (0 bps)",
         "lead_prob_pct": 99.9,
-        "volume_24h_usd": 600430.0,
+        "volume_24h_usd": 578816.0,
         "sentiment_tilt": 0.0,
         "interp_kr": "연준 금리 경로 탐색 중",
         "slug": "how-many-fed-rate-cuts-in-2026"
@@ -366,31 +366,31 @@
         "category": "크립토 위험선호",
         "title": "What price will Bitcoin hit in 2026?",
         "lead_outcome": "↑ 55,000",
-        "lead_prob_pct": 4.5,
-        "volume_24h_usd": 432691.0,
+        "lead_prob_pct": 4.2,
+        "volume_24h_usd": 459061.0,
         "sentiment_tilt": -0.15,
         "interp_kr": "크립토 위험자산 심리 반영",
         "slug": "what-price-will-bitcoin-hit-before-2027"
       },
       {
-        "category": "거시/지정학",
-        "title": "Strait of Hormuz traffic returns to normal by December 31?",
-        "lead_outcome": "No (미달성)",
-        "lead_prob_pct": 99.8,
-        "volume_24h_usd": 85810.0,
-        "sentiment_tilt": -0.349,
-        "interp_kr": "지정학 긴장 지속 (유가 경계)",
-        "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
+        "category": "연준/금리",
+        "title": "Fed decisions December 2026 to March 2027?",
+        "lead_outcome": "Hike-Hike-Hike",
+        "lead_prob_pct": 56.0,
+        "volume_24h_usd": 15154.0,
+        "sentiment_tilt": -0.392,
+        "interp_kr": "금리 인상 경계 (주식 부담)",
+        "slug": "fed-decisions-dec-mar"
       },
       {
-        "category": "거시/지정학",
-        "title": "Largest Company end of December 2026?",
-        "lead_outcome": "Apple",
-        "lead_prob_pct": 99.9,
-        "volume_24h_usd": 42585.0,
+        "category": "연준/금리",
+        "title": "How many Fed rate cuts in 2027?",
+        "lead_outcome": "0",
+        "lead_prob_pct": 43.5,
+        "volume_24h_usd": 15013.0,
         "sentiment_tilt": 0.0,
-        "interp_kr": "거시 이벤트 실시간 모니터링",
-        "slug": "largest-company-end-of-december-2026"
+        "interp_kr": "연준 금리 경로 탐색 중",
+        "slug": "how-many-fed-rate-cuts-in-2027"
       }
     ]
   },
