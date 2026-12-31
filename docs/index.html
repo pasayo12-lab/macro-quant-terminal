@@ -944,8 +944,10 @@
     body { font-size: 15px; line-height: 1.6; }
     .left-rail { display: none; }
     .topbar { padding: 8px 10px; height: 52px; gap: 6px; flex-wrap: nowrap; overflow: hidden; }
-    .brand { font-size: 13.5px; flex: 0 1 auto; gap: 5px; min-width: 0; white-space: nowrap; }
-    .brand .ver-tag { flex-shrink: 0; }
+    .brand { font-size: 12.5px; flex: 0 1 auto; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; }
+    .brand .save-logo { font-size: 11.5px; padding: 3px 6px; }
+    .brand .ver-tag { flex-shrink: 0; font-size: 10px; padding: 2px 5px; }
+    .brand .health-chip { flex-shrink: 0; padding: 2px 6px; font-size: 10.5px; }
     .modal-backdrop { align-items: flex-end; padding: 0; }
     .modal-card { border-radius: 18px 18px 0 0; max-height: 86vh; padding: 18px 16px 26px 16px; }
     .brand #visitBadge, .brand #liveSyncMeta { display: none !important; }
@@ -2111,10 +2113,10 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.2.4</span>
+      <span class="ver-tag">v5.2.5</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-30</span>
-      <button type='button' id='dataHealthChip' class='health-chip warn' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'>⚠ FRED 2건 대체 ⓘ</button>
+      <button type='button' id='dataHealthChip' class='health-chip warn' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'><span class='btn-lbl-long'>⚠ FRED 2건 대체 ⓘ</span><span class='btn-lbl-short'>⚠2</span></button>
     </div>
     <div class="top-search">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -12293,7 +12295,8 @@ async function parsePortfolioCsvText(txt, opts = {}) {
   const hdr = parseCsvLine(lines[hdrIdx].text).map(h => h.replace(/\s+/g, '').toLowerCase());
   const findCol = (re) => hdr.findIndex(h => re.test(h));
   const cTk = findCol(/티커|종목코드|단축코드|isin|ticker|symbol|code/);
-  const cNm = findCol(/종목명|주식명|자산명|상품명|종목|name|stock/);
+  let cNm = hdr.findIndex((h, idx) => idx !== cTk && /종목명|주식명|자산명|상품명|name|stock/.test(h));
+  if (cNm < 0) cNm = hdr.findIndex((h, idx) => idx !== cTk && /종목/.test(h));
   const cQty = findCol(/보유수량|보유주수|체결수량|수량|잔고|주수|qty|shares|quantity/);
   const cAvg = findCol(/평균매입|매입단가|평균단가|구매단가|체결단가|체결가|내평균|평단|매입가|단가|avg|cost|price/);
   const cCur = findCol(/통화|화폐|결제통화|currency|cur/);

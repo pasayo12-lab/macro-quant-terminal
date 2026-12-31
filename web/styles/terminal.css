@@ -931,8 +931,10 @@
     body { font-size: 15px; line-height: 1.6; }
     .left-rail { display: none; }
     .topbar { padding: 8px 10px; height: 52px; gap: 6px; flex-wrap: nowrap; overflow: hidden; }
-    .brand { font-size: 13.5px; flex: 0 1 auto; gap: 5px; min-width: 0; white-space: nowrap; }
-    .brand .ver-tag { flex-shrink: 0; }
+    .brand { font-size: 12.5px; flex: 0 1 auto; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; }
+    .brand .save-logo { font-size: 11.5px; padding: 3px 6px; }
+    .brand .ver-tag { flex-shrink: 0; font-size: 10px; padding: 2px 5px; }
+    .brand .health-chip { flex-shrink: 0; padding: 2px 6px; font-size: 10.5px; }
     .modal-backdrop { align-items: flex-end; padding: 0; }
     .modal-card { border-radius: 18px 18px 0 0; max-height: 86vh; padding: 18px 16px 26px 16px; }
     .brand #visitBadge, .brand #liveSyncMeta { display: none !important; }

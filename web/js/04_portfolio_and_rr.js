@@ -2014,7 +2014,8 @@ async function parsePortfolioCsvText(txt, opts = {}) {
   const hdr = parseCsvLine(lines[hdrIdx].text).map(h => h.replace(/\s+/g, '').toLowerCase());
   const findCol = (re) => hdr.findIndex(h => re.test(h));
   const cTk = findCol(/티커|종목코드|단축코드|isin|ticker|symbol|code/);
-  const cNm = findCol(/종목명|주식명|자산명|상품명|종목|name|stock/);
+  let cNm = hdr.findIndex((h, idx) => idx !== cTk && /종목명|주식명|자산명|상품명|name|stock/.test(h));
+  if (cNm < 0) cNm = hdr.findIndex((h, idx) => idx !== cTk && /종목/.test(h));
   const cQty = findCol(/보유수량|보유주수|체결수량|수량|잔고|주수|qty|shares|quantity/);
   const cAvg = findCol(/평균매입|매입단가|평균단가|구매단가|체결단가|체결가|내평균|평단|매입가|단가|avg|cost|price/);
   const cCur = findCol(/통화|화폐|결제통화|currency|cur/);

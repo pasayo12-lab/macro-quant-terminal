@@ -312,7 +312,7 @@ def build_command_center() -> Path:
     if h_status == "OK" and hard_fail_cnt == 0:
         health_chip_html = (
             f"<button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'>"
-            f"데이터 정상 ⓘ</button>"
+            f"<span class='btn-lbl-long'>데이터 정상 ⓘ</span><span class='btn-lbl-short'>✓ⓘ</span></button>"
         )
         health_popover_html = (
             f"<div id='dataHealthPopover' class='health-popover'>"
@@ -361,10 +361,10 @@ def build_command_center() -> Path:
             detail_lines.append("직전 정상 캐시 유지")
         if hard_fail_cnt > 0:
             chip_cls = "err"
-            chip_txt = f"⚠ 수집 실패 {hard_fail_cnt}건 ⓘ"
+            chip_txt = f"<span class='btn-lbl-long'>⚠ 수집 실패 {hard_fail_cnt}건 ⓘ</span><span class='btn-lbl-short'>⚠{hard_fail_cnt}</span>"
         else:
             chip_cls = "warn"
-            chip_txt = f"⚠ FRED {len(h_fred_fail)}건 대체 ⓘ"
+            chip_txt = f"<span class='btn-lbl-long'>⚠ FRED {len(h_fred_fail)}건 대체 ⓘ</span><span class='btn-lbl-short'>⚠{len(h_fred_fail)}</span>"
         health_chip_html = (
             f"<button type='button' id='dataHealthChip' class='health-chip {chip_cls}' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'>"
             f"{chip_txt}</button>"
