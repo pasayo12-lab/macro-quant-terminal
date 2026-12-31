@@ -2569,21 +2569,28 @@ __TERMINAL_CSS__
         <input id="pfCustomStrategy" type="text" maxlength="240" placeholder="예: 3년 내 5천만 원 목표, 매달 50만 원 적립, 원금 최대한 방어, -15% 손절 원칙, 반도체 비중 30% 이내 등" oninput="savePortfolioMetaDebounced()" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:13.5px;">
       </div>
 
-      <div id="pfDropZone" onclick="document.getElementById('pfFileInput').click()"
+      <div id="pfDropZone"
            ondragover="event.preventDefault(); this.style.borderColor='var(--up)';"
            ondragleave="this.style.borderColor='var(--border-strong)';"
            ondrop="handleScreenshotDrop(event)"
-           style="border:1px dashed var(--border-strong);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:rgba(38,166,154,0.04);cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;transition:border-color 0.15s;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <b style="font-size:13.5px;color:var(--text);">📸 계좌·재산 자동 등록</b>
-          <span class="muted" id="pfScanStatus" style="font-size:12px;">카카오페이·토스·은행·보험 캡처(최대 5장)/CSV · 분석 후 즉시 폐기</span>
+           style="border:1px dashed var(--border-strong);border-radius:10px;padding:11px 14px;margin-bottom:12px;background:rgba(38,166,154,0.04);display:flex;flex-direction:column;gap:8px;transition:border-color 0.15s;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <b style="font-size:13.5px;color:var(--text);">📸 계좌·재산 자동 등록</b>
+            <span class="pill" style="font-size:10.5px;padding:1px 7px;color:var(--up);border-color:rgba(38,166,154,0.35);">브라우저 로컬 분석 · 서버 전송 0B · 분석 후 즉시 폐기</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="pfSampleCsvBtn" class="btn dark" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="runMaskedSampleCsvTest()">🧪 마스킹 샘플 CSV</button>
+            <button type="button" id="pfCsvUploadBtn" class="btn dark" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="document.getElementById('pfCsvInput').click()">📄 CSV 불러오기</button>
+            <button type="button" id="pfImgUploadBtn" class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;" onclick="document.getElementById('pfFileInput').click()">+ 캡처 업로드</button>
+          </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn dark" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="event.stopPropagation(); document.getElementById('pfCsvInput').click();">📄 CSV 불러오기</button>
-          <span class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;">+ 캡처 업로드</span>
+        <div class="muted" style="font-size:11.2px;line-height:1.45;">
+          CSV 필수 열: <b>종목명</b>(또는 <b>종목코드/티커</b>) · <b>수량</b> · <b>평단/체결단가</b> &nbsp;|&nbsp; 선택 열: 통화 · 거래구분(매수/매도) · 수수료 · 제세금 · 환율 · 시장 · 거래일시 (카카오페이·토스·키움 호환, UTF-8/EUC-KR 자동 판별)
         </div>
+        <div class="muted" id="pfScanStatus" style="font-size:12px;line-height:1.5;">카카오페이·토스·은행·보험 캡처(최대 5장) 또는 CSV 파일을 선택하거나 드래그하세요.</div>
         <input id="pfFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="if(this.files&&this.files.length) handleScreenshotFiles(this.files); this.value='';">
-        <input id="pfCsvInput" type="file" accept=".csv,.txt" style="display:none;" onchange="if(this.files&&this.files[0]) handlePortfolioCsvFile(this.files[0]); this.value='';">
+        <input id="pfCsvInput" type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none;" onchange="if(this.files&&this.files[0]) handlePortfolioCsvFile(this.files[0]); this.value='';">
       </div>
       <div id="pfScanPreview" style="display:none;margin-bottom:12px;"></div>
 

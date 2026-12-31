@@ -2113,7 +2113,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.2.5</span>
+      <span class="ver-tag">v5.2.6</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-30</span>
       <button type='button' id='dataHealthChip' class='health-chip warn' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'><span class='btn-lbl-long'>⚠ FRED 2건 대체 ⓘ</span><span class='btn-lbl-short'>⚠2</span></button>
@@ -3193,21 +3193,28 @@
         <input id="pfCustomStrategy" type="text" maxlength="240" placeholder="예: 3년 내 5천만 원 목표, 매달 50만 원 적립, 원금 최대한 방어, -15% 손절 원칙, 반도체 비중 30% 이내 등" oninput="savePortfolioMetaDebounced()" onchange="savePortfolioMeta(false)" style="width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:13.5px;">
       </div>
 
-      <div id="pfDropZone" onclick="document.getElementById('pfFileInput').click()"
+      <div id="pfDropZone"
            ondragover="event.preventDefault(); this.style.borderColor='var(--up)';"
            ondragleave="this.style.borderColor='var(--border-strong)';"
            ondrop="handleScreenshotDrop(event)"
-           style="border:1px dashed var(--border-strong);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:rgba(38,166,154,0.04);cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;transition:border-color 0.15s;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <b style="font-size:13.5px;color:var(--text);">📸 계좌·재산 자동 등록</b>
-          <span class="muted" id="pfScanStatus" style="font-size:12px;">카카오페이·토스·은행·보험 캡처(최대 5장)/CSV · 분석 후 즉시 폐기</span>
+           style="border:1px dashed var(--border-strong);border-radius:10px;padding:11px 14px;margin-bottom:12px;background:rgba(38,166,154,0.04);display:flex;flex-direction:column;gap:8px;transition:border-color 0.15s;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <b style="font-size:13.5px;color:var(--text);">📸 계좌·재산 자동 등록</b>
+            <span class="pill" style="font-size:10.5px;padding:1px 7px;color:var(--up);border-color:rgba(38,166,154,0.35);">브라우저 로컬 분석 · 서버 전송 0B · 분석 후 즉시 폐기</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="pfSampleCsvBtn" class="btn dark" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="runMaskedSampleCsvTest()">🧪 마스킹 샘플 CSV</button>
+            <button type="button" id="pfCsvUploadBtn" class="btn dark" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="document.getElementById('pfCsvInput').click()">📄 CSV 불러오기</button>
+            <button type="button" id="pfImgUploadBtn" class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;" onclick="document.getElementById('pfFileInput').click()">+ 캡처 업로드</button>
+          </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn dark" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="event.stopPropagation(); document.getElementById('pfCsvInput').click();">📄 CSV 불러오기</button>
-          <span class="btn dark" style="padding:5px 12px;font-size:12px;white-space:nowrap;">+ 캡처 업로드</span>
+        <div class="muted" style="font-size:11.2px;line-height:1.45;">
+          CSV 필수 열: <b>종목명</b>(또는 <b>종목코드/티커</b>) · <b>수량</b> · <b>평단/체결단가</b> &nbsp;|&nbsp; 선택 열: 통화 · 거래구분(매수/매도) · 수수료 · 제세금 · 환율 · 시장 · 거래일시 (카카오페이·토스·키움 호환, UTF-8/EUC-KR 자동 판별)
         </div>
+        <div class="muted" id="pfScanStatus" style="font-size:12px;line-height:1.5;">카카오페이·토스·은행·보험 캡처(최대 5장) 또는 CSV 파일을 선택하거나 드래그하세요.</div>
         <input id="pfFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="if(this.files&&this.files.length) handleScreenshotFiles(this.files); this.value='';">
-        <input id="pfCsvInput" type="file" accept=".csv,.txt" style="display:none;" onchange="if(this.files&&this.files[0]) handlePortfolioCsvFile(this.files[0]); this.value='';">
+        <input id="pfCsvInput" type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none;" onchange="if(this.files&&this.files[0]) handlePortfolioCsvFile(this.files[0]); this.value='';">
       </div>
       <div id="pfScanPreview" style="display:none;margin-bottom:12px;"></div>
 
@@ -10714,8 +10721,14 @@ function handleScreenshotDrop(e) {
   e.preventDefault();
   const dz = document.getElementById('pfDropZone');
   if (dz) dz.style.borderColor = 'var(--border-strong)';
-  const files = e.dataTransfer && e.dataTransfer.files;
-  if (files && files.length) handleScreenshotFiles(files);
+  const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+  if (!files.length) return;
+  const csvFile = files.find(f => /\.(csv|txt)$/i.test(String(f.name || '')) || /csv|text\/plain/i.test(String(f.type || '')));
+  if (csvFile) {
+    handlePortfolioCsvFile(csvFile);
+    return;
+  }
+  handleScreenshotFiles(files);
 }
 
 async function handleScreenshotFile(file) {
@@ -12279,7 +12292,14 @@ async function parsePortfolioCsvText(txt, opts = {}) {
   const rawLines = String(txt || '').replace(/^\uFEFF/, '').split(/\r?\n/);
   const lines = rawLines.map((l, idx) => ({ rowNo: idx + 1, text: l.trim() })).filter(x => x.text.length > 0);
   if (lines.length < 2) {
-    return { ok: false, error: 'CSV 행이 부족합니다. (헤더 + 1개 이상 종목 필요)', parsed: [], auditLog: [], stats: { totalRows: 0, matched: 0, merged: 0, dupSkipped: 0, sold: 0, failed: 0 } };
+    return {
+      ok: false,
+      error: 'CSV 행이 부족합니다. (헤더 + 1개 이상 종목 필요)',
+      parsed: [],
+      auditLog: [],
+      meta: { lineCount: lines.length, hdrRowNo: 0, rawHeaders: lines[0] ? parseCsvLine(lines[0].text) : [], detectedCols: [] },
+      stats: { totalRows: 0, matched: 0, merged: 0, dupSkipped: 0, sold: 0, failed: 0 },
+    };
   }
 
   // KakaoPay / Toss / Kiwoom CSVs may place 1~6 metadata rows above the actual column header
@@ -12292,7 +12312,8 @@ async function parsePortfolioCsvText(txt, opts = {}) {
     if (hasName && hasQty && hasAvg) { hdrIdx = r; break; }
   }
 
-  const hdr = parseCsvLine(lines[hdrIdx].text).map(h => h.replace(/\s+/g, '').toLowerCase());
+  const rawHeaders = parseCsvLine(lines[hdrIdx].text);
+  const hdr = rawHeaders.map(h => h.replace(/\s+/g, '').toLowerCase());
   const findCol = (re) => hdr.findIndex(h => re.test(h));
   const cTk = findCol(/티커|종목코드|단축코드|isin|ticker|symbol|code/);
   let cNm = hdr.findIndex((h, idx) => idx !== cTk && /종목명|주식명|자산명|상품명|name|stock/.test(h));
@@ -12307,8 +12328,33 @@ async function parsePortfolioCsvText(txt, opts = {}) {
   const cRef = findCol(/주문번호|체결번호|거래번호|거래일시|체결일시|거래일자|일자|일시|order|exec|date|time/);
   const cMkt = findCol(/시장|거래소|market|exchange_code/);
 
+  const detectedCols = [
+    cTk >= 0 ? `종목코드(${rawHeaders[cTk]})` : null,
+    cNm >= 0 ? `종목명(${rawHeaders[cNm]})` : null,
+    cQty >= 0 ? `수량(${rawHeaders[cQty]})` : null,
+    cAvg >= 0 ? `단가(${rawHeaders[cAvg]})` : null,
+    cCur >= 0 ? `통화(${rawHeaders[cCur]})` : null,
+    cSide >= 0 ? `구분(${rawHeaders[cSide]})` : null,
+    cFee >= 0 ? `수수료(${rawHeaders[cFee]})` : null,
+    cTax >= 0 ? `세금(${rawHeaders[cTax]})` : null,
+    cFx >= 0 ? `환율(${rawHeaders[cFx]})` : null,
+    cMkt >= 0 ? `시장(${rawHeaders[cMkt]})` : null,
+  ].filter(Boolean);
+  const meta = { lineCount: lines.length, hdrRowNo: lines[hdrIdx].rowNo, rawHeaders, detectedCols };
+
   if ((cTk < 0 && cNm < 0) || cQty < 0 || cAvg < 0) {
-    return { ok: false, error: 'CSV 열을 찾지 못했습니다. (필수: 종목/티커, 수량, 평단/매입단가)', parsed: [], auditLog: [], stats: { totalRows: 0, matched: 0, merged: 0, dupSkipped: 0, sold: 0, failed: 0 } };
+    const missing = [];
+    if (cTk < 0 && cNm < 0) missing.push('종목명/종목코드');
+    if (cQty < 0) missing.push('수량');
+    if (cAvg < 0) missing.push('평단/체결단가');
+    return {
+      ok: false,
+      error: `필수 열 누락(${missing.join(', ')}) — 감지된 헤더(#${meta.hdrRowNo}행): [${rawHeaders.join(' | ')}]`,
+      parsed: [],
+      auditLog: [{ rowNo: meta.hdrRowNo, status: 'FAIL', rawLine: lines[hdrIdx].text, matchedTicker: '헤더 오류', reason: `필수 열(${missing.join(', ')})을 찾지 못했습니다.` }],
+      meta,
+      stats: { totalRows: Math.max(0, lines.length - hdrIdx - 1), matched: 0, merged: 0, dupSkipped: 0, sold: 0, failed: 1 },
+    };
   }
 
   const holdingsMap = new Map();
@@ -12449,50 +12495,95 @@ async function parsePortfolioCsvText(txt, opts = {}) {
 
   const parsed = Array.from(holdingsMap.values()).slice(0, 30);
   stats.matched = parsed.length;
-  return { ok: true, error: null, parsed, auditLog, stats };
+  return { ok: true, error: null, parsed, auditLog, meta, stats };
+}
+
+function renderCsvAuditDetails(auditLog, forceOpen = false) {
+  if (!Array.isArray(auditLog) || !auditLog.length) return '';
+  return `<details ${forceOpen ? 'open' : ''} style="margin-top:6px;font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;">
+    <summary style="cursor:pointer;color:var(--text-2);font-weight:600;">🔍 파싱 감사 로그 (${auditLog.length}건 — 실패·중복·합산 원본 행 확인) ▾</summary>
+    <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;">
+      ${auditLog.map(a => {
+        const bCls = a.status === 'FAIL' ? 'tag-dn' : (a.status === 'DUP_SKIP' ? 'tag-neu' : 'pill');
+        return `<div style="border-top:1px dashed var(--border);padding-top:4px;line-height:1.4;">
+          <span class="${bCls}" style="font-size:9.8px;padding:1px 5px;">${escapeHtml(a.status)}</span>
+          <b>#${a.rowNo} → ${escapeHtml(a.matchedTicker)}</b> · ${escapeHtml(a.reason)}
+          <div class="muted" style="font-family:'JetBrains Mono',monospace;font-size:10.2px;word-break:break-all;">원본: ${escapeHtml(a.rawLine)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </details>`;
+}
+
+async function processPortfolioCsvText(txt, fileName = 'upload.csv') {
+  const st = document.getElementById('pfScanStatus');
+  if (st) st.innerHTML = `⏳ <b>${escapeHtml(fileName)}</b> 브라우저 로컬 분석 중... (서버 전송 0B)`;
+  const res = await parsePortfolioCsvText(txt);
+  const meta = res.meta || { lineCount: 0, hdrRowNo: 0, detectedCols: [] };
+  const colsTxt = meta.detectedCols && meta.detectedCols.length ? meta.detectedCols.join(' · ') : '인식된 필수 열 없음';
+  const fileMetaLine = `<div class="muted" style="font-size:11px;margin-top:3px;">📄 <b>${escapeHtml(fileName)}</b> · 총 <b>${meta.lineCount}행</b> (헤더 #${meta.hdrRowNo || '-'}행) · 인식 열: ${escapeHtml(colsTxt)}</div>`;
+
+  if (!res.ok) {
+    renderScanPreview([], 'CSV 로컬 파싱 실패 (서버 전송 0B)');
+    const detailHtml = renderCsvAuditDetails(res.auditLog, true);
+    if (st) st.innerHTML = `<span class="dn">⚠️ CSV 분석 실패: ${escapeHtml(res.error)}</span>${fileMetaLine}${detailHtml}`;
+    return res;
+  }
+
+  renderScanPreview(res.parsed, 'CSV 로컬 파싱 (서버 전송 0B)');
+  const { matched, merged, dupSkipped, sold, failed } = res.stats;
+  const extraBits = [];
+  if (merged > 0) extraBits.push(`합산 ${merged}건`);
+  if (sold > 0) extraBits.push(`매도 ${sold}건`);
+  if (dupSkipped > 0) extraBits.push(`중복제외 ${dupSkipped}건`);
+  if (failed > 0) extraBits.push(`<span class="dn">실패 ${failed}건</span>`);
+  const detailHtml = renderCsvAuditDetails(res.auditLog, failed > 0);
+  if (st) {
+    const headMsg = matched > 0
+      ? `✅ CSV <b>${matched}개 종목</b> 로컬 분석 완료${extraBits.length ? ` (${extraBits.join(' · ')})` : ''} · 서버 전송 0B! 확인 후 등록하세요.`
+      : `<span class="dn">⚠️ 인식된 유효 종목이 0건입니다${extraBits.length ? ` (${extraBits.join(' · ')})` : ''}. 아래 감사 로그에서 원본 행과 실패 사유를 확인하세요.</span>`;
+    st.innerHTML = `${headMsg}${fileMetaLine}${detailHtml}`;
+  }
+  return res;
 }
 
 async function handlePortfolioCsvFile(file) {
   const st = document.getElementById('pfScanStatus');
+  const fname = (file && file.name) ? file.name : 'portfolio.csv';
+  if (st) st.innerHTML = `⏳ <b>${escapeHtml(fname)}</b> 파일 읽는 중... (브라우저 로컬 · 서버 전송 0B)`;
   try {
     const buf = await file.arrayBuffer();
     let txt = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, '');
     if (!/(종목|티커|주식명|자산명|수량|잔고|평단|매입|구매단가|체결|ticker|symbol|qty|shares|avg)/i.test(txt)) {
       try { txt = new TextDecoder('euc-kr').decode(buf).replace(/^\uFEFF/, ''); } catch (_e) {}
     }
-    const res = await parsePortfolioCsvText(txt);
-    if (!res.ok) {
-      if (st) st.innerHTML = `<span class="dn">⚠️ ${escapeHtml(res.error)}</span>`;
-      return;
-    }
-    renderScanPreview(res.parsed, 'CSV 로컬 파싱 (서버 전송 0B)');
-    const { matched, merged, dupSkipped, sold, failed } = res.stats;
-    const extraBits = [];
-    if (merged > 0) extraBits.push(`합산 ${merged}건`);
-    if (sold > 0) extraBits.push(`매도 ${sold}건`);
-    if (dupSkipped > 0) extraBits.push(`중복제외 ${dupSkipped}건`);
-    if (failed > 0) extraBits.push(`<span class="dn">실패 ${failed}건</span>`);
-    const detailHtml = res.auditLog.length
-      ? `<details style="margin-top:6px;font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;">
-          <summary style="cursor:pointer;color:var(--text-2);font-weight:600;">🔍 파싱 감사 로그 (${res.auditLog.length}건 — 실패·중복·합산 원본 행 확인) ▾</summary>
-          <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;">
-            ${res.auditLog.map(a => {
-              const bCls = a.status === 'FAIL' ? 'tag-dn' : (a.status === 'DUP_SKIP' ? 'tag-neu' : 'pill');
-              return `<div style="border-top:1px dashed var(--border);padding-top:4px;line-height:1.4;">
-                <span class="${bCls}" style="font-size:9.8px;padding:1px 5px;">${escapeHtml(a.status)}</span>
-                <b>#${a.rowNo} → ${escapeHtml(a.matchedTicker)}</b> · ${escapeHtml(a.reason)}
-                <div class="muted" style="font-family:'JetBrains Mono',monospace;font-size:10.2px;word-break:break-all;">원본: ${escapeHtml(a.rawLine)}</div>
-              </div>`;
-            }).join('')}
-          </div>
-        </details>`
-      : '';
-    if (st) {
-      st.innerHTML = `✅ CSV <b>${matched}개 종목</b> 로컬 분석 완료${extraBits.length ? ` (${extraBits.join(' · ')})` : ''} · 서버 전송 0B! 확인 후 등록하세요.${detailHtml}`;
-    }
+    await processPortfolioCsvText(txt, fname);
   } catch (e) {
-    if (st) st.innerHTML = '<span class="dn">⚠️ CSV 읽기 실패: 파일 인코딩을 확인해 주세요.</span>';
+    if (st) st.innerHTML = `<span class="dn">⚠️ CSV 읽기 실패 (${escapeHtml(fname)}): ${escapeHtml(e && e.message ? e.message : '파일 인코딩/형식을 확인해 주세요.')}</span>`;
   }
+}
+
+async function runMaskedSampleCsvTest() {
+  const sampleCsv = [
+    '계좌번호,****-1234-56 (마스킹 샘플)',
+    '조회일시,2026-12-31 13:30 KST',
+    '거래일시,거래구분,시장,종목코드,종목명,체결수량,체결단가,통화,수수료,제세금,환율',
+    '2026-12-20 09:10,매수,코스피,KR7005930003,삼성전자(보통주),10,72000,KRW,100,0,1450',
+    '2026-12-20 09:10,매수,코스피,KR7005930003,삼성전자(보통주),10,72000,KRW,100,0,1450',
+    '2026-12-21 10:00,매수,코스피,,주식회사 SK하이닉스,5,195000,KRW,0,0,1450',
+    '2026-12-21 10:15,매수,코스닥,A247540,에코프로,3,85000,KRW,0,0,1450',
+    '2026-12-22 23:35,매수,미국,,엔비디아 (NVDA),2,130.00,,2.00,0,1450',
+    '2026-12-23 23:40,매수,미국,NVDA,엔비디아,0.5,140.00,USD,0.50,0,1450',
+    '2026-12-24 23:50,매수,미국,AAPL,애플(AAPL),1,220.00,USD,0,0,1450',
+    '2026-12-25 23:55,매수,미국,AAPL,애플,1,319000원,KRW,0,0,1450',
+    '2026-12-26 23:59,매도,미국,NVDA,엔비디아,0.5,145.00,USD,0,0,1450',
+    '2026-12-27 10:00,매도,코스닥,247540,에코프로,3,90000,KRW,0,0,1450',
+    '2026-12-28 11:00,매수,코스피,,미등록가짜종목XYZ999,2,10000,KRW,0,0,1450',
+    '2026-12-28 11:05,매수,미국,TSLA,테슬라,0,250.00,USD,0,0,1450',
+    '2026-12-28 11:10,매도,미국,MSFT,마이크로소프트,1,430.00,USD,0,0,1450',
+    '합계,,,,,25,,,,,,',
+  ].join('\n');
+  await processPortfolioCsvText(sampleCsv, 'masked_kakaopay_toss_sample.csv');
 }
 
 // --- Snapshot Diff & Direct-Investment Reflection Journal (failure_journal 2nd axis) ---

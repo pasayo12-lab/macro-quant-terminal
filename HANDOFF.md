@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.2.5`)
-- **Version:** `v5.2.5` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.2.5` (카카오페이·토스 마스킹 CSV 파싱·종목매칭·Diff 복기 전수 통과 + 모바일 390px 헤더 겹침 수정)
+## 2. 현재 라이브 스냅샷 (`v5.2.6`)
+- **Version:** `v5.2.6` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.2.6` (뮤즈 CSV QA 3대 보완: 무반응/버블링 차단 · 파일명/행수/인식열/실패로그 즉시 표기 · `🧪 마스킹 샘플 CSV` 1클릭 버튼 · `로컬 0B` 및 열 형식 안내 명시)
 - **Pipeline Health:** `state/pipeline_health.json` **`18/18` 단계 `OK`** (`2026-12-31 01:15 KST`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + RSS·뮤즈·제미나이 자동 수집 `ACTIVE`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중(`3/10일`) · `docs/40yr_strategy_battle.html` **21전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
