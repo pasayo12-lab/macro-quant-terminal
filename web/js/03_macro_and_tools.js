@@ -1644,7 +1644,7 @@ function buildLocalFallbackCalendar() {
     const md = m1 * 100 + d;
     return md >= 300 + nthSun(y, 2, 2) && md < 1100 + nthSun(y, 10, 1);
   };
-  const cutoff = Date.now() - 12 * 3600 * 1000;
+  const nowMs = Date.now();
   const events = CAL_FALLBACK_RAW.map(([type, dt, h, m, impact, title, has_sep, ticker, est]) => {
     const [y, mo, d] = dt.split('-').map(Number);
     const utcMs = Date.UTC(y, mo - 1, d, h + (isDst(y, mo, d) ? 4 : 5), m, 0);
@@ -1652,7 +1652,7 @@ function buildLocalFallbackCalendar() {
     const dow = ['일', '월', '화', '수', '목', '금', '토'][kd.getUTCDay()];
     const kstLabel = `${String(kd.getUTCMonth() + 1).padStart(2, '0')}/${String(kd.getUTCDate()).padStart(2, '0')}(${dow}) ${String(kd.getUTCHours()).padStart(2, '0')}:${String(kd.getUTCMinutes()).padStart(2, '0')} KST`;
     return { id: `${type}_${ticker || 'MACRO'}_${dt}`, type, ticker: ticker || null, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: est || null, guide_kr: CAL_GUIDES_LOCAL[type], policy_lens: (CAL_DUAL_LENS_LOCAL[type] || {}).policy_lens || null, market_lens: (CAL_DUAL_LENS_LOCAL[type] || {}).market_lens || null };
-  }).filter(e => e.utc_ms >= cutoff).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 24);
+  }).filter(e => e.utc_ms > nowMs).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 24);
   return { status: 'OK', source: 'Fed · BLS · BEA 공식 2027 일정 (로컬 내장)', fetched_at: '', events };
 }
 
@@ -1700,14 +1700,16 @@ async function loadMacroCalendar(force = false) {
 
 function renderMacroCalendar() {
   if (!macroCalData || !Array.isArray(macroCalData.events)) return;
+  const nowMs = Date.now();
   const allEv = macroCalData.events;
-  const highSoon = allEv.find(e => e.impact === 3 && calcKstDDay(e.utc_ms) >= 0);
+  const futureEv = allEv.filter(e => Number(e.utc_ms) > nowMs);
+  const highSoon = futureEv.find(e => e.impact === 3);
   const nearD = highSoon ? calcKstDDay(highSoon.utc_ms) : 99;
 
-  // 0) Hero Card Next Event Strip (v4.5.0 Muse Spec)
+  // 0) Hero Card Next Event Strip (v4.5.0 Muse Spec · v5.2.3 strict future-only guard)
   const heroNeTxt = document.getElementById('heroNextEventTxt');
   if (heroNeTxt) {
-    const nextEv = allEv.find(e => calcKstDDay(e.utc_ms) >= 0) || allEv[0];
+    const nextEv = futureEv[0] || null;
     if (nextEv) {
       const dd = calcKstDDay(nextEv.utc_ms);
       const dTxt = dd <= 0 ? 'D-Day' : `D-${dd}`;
@@ -1719,18 +1721,20 @@ function renderMacroCalendar() {
     }
   }
 
-  // 1) Compact Briefing Strip (PART 1)
+  // 1) Compact Briefing Strip (PART 1 — strictly upcoming events only)
   const miniEl = document.getElementById('macroCalMiniStrip');
   if (miniEl) {
-    const top3 = allEv.slice(0, 3);
-    const chips = top3.map(e => {
-      const dd = calcKstDDay(e.utc_ms);
-      const dTxt = dd <= 0 ? 'D-Day!' : `D-${dd}`;
-      const dCls = dd <= 2 ? 'tag-dn' : (dd <= 7 ? 'tag-neu' : 'pill');
-      const shortDate = String(e.kst_label || '').slice(0, 5);
-      const chipType = e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type;
-      return `<button type="button" class="theme-chip" onclick="jumpToCalendarCard()"><b>${escapeHtml(chipType)}</b> <span class="${dCls}" style="font-size:10.2px;padding:1px 5px;">${dTxt}</span> <span class="muted" style="font-size:10.8px;">${shortDate}</span></button>`;
-    }).join('');
+    const top3 = futureEv.slice(0, 3);
+    const chips = top3.length
+      ? top3.map(e => {
+          const dd = calcKstDDay(e.utc_ms);
+          const dTxt = dd <= 0 ? 'D-Day!' : `D-${dd}`;
+          const dCls = dd <= 2 ? 'tag-dn' : (dd <= 7 ? 'tag-neu' : 'pill');
+          const shortDate = String(e.kst_label || '').slice(0, 5);
+          const chipType = e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type;
+          return `<button type="button" class="theme-chip" onclick="jumpToCalendarCard()"><b>${escapeHtml(chipType)}</b> <span class="${dCls}" style="font-size:10.2px;padding:1px 5px;">${dTxt}</span> <span class="muted" style="font-size:10.8px;">${shortDate}</span></button>`;
+        }).join('')
+      : `<span class="muted" style="font-size:11.5px;">예정된 일정 없음</span>`;
     miniEl.innerHTML = `<div class="mini-strip-chips"><span style="font-weight:700;color:var(--text);">📅 다가오는 거시 이벤트:</span>${chips}<button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToCalendarCard()">캘린더 보기 →</button></div>`;
   }
 
@@ -1738,7 +1742,10 @@ function renderMacroCalendar() {
   const stEl = document.getElementById('macroCalStatus');
   if (stEl) {
     const hsTypeLbl = highSoon ? (highSoon.type === 'FOMC_MIN' ? 'FOMC 의사록' : highSoon.type) : '';
-    if (nearD <= 2) {
+    if (!highSoon) {
+      stEl.className = 'tag-up';
+      stEl.textContent = '🟢 예정된 초고충격 일정 없음';
+    } else if (nearD <= 2) {
       stEl.className = 'tag-dn';
       stEl.textContent = `🚨 초고충격 임박 (${hsTypeLbl} ${nearD <= 0 ? 'D-Day' : 'D-' + nearD})`;
     } else if (nearD <= 7) {
@@ -1753,16 +1760,17 @@ function renderMacroCalendar() {
   const listEl = document.getElementById('macroCalList');
   if (!listEl) return;
   const filtered = macroCalFilter === 'ALL'
-    ? allEv
-    : allEv.filter(e => e.type === macroCalFilter || (macroCalFilter === 'FOMC' && e.type === 'FOMC_MIN'));
+    ? futureEv
+    : futureEv.filter(e => e.type === macroCalFilter || (macroCalFilter === 'FOMC' && e.type === 'FOMC_MIN'));
   const shown = filtered.slice(0, (macroCalFilter === 'ALL' || macroCalFilter === 'EARN') ? 8 : 6);
   if (!shown.length) {
     listEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">선택한 유형의 예정된 일정이 없습니다.</div>`;
   } else {
     listEl.innerHTML = shown.map(e => {
+      const isEnded = Number(e.utc_ms) <= nowMs;
       const dd = calcKstDDay(e.utc_ms);
-      const dTxt = dd < 0 ? '발표 완료' : (dd === 0 ? '🔥 오늘 발표' : `D-${dd}`);
-      const dCls = (dd >= 0 && dd <= 2) ? 'tag-dn' : ((dd > 2 && dd <= 7) ? 'tag-neu' : 'tag-up');
+      const dTxt = isEnded ? '종료' : (dd <= 0 ? '🔥 오늘 발표' : `D-${dd}`);
+      const dCls = isEnded ? 'pill muted' : ((dd >= 0 && dd <= 2) ? 'tag-dn' : ((dd > 2 && dd <= 7) ? 'tag-neu' : 'tag-up'));
       const stars = '★'.repeat(e.impact || 2) + '☆'.repeat(Math.max(0, 3 - (e.impact || 2)));
       const isEarn = e.type === 'EARN';
       const typeLbl = isEarn ? '실적' : (e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type);

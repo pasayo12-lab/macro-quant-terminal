@@ -2111,7 +2111,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.2.2</span>
+      <span class="ver-tag">v5.2.3</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-30</span>
       <button type='button' id='dataHealthChip' class='health-chip warn' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'>⚠ FRED 2건 대체 ⓘ</button>
@@ -2206,7 +2206,7 @@
           <button type="button" class="all-hub-card" onclick="switchTab('part2')">
             <div class="all-hub-top"><span class="sec-num">05</span><span class="all-hub-link">열기 ↗</span></div>
             <div class="all-hub-title">거시·툴 · 4축 &amp; 리스크</div>
-            <div class="all-hub-metric">VIX <b>16.82</b> · 나스닥 변동성 <b>27.5%</b> · 공포·탐욕 <b>50.0</b></div>
+            <div class="all-hub-metric">VIX <b>16.82</b> · 나스닥 변동성 <b>27.8%</b> · 공포·탐욕 <b>50.0</b></div>
           </button>
           <button type="button" class="all-hub-card" onclick="switchTab('part4')">
             <div class="all-hub-top"><span class="sec-num">06</span><span class="all-hub-link">열기 ↗</span></div>
@@ -2263,14 +2263,14 @@
               <span>AI 보정 <b>19%</b></span>
               <span class="muted">→</span>
               <span>실효 레버리지 <b style="color:#eab308;">13.3%</b></span>
-              <span class="pill" style="padding:1px 6px;font-size:10.8px;" title="대기현금 기준 AI 보정 19% × 변동성 신호등 70% = 실효 레버리지 13.3% (나스닥 고점 대비 <span class='dn'>▼ 11.8%</span>)">? 분모</span>
+              <span class="pill" style="padding:1px 6px;font-size:10.8px;" title="대기현금 기준 AI 보정 19% × 변동성 신호등 70% = 실효 레버리지 13.3% (나스닥 고점 대비 <span class='dn'>▼ 10.7%</span>)">? 분모</span>
             </div>
-            <span class="muted" style="font-size:11.2px;">고점 대비 <span class='dn'>▼ 11.8%</span> · 노란불 (보통 흔들림 · 연변동성 27.5%) — 2배(QLD) 중립 구간</span>
+            <span class="muted" style="font-size:11.2px;">고점 대비 <span class='dn'>▼ 10.7%</span> · 노란불 (보통 흔들림 · 연변동성 27.8%) — 2배(QLD) 중립 구간</span>
           </div>
           <div class="hero-v2-kpis">
             <div class="hero-v2-kpi">
               <div class="hero-v2-kpi-lbl">NASDAQ VOL</div>
-              <div class="hero-v2-kpi-val">27.5%</div>
+              <div class="hero-v2-kpi-val">27.8%</div>
               <div class="hero-v2-kpi-sub neu">주의 구간</div>
             </div>
             <div class="hero-v2-kpi">
@@ -7419,10 +7419,11 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
 
   const upcomingEvents = [];
   if (typeof macroCalData !== 'undefined' && macroCalData && Array.isArray(macroCalData.events)) {
+    const nowMs = Date.now();
     const macroNext = macroCalData.events
-      .filter(e => e.type !== 'EARN' && e.impact === 3 && calcKstDDay(e.utc_ms) >= 0)
+      .filter(e => e.type !== 'EARN' && e.impact === 3 && Number(e.utc_ms) > nowMs)
       .slice(0, 2);
-    const earnHit = macroCalData.events.find(e => e.type === 'EARN' && e.ticker === snap.ticker && calcKstDDay(e.utc_ms) >= 0);
+    const earnHit = macroCalData.events.find(e => e.type === 'EARN' && e.ticker === snap.ticker && Number(e.utc_ms) > nowMs);
     [...macroNext, ...(earnHit ? [earnHit] : [])].forEach(e => {
       upcomingEvents.push({ type: e.type, title: e.title, dDay: calcKstDDay(e.utc_ms), est: e.prev_actual || null });
     });
@@ -10108,7 +10109,7 @@ function buildLocalFallbackCalendar() {
     const md = m1 * 100 + d;
     return md >= 300 + nthSun(y, 2, 2) && md < 1100 + nthSun(y, 10, 1);
   };
-  const cutoff = Date.now() - 12 * 3600 * 1000;
+  const nowMs = Date.now();
   const events = CAL_FALLBACK_RAW.map(([type, dt, h, m, impact, title, has_sep, ticker, est]) => {
     const [y, mo, d] = dt.split('-').map(Number);
     const utcMs = Date.UTC(y, mo - 1, d, h + (isDst(y, mo, d) ? 4 : 5), m, 0);
@@ -10116,7 +10117,7 @@ function buildLocalFallbackCalendar() {
     const dow = ['일', '월', '화', '수', '목', '금', '토'][kd.getUTCDay()];
     const kstLabel = `${String(kd.getUTCMonth() + 1).padStart(2, '0')}/${String(kd.getUTCDate()).padStart(2, '0')}(${dow}) ${String(kd.getUTCHours()).padStart(2, '0')}:${String(kd.getUTCMinutes()).padStart(2, '0')} KST`;
     return { id: `${type}_${ticker || 'MACRO'}_${dt}`, type, ticker: ticker || null, title, date_et: dt, kst_label: kstLabel, utc_ms: utcMs, impact, has_sep, prev_actual: est || null, guide_kr: CAL_GUIDES_LOCAL[type], policy_lens: (CAL_DUAL_LENS_LOCAL[type] || {}).policy_lens || null, market_lens: (CAL_DUAL_LENS_LOCAL[type] || {}).market_lens || null };
-  }).filter(e => e.utc_ms >= cutoff).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 24);
+  }).filter(e => e.utc_ms > nowMs).sort((a, b) => a.utc_ms - b.utc_ms).slice(0, 24);
   return { status: 'OK', source: 'Fed · BLS · BEA 공식 2027 일정 (로컬 내장)', fetched_at: '', events };
 }
 
@@ -10164,14 +10165,16 @@ async function loadMacroCalendar(force = false) {
 
 function renderMacroCalendar() {
   if (!macroCalData || !Array.isArray(macroCalData.events)) return;
+  const nowMs = Date.now();
   const allEv = macroCalData.events;
-  const highSoon = allEv.find(e => e.impact === 3 && calcKstDDay(e.utc_ms) >= 0);
+  const futureEv = allEv.filter(e => Number(e.utc_ms) > nowMs);
+  const highSoon = futureEv.find(e => e.impact === 3);
   const nearD = highSoon ? calcKstDDay(highSoon.utc_ms) : 99;
 
-  // 0) Hero Card Next Event Strip (v4.5.0 Muse Spec)
+  // 0) Hero Card Next Event Strip (v4.5.0 Muse Spec · v5.2.3 strict future-only guard)
   const heroNeTxt = document.getElementById('heroNextEventTxt');
   if (heroNeTxt) {
-    const nextEv = allEv.find(e => calcKstDDay(e.utc_ms) >= 0) || allEv[0];
+    const nextEv = futureEv[0] || null;
     if (nextEv) {
       const dd = calcKstDDay(nextEv.utc_ms);
       const dTxt = dd <= 0 ? 'D-Day' : `D-${dd}`;
@@ -10183,18 +10186,20 @@ function renderMacroCalendar() {
     }
   }
 
-  // 1) Compact Briefing Strip (PART 1)
+  // 1) Compact Briefing Strip (PART 1 — strictly upcoming events only)
   const miniEl = document.getElementById('macroCalMiniStrip');
   if (miniEl) {
-    const top3 = allEv.slice(0, 3);
-    const chips = top3.map(e => {
-      const dd = calcKstDDay(e.utc_ms);
-      const dTxt = dd <= 0 ? 'D-Day!' : `D-${dd}`;
-      const dCls = dd <= 2 ? 'tag-dn' : (dd <= 7 ? 'tag-neu' : 'pill');
-      const shortDate = String(e.kst_label || '').slice(0, 5);
-      const chipType = e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type;
-      return `<button type="button" class="theme-chip" onclick="jumpToCalendarCard()"><b>${escapeHtml(chipType)}</b> <span class="${dCls}" style="font-size:10.2px;padding:1px 5px;">${dTxt}</span> <span class="muted" style="font-size:10.8px;">${shortDate}</span></button>`;
-    }).join('');
+    const top3 = futureEv.slice(0, 3);
+    const chips = top3.length
+      ? top3.map(e => {
+          const dd = calcKstDDay(e.utc_ms);
+          const dTxt = dd <= 0 ? 'D-Day!' : `D-${dd}`;
+          const dCls = dd <= 2 ? 'tag-dn' : (dd <= 7 ? 'tag-neu' : 'pill');
+          const shortDate = String(e.kst_label || '').slice(0, 5);
+          const chipType = e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type;
+          return `<button type="button" class="theme-chip" onclick="jumpToCalendarCard()"><b>${escapeHtml(chipType)}</b> <span class="${dCls}" style="font-size:10.2px;padding:1px 5px;">${dTxt}</span> <span class="muted" style="font-size:10.8px;">${shortDate}</span></button>`;
+        }).join('')
+      : `<span class="muted" style="font-size:11.5px;">예정된 일정 없음</span>`;
     miniEl.innerHTML = `<div class="mini-strip-chips"><span style="font-weight:700;color:var(--text);">📅 다가오는 거시 이벤트:</span>${chips}<button type="button" class="tv-icon-btn" style="height:24px;font-size:11px;padding:0 8px;" onclick="jumpToCalendarCard()">캘린더 보기 →</button></div>`;
   }
 
@@ -10202,7 +10207,10 @@ function renderMacroCalendar() {
   const stEl = document.getElementById('macroCalStatus');
   if (stEl) {
     const hsTypeLbl = highSoon ? (highSoon.type === 'FOMC_MIN' ? 'FOMC 의사록' : highSoon.type) : '';
-    if (nearD <= 2) {
+    if (!highSoon) {
+      stEl.className = 'tag-up';
+      stEl.textContent = '🟢 예정된 초고충격 일정 없음';
+    } else if (nearD <= 2) {
       stEl.className = 'tag-dn';
       stEl.textContent = `🚨 초고충격 임박 (${hsTypeLbl} ${nearD <= 0 ? 'D-Day' : 'D-' + nearD})`;
     } else if (nearD <= 7) {
@@ -10217,16 +10225,17 @@ function renderMacroCalendar() {
   const listEl = document.getElementById('macroCalList');
   if (!listEl) return;
   const filtered = macroCalFilter === 'ALL'
-    ? allEv
-    : allEv.filter(e => e.type === macroCalFilter || (macroCalFilter === 'FOMC' && e.type === 'FOMC_MIN'));
+    ? futureEv
+    : futureEv.filter(e => e.type === macroCalFilter || (macroCalFilter === 'FOMC' && e.type === 'FOMC_MIN'));
   const shown = filtered.slice(0, (macroCalFilter === 'ALL' || macroCalFilter === 'EARN') ? 8 : 6);
   if (!shown.length) {
     listEl.innerHTML = `<div class="subcard muted" style="grid-column:1/-1;text-align:center;">선택한 유형의 예정된 일정이 없습니다.</div>`;
   } else {
     listEl.innerHTML = shown.map(e => {
+      const isEnded = Number(e.utc_ms) <= nowMs;
       const dd = calcKstDDay(e.utc_ms);
-      const dTxt = dd < 0 ? '발표 완료' : (dd === 0 ? '🔥 오늘 발표' : `D-${dd}`);
-      const dCls = (dd >= 0 && dd <= 2) ? 'tag-dn' : ((dd > 2 && dd <= 7) ? 'tag-neu' : 'tag-up');
+      const dTxt = isEnded ? '종료' : (dd <= 0 ? '🔥 오늘 발표' : `D-${dd}`);
+      const dCls = isEnded ? 'pill muted' : ((dd >= 0 && dd <= 2) ? 'tag-dn' : ((dd > 2 && dd <= 7) ? 'tag-neu' : 'tag-up'));
       const stars = '★'.repeat(e.impact || 2) + '☆'.repeat(Math.max(0, 3 - (e.impact || 2)));
       const isEarn = e.type === 'EARN';
       const typeLbl = isEarn ? '실적' : (e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type);

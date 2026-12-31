@@ -1550,10 +1550,11 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
 
   const upcomingEvents = [];
   if (typeof macroCalData !== 'undefined' && macroCalData && Array.isArray(macroCalData.events)) {
+    const nowMs = Date.now();
     const macroNext = macroCalData.events
-      .filter(e => e.type !== 'EARN' && e.impact === 3 && calcKstDDay(e.utc_ms) >= 0)
+      .filter(e => e.type !== 'EARN' && e.impact === 3 && Number(e.utc_ms) > nowMs)
       .slice(0, 2);
-    const earnHit = macroCalData.events.find(e => e.type === 'EARN' && e.ticker === snap.ticker && calcKstDDay(e.utc_ms) >= 0);
+    const earnHit = macroCalData.events.find(e => e.type === 'EARN' && e.ticker === snap.ticker && Number(e.utc_ms) > nowMs);
     [...macroNext, ...(earnHit ? [earnHit] : [])].forEach(e => {
       upcomingEvents.push({ type: e.type, title: e.title, dDay: calcKstDDay(e.utc_ms), est: e.prev_actual || null });
     });

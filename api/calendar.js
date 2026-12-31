@@ -255,7 +255,7 @@ export default async function handler(req, res) {
     actuals.PCE = lastGoodPce;
   }
 
-  const cutoffMs = Date.now() - 12 * 60 * 60 * 1000;
+  const nowMs = Date.now();
   const events = RAW_SCHEDULE
     .map((ev) => {
       const { utcMs, kstLabel } = etToUtcMsAndKstLabel(ev.date, ev.h, ev.m);
@@ -277,7 +277,7 @@ export default async function handler(req, res) {
         market_lens: DUAL_LENS_KR[ev.type]?.market_lens || null,
       };
     })
-    .filter((ev) => ev.utc_ms >= cutoffMs)
+    .filter((ev) => ev.utc_ms > nowMs)
     .sort((a, b) => a.utc_ms - b.utc_ms)
     .slice(0, 24);
 
