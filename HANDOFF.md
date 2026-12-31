@@ -130,7 +130,11 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - **`weekly_evolution.py` 치명적 오답 회귀 게이트(`failure_journal` 연동):** 스트레스 구간 `BSS -0.5pt` 방어 시에만 승격 통과 완료
 - **`docs/MYDATA_B2B_RESEARCH.md`:** CODEF·쿠콘 비용/요건/신용정보법·개인정보보호법 사전 조사 완료 (무료 웹은 어댑터 A/B 유지)
 - **안전 분할 리팩토링 & 비자문 톤 마감:** `02_chart_and_draw.js` → `02_chart_and_draw.js` + `02a_draw_and_vpvr.js`, `engine/render_sections_v39d.py` 분리, `macro_economist_debate.py` 옛 `"권장"` 제거, `verify_terminal.py` 비자문 가드 추가 완료
-- **다음 차례 (`v5.0` 4인 합동 로드맵 확정 · 2026-12-31):** **`5-1단계`** — FRED 지연 3건 근본 해결 + 헤더 24h 파이프라인 생존 감시(적재 건수·마지막 성공 시각·중복률·URL 누락률·티커 오류율) + `verify_terminal.py` 자동 회귀 QA 강화 → 이후 **`5-2단계`**(불변 의사결정 원장 + 동일 위험·환율·거래비용 비교) → **`5-3단계`**(스윙 3축 합의 섀도 검증) → **`5-4단계`**(4~6주 후 출처 평가 & RD-Agent 섀도 보드). *(텔레그램 `#67` · KIS 자동매매는 서랍 보관 유지)*
+- **다음 차례 (`v5.0` 5-1~5-3 완료 · `v5.2.7` 뮤즈+제미나이 태스크 전원 최종 통과 · 2026-12-31):**
+  1. **실제 마스킹 카카오페이/토스 CSV 1회 실전 검산** *(EUC-KR/CP949 폴백 회귀 확인 포함 · 필요 시 `중복 제외 행 강제 포함` 선택지 검토)*
+  2. **`5-4단계` 골격 선구축** *(순위표 X · 출처 선행성·신규성·방향성 채점 정의 & 사건 병합 규칙 · `WARMING UP (N/100)` 표본 표시 · `RD-Agent` 섀도 원장 & 사람 승인 게이트)*
+  3. *(여유 시)* 무료 `FRED_API_KEY` 1개 GitHub Secrets 등록 (`HY/IG OAS` 2건 대체 경고 → 0건)
+  *(텔레그램 `#67` · KIS 자동매매는 서랍 보관 유지 · 뮤즈 1시간 자동 배포 감시는 토큰 절약을 위해 미설정 유지)*
 - **완료된 후속:** ✅ Google Sheets `Macro_Bee_Inbox` Track B 실연결(`CONNECTED_EMPTY`, ID `1vuz3VDSv0WmmUnlqIQ_Fv8a3owZCqHhgAEnr8Rr8gyk`), ✅ 로컬 `secrets/` 비민감 인벤토리 최신화, ✅ AI 리그 13인 실전 반영(`변동성 타겟팅` 1위)
 
 ---
