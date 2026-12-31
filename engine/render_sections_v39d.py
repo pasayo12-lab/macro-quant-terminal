@@ -396,21 +396,47 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
 
     _fpa = ((eng5_league or {}).get("reality_verifier") or {}).get("friction_penalty_audit") or {}
     if _fpa:
+        _pms = _fpa.get("penalized_models") or []
+        _pm_txt = " · ".join(f"{_e(m.get('name_kr',''))} {m.get('before_weight_pct','-')}%→{m.get('after_weight_pct','-')}%" for m in _pms[:2])
         _fp_line = (
             f'<div style="font-size:11.2px;margin-top:4px;color:var(--text-2);">'
             f'<b>마찰 페널티 적용 (0.85x · 상한 6%):</b> 적자 모델 <b>{_fpa.get("penalized_count", 0)}개</b> 부드러운 상한 → '
-            f'5D 상승확률 <b>{_fpa.get("before_5d_up_prob_pct", "-")}% → {_fpa.get("after_5d_up_prob_pct", "-")}%</b> · '
-            f'리그 단독 비중 <b>{_fpa.get("before_tactical_deploy_pct", "-")}% → {_fpa.get("after_tactical_deploy_pct", "-")}%</b></div>'
+            f'5D 상승확률 <b>{_fpa.get("before_5d_up_prob_pct", "-")}% → {_fpa.get("after_5d_up_prob_pct", "-")}%</b>'
+            f'{(f" ({_pm_txt})" if _pm_txt else "")}</div>'
         )
     else:
         _q_lb = [x for x in lb if x.get("id") != "E9_PolymarketGambler"]
-        _pen_n = sum(1 for x in _q_lb if int(x.get("trades_5d") or 0) >= 5 and x.get("net_closed_pnl_pct") is not None and float(x["net_closed_pnl_pct"]) <= 0.0)
-        _pos_top = next((x for x in _q_lb if x.get("net_closed_pnl_pct") is not None and float(x["net_closed_pnl_pct"]) > 0.0), None)
-        _pos_nm = _e(_pos_top["name_kr"]) if _pos_top else "실전 흑자 모델"
+        _poly_lb = [x for x in lb if x.get("id") == "E9_PolymarketGambler"]
+        _poly_w = (float(_poly_lb[0].get("weight_pct") or 0.0) / 100.0) if _poly_lb else 0.0
+        _q_scale = max(0.5, 1.0 - _poly_w)
+        _bw_sum = sum(float(x.get("weight_pct") or 0.0) for x in _q_lb) or 1.0
+        _bw = [float(x.get("weight_pct") or 0.0) / _bw_sum for x in _q_lb]
+        _cap = 0.06 / _q_scale
+        _aw = []
+        _pen_n = 0
+        for _i, _x in enumerate(_q_lb):
+            if int(_x.get("trades_5d") or 0) >= 5 and _x.get("net_closed_pnl_pct") is not None and float(_x["net_closed_pnl_pct"]) <= 0.0:
+                _aw.append(min(_bw[_i] * 0.85, _cap))
+                _pen_n += 1
+            else:
+                _aw.append(_bw[_i])
+        _aw_sum = sum(_aw) or 1.0
+        _aw = [v / _aw_sum for v in _aw]
+        _pairs = [
+            (_x.get("name_kr", ""), round(_bw[_i] * _q_scale * 100.0, 1), round(_aw[_i] * _q_scale * 100.0, 1))
+            for _i, _x in enumerate(_q_lb)
+        ]
+        _top_up = max(_pairs, key=lambda p: p[2] - p[1]) if _pairs else None
+        _top_dn = min(_pairs, key=lambda p: p[2] - p[1]) if _pairs else None
+        _chg_bits = []
+        if _top_up and _top_up[2] > _top_up[1]:
+            _chg_bits.append(f"{_e(_top_up[0])} {_top_up[1]}%→<b>{_top_up[2]}%</b>")
+        if _top_dn and _top_dn[2] < _top_dn[1]:
+            _chg_bits.append(f"{_e(_top_dn[0])} {_top_dn[1]}%→<b>{_top_dn[2]}%</b>")
         _fp_line = (
             f'<div style="font-size:11.2px;margin-top:4px;color:var(--text-2);">'
-            f'<b>마찰 페널티 (0.85x · 상한 6% 예약):</b> 마찰 적자 <b>{_pen_n}/{len(_q_lb)}개</b> 부드러운 상한 적용 시 '
-            f'<b>{_pos_nm}</b> 발언권 상향 · 다음 정기 수집부터 전후 수치 자동 기록</div>'
+            f'<b>마찰 페널티 (0.85x · 상한 6% 시뮬레이션):</b> 적자 <b>{_pen_n}/{len(_q_lb)}개</b> 상한 적용 시 '
+            f'{" · ".join(_chg_bits)} (다음 정기 수집부터 실전 자동 반영)</div>'
         )
 
     return (

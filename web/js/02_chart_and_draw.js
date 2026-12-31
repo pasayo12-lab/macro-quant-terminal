@@ -620,7 +620,19 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
     <div class="chart-ai-item" style="border-color:rgba(133,134,255,0.28);">
       <div style="font-weight:700;color:var(--text);margin-bottom:3px;">④ 통합 AI 두뇌 교차 검증 (Gen ${BRAIN_CTX.evo_gen})</div>
       <div>${brainCrossNote}</div>
-      <div class="muted" style="font-size:11.5px;margin-top:2px;">거시: <b>${escapeHtml(BRAIN_CTX.macro_regime)}</b> · 오답보정 ${BRAIN_CTX.confidence_factor_pct}%${BRAIN_CTX.zbt_ema10 != null ? ` · ZBT ${Number(BRAIN_CTX.zbt_ema10).toFixed(3)}` : ''}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">거시: <b>${escapeHtml(BRAIN_CTX.macro_regime)}</b> · 오답보정 ${BRAIN_CTX.confidence_factor_pct}%${BRAIN_CTX.zbt_ema10 != null ? ` · ZBT ${Number(BRAIN_CTX.zbt_ema10).toFixed(3)}` : ''}${(BRAIN_CTX.yen_carry && BRAIN_CTX.yen_carry.score != null) ? ` · 엔캐리 <b>${BRAIN_CTX.yen_carry.score}/100</b> (${escapeHtml(BRAIN_CTX.yen_carry.level_kr || '안정')})` : ''}${(BRAIN_CTX.spx_eps && BRAIN_CTX.spx_eps.pe_ratio != null) ? ` · S&amp;P PER <b>${BRAIN_CTX.spx_eps.pe_ratio}x</b>${BRAIN_CTX.spx_eps.status_kr ? ` (${escapeHtml(BRAIN_CTX.spx_eps.status_kr)})` : ''}` : ''}</div>
+      ${(() => {
+        const _nf = Array.isArray(BRAIN_CTX.narrative_feed) ? BRAIN_CTX.narrative_feed : [];
+        const _uTk = String(ticker || '').toUpperCase();
+        const _bTk = _uTk.replace(/\.(KS|KQ)$/i, '');
+        const _mHit = _nf.filter(it => Array.isArray(it.tickers) && it.tickers.some(t => t === _uTk || t === _bTk)).slice(0, 1);
+        const _pick = _mHit.length ? _mHit[0] : _nf.find(it => it.trust_level === 'official' || it.trust_level === 'consensus');
+        if (!_pick) return '';
+        const _scope = _mHit.length ? '종목 일치' : '거시 참고';
+        const _gCls = _pick.trust_level === 'official' ? 'tag-up' : (_pick.trust_level === 'consensus' ? 'tag-neu' : 'tag-dn');
+        const _rum = _pick.trust_level === 'rumor' ? ' (비중 미반영 · 차트 대조 참고)' : '';
+        return `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed var(--border);font-size:11px;line-height:1.4;"><b>노이즈게이트 (${_scope}):</b> <span class="${_gCls}" style="font-size:9.8px;padding:0 5px;">${escapeHtml(_pick.trust_label || '참고')}</span> <span class="muted">[${escapeHtml(_pick.channel || _pick.source_type || '피드')} · ${escapeHtml(_pick.timestamp || '최근')}]</span> ${escapeHtml(_pick.title || '')}<span class="muted">${_rum}</span></div>`;
+      })()}
     </div>
   `;
 }
