@@ -2111,7 +2111,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.2.3</span>
+      <span class="ver-tag">v5.2.4</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-30</span>
       <button type='button' id='dataHealthChip' class='health-chip warn' onclick='toggleDataHealthPopover()' title='데이터 상태 상세 보기'>⚠ FRED 2건 대체 ⓘ</button>
@@ -12194,13 +12194,17 @@ function renderWealthSummary() {
   lists.innerHTML = (cashHtml || insHtml) ? `${cashHtml}${insHtml}` : '<span class="muted" style="font-size:11px;">등록된 현금 계좌·보험이 없습니다.</span>';
 }
 
-// --- Client-Side CSV Parser (Zero bytes sent to server) ---
+// --- Client-Side CSV Parser v5.2.4 (KakaoPay / Toss / Kiwoom hardened, Zero bytes sent to server) ---
 function parseCsvLine(line) {
   const out = [];
   let cur = '', inQ = false;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
-    if (ch === '"') { inQ = !inQ; continue; }
+    if (ch === '"') {
+      if (inQ && line[i + 1] === '"') { cur += '"'; i++; continue; }
+      inQ = !inQ;
+      continue;
+    }
     if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; continue; }
     cur += ch;
   }
@@ -12208,62 +12212,281 @@ function parseCsvLine(line) {
   return out;
 }
 
+function parseCsvNumber(val) {
+  const cleaned = String(val ?? '').replace(/[,주원₩$%'\s]/g, '').replace(/(USD|KRW)/gi, '').trim();
+  if (!cleaned) return NaN;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function cleanBrokerNameAndCode(rawTk, rawNm, rawMarket) {
+  const isKosdaq = /코스닥|kosdaq|\bkq\b/i.test(String(rawMarket || ''));
+  const krSuffix = isKosdaq ? '.KQ' : '.KS';
+  let code = String(rawTk || '').replace(/^['"`]+|['"`]+$/g, '').trim();
+  let name = String(rawNm || '').replace(/^['"`]+|['"`]+$/g, '').trim();
+
+  // Extract 6-digit Korean code from ISIN (e.g. KR7005930003) or A005930
+  const isinM = code.match(/^KR7(\d{6})\d{3}$/i);
+  if (isinM) code = isinM[1] + krSuffix;
+  else {
+    const kr6M = code.match(/^A?(\d{6})$/i);
+    if (kr6M) code = kr6M[1] + krSuffix;
+  }
+
+  // Extract embedded ticker/code inside parentheses of stock name (e.g. "엔비디아 (NVDA)", "삼성전자(005930)")
+  let embedded = '';
+  const parenM = name.match(/\(([A-Za-z][A-Za-z0-9.\-]{0,9}|\d{6})\)/);
+  if (parenM) {
+    embedded = /^\d{6}$/.test(parenM[1]) ? (parenM[1] + krSuffix) : parenM[1].toUpperCase();
+  }
+
+  // Clean common Korean broker name variants while keeping preferred-share suffix ("우")
+  const cleanedName = name
+    .replace(/\(([A-Za-z][A-Za-z0-9.\-]{0,9}|\d{6})\)/g, '')
+    .replace(/\(주\)|㈜|주식회사|\(보통주\)|보통주식|보통주/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return { code, embedded, cleanedName, rawName: name, krSuffix };
+}
+
+function inferCsvCurrency(rawCur, rawAvg, ticker, avgNum) {
+  const cStr = String(rawCur || '');
+  const aStr = String(rawAvg || '');
+  if (/usd|\$|달러/i.test(cStr) || aStr.includes('$') || /\busd\b/i.test(aStr)) return 'USD';
+  if (/krw|원|₩/i.test(cStr) || /[원₩]|\bkrw\b/i.test(aStr)) return 'KRW';
+  if (/\.(KS|KQ)$/i.test(String(ticker || ''))) return 'KRW';
+  if (/^[A-Z][A-Z0-9.\-]{0,9}$/.test(String(ticker || '')) && avgNum > 0 && avgNum < 5000) return 'USD';
+  return 'KRW';
+}
+
+function kstStampNow() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} KST`;
+}
+
+async function parsePortfolioCsvText(txt, opts = {}) {
+  const resolver = typeof opts.resolver === 'function'
+    ? opts.resolver
+    : (typeof resolveTickerAsync === 'function' ? resolveTickerAsync : null);
+  const defaultFx = Number(opts.defaultFxRate) > 500
+    ? Number(opts.defaultFxRate)
+    : ((typeof USDKRW_RATE !== 'undefined' && Number(USDKRW_RATE) > 500) ? Number(USDKRW_RATE) : 1450);
+
+  const rawLines = String(txt || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+  const lines = rawLines.map((l, idx) => ({ rowNo: idx + 1, text: l.trim() })).filter(x => x.text.length > 0);
+  if (lines.length < 2) {
+    return { ok: false, error: 'CSV 행이 부족합니다. (헤더 + 1개 이상 종목 필요)', parsed: [], auditLog: [], stats: { totalRows: 0, matched: 0, merged: 0, dupSkipped: 0, sold: 0, failed: 0 } };
+  }
+
+  // KakaoPay / Toss / Kiwoom CSVs may place 1~6 metadata rows above the actual column header
+  let hdrIdx = 0;
+  for (let r = 0; r < Math.min(lines.length - 1, 8); r++) {
+    const cand = parseCsvLine(lines[r].text).map(h => h.replace(/\s+/g, '').toLowerCase());
+    const hasName = cand.some(h => /티커|종목|주식명|자산명|상품명|ticker|symbol|code|name|stock/.test(h));
+    const hasQty = cand.some(h => /수량|잔고|보유수량|보유주수|주수|체결수량|qty|shares|quantity/.test(h));
+    const hasAvg = cand.some(h => /평단|평균매입|매입가|매입단가|평균단가|구매단가|체결단가|체결가|단가|내평균|avg|cost|price/.test(h));
+    if (hasName && hasQty && hasAvg) { hdrIdx = r; break; }
+  }
+
+  const hdr = parseCsvLine(lines[hdrIdx].text).map(h => h.replace(/\s+/g, '').toLowerCase());
+  const findCol = (re) => hdr.findIndex(h => re.test(h));
+  const cTk = findCol(/티커|종목코드|단축코드|isin|ticker|symbol|code/);
+  const cNm = findCol(/종목명|주식명|자산명|상품명|종목|name|stock/);
+  const cQty = findCol(/보유수량|보유주수|체결수량|수량|잔고|주수|qty|shares|quantity/);
+  const cAvg = findCol(/평균매입|매입단가|평균단가|구매단가|체결단가|체결가|내평균|평단|매입가|단가|avg|cost|price/);
+  const cCur = findCol(/통화|화폐|결제통화|currency|cur/);
+  const cSide = findCol(/거래구분|매매구분|구분|유형|side|type/);
+  const cFee = findCol(/수수료|매매수수료|fee|commission/);
+  const cTax = findCol(/제세금|거래세|세금|tax/);
+  const cFx = findCol(/환율|적용환율|fx|exchange/);
+  const cRef = findCol(/주문번호|체결번호|거래번호|거래일시|체결일시|거래일자|일자|일시|order|exec|date|time/);
+  const cMkt = findCol(/시장|거래소|market|exchange_code/);
+
+  if ((cTk < 0 && cNm < 0) || cQty < 0 || cAvg < 0) {
+    return { ok: false, error: 'CSV 열을 찾지 못했습니다. (필수: 종목/티커, 수량, 평단/매입단가)', parsed: [], auditLog: [], stats: { totalRows: 0, matched: 0, merged: 0, dupSkipped: 0, sold: 0, failed: 0 } };
+  }
+
+  const holdingsMap = new Map();
+  const seenTxKeys = new Set();
+  const auditLog = [];
+  const stats = { totalRows: 0, matched: 0, merged: 0, dupSkipped: 0, sold: 0, failed: 0 };
+
+  for (let i = hdrIdx + 1; i < lines.length; i++) {
+    const { rowNo, text: rawLine } = lines[i];
+    const cols = parseCsvLine(rawLine);
+    // Skip summary / footer rows (합계, 총계, 소계)
+    const firstCell = String(cols[0] || '').replace(/\s+/g, '');
+    if (/^(합계|총계|소계|total|summary)$/i.test(firstCell)) continue;
+    stats.totalRows++;
+
+    const rawTk = cTk >= 0 ? String(cols[cTk] || '').trim() : '';
+    const rawNm = cNm >= 0 ? String(cols[cNm] || '').trim() : rawTk;
+    const rawMkt = cMkt >= 0 ? String(cols[cMkt] || '').trim() : '';
+    const cleaned = cleanBrokerNameAndCode(rawTk, rawNm, rawMkt);
+
+    let tk = '';
+    if (cleaned.code) {
+      tk = normalizeTicker(cleaned.code);
+      if (/^\d{6}\.KS$/i.test(tk) && cleaned.krSuffix === '.KQ') tk = tk.replace(/\.KS$/i, '.KQ');
+    }
+    if (!tk || /[가-힣]/.test(tk)) {
+      if (cleaned.embedded) tk = normalizeTicker(cleaned.embedded);
+    }
+    if (!tk || /[가-힣]/.test(tk)) {
+      const candName = cleaned.cleanedName || cleaned.rawName;
+      tk = normalizeTicker(candName);
+      if (tk && /[가-힣]/.test(tk) && resolver) {
+        try {
+          const resolved = await resolver(candName);
+          if (resolved) tk = resolved;
+        } catch (_e) {}
+      }
+    }
+
+    const qty = parseCsvNumber(cols[cQty]);
+    const avgRaw = String(cols[cAvg] || '');
+    const basePrice = parseCsvNumber(avgRaw);
+    const fee = cFee >= 0 ? (parseCsvNumber(cols[cFee]) || 0) : 0;
+    const tax = cTax >= 0 ? (parseCsvNumber(cols[cTax]) || 0) : 0;
+    const rowFx = cFx >= 0 ? parseCsvNumber(cols[cFx]) : NaN;
+    const fxRate = (Number.isFinite(rowFx) && rowFx > 500) ? rowFx : defaultFx;
+    const sideRaw = cSide >= 0 ? String(cols[cSide] || '').trim() : '';
+    const isSell = /매도|판매|출고|sell/i.test(sideRaw);
+    const refRaw = cRef >= 0 ? String(cols[cRef] || '').trim() : '';
+
+    // Strict validation with transparent failure reporting
+    if (!tk || /[가-힣]/.test(tk) || !/^[A-Z0-9.\-^=]{1,20}$/.test(tk)) {
+      stats.failed++;
+      auditLog.push({ rowNo, status: 'FAIL', rawLine, matchedTicker: tk || '미매칭', reason: `종목코드 매칭 실패 ("${rawNm || rawTk || '빈 값'}")` });
+      continue;
+    }
+    if (!(qty > 0) || !(basePrice > 0)) {
+      stats.failed++;
+      auditLog.push({ rowNo, status: 'FAIL', rawLine, matchedTicker: tk, reason: `수량(${cols[cQty] || '0'}) 또는 단가(${cols[cAvg] || '0'}) 오류` });
+      continue;
+    }
+
+    const curRaw = cCur >= 0 ? String(cols[cCur] || '') : '';
+    const cur = inferCsvCurrency(curRaw, avgRaw, tk, basePrice);
+
+    // Exact duplicate transaction guard (only when transaction reference/timestamp column exists)
+    if (refRaw) {
+      const txKey = `${refRaw}|${isSell ? 'S' : 'B'}|${tk}|${qty}|${basePrice}|${cur}`;
+      if (seenTxKeys.has(txKey)) {
+        stats.dupSkipped++;
+        auditLog.push({ rowNo, status: 'DUP_SKIP', rawLine, matchedTicker: tk, reason: `중복 거래 제외 (동일 기준 "${refRaw}" · ${qty}주 · ${basePrice})` });
+        continue;
+      }
+      seenTxKeys.add(txKey);
+    }
+
+    // Effective unit price including buy fee/tax (if fee/tax is in same currency as basePrice)
+    const extraCost = (!isSell && (fee + tax) > 0) ? (fee + tax) : 0;
+    const effPrice = extraCost > 0 ? Number(((qty * basePrice + extraCost) / qty).toFixed(cur === 'USD' ? 4 : 2)) : basePrice;
+    const displayName = (cleaned.cleanedName || cleaned.rawName || tk).slice(0, 50);
+
+    const prev = holdingsMap.get(tk);
+    if (isSell) {
+      if (!prev) {
+        stats.failed++;
+        auditLog.push({ rowNo, status: 'FAIL', rawLine, matchedTicker: tk, reason: `매도 행 단독 등장 (기존 보유 수량 없음: -${qty}주)` });
+        continue;
+      }
+      const remQty = Number((prev.qty - qty).toFixed(6));
+      stats.sold++;
+      if (remQty <= 0.00001) {
+        holdingsMap.delete(tk);
+        auditLog.push({ rowNo, status: 'SELL_CLOSED', rawLine, matchedTicker: tk, reason: `전량 매도 청산 (${prev.qty}주 - ${qty}주 = 0주)` });
+      } else {
+        prev.qty = remQty;
+        auditLog.push({ rowNo, status: 'SELL_REDUCED', rawLine, matchedTicker: tk, reason: `부분 매도 반영 (잔여 ${remQty}주 · 평단 ${prev.avg_price} ${prev.avg_currency} 유지)` });
+      }
+      continue;
+    }
+
+    if (!prev) {
+      holdingsMap.set(tk, {
+        ticker: tk,
+        name_kr: displayName,
+        qty: Number(qty.toFixed(6)),
+        avg_price: effPrice,
+        avg_currency: cur,
+        fee_total: extraCost,
+        fills: 1,
+      });
+      if (extraCost > 0) {
+        auditLog.push({ rowNo, status: 'FEE_ADJ', rawLine, matchedTicker: tk, reason: `수수료·세금(${extraCost} ${cur}) 반영 평단 ${basePrice}→${effPrice}` });
+      }
+    } else {
+      // Same ticker partial fill / split buy / fractional-share merge (normalize mixed KRW/USD via FX)
+      let addPrice = effPrice;
+      let fxNote = '';
+      if (prev.avg_currency !== cur) {
+        if (prev.avg_currency === 'USD' && cur === 'KRW') {
+          addPrice = Number((effPrice / fxRate).toFixed(4));
+          fxNote = ` · 환율 ${fxRate} 적용(${effPrice}원→$${addPrice})`;
+        } else if (prev.avg_currency === 'KRW' && cur === 'USD') {
+          prev.avg_price = Number((prev.avg_price / fxRate).toFixed(4));
+          prev.avg_currency = 'USD';
+          fxNote = ` · 환율 ${fxRate} 적용(기존 KRW→USD 통일)`;
+        }
+      }
+      const newQty = Number((prev.qty + qty).toFixed(6));
+      const newAvg = Number((((prev.qty * prev.avg_price) + (qty * addPrice)) / newQty).toFixed(prev.avg_currency === 'USD' ? 4 : 2));
+      prev.qty = newQty;
+      prev.avg_price = newAvg;
+      prev.fee_total = Number(((prev.fee_total || 0) + extraCost).toFixed(2));
+      prev.fills = (prev.fills || 1) + 1;
+      stats.merged++;
+      auditLog.push({ rowNo, status: 'MERGED', rawLine, matchedTicker: tk, reason: `부분 체결/분할 합산 (${prev.fills}건 누적 ${newQty}주 · 가중평단 ${newAvg} ${prev.avg_currency}${fxNote})` });
+    }
+  }
+
+  const parsed = Array.from(holdingsMap.values()).slice(0, 30);
+  stats.matched = parsed.length;
+  return { ok: true, error: null, parsed, auditLog, stats };
+}
+
 async function handlePortfolioCsvFile(file) {
   const st = document.getElementById('pfScanStatus');
   try {
     const buf = await file.arrayBuffer();
     let txt = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, '');
-    if (!/(종목|티커|주식명|자산명|수량|잔고|평단|매입|구매단가|ticker|symbol|qty|shares|avg)/i.test(txt)) {
+    if (!/(종목|티커|주식명|자산명|수량|잔고|평단|매입|구매단가|체결|ticker|symbol|qty|shares|avg)/i.test(txt)) {
       try { txt = new TextDecoder('euc-kr').decode(buf).replace(/^\uFEFF/, ''); } catch (_e) {}
     }
-    const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (lines.length < 2) {
-      if (st) st.innerHTML = '<span class="dn">⚠️ CSV 행이 부족합니다. (헤더 + 1개 이상 종목 필요)</span>';
+    const res = await parsePortfolioCsvText(txt);
+    if (!res.ok) {
+      if (st) st.innerHTML = `<span class="dn">⚠️ ${escapeHtml(res.error)}</span>`;
       return;
     }
-    // KakaoPay / Toss / Kiwoom CSVs sometimes place 1~4 metadata rows above the actual column header
-    let hdrIdx = 0;
-    for (let r = 0; r < Math.min(lines.length - 1, 6); r++) {
-      const cand = parseCsvLine(lines[r]).map(h => h.replace(/\s+/g, '').toLowerCase());
-      const hasName = cand.some(h => /티커|종목|주식명|자산명|상품명|ticker|symbol|code|name|stock/.test(h));
-      const hasQty = cand.some(h => /수량|잔고|보유수량|보유주수|주수|qty|shares|quantity/.test(h));
-      const hasAvg = cand.some(h => /평단|평균매입|매입가|매입단가|평균단가|구매단가|내평균|avg|cost|price/.test(h));
-      if (hasName && hasQty && hasAvg) { hdrIdx = r; break; }
+    renderScanPreview(res.parsed, 'CSV 로컬 파싱 (서버 전송 0B)');
+    const { matched, merged, dupSkipped, sold, failed } = res.stats;
+    const extraBits = [];
+    if (merged > 0) extraBits.push(`합산 ${merged}건`);
+    if (sold > 0) extraBits.push(`매도 ${sold}건`);
+    if (dupSkipped > 0) extraBits.push(`중복제외 ${dupSkipped}건`);
+    if (failed > 0) extraBits.push(`<span class="dn">실패 ${failed}건</span>`);
+    const detailHtml = res.auditLog.length
+      ? `<details style="margin-top:6px;font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;">
+          <summary style="cursor:pointer;color:var(--text-2);font-weight:600;">🔍 파싱 감사 로그 (${res.auditLog.length}건 — 실패·중복·합산 원본 행 확인) ▾</summary>
+          <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;">
+            ${res.auditLog.map(a => {
+              const bCls = a.status === 'FAIL' ? 'tag-dn' : (a.status === 'DUP_SKIP' ? 'tag-neu' : 'pill');
+              return `<div style="border-top:1px dashed var(--border);padding-top:4px;line-height:1.4;">
+                <span class="${bCls}" style="font-size:9.8px;padding:1px 5px;">${escapeHtml(a.status)}</span>
+                <b>#${a.rowNo} → ${escapeHtml(a.matchedTicker)}</b> · ${escapeHtml(a.reason)}
+                <div class="muted" style="font-family:'JetBrains Mono',monospace;font-size:10.2px;word-break:break-all;">원본: ${escapeHtml(a.rawLine)}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </details>`
+      : '';
+    if (st) {
+      st.innerHTML = `✅ CSV <b>${matched}개 종목</b> 로컬 분석 완료${extraBits.length ? ` (${extraBits.join(' · ')})` : ''} · 서버 전송 0B! 확인 후 등록하세요.${detailHtml}`;
     }
-    const hdr = parseCsvLine(lines[hdrIdx]).map(h => h.replace(/\s+/g, '').toLowerCase());
-    const findCol = (re) => hdr.findIndex(h => re.test(h));
-    const cTk = findCol(/티커|종목코드|단축코드|ticker|symbol|code/);
-    const cNm = findCol(/종목명|주식명|자산명|상품명|종목|name|stock/);
-    const cQty = findCol(/보유수량|보유주수|수량|잔고|주수|qty|shares|quantity/);
-    const cAvg = findCol(/평균매입|매입단가|평균단가|구매단가|내평균|평단|매입가|avg|cost|price/);
-    const cCur = findCol(/통화|화폐|결제통화|currency|cur/);
-
-    if ((cTk < 0 && cNm < 0) || cQty < 0 || cAvg < 0) {
-      if (st) st.innerHTML = '<span class="dn">⚠️ CSV 열을 찾지 못했습니다. (필수: 종목/티커, 수량, 평단/매입단가)</span>';
-      return;
-    }
-    const parsed = [];
-    const seen = new Set();
-    for (let i = hdrIdx + 1; i < lines.length; i++) {
-      const cols = parseCsvLine(lines[i]);
-      const rawTk = cTk >= 0 ? String(cols[cTk] || '').replace(/^['`A](?=\d{6}$)/i, '').trim() : '';
-      const rawNm = cNm >= 0 ? String(cols[cNm] || '').trim() : rawTk;
-      let tk = normalizeTicker(rawTk || rawNm || '');
-      if (tk && /[가-힣]/.test(tk) && typeof resolveTickerAsync === 'function') {
-        try { tk = (await resolveTickerAsync(rawNm || rawTk)) || tk; } catch (_e) {}
-      }
-      const qty = Number(String(cols[cQty] || '0').replace(/[,주\s]/g, ''));
-      const avgRaw = String(cols[cAvg] || '0');
-      const avg_price = Number(avgRaw.replace(/[,$원₩\s]/g, ''));
-      if (!tk || !(qty > 0) || !(avg_price > 0) || seen.has(tk)) continue;
-      seen.add(tk);
-      const curRaw = cCur >= 0 ? String(cols[cCur] || '') : '';
-      const avg_currency = (/usd|\$|달러/i.test(curRaw) || avgRaw.includes('$')) ? 'USD' : 'KRW';
-      parsed.push({ ticker: tk, name_kr: String(rawNm || tk).slice(0, 50), qty, avg_price, avg_currency });
-      if (parsed.length >= 30) break;
-    }
-    renderScanPreview(parsed, 'CSV 로컬 파싱 (서버 전송 0B)');
-    if (st) st.innerHTML = `✅ CSV <b>${parsed.length}개 종목</b> 로컬 분석 완료 (카카오페이·토스·국내외 증권사 호환 · 서버 전송 0B)! 확인 후 등록하세요.`;
   } catch (e) {
     if (st) st.innerHTML = '<span class="dn">⚠️ CSV 읽기 실패: 파일 인코딩을 확인해 주세요.</span>';
   }
@@ -12275,23 +12498,26 @@ function computeWealthDiff(prevSnap, nextSnap) {
   const diffs = [];
   const pMap = new Map((prevSnap.holdings || []).map(h => [h.ticker, h]));
   const nMap = new Map((nextSnap.holdings || []).map(h => [h.ticker, h]));
+  const fmtAvg = (val, cur) => (String(cur || '').toUpperCase() === 'USD' ? `$${Number(val).toFixed(2)}` : `${Math.round(Number(val)).toLocaleString('ko-KR')}원`);
   for (const [tk, nh] of nMap.entries()) {
     const ph = pMap.get(tk);
     const label = nh.name_kr || tk;
+    const nCur = (nh.avg_currency || (/\.(KS|KQ)$/i.test(tk) ? 'KRW' : 'USD')).toUpperCase();
+    const pCur = ph ? (ph.avg_currency || nCur).toUpperCase() : nCur;
     if (!ph) {
-      diffs.push(`🟢 신규 편입: ${label} ${nh.qty}주`);
+      diffs.push(`🟢 신규 편입: ${label} ${Number(Number(nh.qty).toFixed(4))}주`);
     } else {
       const dq = nh.qty - ph.qty;
       if (Math.abs(dq) >= 0.0001) {
         diffs.push(dq > 0 ? `▲ 추가 매수: ${label} +${Number(dq.toFixed(4))}주` : `▼ 부분 축소: ${label} ${Number(dq.toFixed(4))}주`);
       }
-      if (ph.avg_price > 0 && Math.abs(nh.avg_price - ph.avg_price) / ph.avg_price >= 0.005) {
-        diffs.push(`⚖️ 평단 변동: ${label} ${ph.avg_price}→${nh.avg_price}`);
+      if (pCur === nCur && ph.avg_price > 0 && Math.abs(nh.avg_price - ph.avg_price) / ph.avg_price >= 0.005) {
+        diffs.push(`⚖️ 평단 변동: ${label} ${fmtAvg(ph.avg_price, pCur)}→${fmtAvg(nh.avg_price, nCur)}`);
       }
     }
   }
   for (const [tk, ph] of pMap.entries()) {
-    if (!nMap.has(tk)) diffs.push(`⚪ 전량 청산: ${ph.name_kr || tk} (${ph.qty}주)`);
+    if (!nMap.has(tk)) diffs.push(`⚪ 전량 청산: ${ph.name_kr || tk} (${Number(Number(ph.qty).toFixed(4))}주)`);
   }
   const dc = (Number(nextSnap.cash_krw) || 0) - (Number(prevSnap.cash_krw) || 0);
   if (Math.abs(dc) >= 10000) {
@@ -12307,8 +12533,14 @@ function computeWealthDiff(prevSnap, nextSnap) {
 function captureWealthSnapshot(autoFromScan = false) {
   const { cashTotalKrw, insTotalKrw } = getWealthTotals();
   const snap = {
-    ts: new Date().toISOString().slice(0, 16).replace('T', ' '),
-    holdings: (pfState.holdings || []).map(h => ({ ticker: h.ticker, name_kr: h.name_kr || h.ticker, qty: Number(h.qty) || 0, avg_price: Number(h.avg_price) || 0 })),
+    ts: kstStampNow(),
+    holdings: (pfState.holdings || []).map(h => ({
+      ticker: h.ticker,
+      name_kr: h.name_kr || h.ticker,
+      qty: Number(h.qty) || 0,
+      avg_price: Number(h.avg_price) || 0,
+      avg_currency: (h.avg_currency || (/\.(KS|KQ)$/i.test(String(h.ticker || '')) ? 'KRW' : 'USD')).toUpperCase(),
+    })),
     cash_krw: Math.round(cashTotalKrw),
     ins_krw: Math.round(insTotalKrw),
     regime: (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX.macro_regime) ? BRAIN_CTX.macro_regime : '',
@@ -12336,7 +12568,7 @@ function saveManualJournalEntry() {
   const note = String(el ? el.value : '').trim().slice(0, 160);
   if (!note) return;
   wealthLedger.journal.push({
-    ts: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    ts: kstStampNow(),
     kind: 'NOTE',
     regime: (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX.macro_regime) ? BRAIN_CTX.macro_regime : '',
     note,
