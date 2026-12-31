@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "mode": "SHADOW_VALIDATION",
-  "updated_at_kst": "2027-01-01 01:31 KST",
+  "updated_at_kst": "2027-01-01 07:43 KST",
   "fee_assumption_pct": 0.25,
-  "total_records": 52,
-  "appended_today": 0,
+  "total_records": 74,
+  "appended_today": 22,
   "total_scored_5d": 0,
   "buckets": [
     {
       "bucket": "3/3",
-      "total": 12,
+      "total": 17,
       "scored_5d": 0,
       "avg_5d_net_pct": null,
       "win_5d_pct": null
     },
     {
       "bucket": "2/3",
-      "total": 34,
+      "total": 48,
       "scored_5d": 0,
       "avg_5d_net_pct": null,
       "win_5d_pct": null
     },
     {
       "bucket": "1/3",
-      "total": 5,
+      "total": 6,
       "scored_5d": 0,
       "avg_5d_net_pct": null,
       "win_5d_pct": null
     },
     {
       "bucket": "0/3",
-      "total": 1,
+      "total": 3,
       "scored_5d": 0,
       "avg_5d_net_pct": null,
       "win_5d_pct": null

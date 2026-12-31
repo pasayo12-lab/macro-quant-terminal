@@ -1,42 +1,42 @@
 {
   "schema_version": "1.0",
   "patch_version": "v5.4.4",
-  "generated_at_kst": "2027-01-01 01:31 KST",
+  "generated_at_kst": "2027-01-01 07:43 KST",
   "scanned_count": 26,
-  "flagged_count": 11,
+  "flagged_count": 14,
   "shadow_consensus": {
     "schema_version": "1.0",
     "mode": "SHADOW_VALIDATION",
-    "updated_at_kst": "2027-01-01 01:31 KST",
+    "updated_at_kst": "2027-01-01 07:43 KST",
     "fee_assumption_pct": 0.25,
-    "total_records": 52,
-    "appended_today": 0,
+    "total_records": 74,
+    "appended_today": 22,
     "total_scored_5d": 0,
     "buckets": [
       {
         "bucket": "3/3",
-        "total": 12,
+        "total": 17,
         "scored_5d": 0,
         "avg_5d_net_pct": null,
         "win_5d_pct": null
       },
       {
         "bucket": "2/3",
-        "total": 34,
+        "total": 48,
         "scored_5d": 0,
         "avg_5d_net_pct": null,
         "win_5d_pct": null
       },
       {
         "bucket": "1/3",
-        "total": 5,
+        "total": 6,
         "scored_5d": 0,
         "avg_5d_net_pct": null,
         "win_5d_pct": null
       },
       {
         "bucket": "0/3",
-        "total": 1,
+        "total": 3,
         "scored_5d": 0,
         "avg_5d_net_pct": null,
         "win_5d_pct": null
@@ -48,19 +48,19 @@
     "fear_greed_label": "보통",
     "fear_greed_extreme": null,
     "circuit_breaker_warnings": 0,
-    "noise_rumor_count": 12
+    "noise_rumor_count": 13
   },
   "items": [
     {
       "ticker": "PLTR",
       "name": "팔란티어",
-      "last_date": "2026-12-30",
-      "close": 212.92,
-      "ret_1d_pct": 2.11,
-      "vol_ratio": 1.22,
-      "rsi14": 72.4,
-      "vs_ma200_pct": 33.3,
-      "timing_score": 78,
+      "last_date": "2026-12-31",
+      "close": 209.11,
+      "ret_1d_pct": -1.79,
+      "vol_ratio": 0.33,
+      "rsi14": 77.6,
+      "vs_ma200_pct": 30.7,
+      "timing_score": 68,
       "consensus_3axis": "SHADOW 2/3",
       "consensus_detail": {
         "count": 2,
@@ -72,20 +72,20 @@
       "tone": "dn",
       "spot_tag": "단기 과열 · 흔들림 주의",
       "reasons": [
-        "단기 과열 (RSI 72.4 · 20일 +10.7%)",
-        "관심 자리 (78점)"
+        "단기 과열 (RSI 77.6 · 20일 +8.0%)",
+        "관심 자리 (68점)"
       ],
       "priority": 5
     },
     {
       "ticker": "TSLA",
       "name": "테슬라",
-      "last_date": "2026-12-30",
-      "close": 387.54,
-      "ret_1d_pct": 0.86,
-      "vol_ratio": 0.63,
-      "rsi14": 77.8,
-      "vs_ma200_pct": 2.3,
+      "last_date": "2026-12-31",
+      "close": 384.49,
+      "ret_1d_pct": -0.79,
+      "vol_ratio": 0.23,
+      "rsi14": 75.8,
+      "vs_ma200_pct": 1.5,
       "timing_score": 72,
       "consensus_3axis": "SHADOW 2/3",
       "consensus_detail": {
@@ -98,7 +98,7 @@
       "tone": "dn",
       "spot_tag": "단기 과열 · 흔들림 주의",
       "reasons": [
-        "단기 과열 (RSI 77.8 · 20일 +1.6%)",
+        "단기 과열 (RSI 75.8 · 20일 +1.3%)",
         "관심 자리 (72점)"
       ],
       "priority": 5
@@ -106,12 +106,12 @@
     {
       "ticker": "AVGO",
       "name": "브로드컴",
-      "last_date": "2026-12-30",
-      "close": 393.69,
-      "ret_1d_pct": -1.08,
-      "vol_ratio": 0.51,
-      "rsi14": 80.3,
-      "vs_ma200_pct": 6.7,
+      "last_date": "2026-12-31",
+      "close": 386.24,
+      "ret_1d_pct": -1.89,
+      "vol_ratio": 0.12,
+      "rsi14": 74.8,
+      "vs_ma200_pct": 4.5,
       "timing_score": 50,
       "consensus_3axis": "SHADOW 2/3",
       "consensus_detail": {
@@ -124,20 +124,20 @@
       "tone": "dn",
       "spot_tag": "단기 과열 · 흔들림 주의",
       "reasons": [
-        "단기 과열 (RSI 80.3 · 20일 +9.0%)"
+        "단기 과열 (RSI 74.8 · 20일 +6.2%)"
       ],
       "priority": 3
     },
     {
-      "ticker": "GLD",
-      "name": "금 ETF",
-      "last_date": "2026-12-30",
-      "close": 322.23,
-      "ret_1d_pct": -0.62,
-      "vol_ratio": 0.77,
-      "rsi14": 23.3,
-      "vs_ma200_pct": -17.1,
-      "timing_score": 50,
+      "ticker": "TLT",
+      "name": "미국 장기채",
+      "last_date": "2026-12-31",
+      "close": 78.11,
+      "ret_1d_pct": -1.35,
+      "vol_ratio": 0.58,
+      "rsi14": 18.1,
+      "vs_ma200_pct": -3.9,
+      "timing_score": 62,
       "consensus_3axis": "SHADOW 0/3",
       "consensus_detail": {
         "count": 0,
@@ -147,47 +147,72 @@
         "rr_ok": false
       },
       "tone": "up",
-      "spot_tag": "특이 변동 · 지켜보기",
+      "spot_tag": "흐름 좋음 · 관심 자리",
       "reasons": [
-        "RSI 과매도 23.3"
+        "RSI 과매도 18.1"
       ],
       "priority": 3
     },
     {
-      "ticker": "TLT",
-      "name": "미국 장기채",
-      "last_date": "2026-12-30",
-      "close": 79.17,
-      "ret_1d_pct": -0.35,
-      "vol_ratio": 0.81,
-      "rsi14": 31.7,
-      "vs_ma200_pct": -2.7,
-      "timing_score": 50,
+      "ticker": "AMZN",
+      "name": "아마존",
+      "last_date": "2026-12-31",
+      "close": 268.2,
+      "ret_1d_pct": -1.34,
+      "vol_ratio": 0.17,
+      "rsi14": 75.2,
+      "vs_ma200_pct": 6.4,
+      "timing_score": 60,
       "consensus_3axis": "SHADOW 2/3",
       "consensus_detail": {
         "count": 2,
         "label": "SHADOW 2/3",
-        "trend_ok": false,
-        "loc_ok": true,
+        "trend_ok": true,
+        "loc_ok": false,
         "rr_ok": true
       },
-      "tone": "up",
-      "spot_tag": "특이 변동 · 지켜보기",
+      "tone": "dn",
+      "spot_tag": "단기 과열 · 흔들림 주의",
       "reasons": [
-        "RSI 과매도 31.7"
+        "단기 과열 (RSI 75.2 · 20일 +2.3%)"
       ],
       "priority": 3
     },
     {
       "ticker": "SOXL",
       "name": "반도체 3배",
-      "last_date": "2026-12-30",
-      "close": 35.42,
-      "ret_1d_pct": -4.78,
-      "vol_ratio": 0.66,
-      "rsi14": 49.4,
-      "vs_ma200_pct": -70.5,
+      "last_date": "2026-12-31",
+      "close": 33.6,
+      "ret_1d_pct": -5.15,
+      "vol_ratio": 0.33,
+      "rsi14": 54.1,
+      "vs_ma200_pct": -72.0,
       "timing_score": 40,
+      "consensus_3axis": "SHADOW 0/3",
+      "consensus_detail": {
+        "count": 0,
+        "label": "SHADOW 0/3",
+        "trend_ok": false,
+        "loc_ok": false,
+        "rr_ok": false
+      },
+      "tone": "dn",
+      "spot_tag": "하락 압력 · 방어 점검",
+      "reasons": [
+        "일간 급변동 -5.2%"
+      ],
+      "priority": 2
+    },
+    {
+      "ticker": "TQQQ",
+      "name": "나스닥 3배",
+      "last_date": "2026-12-31",
+      "close": 49.48,
+      "ret_1d_pct": -4.52,
+      "vol_ratio": 0.37,
+      "rsi14": 60.4,
+      "vs_ma200_pct": -24.3,
+      "timing_score": 52,
       "consensus_3axis": "SHADOW 1/3",
       "consensus_detail": {
         "count": 1,
@@ -199,7 +224,7 @@
       "tone": "dn",
       "spot_tag": "하락 압력 · 방어 점검",
       "reasons": [
-        "일간 급변동 -4.8%"
+        "일간 급변동 -4.5%"
       ],
       "priority": 2
     },
@@ -229,14 +254,14 @@
       "priority": 2
     },
     {
-      "ticker": "META",
-      "name": "메타",
-      "last_date": "2026-12-30",
-      "close": 705.19,
-      "ret_1d_pct": -2.34,
-      "vol_ratio": 0.88,
-      "rsi14": 64.9,
-      "vs_ma200_pct": 11.9,
+      "ticker": "JEPI",
+      "name": "JEPI 배당",
+      "last_date": "2026-12-31",
+      "close": 55.76,
+      "ret_1d_pct": -1.67,
+      "vol_ratio": 0.53,
+      "rsi14": 55.5,
+      "vs_ma200_pct": 1.1,
       "timing_score": 72,
       "consensus_3axis": "SHADOW 3/3",
       "consensus_detail": {
@@ -275,31 +300,6 @@
       "spot_tag": "특이 변동 · 지켜보기",
       "reasons": [
         "고점대비 -45.4% · RSI 39.5"
-      ],
-      "priority": 2
-    },
-    {
-      "ticker": "AAPL",
-      "name": "애플",
-      "last_date": "2026-12-30",
-      "close": 339.98,
-      "ret_1d_pct": -1.0,
-      "vol_ratio": 0.68,
-      "rsi14": 38.1,
-      "vs_ma200_pct": 8.5,
-      "timing_score": 72,
-      "consensus_3axis": "SHADOW 3/3",
-      "consensus_detail": {
-        "count": 3,
-        "label": "SHADOW 3/3",
-        "trend_ok": true,
-        "loc_ok": true,
-        "rr_ok": true
-      },
-      "tone": "up",
-      "spot_tag": "흐름 좋음 · 관심 자리",
-      "reasons": [
-        "관심 자리 (72점)"
       ],
       "priority": 2
     }

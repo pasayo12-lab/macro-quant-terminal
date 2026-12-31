@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-01 01:31:27 KST",
+  "updated_at": "2027-01-01 07:43:43 KST",
   "ok_count": 18,
   "total_steps": 19,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 12.5,
+      "elapsed_s": 12.8,
       "error": null
     },
     {
@@ -19,49 +19,49 @@
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 34.06,
+      "elapsed_s": 33.37,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 0.27,
+      "elapsed_s": 0.34,
       "error": null
     },
     {
       "step": "engine5_expert_league",
       "status": "FALLBACK",
-      "elapsed_s": 44.81,
+      "elapsed_s": 42.34,
       "error": "NameError: name 'tactical_deploy_pct' is not defined"
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.15,
+      "elapsed_s": 0.05,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 14.52,
+      "elapsed_s": 13.01,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 2.83,
+      "elapsed_s": 2.75,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.65,
+      "elapsed_s": 0.63,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.41,
+      "elapsed_s": 0.42,
       "error": null
     },
     {
@@ -73,7 +73,7 @@
     {
       "step": "macro_v39d_pack",
       "status": "OK",
-      "elapsed_s": 1.3,
+      "elapsed_s": 0.99,
       "error": null
     },
     {
@@ -91,7 +91,7 @@
     {
       "step": "narrative_refiner",
       "status": "OK",
-      "elapsed_s": 4.29,
+      "elapsed_s": 2.08,
       "error": null
     },
     {
@@ -109,7 +109,7 @@
     {
       "step": "decision_ledger",
       "status": "OK",
-      "elapsed_s": 0.35,
+      "elapsed_s": 0.36,
       "error": null
     },
     {

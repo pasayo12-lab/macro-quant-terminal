@@ -2,15 +2,15 @@
   "patch_version": "v5.4.4",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2027-01-01 01:31 KST",
+  "computed_at": "2027-01-01 07:43 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 49.8,
+      "score": 51.9,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 44.8% · 베이시스 +67.7"
+      "basis": "폴리마켓 43.9% · 베이시스 +40.4"
     },
     {
       "key": "short",
@@ -23,29 +23,29 @@
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 54.8,
+      "score": 54.1,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 54.8% · 공포탐욕 52.9점"
+      "basis": "56선물 54.1% · 공포탐욕 54.2점"
     },
     {
       "key": "long",
       "name": "장기 (6개월~1년)",
-      "score": 52.7,
+      "score": 52.5,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "66년 AI 53.7% · 코폭 +30.0"
+      "basis": "66년 AI 53.5% · 코폭 +30.1"
     }
   ],
   "alignment_kr": "🟡 시간축 혼조 구간 — 뚜렷한 만장일치 없음, 추격 매수 자제",
   "vrp": {
-    "vix": 18.56,
-    "rv20_pct": 20.8,
+    "vix": 17.69,
+    "rv20_pct": 20.6,
     "rv_basis": "S&P500 20일 실현변동성",
     "rv_as_of": "2026-12-31",
-    "spread_pct": -2.2,
+    "spread_pct": -2.9,
     "tone": "neu",
-    "label_kr": "🟡 변동성 균형 (VRP -2.2%p)"
+    "label_kr": "🟡 변동성 균형 (VRP -2.9%p)"
   },
   "zbt_summary": {
     "status": "OK",
@@ -71,7 +71,7 @@
       {
         "name": "나스닥 연변동성 ≥ 28%",
         "triggered": false,
-        "val": "27.9%"
+        "val": "27.7%"
       },
       {
         "name": "하이일드 신용경색 ≥ 5.5%",
@@ -81,12 +81,12 @@
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+67.7pt"
+        "val": "+40.4pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",
         "triggered": false,
-        "val": "0.924"
+        "val": "0.893"
       },
       {
         "name": "주식·국채·금 하락 동반 붕괴",
@@ -107,7 +107,7 @@
     "raw_kelly_pct": 27,
     "reflection_factor": 0.88,
     "atr_factor": 1.0,
-    "atr_ratio": 1.06,
+    "atr_ratio": 1.04,
     "bottleneck_name": "AI합의도",
     "bottleneck_factor": 0.7,
     "adjusted_deploy_pct": 19,

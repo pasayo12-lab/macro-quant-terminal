@@ -1,242 +1,224 @@
 {
   "schema_version": "1.0",
-  "generated_at_kst": "2027-01-01 01:31 KST",
+  "generated_at_kst": "2027-01-01 07:43 KST",
   "track_a_count": 10,
   "track_b_count": 14,
   "track_b_status": "ACTIVE (Google Sheets(50))",
   "cross_check_mode": "quant_rules",
   "counts": {
-    "official": 4,
+    "official": 3,
     "consensus": 8,
-    "rumor": 12
+    "rumor": 13
   },
-  "summary_kr": "공식 근거 4건 · 시장 기대 8건 · 루머 주의 12건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
+  "summary_kr": "공식 근거 3건 · 시장 기대 8건 · 루머 주의 13건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
   "items": [
     {
-      "id": "14f1e7991c63",
+      "id": "18085ff80cc3",
       "track": "B",
       "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @hellfood_world: Saylor on Bitcoin quantum resilience",
-      "title_ko": "Threads @hellfood_world: Saylor on Bitcoin quantum resilience",
+      "channel": "Threads",
+      "title": "Threads @worldscopex2: Bitcoin tops $50,000 quantum plan",
+      "title_ko": "Threads @worldscopex2: Bitcoin tops $50,000 quantum plan",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "BTC",
-        "MSTR"
-      ],
-      "url": "https://www.threads.com/@hellfood_world/post/DhlmEbBEePK",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "102decd3751c",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @fourweekmba: Musk response to Claude-Grok report",
-      "title_ko": "Threads @fourweekmba: Musk response to Claude-Grok report",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "TSLA"
-      ],
-      "url": "https://www.threads.com/@fourweekmba/post/DhlYZa2DNc2",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "1a3568388769",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @gizmodo: SpaceX allegedly used Claude to train Grok",
-      "title_ko": "Threads @gizmodo: SpaceX allegedly used Claude to train Grok",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "TSLA"
-      ],
-      "url": "https://www.threads.com/@gizmodo/post/Dhlw4PplJf6",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "cd8f5ce21fed",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @electrek.co: Tesla lost access to Anthropic Claude after SpaceX Grok claim",
-      "title_ko": "Threads @electrek.co: Tesla lost access to Anthropic Claude after SpaceX Grok claim",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "TSLA"
-      ],
-      "url": "https://www.threads.com/@electrek.co/post/DhlEFx8GkTL",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "e8596bd127f9",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @drummerkid96: Bitcoin reaches $51,000 on quantum upgrade",
-      "title_ko": "Threads @drummerkid96: Bitcoin reaches $51,000 on quantum upgrade",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
         "BTC"
       ],
-      "url": "https://www.threads.com/@drummerkid96/post/DhmA0eeCTol",
-      "timestamp": "2026-12-31 21:31:39 KST"
+      "url": "https://www.threads.com/@worldscopex2/post/DhoNJLslEnM",
+      "timestamp": "2027-01-01T07:31:00.000Z"
     },
     {
-      "id": "acb59f7fa143",
+      "id": "62319119d941",
       "track": "B",
       "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @alerts_app: Bitcoin quantum-resistant upgrade, testing $50,000",
-      "title_ko": "Threads @alerts_app: Bitcoin quantum-resistant upgrade, testing $50,000",
+      "channel": "Threads",
+      "title": "Threads @themoneyforeman: Bitcoin briefly above $51,600",
+      "title_ko": "Threads @themoneyforeman: Bitcoin briefly above $51,600",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
         "BTC"
       ],
-      "url": "https://www.threads.com/@alerts_app/post/DhmG1CXinf_",
-      "timestamp": "2026-12-31 21:31:39 KST"
+      "url": "https://www.threads.com/@themoneyforeman/post/DhngPbCAKeI",
+      "timestamp": "2027-01-01T07:31:00.000Z"
     },
     {
-      "id": "aa8e0ac0826b",
+      "id": "e359e5ad599d",
       "track": "B",
       "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @chrisleung2015: Dow below 50,000, Nasdaq down 0.83%",
-      "title_ko": "Threads @chrisleung2015: Dow below 50,000, Nasdaq down 0.83%",
+      "channel": "Threads",
+      "title": "Threads @drleolam: Tesla door handle probe 3.7M vehicles",
+      "title_ko": "Threads @drleolam: Tesla door handle probe 3.7M vehicles",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.threads.com/@chrisleung2015/post/Dhl697QFKI6",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "e4c4bbbe79da",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @kbull_stock: Why data centers matter after Fed minutes",
-      "title_ko": "Threads @kbull_stock: Why data centers matter after Fed minutes",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.threads.com/@kbull_stock/post/Dhl2NLjE-Hf",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "29dd512c2289",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @thehexroom: Market Recap Dec 30, S&P 500 down 0.84%",
-      "title_ko": "Threads @thehexroom: Market Recap Dec 30, S&P 500 down 0.84%",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.threads.com/@thehexroom/post/DhlyoO0Iwf-",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "e867ffe53147",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @bisswissey1: US stock heatmap deep red, Nvidia -2.85%",
-      "title_ko": "Threads @bisswissey1: US stock heatmap deep red, Nvidia -2.85%",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
-        "NVDA",
-        "AAPL",
-        "GOOGL"
-      ],
-      "url": "https://www.threads.com/@bisswissey1/post/Dhlk-R0iidM",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "687715ce7c77",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @joinhilo: Fed minutes no good news for tech stocks",
-      "title_ko": "Threads @joinhilo: Fed minutes no good news for tech stocks",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "NVDA",
-        "META"
-      ],
-      "url": "https://www.threads.com/@joinhilo/post/DhlYYj8nb2R",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "5dbdee5b1234",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads",
-      "title": "Threads @generatingourdollars: Fed minutes market snapshot, Nvidia down",
-      "title_ko": "Threads @generatingourdollars: Fed minutes market snapshot, Nvidia down",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 18.56 · QQQ 200일선 -4.1% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "NVDA",
-        "AMD",
         "TSLA"
       ],
-      "url": "https://www.threads.com/@generatingourdollars/post/Dhld3kajsNh",
-      "timestamp": "2026-12-31 21:31:39 KST"
+      "url": "https://www.threads.com/@drleolam/post/Dhk1YIkmy6f",
+      "timestamp": "2027-01-01T07:31:00.000Z"
     },
     {
-      "id": "48f3524fc985",
+      "id": "3c9c3d152467",
       "track": "B",
       "source_type": "muse",
-      "channel": "news",
-      "title": "Stock Futures and Treasurys Weaken as Oil Prices Climb on Last Day of 2026",
-      "title_ko": "Stock Futures and Treasurys Weaken as Oil Prices Climb on Last Day of 2026",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 18.56 · QQQ 200일선 -4.1%)",
-      "tickers": [],
-      "url": "https://www.morningstar.com/news/dow-jones/202612311162/stock-futures-and-treasurys-weaken-as-oil-prices-climb-on-last-day-of-2026",
-      "timestamp": "2026-12-31 21:31:39 KST"
-    },
-    {
-      "id": "981f0274ef7c",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "news",
-      "title": "Gemini Code Theft Triggers Cybersecurity Stock Rally: CRWD, OKTA, FTNT, PANW",
-      "title_ko": "Gemini Code Theft Triggers Cybersecurity Stock Rally: CRWD, OKTA, FTNT, PANW",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 18.56 · QQQ 200일선 -4.1%)",
+      "channel": "Threads",
+      "title": "Threads @gomcgill: Nvidia employee paid off claim",
+      "title_ko": "Threads @gomcgill: Nvidia employee paid off claim",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
-        "CRWD",
-        "OKTA",
-        "FTNT",
-        "PANW",
-        "GOOGL"
+        "NVDA"
       ],
-      "url": "https://www.tradingview.com/news/stocktwits:e6ec8eead094b:0-gemini-code-theft-triggers-cybersecurity-stock-rally-crwd-okta-ftnt-panw-longs-up-nearly-1b-says-s3-partners/",
-      "timestamp": "2026-12-31 21:31:39 KST"
+      "url": "https://www.threads.com/@gomcgill/post/DhoMo_Mk12m",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "8ac2b973ca85",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Threads",
+      "title": "Threads @progressivepower: Trump pressured Nvidia chip sales",
+      "title_ko": "Threads @progressivepower: Trump pressured Nvidia chip sales",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "NVDA"
+      ],
+      "url": "https://www.threads.com/@progressivepower/post/DhoM5H2AerL",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "fc946d83615d",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Threads",
+      "title": "Threads @stuarth2o: NYT Jensen Huang spy warning article",
+      "title_ko": "Threads @stuarth2o: NYT Jensen Huang spy warning article",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "NVDA"
+      ],
+      "url": "https://www.threads.com/@stuarth2o/post/DhlGiREmM_b",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "504fbb02ed26",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Threads",
+      "title": "Threads @beyond_idx: Fed minutes scarier than expected",
+      "title_ko": "Threads @beyond_idx: Fed minutes scarier than expected",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.threads.com/@beyond_idx/post/DhmAa1RAATZ",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "380d59c31bb5",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Threads",
+      "title": "Threads @benjieunabia: November PCE core 3.4% hawkish Fed",
+      "title_ko": "Threads @benjieunabia: November PCE core 3.4% hawkish Fed",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.threads.com/@benjieunabia/post/Dhl9naZj17t",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "938ba3a14d16",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Threads",
+      "title": "Threads @market.unfiltered.0x: Fed officials 2027 projections",
+      "title_ko": "Threads @market.unfiltered.0x: Fed officials 2027 projections",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.threads.com/@market.unfiltered.0x/post/Dhn7bDfje1I",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "3bf60116384b",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Threads",
+      "title": "Threads @bryantalksfinance: S&P 500 fourth monthly loss",
+      "title_ko": "Threads @bryantalksfinance: S&P 500 fourth monthly loss",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.threads.com/@bryantalksfinance/post/DhnomGKILeV",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "9f67cf74e962",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Threads",
+      "title": "Threads @barrons: Equities declined each day this week",
+      "title_ko": "Threads @barrons: Equities declined each day this week",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.threads.com/@barrons/post/DhoRCDhiAwS",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "e833aa9415ae",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Threads",
+      "title": "Threads @mohamed.el.erian: No Santa Claus rally, Fed minutes",
+      "title_ko": "Threads @mohamed.el.erian: No Santa Claus rally, Fed minutes",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.threads.com/@mohamed.el.erian/post/DhoRLPEkmhV",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "d54d5dc63d21",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Bloomberg via Swissinfo",
+      "title": "Oil Jolt Weighs on Stocks and Bonds Into Year-End",
+      "title_ko": "Oil Jolt Weighs on Stocks and Bonds Into Year-End",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.swissinfo.ch/eng/oil-jolt-weighs-on-stocks-and-bonds-into-year-end%3a-markets-wrap/92616744",
+      "timestamp": "2027-01-01T07:31:00.000Z"
+    },
+    {
+      "id": "ed8938e8737a",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "Barchart",
+      "title": "Dollar Jumps with Crude Prices and T-Note Yields",
+      "title_ko": "Dollar Jumps with Crude Prices and T-Note Yields",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "tickers": [],
+      "url": "https://www.barchart.com/story/news/9495397/dollar-jumps-with-crude-prices-and-t-note-yields",
+      "timestamp": "2027-01-01T07:31:00.000Z"
     },
     {
       "id": "a3b458890b1b",
@@ -247,7 +229,7 @@
       "title_ko": "공식 거래소 시장 폭(ZBT) EMA10 0.592 — 공식 NYSE 일봉 누적 중 (4/10일) · 대용 추정 없음",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 18.56 · QQQ 200일선 -4.1%)",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [
         "SPY",
         "QQQ"
@@ -260,18 +242,18 @@
       "track": "A",
       "source_type": "official_quant",
       "channel": "FRED·선물 교차자산 체제",
-      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — ⚖️ 매파(59.5점) vs 비둘기파(61.3점) 팽팽 — 억지 합의 없이 양측 근거 병기",
-      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · ⚖️ 매파(59.5점) vs 비둘기파(61.3점) 팽팽 — 억지 합의 없이 양측 근거 병기",
+      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — ⚖️ 매파(58.2점) vs 비둘기파(59.6점) 팽팽 — 억지 합의 없이 양측 근거 병기",
+      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · ⚖️ 매파(58.2점) vs 비둘기파(59.6점) 팽팽 — 억지 합의 없이 양측 근거 병기",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 18.56 · QQQ 200일선 -4.1%)",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [
         "SPY",
         "TLT",
         "GLD"
       ],
       "url": "",
-      "timestamp": "2027-01-01 01:31 KST"
+      "timestamp": "2027-01-01 07:43 KST"
     },
     {
       "id": "0dda3bad014f",
@@ -282,108 +264,108 @@
       "title_ko": "[연준/금리] Fed Decision in January? → 25 bps increase 90.5%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $2,043K 유입 컨센서스 — VIX 18.56 · QQQ 200일선 -4.1%와 나란히 대조",
+      "cross_check_note": "실제 자금 $1,746K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-01 01:30 KST"
+      "timestamp": "2027-01-01 07:42 KST"
     },
     {
       "id": "d38d3838264c",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (크립토 위험선호)",
-      "title": "What price will Bitcoin hit in December? → ↓ 47,500 (8.6%)",
-      "title_ko": "[크립토 위험선호] What price will Bitcoin hit in December? → ↓ 47,500 8.6%",
+      "title": "What price will Bitcoin hit in December? → ↑ 50,000 (42.0%)",
+      "title_ko": "[크립토 위험선호] What price will Bitcoin hit in December? → ↑ 50,000 42.0%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $1,348K 유입 컨센서스 — VIX 18.56 · QQQ 200일선 -4.1%와 나란히 대조",
+      "cross_check_note": "실제 자금 $1,323K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-01 01:30 KST"
+      "timestamp": "2027-01-01 07:42 KST"
     },
     {
-      "id": "93f4cc4d2162",
+      "id": "30bbdc1e8c79",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (크립토 위험선호)",
-      "title": "Bitcoin above ___ on December 31? → 40,000 (100.0%)",
-      "title_ko": "[크립토 위험선호] Bitcoin above ___ on December 31? → 40,000 100.0%",
+      "title": "Will Satoshi move any Bitcoin by...? → December 31, 2027 (25.5%)",
+      "title_ko": "[크립토 위험선호] Will Satoshi move any Bitcoin by...? → December 31, 2027 25.5%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $767K 유입 컨센서스 — VIX 18.56 · QQQ 200일선 -4.1%와 나란히 대조",
+      "cross_check_note": "실제 자금 $709K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-01 01:30 KST"
+      "timestamp": "2027-01-01 07:42 KST"
     },
     {
-      "id": "9b5a552a2f0d",
+      "id": "83607808e36c",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "Wall Street sees S&P 500 rising in 2027 — but it's split on how high it can go",
-      "title_ko": "Wall Street sees S&P 500 rising in 2027 — but it's split on how high it can go",
+      "title": "3 Tech Giants to Buy in January and Hold for 20 Years",
+      "title_ko": "3 Tech Giants to Buy in January and Hold for 20 Years",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 18.56 · QQQ 200일선 -4.1% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [],
-      "url": "https://finance.yahoo.com/markets/article/wall-street-sees-sp-500-rising-in-2027--but-split-on-how-high-it-can-go-154527870.html?.tsrc=rss",
-      "timestamp": "Thu, 31 Dec 2026 15:45:27"
+      "url": "https://www.fool.com/investing/2026/12/31/3-tech-giants-to-buy-in-january-and-hold-for-20-years/?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 22:36:02"
     },
     {
-      "id": "bffaad87840f",
+      "id": "3e17bf088f83",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "Wall Street Bets on a Strong 2027 Despite Cracks in the AI Boom",
-      "title_ko": "Wall Street Bets on a Strong 2027 Despite Cracks in the AI Boom",
+      "title": "BC-Select Stock Indices",
+      "title_ko": "BC-Select Stock Indices",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 18.56 · QQQ 200일선 -4.1% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [],
-      "url": "https://www.ibtimes.com/wall-street-stock-market-gains-2027-ai-risks-3811474?.tsrc=rss",
-      "timestamp": "Thu, 31 Dec 2026 16:24:47"
+      "url": "https://finance.yahoo.com/markets/world-indices/articles/bc-select-stock-indices-223015423.html?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 22:30:15"
     },
     {
-      "id": "d10ad7ab49ed",
+      "id": "34071fe570f8",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "My Top 3 Under-the-Radar AI Stocks for 2027",
-      "title_ko": "My Top 3 Under-the-Radar AI Stocks for 2027",
+      "title": "Update: Equities Fall on Last Day of 2026 as Oil Jumps",
+      "title_ko": "Update: Equities Fall on Last Day of 2026 as Oil Jumps",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 18.56 · QQQ 200일선 -4.1% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [],
-      "url": "https://www.fool.com/investing/2026/12/31/my-top-3-under-the-radar-ai-stocks-for-2027/?.tsrc=rss",
-      "timestamp": "Thu, 31 Dec 2026 16:21:02"
+      "url": "https://finance.yahoo.com/markets/stocks/articles/equities-fall-last-day-2026-215643824.html?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 21:56:43"
     },
     {
-      "id": "06e99eb0a369",
+      "id": "56c407a2bb83",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "What Sent AvePoint Stock Higher?",
-      "title_ko": "What Sent AvePoint Stock Higher?",
+      "title": "Stocks slide to end a bumpy 2026 — as S&P 500 marks worst return in three years",
+      "title_ko": "Stocks slide to end a bumpy 2026 — as S&P 500 marks worst return in three years",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 18.56 · QQQ 200일선 -4.1% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [],
-      "url": "https://www.trefis.com/stock/avpt/articles/640796/what-sent-avepoint-stock-higher/2026-12-31?.tsrc=rss",
-      "timestamp": "Thu, 31 Dec 2026 15:55:05"
+      "url": "https://nypost.com/2026/12/31/business/stocks-slide-to-end-a-bumpy-2026-as-sp-500-marks-worst-return-in-three-years/?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 21:54:06"
     },
     {
-      "id": "8fa7ad78f843",
+      "id": "61d864771757",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "Is Now The Right Time For Eli Lilly Stock?",
-      "title_ko": "Is Now The Right Time For Eli Lilly Stock?",
+      "title": "S&P 500 Ends 2026 With Weekly, Monthly Drops; Finishes Year Higher",
+      "title_ko": "S&P 500 Ends 2026 With Weekly, Monthly Drops; Finishes Year Higher",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 18.56 · QQQ 200일선 -4.1% 자리 확인",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [],
-      "url": "https://www.trefis.com/stock/lly/articles/640793/is-now-the-right-time-for-eli-lilly-stock/2026-12-31?.tsrc=rss",
-      "timestamp": "Thu, 31 Dec 2026 15:50:05"
+      "url": "https://finance.yahoo.com/markets/stocks/articles/p-500-ends-2026-weekly-214503595.html?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 21:45:03"
     }
   ],
   "sources": {
@@ -391,7 +373,7 @@
     "track_b": "Google Workspace Macro_Bee_Inbox (수동 구글폼 · Gemini Pro · 뮤즈 Gmail 라벨)"
   },
   "source_trust": {
-    "total_archived": 242,
+    "total_archived": 272,
     "scored_5d": 0,
     "channels": [
       {
@@ -420,6 +402,17 @@
         "channel": "FRED·선물 교차자산 체제",
         "track": "A",
         "total": 4,
+        "official_pct": 100.0,
+        "rumor_pct": 0.0,
+        "scored_5d": 0,
+        "hit_5d_pct": null,
+        "trust_weight": 1.35,
+        "grade": "축적중"
+      },
+      {
+        "channel": "WSJ",
+        "track": "B",
+        "total": 3,
         "official_pct": 100.0,
         "rumor_pct": 0.0,
         "scored_5d": 0,
@@ -492,30 +485,19 @@
         "hit_5d_pct": null,
         "trust_weight": 1.35,
         "grade": "축적중"
-      },
-      {
-        "channel": "WSJ",
-        "track": "B",
-        "total": 1,
-        "official_pct": 100.0,
-        "rumor_pct": 0.0,
-        "scored_5d": 0,
-        "hit_5d_pct": null,
-        "trust_weight": 1.35,
-        "grade": "축적중"
       }
     ]
   },
   "pipeline_monitor": {
-    "updated_at_kst": "2027-01-01 01:31 KST",
+    "updated_at_kst": "2027-01-01 07:43 KST",
     "sources": [
       {
         "key": "muse",
         "label": "뮤즈 (해외)",
         "status": "OK",
-        "count_24h": 20,
-        "raw_total": 20,
-        "last_success_kst": "12-31 21:31",
+        "count_24h": 40,
+        "raw_total": 40,
+        "last_success_kst": "01-01 07:31",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -523,10 +505,10 @@
       {
         "key": "gemini",
         "label": "제미나이 (국내)",
-        "status": "OK",
-        "count_24h": 17,
-        "raw_total": 17,
-        "last_success_kst": "12-31 19:30",
+        "status": "IDLE",
+        "count_24h": 0,
+        "raw_total": 0,
+        "last_success_kst": "대기",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -535,9 +517,9 @@
         "key": "rss",
         "label": "RSS·뉴스레터",
         "status": "OK",
-        "count_24h": 18,
-        "raw_total": 18,
-        "last_success_kst": "01-01 00:58",
+        "count_24h": 15,
+        "raw_total": 15,
+        "last_success_kst": "01-01 07:58",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0

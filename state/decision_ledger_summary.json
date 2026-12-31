@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "updated_at_kst": "2027-01-01 01:31 KST",
+  "updated_at_kst": "2027-01-01 07:43 KST",
   "total_snapshots": 3,
-  "appended_today": true,
+  "appended_today": false,
   "scored_5d": 0,
   "scored_20d": 0,
   "fee_assumption_pct": 0.25,
