@@ -1,79 +1,79 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-31 07:50:24 KST",
-  "ok_count": 18,
-  "total_steps": 18,
+  "updated_at": "2026-12-31 14:45:50 KST",
+  "ok_count": 19,
+  "total_steps": 19,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 17.86,
+      "elapsed_s": 15.97,
       "error": null
     },
     {
       "step": "build_macro_features",
       "status": "OK",
-      "elapsed_s": 0.11,
+      "elapsed_s": 0.13,
       "error": null
     },
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 29.25,
+      "elapsed_s": 32.77,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 0.37,
+      "elapsed_s": 0.42,
       "error": null
     },
     {
       "step": "engine5_expert_league",
       "status": "OK",
-      "elapsed_s": 41.7,
+      "elapsed_s": 41.95,
       "error": null
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.09,
+      "elapsed_s": 0.15,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 13.48,
+      "elapsed_s": 13.92,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 2.32,
+      "elapsed_s": 2.9,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.68,
+      "elapsed_s": 0.82,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.46,
+      "elapsed_s": 0.79,
       "error": null
     },
     {
       "step": "macro_economist_debate",
       "status": "OK",
-      "elapsed_s": 0.01,
+      "elapsed_s": 0.02,
       "error": null
     },
     {
       "step": "macro_v39d_pack",
       "status": "OK",
-      "elapsed_s": 0.76,
+      "elapsed_s": 0.94,
       "error": null
     },
     {
@@ -91,7 +91,13 @@
     {
       "step": "narrative_refiner",
       "status": "OK",
-      "elapsed_s": 2.71,
+      "elapsed_s": 2.97,
+      "error": null
+    },
+    {
+      "step": "source_eval",
+      "status": "OK",
+      "elapsed_s": 0.02,
       "error": null
     },
     {
@@ -103,7 +109,7 @@
     {
       "step": "decision_ledger",
       "status": "OK",
-      "elapsed_s": 0.26,
+      "elapsed_s": 0.45,
       "error": null
     },
     {

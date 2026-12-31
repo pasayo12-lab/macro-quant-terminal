@@ -1,16 +1,16 @@
 {
-  "patch_version": "v5.2.2",
+  "patch_version": "v5.3.1",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2026-12-31 07:50 KST",
+  "computed_at": "2026-12-31 14:45 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 53.8,
+      "score": 51.4,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 45.8% · 베이시스 +54.6"
+      "basis": "폴리마켓 43.4% · 베이시스 +46.1"
     },
     {
       "key": "short",
@@ -23,10 +23,10 @@
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 55.0,
+      "score": 55.9,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 55.0% · 공포탐욕 56.3점"
+      "basis": "56선물 55.9% · 공포탐욕 56.3점"
     },
     {
       "key": "long",
@@ -58,7 +58,7 @@
     "nyse_dec": 2073
   },
   "skip_audit_log": [
-    "AI 의견 합의도 부족 (58%) → 비중 70%로 축소",
+    "AI 의견 합의도 부족 (59%) → 비중 70%로 축소",
     "직전 오답 반성 제동 → 확신도 88%로 감쇠",
     "VRP 역전(-3.6%p): 실제 변동성이 공포지수(VIX)를 초과"
   ],
@@ -77,12 +77,12 @@
       {
         "name": "하이일드 신용경색 ≥ 5.5%",
         "triggered": false,
-        "val": "3.29%"
+        "val": "3.51%"
       },
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+54.6pt"
+        "val": "+46.1pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",
@@ -92,15 +92,15 @@
       {
         "name": "주식·국채·금 하락 동반 붕괴",
         "triggered": false,
-        "val": "상관 -0.13"
+        "val": "상관 -0.14"
       }
     ],
     "factor": 1.0
   },
   "convergence": {
-    "score_pct": 57.8,
-    "std_dev": 11.03,
-    "badge": "🟡 보통 합의 (57.8%)",
+    "score_pct": 58.8,
+    "std_dev": 8.97,
+    "badge": "🟡 보통 합의 (58.8%)",
     "message_kr": "전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.",
     "factor": 0.7
   },

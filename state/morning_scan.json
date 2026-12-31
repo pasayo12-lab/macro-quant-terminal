@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v5.2.2",
-  "generated_at_kst": "2026-12-31 07:50 KST",
+  "patch_version": "v5.3.1",
+  "generated_at_kst": "2026-12-31 14:45 KST",
   "scanned_count": 26,
-  "flagged_count": 12,
+  "flagged_count": 11,
   "shadow_consensus": {
     "schema_version": "1.0",
     "mode": "SHADOW_VALIDATION",
-    "updated_at_kst": "2026-12-31 07:50 KST",
+    "updated_at_kst": "2026-12-31 14:45 KST",
     "fee_assumption_pct": 0.25,
     "total_records": 52,
-    "appended_today": 26,
+    "appended_today": 0,
     "total_scored_5d": 0,
     "buckets": [
       {
@@ -48,19 +48,19 @@
     "fear_greed_label": "보통",
     "fear_greed_extreme": null,
     "circuit_breaker_warnings": 0,
-    "noise_rumor_count": 13
+    "noise_rumor_count": 9
   },
   "items": [
     {
       "ticker": "PLTR",
       "name": "팔란티어",
       "last_date": "2026-12-30",
-      "close": 213.18,
-      "ret_1d_pct": 2.23,
-      "vol_ratio": 0.54,
-      "rsi14": 72.5,
-      "vs_ma200_pct": 33.4,
-      "timing_score": 68,
+      "close": 212.92,
+      "ret_1d_pct": 2.11,
+      "vol_ratio": 1.21,
+      "rsi14": 72.4,
+      "vs_ma200_pct": 33.3,
+      "timing_score": 78,
       "consensus_3axis": "SHADOW 2/3",
       "consensus_detail": {
         "count": 2,
@@ -72,8 +72,8 @@
       "tone": "dn",
       "spot_tag": "단기 과열 · 흔들림 주의",
       "reasons": [
-        "단기 과열 (RSI 72.5 · 20일 +10.8%)",
-        "관심 자리 (68점)"
+        "단기 과열 (RSI 72.4 · 20일 +10.7%)",
+        "관심 자리 (78점)"
       ],
       "priority": 5
     },
@@ -81,11 +81,11 @@
       "ticker": "TSLA",
       "name": "테슬라",
       "last_date": "2026-12-30",
-      "close": 384.99,
-      "ret_1d_pct": 0.2,
-      "vol_ratio": 0.25,
-      "rsi14": 77.0,
-      "vs_ma200_pct": 1.6,
+      "close": 387.54,
+      "ret_1d_pct": 0.86,
+      "vol_ratio": 0.62,
+      "rsi14": 77.8,
+      "vs_ma200_pct": 2.3,
       "timing_score": 72,
       "consensus_3axis": "SHADOW 2/3",
       "consensus_detail": {
@@ -98,45 +98,20 @@
       "tone": "dn",
       "spot_tag": "단기 과열 · 흔들림 주의",
       "reasons": [
-        "단기 과열 (RSI 77.0 · 20일 +1.0%)",
+        "단기 과열 (RSI 77.8 · 20일 +1.6%)",
         "관심 자리 (72점)"
       ],
       "priority": 5
     },
     {
-      "ticker": "005380.KS",
-      "name": "현대차",
-      "last_date": "2026-12-29",
-      "close": 318000.0,
-      "ret_1d_pct": 2.25,
-      "vol_ratio": 0.86,
-      "rsi14": 72.7,
-      "vs_ma200_pct": -25.3,
-      "timing_score": 52,
-      "consensus_3axis": "SHADOW 1/3",
-      "consensus_detail": {
-        "count": 1,
-        "label": "SHADOW 1/3",
-        "trend_ok": false,
-        "loc_ok": false,
-        "rr_ok": true
-      },
-      "tone": "dn",
-      "spot_tag": "단기 과열 · 흔들림 주의",
-      "reasons": [
-        "단기 과열 (RSI 72.7 · 20일 +11.4%)"
-      ],
-      "priority": 3
-    },
-    {
       "ticker": "AVGO",
       "name": "브로드컴",
       "last_date": "2026-12-30",
-      "close": 396.0,
-      "ret_1d_pct": -0.5,
-      "vol_ratio": 0.13,
-      "rsi14": 81.8,
-      "vs_ma200_pct": 7.3,
+      "close": 393.69,
+      "ret_1d_pct": -1.08,
+      "vol_ratio": 0.51,
+      "rsi14": 80.3,
+      "vs_ma200_pct": 6.7,
       "timing_score": 50,
       "consensus_3axis": "SHADOW 2/3",
       "consensus_detail": {
@@ -149,7 +124,7 @@
       "tone": "dn",
       "spot_tag": "단기 과열 · 흔들림 주의",
       "reasons": [
-        "단기 과열 (RSI 81.8 · 20일 +9.6%)"
+        "단기 과열 (RSI 80.3 · 20일 +9.0%)"
       ],
       "priority": 3
     },
@@ -157,11 +132,11 @@
       "ticker": "GLD",
       "name": "금 ETF",
       "last_date": "2026-12-30",
-      "close": 322.95,
-      "ret_1d_pct": -0.4,
-      "vol_ratio": 0.3,
-      "rsi14": 23.6,
-      "vs_ma200_pct": -16.9,
+      "close": 322.23,
+      "ret_1d_pct": -0.62,
+      "vol_ratio": 0.74,
+      "rsi14": 23.3,
+      "vs_ma200_pct": -17.1,
       "timing_score": 50,
       "consensus_3axis": "SHADOW 0/3",
       "consensus_detail": {
@@ -174,7 +149,7 @@
       "tone": "up",
       "spot_tag": "특이 변동 · 지켜보기",
       "reasons": [
-        "RSI 과매도 23.6"
+        "RSI 과매도 23.3"
       ],
       "priority": 3
     },
@@ -182,11 +157,11 @@
       "ticker": "TLT",
       "name": "미국 장기채",
       "last_date": "2026-12-30",
-      "close": 79.27,
-      "ret_1d_pct": -0.23,
-      "vol_ratio": 0.34,
-      "rsi14": 32.4,
-      "vs_ma200_pct": -2.5,
+      "close": 79.17,
+      "ret_1d_pct": -0.35,
+      "vol_ratio": 0.81,
+      "rsi14": 31.7,
+      "vs_ma200_pct": -2.7,
       "timing_score": 50,
       "consensus_3axis": "SHADOW 2/3",
       "consensus_detail": {
@@ -199,32 +174,57 @@
       "tone": "up",
       "spot_tag": "특이 변동 · 지켜보기",
       "reasons": [
-        "RSI 과매도 32.4"
+        "RSI 과매도 31.7"
       ],
       "priority": 3
     },
     {
-      "ticker": "000660.KS",
-      "name": "SK하이닉스",
-      "last_date": "2026-12-29",
-      "close": 1157000.0,
-      "ret_1d_pct": 2.03,
-      "vol_ratio": 0.7,
-      "rsi14": 38.1,
-      "vs_ma200_pct": -24.8,
-      "timing_score": 56,
-      "consensus_3axis": "SHADOW 2/3",
+      "ticker": "SOXL",
+      "name": "반도체 3배",
+      "last_date": "2026-12-30",
+      "close": 35.42,
+      "ret_1d_pct": -4.78,
+      "vol_ratio": 0.65,
+      "rsi14": 49.4,
+      "vs_ma200_pct": -70.5,
+      "timing_score": 40,
+      "consensus_3axis": "SHADOW 1/3",
       "consensus_detail": {
-        "count": 2,
-        "label": "SHADOW 2/3",
+        "count": 1,
+        "label": "SHADOW 1/3",
         "trend_ok": false,
         "loc_ok": true,
+        "rr_ok": false
+      },
+      "tone": "dn",
+      "spot_tag": "하락 압력 · 방어 점검",
+      "reasons": [
+        "일간 급변동 -4.8%"
+      ],
+      "priority": 2
+    },
+    {
+      "ticker": "000660.KS",
+      "name": "SK하이닉스",
+      "last_date": "2026-12-30",
+      "close": 1124000.0,
+      "ret_1d_pct": -2.85,
+      "vol_ratio": 0.53,
+      "rsi14": 38.8,
+      "vs_ma200_pct": -27.0,
+      "timing_score": 40,
+      "consensus_3axis": "SHADOW 1/3",
+      "consensus_detail": {
+        "count": 1,
+        "label": "SHADOW 1/3",
+        "trend_ok": false,
+        "loc_ok": false,
         "rr_ok": true
       },
       "tone": "up",
-      "spot_tag": "흐름 좋음 · 관심 자리",
+      "spot_tag": "특이 변동 · 지켜보기",
       "reasons": [
-        "고점대비 -59.6% · RSI 38.1"
+        "고점대비 -60.7% · RSI 38.8"
       ],
       "priority": 2
     },
@@ -232,36 +232,11 @@
       "ticker": "META",
       "name": "메타",
       "last_date": "2026-12-30",
-      "close": 708.89,
-      "ret_1d_pct": -1.83,
-      "vol_ratio": 0.25,
-      "rsi14": 66.2,
-      "vs_ma200_pct": 12.5,
-      "timing_score": 72,
-      "consensus_3axis": "SHADOW 2/3",
-      "consensus_detail": {
-        "count": 2,
-        "label": "SHADOW 2/3",
-        "trend_ok": true,
-        "loc_ok": false,
-        "rr_ok": true
-      },
-      "tone": "up",
-      "spot_tag": "흐름 좋음 · 관심 자리",
-      "reasons": [
-        "관심 자리 (72점)"
-      ],
-      "priority": 2
-    },
-    {
-      "ticker": "AAPL",
-      "name": "애플",
-      "last_date": "2026-12-30",
-      "close": 339.89,
-      "ret_1d_pct": -1.02,
-      "vol_ratio": 0.14,
-      "rsi14": 38.0,
-      "vs_ma200_pct": 8.5,
+      "close": 705.19,
+      "ret_1d_pct": -2.34,
+      "vol_ratio": 0.8,
+      "rsi14": 64.9,
+      "vs_ma200_pct": 11.9,
       "timing_score": 72,
       "consensus_3axis": "SHADOW 3/3",
       "consensus_detail": {
@@ -279,14 +254,39 @@
       "priority": 2
     },
     {
-      "ticker": "MSFT",
-      "name": "마이크로소프트",
+      "ticker": "035420.KS",
+      "name": "네이버",
       "last_date": "2026-12-30",
-      "close": 463.74,
-      "ret_1d_pct": 0.41,
-      "vol_ratio": 0.15,
-      "rsi14": 53.4,
-      "vs_ma200_pct": 3.0,
+      "close": 155100.0,
+      "ret_1d_pct": -1.65,
+      "vol_ratio": 1.13,
+      "rsi14": 39.5,
+      "vs_ma200_pct": -22.1,
+      "timing_score": 50,
+      "consensus_3axis": "SHADOW 2/3",
+      "consensus_detail": {
+        "count": 2,
+        "label": "SHADOW 2/3",
+        "trend_ok": false,
+        "loc_ok": true,
+        "rr_ok": true
+      },
+      "tone": "up",
+      "spot_tag": "특이 변동 · 지켜보기",
+      "reasons": [
+        "고점대비 -45.4% · RSI 39.5"
+      ],
+      "priority": 2
+    },
+    {
+      "ticker": "AAPL",
+      "name": "애플",
+      "last_date": "2026-12-30",
+      "close": 339.98,
+      "ret_1d_pct": -1.0,
+      "vol_ratio": 0.68,
+      "rsi14": 38.1,
+      "vs_ma200_pct": 8.5,
       "timing_score": 72,
       "consensus_3axis": "SHADOW 3/3",
       "consensus_detail": {

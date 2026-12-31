@@ -1,238 +1,237 @@
 {
   "schema_version": "1.0",
-  "generated_at_kst": "2026-12-31 07:50 KST",
+  "generated_at_kst": "2026-12-31 14:45 KST",
   "track_a_count": 10,
   "track_b_count": 14,
   "track_b_status": "ACTIVE (Google Sheets(50))",
   "cross_check_mode": "quant_rules",
   "counts": {
-    "official": 4,
-    "consensus": 7,
-    "rumor": 13
+    "official": 9,
+    "consensus": 6,
+    "rumor": 9
   },
-  "summary_kr": "공식 근거 4건 · 시장 기대 7건 · 루머 주의 13건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
+  "summary_kr": "공식 근거 9건 · 시장 기대 6건 · 루머 주의 9건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
   "items": [
     {
-      "id": "bdb7b0c574a2",
+      "id": "7288c2b6c94a",
       "track": "B",
-      "source_type": "muse",
-      "channel": "Reddit",
-      "title": "AI Bubble Debate Shifts to Meta's Balance Sheet",
-      "title_ko": "AI Bubble Debate Shifts to Meta's Balance Sheet",
+      "source_type": "gemini",
+      "channel": "연합뉴스",
+      "title": "[특징주] 코스피 하락에도 AI·로봇주 강세 지속…CES 기대감?",
+      "title_ko": "[특징주] 코스피 하락에도 AI·로봇주 강세 지속…CES 기대감?",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
-        "META"
+        "277810.KQ",
+        "454910.KS",
+        "058610.KQ"
       ],
-      "url": "https://nova.kapualabs.com/sp500/from-equity-multiples-to-balance-sheets-the-ai-bubble-migrated/",
-      "timestamp": "2026-12-31T07:31:00+09:00"
+      "url": "https://www.yna.co.kr/view/AKR20261211080800008",
+      "timestamp": "2026-12-31T10:30:00.000Z"
     },
     {
-      "id": "82b9999ba4ca",
+      "id": "82145cf8d9ab",
       "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "Google Gemini code stolen over Christmas using employee credentials",
-      "title_ko": "Google Gemini code stolen over Christmas using employee credentials",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "GOOGL"
-      ],
-      "url": "https://www.threads.com/@profitsnpassport/post/DhjSa7TA4_V",
-      "timestamp": "2026-12-31T07:31:00+09:00"
-    },
-    {
-      "id": "544470ab5516",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "Nvidia faces pricing pressure, not lack of demand",
-      "title_ko": "Nvidia faces pricing pressure, not lack of demand",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "NVDA",
-        "GOOGL",
-        "AMD"
-      ],
-      "url": "https://www.threads.com/@billiondollarlounge/post/Dhil9OJFiXj",
-      "timestamp": "2026-12-31T07:31:00+09:00"
-    },
-    {
-      "id": "b259fe6807f6",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "Meta to lease most of Crux AI Google TPU capacity for 2027",
-      "title_ko": "Meta to lease most of Crux AI Google TPU capacity for 2027",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "META",
-        "GOOGL",
-        "NVDA"
-      ],
-      "url": "https://www.threads.com/@aiagentupdate/post/DhlJGzBIduz",
-      "timestamp": "2026-12-31T07:31:00+09:00"
-    },
-    {
-      "id": "b269e9c14f5c",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "2027 Market Outlook: modest gains, bumpy ride",
-      "title_ko": "2027 Market Outlook: modest gains, bumpy ride",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "SPY"
-      ],
-      "url": "https://www.threads.com/@piyaster/post/DhkcRNUE38v",
-      "timestamp": "2026-12-31T07:31:00+09:00"
-    },
-    {
-      "id": "41b8d0e44bfa",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "2-year and 5-year Treasury yield gap only 2.4bp after $139B sale",
-      "title_ko": "2-year and 5-year Treasury yield gap only 2.4bp after $139B sale",
+      "source_type": "gemini",
+      "channel": "프라임경제",
+      "title": "서학개미, 12월에도 美 주식 순매수 3조 돌파…속슬 꺾이고 엔비디아 1위",
+      "title_ko": "서학개미, 12월에도 美 주식 순매수 3조 돌파…속슬 꺾이고 엔비디아 1위",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [],
-      "url": "https://www.threads.com/@dehua.lau.31/post/DhgfEAOjLVh",
-      "timestamp": "2026-12-31T07:31:00+09:00"
+      "url": "https://www.newsprime.co.kr/news/article/?no=759958&sec_no=",
+      "timestamp": "2026-12-31T10:30:00.000Z"
     },
     {
-      "id": "4da1bf9a468c",
+      "id": "a42df9ad770b",
       "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "I asked Grok to make 10 predictions for the stock market in 2027",
-      "title_ko": "I asked Grok to make 10 predictions for the stock market in 2027",
+      "source_type": "gemini",
+      "channel": "연합뉴스",
+      "title": "[2026 증시 결산] ② 서학개미 올해 300억달러 순매수…투자 성적은?",
+      "title_ko": "[2026 증시 결산] ② 서학개미 올해 300억달러 순매수…투자 성적은?",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.yna.co.kr/view/AKR20261224147300008",
+      "timestamp": "2026-12-31T10:30:00.000Z"
+    },
+    {
+      "id": "cbfc7665251b",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "연합뉴스",
+      "title": "내년 HBM '엔비디아 과반' 깨져…삼전닉스 7세대 경쟁 본격화(종합)",
+      "title_ko": "내년 HBM '엔비디아 과반' 깨져…삼전닉스 7세대 경쟁 본격화(종합)",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
-        "SPY",
-        "QQQ"
+        "005930.KS",
+        "000660.KS"
       ],
-      "url": "https://www.threads.com/@stockmktnewz/post/DhgXWp6ER2C",
-      "timestamp": "2026-12-31T07:31:00+09:00"
+      "url": "https://www.yna.co.kr/view/AKR20261226042751003",
+      "timestamp": "2026-12-31T10:30:00.000Z"
     },
     {
-      "id": "97d0f56695a2",
+      "id": "eb585c149308",
       "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "What happens when the Fed raises into a slowdown?",
-      "title_ko": "What happens when the Fed raises into a slowdown?",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.threads.com/@anonmoneyguru/post/Dhg3kktGuZ0",
-      "timestamp": "2026-12-31T07:31:00+09:00"
-    },
-    {
-      "id": "847e56993e0f",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "Tom Lee predicts Fed could be less hawkish in 2027",
-      "title_ko": "Tom Lee predicts Fed could be less hawkish in 2027",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.threads.com/@cnbc/post/Dhk_8AoFGbR",
-      "timestamp": "2026-12-31T07:31:00+09:00"
-    },
-    {
-      "id": "4defd3908e0f",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "Goldman Sachs expects only one Fed rate hike in 2027",
-      "title_ko": "Goldman Sachs expects only one Fed rate hike in 2027",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.threads.com/@businessinsider/post/DhgGMaeFKSh",
-      "timestamp": "2026-12-31T07:31:00+09:00"
-    },
-    {
-      "id": "3948332ebb25",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "Bullish 2027 outlook: pre-election year historically strongest",
-      "title_ko": "Bullish 2027 outlook: pre-election year historically strongest",
+      "source_type": "gemini",
+      "channel": "데일리25",
+      "title": "HBM 수요 35배 커진다는데 낸드 가격은 하락 전망…삼성전자·SK하이닉스의 새해 변수",
+      "title_ko": "HBM 수요 35배 커진다는데 낸드 가격은 하락 전망…삼성전자·SK하이닉스의 새해 변수",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
-        "SPY"
+        "005930.KS",
+        "000660.KS"
       ],
-      "url": "https://www.threads.com/@pivato.investing/post/Dheb-X9iJF0",
-      "timestamp": "2026-12-31T07:31:00+09:00"
+      "url": "https://www.daily25news.com/news/articleView.html?idxno=11104",
+      "timestamp": "2026-12-31T10:30:00.000Z"
     },
     {
-      "id": "1695ff5c7e5b",
+      "id": "2e8930fc5fa7",
       "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "title": "Fed policy could hurt U.S. stocks in 2027 as housing weakens",
-      "title_ko": "Fed policy could hurt U.S. stocks in 2027 as housing weakens",
+      "source_type": "gemini",
+      "channel": "메트로신문",
+      "title": "투자자들이 본 2027년 증시…반도체 주도·코스피 우위",
+      "title_ko": "투자자들이 본 2027년 증시…반도체 주도·코스피 우위",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.threads.com/@pradeep__kr_j/post/Dhhut_-j8B8",
-      "timestamp": "2026-12-31T07:31:00+09:00"
+      "tickers": [
+        "005930.KS",
+        "000660.KS"
+      ],
+      "url": "https://www.metroseoul.co.kr/article/20261231500023",
+      "timestamp": "2026-12-31T10:30:00.000Z"
     },
     {
-      "id": "3e33e4aa3028",
+      "id": "d85ea535e00d",
       "track": "B",
-      "source_type": "muse",
-      "channel": "MarketFlux",
-      "title": "Google Gemini AI Code Theft Sends Cybersecurity Stocks Surging Up to 17% on December 30",
-      "title_ko": "Google Gemini AI Code Theft Sends Cybersecurity Stocks Surging Up to 17% on December 30",
+      "source_type": "gemini",
+      "channel": "데일리25",
+      "title": "[증시 PICK] 삼성전자·SK하이닉스 고점에 산 개미들 어쩌나…본전 찾으려면 각각 106%·160% 올라야",
+      "title_ko": "[증시 PICK] 삼성전자·SK하이닉스 고점에 산 개미들 어쩌나…본전 찾으려면 각각 106%·160% 올라야",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "005930.KS",
+        "000660.KS"
+      ],
+      "url": "https://www.daily25news.com/news/articleView.html?idxno=10751",
+      "timestamp": "2026-12-31T10:30:00.000Z"
+    },
+    {
+      "id": "65a91196c547",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "연합뉴스",
+      "title": "[2027 증시 전망] ③ 삼전닉스 합산 영업익 1천조 기대…주가 전망은 극과극",
+      "title_ko": "[2027 증시 전망] ③ 삼전닉스 합산 영업익 1천조 기대…주가 전망은 극과극",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
       "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
       "tickers": [
-        "GOOGL",
-        "CRWD",
-        "PANW"
+        "005930.KS",
+        "000660.KS"
       ],
-      "url": "https://news.marketflux.io/news/cybersecurity-stocks-surge-up-to-9-after-google-gemini-breach-and-942f7db80a6a45336c4e1436c1768d30.html",
-      "timestamp": "2026-12-31T07:31:00+09:00"
+      "url": "https://www.yna.co.kr/view/AKR20261230032800008",
+      "timestamp": "2026-12-31T10:30:00.000Z"
     },
     {
-      "id": "990b262f2a65",
+      "id": "4dfe1d7606aa",
       "track": "B",
-      "source_type": "muse",
-      "channel": "Moneycontrol",
-      "title": "Oracle borrowing up to $16 billion to buy OpenAI's Jalapeño chips: Report",
-      "title_ko": "Oracle borrowing up to $16 billion to buy OpenAI's Jalapeño chips: Report",
+      "source_type": "gemini",
+      "channel": "뉴스핌",
+      "title": "538% 수익 vs 98.5% 손실…올해 가장 많이 오른 주식은 대한광통신",
+      "title_ko": "538% 수익 vs 98.5% 손실…올해 가장 많이 오른 주식은 대한광통신",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
+      "tickers": [],
+      "url": "https://www.newspim.com/news/view/20261230001166",
+      "timestamp": "2026-12-31T10:30:00.000Z"
+    },
+    {
+      "id": "53b3451551a2",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "국제뉴스",
+      "title": "연말 공시 56% 장 마감 뒤 접수…휴장기 투자자 대응 공백 우려",
+      "title_ko": "연말 공시 56% 장 마감 뒤 접수…휴장기 투자자 대응 공백 우려",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
+      "tickers": [],
+      "url": "https://www.gukjenews.com/news/articleView.html?idxno=3797252",
+      "timestamp": "2026-12-31T10:30:00.000Z"
+    },
+    {
+      "id": "633885d8e713",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "매일경제",
+      "title": "삼성전자 -29%, 하이닉스 -37%…목표주가 확 떨어뜨렸다 [오늘 나온 보고서]",
+      "title_ko": "삼성전자 -29%, 하이닉스 -37%…목표주가 확 떨어뜨렸다 [오늘 나온 보고서]",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
       "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
       "tickers": [
-        "ORCL",
-        "AVGO"
+        "005930.KS",
+        "000660.KS"
       ],
-      "url": "https://www.moneycontrol.com/news/business/companies/oracle-borrowing-up-to-16-billion-to-buy-openai-s-jalape-o-chips-report-14113500.html",
-      "timestamp": "2026-12-31T07:31:00+09:00"
+      "url": "https://www.mk.co.kr/news/stock/12245722",
+      "timestamp": "2026-12-31T10:30:00.000Z"
+    },
+    {
+      "id": "b906b520fa9b",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "연합뉴스",
+      "title": "\"연초 코스피, 반도체 실적·미중 갈등이 첫 시험대\"",
+      "title_ko": "\"연초 코스피, 반도체 실적·미중 갈등이 첫 시험대\"",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
+      "tickers": [
+        "005930.KS",
+        "000660.KS"
+      ],
+      "url": "https://www.yna.co.kr/view/AKR20261231025000008",
+      "timestamp": "2026-12-31T10:30:00.000Z"
+    },
+    {
+      "id": "6d7659064891",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "연합뉴스",
+      "title": "[2027 증시 전망] ① 극단으로 갈리는 전망치…\"9천피\" vs \"5천피 밑\"",
+      "title_ko": "[2027 증시 전망] ① 극단으로 갈리는 전망치…\"9천피\" vs \"5천피 밑\"",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
+      "tickers": [],
+      "url": "https://www.yna.co.kr/view/AKR20261230084300008",
+      "timestamp": "2026-12-31T10:30:00.000Z"
+    },
+    {
+      "id": "0d89a26c0f6d",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "위키트리",
+      "title": "2026년 주식시장 폐장일, 2027년 개장일 시간은?",
+      "title_ko": "2026년 주식시장 폐장일, 2027년 개장일 시간은?",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
+      "tickers": [],
+      "url": "https://www.wikitree.co.kr/articles/1186857",
+      "timestamp": "2026-12-31T10:30:00.000Z"
     },
     {
       "id": "a3b458890b1b",
@@ -256,8 +255,8 @@
       "track": "A",
       "source_type": "official_quant",
       "channel": "FRED·선물 교차자산 체제",
-      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — ⚖️ 매파(47.3점) vs 비둘기파(45.7점) 팽팽 — 억지 합의 없이 양측 근거 병기",
-      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · ⚖️ 매파(47.3점) vs 비둘기파(45.7점) 팽팽 — 억지 합의 없이 양측 근거 병기",
+      "title": "거시 체제 [🟢 리플레이션 (실물 경기 회복)] — 🕊️ 비둘기파 성장 논리(75.4점)가 매파(50.4점)보다 우세 → 건강한 확장 흐름",
+      "title_ko": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 🕊️ 비둘기파 성장 논리(75.4점)가 매파(50.4점)보다 우세 → 건강한 확장 흐름",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
       "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 16.82 · QQQ 200일선 -2.6%)",
@@ -267,119 +266,121 @@
         "GLD"
       ],
       "url": "",
-      "timestamp": "2026-12-31 07:50 KST"
+      "timestamp": "2026-12-31 14:45 KST"
     },
     {
       "id": "0dda3bad014f",
       "track": "A",
       "source_type": "polymarket",
-      "channel": "Polymarket (거시/지정학)",
+      "channel": "Polymarket (연준/금리)",
       "title": "Fed Decision in January? → 25 bps increase (88.5%)",
-      "title_ko": "[거시/지정학] Fed Decision in January? → 25 bps increase 88.5%",
+      "title_ko": "[연준/금리] Fed Decision in January? → 25 bps increase 88.5%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $2,014K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
+      "cross_check_note": "실제 자금 $1,863K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-31 07:49 KST"
+      "timestamp": "2026-12-31 14:44 KST"
     },
     {
       "id": "d38d3838264c",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (크립토 위험선호)",
-      "title": "What price will Bitcoin hit in December? → ↑ 50,000 (84.0%)",
-      "title_ko": "[크립토 위험선호] What price will Bitcoin hit in December? → ↑ 50,000 84.0%",
+      "title": "What price will Bitcoin hit in December? → ↑ 52,500 (37.7%)",
+      "title_ko": "[크립토 위험선호] What price will Bitcoin hit in December? → ↑ 52,500 37.7%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $658K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
+      "cross_check_note": "실제 자금 $1,024K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-31 07:49 KST"
+      "timestamp": "2026-12-31 14:44 KST"
     },
     {
       "id": "fc8f002f337c",
       "track": "A",
       "source_type": "polymarket",
-      "channel": "Polymarket (금융/AI)",
+      "channel": "Polymarket (연준/금리)",
       "title": "How many Fed rate cuts in 2026? → 0 (0 bps) (99.9%)",
-      "title_ko": "[금융/AI] How many Fed rate cuts in 2026? → 0 (0 bps) 99.9%",
+      "title_ko": "[연준/금리] How many Fed rate cuts in 2026? → 0 (0 bps) 99.9%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $596K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
+      "cross_check_note": "실제 자금 $600K 유입 컨센서스 — VIX 16.82 · QQQ 200일선 -2.6%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2026-12-31 07:49 KST"
+      "timestamp": "2026-12-31 14:44 KST"
     },
     {
-      "id": "5ac4d269b502",
+      "id": "663e6f265030",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "Hydra Host co-founder thinks OpenAI Jalapeno chip unlikely to dent Nvidia's lead",
-      "title_ko": "Hydra Host co-founder thinks OpenAI Jalapeno chip unlikely to dent Nvidia's lead",
+      "title": "IREN Co-CEO Touts Microsoft, Nvidia Wins As Bitcoin Mining Era Winds Down — So Why Are Investors Still Worried?",
+      "title_ko": "IREN Co-CEO Touts Microsoft, Nvidia Wins As Bitcoin Mining Era Winds Down — So Why Are Investors Still Worried?",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
       "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 16.82 · QQQ 200일선 -2.6% 자리 확인",
       "tickers": [],
-      "url": "https://finance.yahoo.com/video/hydra-host-co-founder-thinks-220500391.html?.tsrc=rss",
-      "timestamp": "Wed, 30 Dec 2026 22:05:00"
+      "url": "https://stocktwits.com/news-articles/markets/equity/iren-ceo-touts-microsoft-nvidia-wins-bitcoin-mining-era-winds-down-investors-worried/cN3GwOMRaXj?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 05:29:48"
     },
     {
-      "id": "faaff0e15fa5",
+      "id": "4b5b8bcc3804",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
-      "title": "OpenAI's chip bet could change its IPO story",
-      "title_ko": "OpenAI's chip bet could change its IPO story",
+      "title": "Schwab's Dividend ETF Is Beating the S&P 500 by Its Widest Annual Margin Ever. Here's Which One I Expect to Win in 2027.",
+      "title_ko": "Schwab's Dividend ETF Is Beating the S&P 500 by Its Widest Annual Margin Ever. Here's Which One I Expect to Win in 2027.",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 16.82 · QQQ 200일선 -2.6% 자리 확인",
+      "tickers": [],
+      "url": "https://www.fool.com/investing/2026/12/31/schwab-s-dividend-etf-is-beating-the-s-and-p-500-by-its-widest-annual-margin-ever-here-s-which-one-i-expect-to-win-in-2027/?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 05:24:01"
+    },
+    {
+      "id": "651c65433fd1",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "EigenQ Holdings (EIGQ) Joins The Nasdaq Composite, Is The Valuation Gap Too Wide?",
+      "title_ko": "EigenQ Holdings (EIGQ) Joins The Nasdaq Composite, Is The Valuation Gap Too Wide?",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 16.82 · QQQ 200일선 -2.6% 자리 확인",
+      "tickers": [],
+      "url": "https://finance.yahoo.com/markets/stocks/articles/eigenq-holdings-eigq-joins-nasdaq-051055813.html?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 05:10:55"
+    },
+    {
+      "id": "240e76c94768",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "AMD Could Steal The Spotlight From Nvidia And Intel In 2027, Says SemiAnalysis — Sees AI’s ‘Most Underappreciated’ Trade Taking Off",
+      "title_ko": "AMD Could Steal The Spotlight From Nvidia And Intel In 2027, Says SemiAnalysis — Sees AI’s ‘Most Underappreciated’ Trade Taking Off",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "AMD"
+      ],
+      "url": "https://stocktwits.com/news-articles/markets/equity/amd-steal-spotlight-nvidia-intel-2027-semianalysis-ai-most-underappreciated-trade-taking-off/cN3GHcuRaXK?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 04:43:31"
+    },
+    {
+      "id": "9400bfbf7d95",
+      "track": "A",
+      "source_type": "rss_news",
+      "channel": "Yahoo Finance RSS",
+      "title": "Tom Lee Bets On Tech To Power S&P 500 To 8,500 By May 2027 — Ryan Detrick Sees 3 Sectors Stealing The Spotlight",
+      "title_ko": "Tom Lee Bets On Tech To Power S&P 500 To 8,500 By May 2027 — Ryan Detrick Sees 3 Sectors Stealing The Spotlight",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 16.82 · QQQ 200일선 -2.6% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [],
-      "url": "https://finance.yahoo.com/video/openais-chip-bet-could-change-its-ipo-story-220355143.html?.tsrc=rss",
-      "timestamp": "Wed, 30 Dec 2026 22:03:55"
-    },
-    {
-      "id": "99e4a367032c",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "Micron stock has a 2027 pricing problem",
-      "title_ko": "Micron stock has a 2027 pricing problem",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 16.82 · QQQ 200일선 -2.6% 자리 확인",
-      "tickers": [],
-      "url": "https://www.thestreet.com/investing/stocks/micron-stock-2027-pricing-problem-trendforce?.tsrc=rss",
-      "timestamp": "Wed, 30 Dec 2026 22:33:00"
-    },
-    {
-      "id": "a35e083c8d8d",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "BC-Select Stock Indices",
-      "title_ko": "BC-Select Stock Indices",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 16.82 · QQQ 200일선 -2.6% 자리 확인",
-      "tickers": [],
-      "url": "https://finance.yahoo.com/markets/world-indices/articles/bc-select-stock-indices-223014195.html?.tsrc=rss",
-      "timestamp": "Wed, 30 Dec 2026 22:30:14"
-    },
-    {
-      "id": "2a01bdaaf03b",
-      "track": "A",
-      "source_type": "rss_news",
-      "channel": "Yahoo Finance RSS",
-      "title": "Jensen Huang Gives Away $126 Million of Nvidia Stock in a Single Day",
-      "title_ko": "Jensen Huang Gives Away $126 Million of Nvidia Stock in a Single Day",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 16.82 · QQQ 200일선 -2.6% 자리 확인",
-      "tickers": [],
-      "url": "https://finance.yahoo.com/markets/stocks/articles/jensen-huang-gives-away-126-221032920.html?.tsrc=rss",
-      "timestamp": "Wed, 30 Dec 2026 22:10:32"
+      "url": "https://stocktwits.com/news-articles/markets/equity/tom-lee-tech-sp500-8500-may-2027-ryan-detrick-3-sectors-stealing-spotlight/cN3GsC8RaXa?.tsrc=rss",
+      "timestamp": "Thu, 31 Dec 2026 03:24:17"
     }
   ],
   "sources": {
@@ -387,7 +388,7 @@
     "track_b": "Google Workspace Macro_Bee_Inbox (수동 구글폼 · Gemini Pro · 뮤즈 Gmail 라벨)"
   },
   "source_trust": {
-    "total_archived": 151,
+    "total_archived": 177,
     "scored_5d": 0,
     "channels": [
       {
@@ -490,20 +491,20 @@
         "grade": "축적중"
       },
       {
-        "channel": "Google News (US Macro·AI·Fed)",
+        "channel": "뉴스핌",
         "track": "B",
-        "total": 28,
-        "official_pct": 75.0,
-        "rumor_pct": 7.1,
+        "total": 1,
+        "official_pct": 100.0,
+        "rumor_pct": 0.0,
         "scored_5d": 0,
         "hit_5d_pct": null,
-        "trust_weight": 1.23,
+        "trust_weight": 1.35,
         "grade": "축적중"
       }
     ]
   },
   "pipeline_monitor": {
-    "updated_at_kst": "2026-12-31 07:50 KST",
+    "updated_at_kst": "2026-12-31 14:45 KST",
     "sources": [
       {
         "key": "muse",
@@ -520,9 +521,9 @@
         "key": "gemini",
         "label": "제미나이 (국내)",
         "status": "OK",
-        "count_24h": 1,
-        "raw_total": 1,
-        "last_success_kst": "12-31 00:04",
+        "count_24h": 16,
+        "raw_total": 16,
+        "last_success_kst": "12-31 10:30",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -531,9 +532,9 @@
         "key": "rss",
         "label": "RSS·뉴스레터",
         "status": "OK",
-        "count_24h": 33,
-        "raw_total": 33,
-        "last_success_kst": "12-31 07:58",
+        "count_24h": 18,
+        "raw_total": 18,
+        "last_success_kst": "12-31 13:58",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0

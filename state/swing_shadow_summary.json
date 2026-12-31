@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "mode": "SHADOW_VALIDATION",
-  "updated_at_kst": "2026-12-31 07:50 KST",
+  "updated_at_kst": "2026-12-31 14:45 KST",
   "fee_assumption_pct": 0.25,
   "total_records": 52,
-  "appended_today": 26,
+  "appended_today": 0,
   "total_scored_5d": 0,
   "buckets": [
     {

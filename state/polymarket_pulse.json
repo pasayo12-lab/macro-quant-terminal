@@ -1,19 +1,19 @@
 {
   "status": "OK",
   "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-  "fetched_at": "2026-12-31 07:49 KST",
+  "fetched_at": "2026-12-31 14:44 KST",
   "errors": [],
-  "total_scanned_events": 23,
-  "gambler_up_prob_pct": 45.8,
-  "risk_on_score_0_100": 41.8,
-  "summary_kr": "폴리마켓 거시 베팅은 뚜렷한 쏠림 없는 중립 탐색 구간(상승확률 45.8%)입니다.",
+  "total_scanned_events": 24,
+  "gambler_up_prob_pct": 43.4,
+  "risk_on_score_0_100": 37.1,
+  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.4%)로 쏠려 있습니다.",
   "top_markets": [
     {
-      "category": "거시/지정학",
+      "category": "연준/금리",
       "title": "Fed Decision in January?",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 88.5,
-      "volume_24h_usd": 2013750.0,
+      "volume_24h_usd": 1862974.0,
       "sentiment_tilt": -0.619,
       "interp_kr": "금리 인상 경계 (주식 부담)",
       "slug": "fed-decision-in-january-20260729233815502"
@@ -21,52 +21,52 @@
     {
       "category": "크립토 위험선호",
       "title": "What price will Bitcoin hit in December?",
-      "lead_outcome": "↑ 50,000",
-      "lead_prob_pct": 84.0,
-      "volume_24h_usd": 657866.0,
-      "sentiment_tilt": 0.25,
+      "lead_outcome": "↑ 52,500",
+      "lead_prob_pct": 37.7,
+      "volume_24h_usd": 1023541.0,
+      "sentiment_tilt": -0.15,
       "interp_kr": "크립토 위험자산 심리 반영",
       "slug": "what-price-will-bitcoin-hit-in-december-2026"
     },
     {
-      "category": "금융/AI",
+      "category": "연준/금리",
       "title": "How many Fed rate cuts in 2026?",
       "lead_outcome": "0 (0 bps)",
       "lead_prob_pct": 99.9,
-      "volume_24h_usd": 595690.0,
+      "volume_24h_usd": 600430.0,
       "sentiment_tilt": 0.0,
       "interp_kr": "연준 금리 경로 탐색 중",
       "slug": "how-many-fed-rate-cuts-in-2026"
+    },
+    {
+      "category": "크립토 위험선호",
+      "title": "What price will Bitcoin hit in 2026?",
+      "lead_outcome": "↑ 55,000",
+      "lead_prob_pct": 4.5,
+      "volume_24h_usd": 432691.0,
+      "sentiment_tilt": -0.15,
+      "interp_kr": "크립토 위험자산 심리 반영",
+      "slug": "what-price-will-bitcoin-hit-before-2027"
     },
     {
       "category": "거시/지정학",
       "title": "Strait of Hormuz traffic returns to normal by December 31?",
       "lead_outcome": "No (미달성)",
       "lead_prob_pct": 99.8,
-      "volume_24h_usd": 84325.0,
+      "volume_24h_usd": 85810.0,
       "sentiment_tilt": -0.349,
       "interp_kr": "지정학 긴장 지속 (유가 경계)",
       "slug": "strait-of-hormuz-traffic-returns-to-normal-by-december-31"
     },
     {
-      "category": "연준/금리",
-      "title": "How many Fed rate cuts in 2027?",
-      "lead_outcome": "0",
-      "lead_prob_pct": 43.5,
-      "volume_24h_usd": 13190.0,
+      "category": "거시/지정학",
+      "title": "Largest Company end of December 2026?",
+      "lead_outcome": "Apple",
+      "lead_prob_pct": 99.9,
+      "volume_24h_usd": 42585.0,
       "sentiment_tilt": 0.0,
-      "interp_kr": "연준 금리 경로 탐색 중",
-      "slug": "how-many-fed-rate-cuts-in-2027"
-    },
-    {
-      "category": "연준/금리",
-      "title": "Fed Funds Rate Hit In 2027?",
-      "lead_outcome": "↑ 4.5%",
-      "lead_prob_pct": 93.5,
-      "volume_24h_usd": 10861.0,
-      "sentiment_tilt": 0.0,
-      "interp_kr": "연준 금리 경로 탐색 중",
-      "slug": "what-will-fed-rate-hit-in-2027"
+      "interp_kr": "거시 이벤트 실시간 모니터링",
+      "slug": "largest-company-end-of-december-2026"
     }
   ]
 }
