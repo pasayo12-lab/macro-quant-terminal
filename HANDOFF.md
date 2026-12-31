@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.4.1`)
-- **Version:** `v5.4.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.4.1` (신경망 완전 결선 Pack A+B 완주: 노이즈게이트·엔캐리·S&P EPS·스윙 3축 → AI 멘토/코치 직결 · 테마→차트 비동기 버그 수정 · By finger 마찰 부드러운 상한 · 내계좌 X-Ray/리밸런싱 브리핑 비중 연동 · 테마수급 거시 체제 배지)
+## 2. 현재 라이브 스냅샷 (`v5.4.2`)
+- **Version:** `v5.4.2` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.4.2` (신경망 완전 결선 Pack A+B 완주 + 차트 AI 멘토 노이즈게이트 출처·등급·시각 & 스윙 3축합의 결정론적 고정 노출 마감)
 - **Pipeline Health:** `state/pipeline_health.json` **`18/18` 단계 `OK`** (`2026-12-31 01:15 KST`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + RSS·뮤즈·제미나이 자동 수집 `ACTIVE`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중(`3/10일`) · `docs/40yr_strategy_battle.html` **21전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

@@ -1632,6 +1632,24 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
     const candleBlock = m.candle_note
       ? `<div style="margin-top:5px;font-size:11.5px;color:var(--text-2);">🕯️ <b>일봉 캔들(#70):</b> ${escapeHtml(m.candle_note)}</div>`
       : '';
+    const _allNarrDisp = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX && Array.isArray(BRAIN_CTX.narrative_feed)) ? BRAIN_CTX.narrative_feed : [];
+    const _tkUpDisp = String(snap.ticker || '').toUpperCase();
+    const _tkBaseDisp = _tkUpDisp.replace(/\.(KS|KQ)$/i, '');
+    const _narrMatchedDisp = _allNarrDisp.filter(it => Array.isArray(it.tickers) && it.tickers.some(t => t === _tkUpDisp || t === _tkBaseDisp)).slice(0, 2);
+    const _narrFallbackDisp = _narrMatchedDisp.length ? _narrMatchedDisp : _allNarrDisp.filter(it => it.trust_level === 'official' || it.trust_level === 'consensus').slice(0, 1);
+    const _narrBlock = _narrFallbackDisp.length
+      ? `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed var(--border);font-size:11.1px;line-height:1.45;"><b>노이즈게이트 대조:</b> ${_narrFallbackDisp.map(it => {
+          const gCls = it.trust_level === 'official' ? 'tag-up' : (it.trust_level === 'consensus' ? 'tag-neu' : 'tag-dn');
+          const rumNote = it.trust_level === 'rumor' ? ' <span class="muted">(비중 미반영 · 차트 대조 참고)</span>' : '';
+          return `<div style="margin-top:2px;"><span class="${gCls}" style="font-size:9.8px;padding:0 5px;">${escapeHtml(it.trust_label || '참고')}</span> <span class="muted">[${escapeHtml(it.channel || it.source_type || '피드')} · ${escapeHtml(it.timestamp || '최근')}]</span> ${escapeHtml(it.title || '')}${rumNote}</div>`;
+        }).join('')}</div>`
+      : '';
+    const _s3Disp = (snap.swing3Axis && snap.swing3Axis.label)
+      ? `<div style="margin-top:4px;font-size:11.1px;color:var(--text-2);"><b>스윙 3축합의:</b> <span class="pill" style="font-size:10px;padding:0 5px;">${escapeHtml(snap.swing3Axis.label)}</span> <span class="muted">(${escapeHtml(snap.swing3Axis.detail || '')})</span></div>`
+      : '';
+    const _ycDisp = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX && BRAIN_CTX.yen_carry && BRAIN_CTX.yen_carry.score != null)
+      ? `<div style="margin-top:3px;font-size:10.9px;" class="muted">엔캐리 경보: <b>${BRAIN_CTX.yen_carry.score}/100</b> (${escapeHtml(BRAIN_CTX.yen_carry.level_kr || '-')})${(BRAIN_CTX.spx_eps && BRAIN_CTX.spx_eps.pe_ratio != null) ? ` · S&amp;P PER <b>${BRAIN_CTX.spx_eps.pe_ratio}x</b>` : ''}</div>`
+      : '';
     const dragBlock = m.hold_vs_reentry_note
       ? `<div class="drag-note-box">⚖️ <b>변동성 드래그 · 보유 vs 재진입(#74):</b> ${escapeHtml(m.hold_vs_reentry_note)}</div>`
       : '';
@@ -1669,6 +1687,9 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
             <b style="color:var(--text);display:block;margin-bottom:3px;">② 거시·이벤트 &amp; 뉴스 체크</b>
             <div style="font-size:11.7px;color:var(--text-2);margin-bottom:4px;">🌐 ${escapeHtml(m.macro_event_note || '')}</div>
             <div style="font-size:11.6px;" class="muted">📰 ${escapeHtml(m.news_summary || '')}</div>
+            ${_s3Disp}
+            ${_ycDisp}
+            ${_narrBlock}
           </div>
         </div>
         ${dragBlock}
