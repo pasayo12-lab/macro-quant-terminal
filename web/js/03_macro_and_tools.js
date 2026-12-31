@@ -30,7 +30,18 @@ function clearCalcInputs() {
 
 function calcAction(saveToStorage = true) {
   const preset = document.getElementById('preset').value;
-  const [ws, wq, wc] = preset.split(',').map(x => Number(x) / 100);
+  const effDeployPct = (typeof ORCH_ADJ_PCT === 'number' && Number.isFinite(ORCH_ADJ_PCT)) ? ORCH_ADJ_PCT : DEPLOY_PCT;
+  let ws, wq, wc, presetDesc;
+  if (preset === 'TODAY') {
+    const riskFrac = Math.max(0, Math.min(100, effDeployPct)) / 100;
+    ws = riskFrac * 0.4;
+    wq = riskFrac * 0.6;
+    wc = 1 - riskFrac;
+    presetDesc = `오늘 브리핑 참고 비중 연동 (${effDeployPct}% 위험 · ${100 - effDeployPct}% 현금)`;
+  } else {
+    [ws, wq, wc] = preset.split(',').map(x => Number(x) / 100);
+    presetDesc = `고정 예시 비율 (${Math.round(ws * 100)}/${Math.round(wq * 100)}/${Math.round(wc * 100)})`;
+  }
   const schd = Number(document.getElementById('curSchd').value) || 0;
   const qld = Number(document.getElementById('curQld').value) || 0;
   const cash = Number(document.getElementById('curCash').value) || 0;
@@ -42,18 +53,26 @@ function calcAction(saveToStorage = true) {
 
   const tot = schd + qld + cash;
   if (tot <= 0) {
-    document.getElementById('calcOut').innerHTML = `<span class="muted">보유 금액을 입력하거나 위 <b>[예시 금액 체험]</b> 버튼을 누르면 이번 주 리밸런싱·대기현금 배분을 바로 계산해 드립니다.</span>`;
+    document.getElementById('calcOut').innerHTML = `<span class="muted">보유 금액을 입력하거나 위 <b>[예시 금액 체험]</b> 버튼을 누르면 이번 주 리밸런싱·대기현금 배분을 바로 계산해 드립니다. (현재 브리핑 최종 참고 비중: <b>${effDeployPct}%</b>)</span>`;
     return;
   }
+  const curRiskPct = ((schd + qld) / tot) * 100;
+  const riskGap = curRiskPct - effDeployPct;
+  const gapCls = Math.abs(riskGap) <= 5 ? 'up' : (riskGap > 0 ? 'dn' : 'neu');
+  const gapTxt = Math.abs(riskGap) <= 5
+    ? `브리핑 기준과 유사 (${riskGap >= 0 ? '+' : ''}${riskGap.toFixed(1)}%p)`
+    : (riskGap > 0 ? `브리핑 대비 위험 비중 +${riskGap.toFixed(1)}%p 높음` : `브리핑 대비 여유 현금 ${Math.abs(riskGap).toFixed(1)}%p`);
   const diffS = Math.round(tot * ws - schd);
   const diffQ = Math.round(tot * wq - qld);
   const tgtC = tot * wc;
-  const effDeployPct = (typeof ORCH_ADJ_PCT === 'number' && Number.isFinite(ORCH_ADJ_PCT)) ? ORCH_ADJ_PCT : DEPLOY_PCT;
   const deployAmt = Math.round(tgtC * (effDeployPct / 100));
   const keepCash = Math.round(tgtC - deployAmt);
   const fmt = n => `<span class="${n >= 0 ? 'up' : 'dn'}">${n >= 0 ? '▲ +' : '▼ '}${Math.abs(n).toLocaleString()}만 원</span>`;
 
   document.getElementById('calcOut').innerHTML = `
+    <div style="font-size:12px;margin-bottom:6px;padding:5px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);">
+      <b>내 위험자산 비중 ${curRiskPct.toFixed(1)}%</b> vs <b>오늘 브리핑 참고 비중 ${effDeployPct}%</b> · <span class="${gapCls}">${gapTxt}</span> <span class="muted">(${presetDesc})</span>
+    </div>
     <b>총 자산: ${tot.toLocaleString()}만 원</b><br>
     • <b>기본 바벨 리밸런싱:</b> SCHD ${fmt(diffS)} &nbsp;|&nbsp; QLD ${fmt(diffQ)}<br>
     • <b>대기현금 주머니 (목표 ${Math.round(tgtC).toLocaleString()}만 원):</b>

@@ -232,6 +232,30 @@ function setThemeKrPeriod(p) {
   if (themeFlowData) renderThemeMoneyFlow(themeFlowData);
 }
 
+function getThemeMacroRegimeBadge(themeName, etfOrCode = '') {
+  const b = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX) ? BRAIN_CTX : {};
+  const reg = String(b.macro_regime || '거시 탐색');
+  const cb = Number(b.cb_count || 0);
+  const nm = `${themeName || ''} ${etfOrCode || ''}`.toLowerCase();
+  const isCyclical = /반도체|ai|전력|원전|방산|조선|산업|에너지|원자재|금융|은행|자동차|로봇|smh|xle|xli|xlf|xlk|botz|ita/.test(nm);
+  const isRateSensitive = /2차전지|배터리|바이오|제약|헬스|클린|신재생|리츠|태양광|xbi|tan|icln|lit|vnq/.test(nm);
+  const isDefensive = /배당|유틸|필수소비|금|채권|방어|schd|xlu|xlp|gld|tlt/.test(nm);
+
+  let label = '체제 중립';
+  let cls = 'pill';
+  if (cb >= 2 || /침체|스태그|위기|하락/.test(reg)) {
+    if (isDefensive) { label = '체제 우호'; cls = 'tag-up'; }
+    else if (isCyclical || isRateSensitive) { label = '체제 역풍'; cls = 'tag-dn'; }
+  } else if (/리플레이션|회복|확장|골디락스|성장/.test(reg)) {
+    if (isCyclical) { label = '체제 우호'; cls = 'tag-up'; }
+    else if (isRateSensitive) { label = '금리 역풍'; cls = 'tag-dn'; }
+  } else if (/긴축|고금리/.test(reg)) {
+    if (isDefensive) { label = '체제 우호'; cls = 'tag-up'; }
+    else if (isRateSensitive) { label = '금리 역풍'; cls = 'tag-dn'; }
+  }
+  return `<span class="${cls}" style="padding:1px 6px;font-size:10.2px;" title="오늘 거시 체제 [${escapeHtml(reg)}] 기준">${label}</span>`;
+}
+
 function openThemeStockChart(ticker) {
   if (typeof currentChartTicker !== 'undefined') currentChartTicker = ticker;
   switchTab('part3');
@@ -393,6 +417,7 @@ function renderThemeMoneyFlow(d) {
               <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="${retCls}" style="font-size:12px;">${ret >= 0 ? '▲ +' : '▼ '}${Math.abs(ret).toFixed(2)}%</span></b>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
                 <span class="pill" style="padding:1px 6px;color:${sCol};border-color:${sCol};font-weight:700;">강도 ${score}</span>
+                ${getThemeMacroRegimeBadge(t.name)}
                 ${bfTxt ? `<span class="muted">${bfTxt}</span>` : ''}
                 ${persTxt ? `<span class="muted">${persTxt}</span>` : ''}
                 ${(isPro || !themeCleanMode) && tvTxt ? `<span class="muted">${tvTxt}</span>` : ''}
@@ -460,6 +485,7 @@ function renderThemeMoneyFlow(d) {
               <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="muted" style="font-size:11px;">(${t.etf})</span></b>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
                 <span class="pill" style="padding:1px 6px;color:${fCol};border-color:${fCol};font-weight:700;">강도 ${t.flow_score}</span>
+                ${getThemeMacroRegimeBadge(t.name, t.etf)}
                 ${persTxt ? `<span class="muted">${persTxt}</span>` : ''}
                 ${(isPro || !themeCleanMode) && tvTxt ? `<span class="muted">${tvTxt}</span>` : ''}
               </div>

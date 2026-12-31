@@ -2867,9 +2867,10 @@ __TERMINAL_CSS__
           <div>
             <label>목표 바벨 비율</label>
             <select id="preset" onchange="calcAction()">
-              <option value="30,20,50">총알형 (30 / 20 / 50)</option>
-              <option value="40,20,40">균형형 (40 / 20 / 40)</option>
-              <option value="50,20,30">안정형 (50 / 20 / 30)</option>
+              <option value="TODAY">오늘 브리핑 연동 ({orch_adj_pct}% 위험 · {max(0, 100 - orch_adj_pct)}% 현금)</option>
+              <option value="30,20,50">총알형 (30 / 20 / 50 · 고정 예시)</option>
+              <option value="40,20,40">균형형 (40 / 20 / 40 · 고정 예시)</option>
+              <option value="50,20,30">안정형 (50 / 20 / 30 · 고정 예시)</option>
             </select>
           </div>
           <div><label>현재 SCHD 보유액 (만 원)</label><input id="curSchd" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>

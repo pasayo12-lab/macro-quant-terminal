@@ -2113,7 +2113,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.4.0</span>
+      <span class="ver-tag">v5.4.1</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-30</span>
       <button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'><span class='btn-lbl-long'>데이터 정상 ⓘ</span><span class='btn-lbl-short'>✓ⓘ</span></button>
@@ -3455,9 +3455,10 @@
           <div>
             <label>목표 바벨 비율</label>
             <select id="preset" onchange="calcAction()">
-              <option value="30,20,50">총알형 (30 / 20 / 50)</option>
-              <option value="40,20,40">균형형 (40 / 20 / 40)</option>
-              <option value="50,20,30">안정형 (50 / 20 / 30)</option>
+              <option value="TODAY">오늘 브리핑 연동 (19% 위험 · 81% 현금)</option>
+              <option value="30,20,50">총알형 (30 / 20 / 50 · 고정 예시)</option>
+              <option value="40,20,40">균형형 (40 / 20 / 40 · 고정 예시)</option>
+              <option value="50,20,30">안정형 (50 / 20 / 30 · 고정 예시)</option>
             </select>
           </div>
           <div><label>현재 SCHD 보유액 (만 원)</label><input id="curSchd" type="number" value="" placeholder="예: 500" oninput="calcAction()"></div>
@@ -8532,7 +8533,18 @@ function clearCalcInputs() {
 
 function calcAction(saveToStorage = true) {
   const preset = document.getElementById('preset').value;
-  const [ws, wq, wc] = preset.split(',').map(x => Number(x) / 100);
+  const effDeployPct = (typeof ORCH_ADJ_PCT === 'number' && Number.isFinite(ORCH_ADJ_PCT)) ? ORCH_ADJ_PCT : DEPLOY_PCT;
+  let ws, wq, wc, presetDesc;
+  if (preset === 'TODAY') {
+    const riskFrac = Math.max(0, Math.min(100, effDeployPct)) / 100;
+    ws = riskFrac * 0.4;
+    wq = riskFrac * 0.6;
+    wc = 1 - riskFrac;
+    presetDesc = `오늘 브리핑 참고 비중 연동 (${effDeployPct}% 위험 · ${100 - effDeployPct}% 현금)`;
+  } else {
+    [ws, wq, wc] = preset.split(',').map(x => Number(x) / 100);
+    presetDesc = `고정 예시 비율 (${Math.round(ws * 100)}/${Math.round(wq * 100)}/${Math.round(wc * 100)})`;
+  }
   const schd = Number(document.getElementById('curSchd').value) || 0;
   const qld = Number(document.getElementById('curQld').value) || 0;
   const cash = Number(document.getElementById('curCash').value) || 0;
@@ -8544,18 +8556,26 @@ function calcAction(saveToStorage = true) {
 
   const tot = schd + qld + cash;
   if (tot <= 0) {
-    document.getElementById('calcOut').innerHTML = `<span class="muted">보유 금액을 입력하거나 위 <b>[예시 금액 체험]</b> 버튼을 누르면 이번 주 리밸런싱·대기현금 배분을 바로 계산해 드립니다.</span>`;
+    document.getElementById('calcOut').innerHTML = `<span class="muted">보유 금액을 입력하거나 위 <b>[예시 금액 체험]</b> 버튼을 누르면 이번 주 리밸런싱·대기현금 배분을 바로 계산해 드립니다. (현재 브리핑 최종 참고 비중: <b>${effDeployPct}%</b>)</span>`;
     return;
   }
+  const curRiskPct = ((schd + qld) / tot) * 100;
+  const riskGap = curRiskPct - effDeployPct;
+  const gapCls = Math.abs(riskGap) <= 5 ? 'up' : (riskGap > 0 ? 'dn' : 'neu');
+  const gapTxt = Math.abs(riskGap) <= 5
+    ? `브리핑 기준과 유사 (${riskGap >= 0 ? '+' : ''}${riskGap.toFixed(1)}%p)`
+    : (riskGap > 0 ? `브리핑 대비 위험 비중 +${riskGap.toFixed(1)}%p 높음` : `브리핑 대비 여유 현금 ${Math.abs(riskGap).toFixed(1)}%p`);
   const diffS = Math.round(tot * ws - schd);
   const diffQ = Math.round(tot * wq - qld);
   const tgtC = tot * wc;
-  const effDeployPct = (typeof ORCH_ADJ_PCT === 'number' && Number.isFinite(ORCH_ADJ_PCT)) ? ORCH_ADJ_PCT : DEPLOY_PCT;
   const deployAmt = Math.round(tgtC * (effDeployPct / 100));
   const keepCash = Math.round(tgtC - deployAmt);
   const fmt = n => `<span class="${n >= 0 ? 'up' : 'dn'}">${n >= 0 ? '▲ +' : '▼ '}${Math.abs(n).toLocaleString()}만 원</span>`;
 
   document.getElementById('calcOut').innerHTML = `
+    <div style="font-size:12px;margin-bottom:6px;padding:5px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);">
+      <b>내 위험자산 비중 ${curRiskPct.toFixed(1)}%</b> vs <b>오늘 브리핑 참고 비중 ${effDeployPct}%</b> · <span class="${gapCls}">${gapTxt}</span> <span class="muted">(${presetDesc})</span>
+    </div>
     <b>총 자산: ${tot.toLocaleString()}만 원</b><br>
     • <b>기본 바벨 리밸런싱:</b> SCHD ${fmt(diffS)} &nbsp;|&nbsp; QLD ${fmt(diffQ)}<br>
     • <b>대기현금 주머니 (목표 ${Math.round(tgtC).toLocaleString()}만 원):</b>
@@ -11413,7 +11433,20 @@ function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
     ? `<div class="xray-drag-box">⚡ <b>이토 변동성 잠식 (횡보 시 연 추정, −½σ²):</b> ${dragItems.slice(0, 4).map(d => `<b>${escapeHtml(d.tk)}(${d.m}X)</b> <span class="dn">-${d.dragPct.toFixed(1)}%/년</span>`).join(' · ')}<div class="muted" style="font-size:10.5px;margin-top:2px;">최근 20일 연환산 변동성 기준 — 제자리 횡보장에서도 레버리지 상품은 매일 복리 재조정으로 가치가 녹습니다.</div></div>`
     : '';
 
+  const myRiskPct = grandTotalKrw > 0 ? (totalValKrw / grandTotalKrw) * 100 : 100;
+  const refDeployPct = (typeof ORCH_ADJ_PCT === 'number' && Number.isFinite(ORCH_ADJ_PCT)) ? ORCH_ADJ_PCT : ((typeof DEPLOY_PCT === 'number') ? DEPLOY_PCT : 0);
+  const riskGapPct = myRiskPct - refDeployPct;
+  const riskGapCls = Math.abs(riskGapPct) <= 5 ? 'up' : (riskGapPct > 0 ? 'dn' : 'neu');
+  const riskGapMsg = Math.abs(riskGapPct) <= 5
+    ? `브리핑 기준과 유사 (${riskGapPct >= 0 ? '+' : ''}${riskGapPct.toFixed(1)}%p)`
+    : (riskGapPct > 0 ? `브리핑 기준 대비 +${riskGapPct.toFixed(1)}%p 공격적` : `브리핑 기준 대비 현금 여유 ${Math.abs(riskGapPct).toFixed(1)}%p`);
+  const briefingCompareStrip = `<div class="subcard" id="xrayBriefingCompare" style="padding:8px 12px;margin-bottom:10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-left:3px solid var(--primary);">
+    <span>브리핑 참고 비중 대조: 내 위험자산 <b>${myRiskPct.toFixed(1)}%</b> vs 오늘 브리핑 <b>${refDeployPct}%</b></span>
+    <span class="${riskGapCls}" style="font-weight:700;">${riskGapMsg}</span>
+  </div>`;
+
   body.innerHTML = `
+    ${briefingCompareStrip}
     <div class="xray-top-grid" style="margin-bottom:12px;">
       <div class="subcard" style="padding:13px 14px;display:flex;flex-direction:column;gap:12px;">
         <div>
@@ -13454,6 +13487,30 @@ function setThemeKrPeriod(p) {
   if (themeFlowData) renderThemeMoneyFlow(themeFlowData);
 }
 
+function getThemeMacroRegimeBadge(themeName, etfOrCode = '') {
+  const b = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX) ? BRAIN_CTX : {};
+  const reg = String(b.macro_regime || '거시 탐색');
+  const cb = Number(b.cb_count || 0);
+  const nm = `${themeName || ''} ${etfOrCode || ''}`.toLowerCase();
+  const isCyclical = /반도체|ai|전력|원전|방산|조선|산업|에너지|원자재|금융|은행|자동차|로봇|smh|xle|xli|xlf|xlk|botz|ita/.test(nm);
+  const isRateSensitive = /2차전지|배터리|바이오|제약|헬스|클린|신재생|리츠|태양광|xbi|tan|icln|lit|vnq/.test(nm);
+  const isDefensive = /배당|유틸|필수소비|금|채권|방어|schd|xlu|xlp|gld|tlt/.test(nm);
+
+  let label = '체제 중립';
+  let cls = 'pill';
+  if (cb >= 2 || /침체|스태그|위기|하락/.test(reg)) {
+    if (isDefensive) { label = '체제 우호'; cls = 'tag-up'; }
+    else if (isCyclical || isRateSensitive) { label = '체제 역풍'; cls = 'tag-dn'; }
+  } else if (/리플레이션|회복|확장|골디락스|성장/.test(reg)) {
+    if (isCyclical) { label = '체제 우호'; cls = 'tag-up'; }
+    else if (isRateSensitive) { label = '금리 역풍'; cls = 'tag-dn'; }
+  } else if (/긴축|고금리/.test(reg)) {
+    if (isDefensive) { label = '체제 우호'; cls = 'tag-up'; }
+    else if (isRateSensitive) { label = '금리 역풍'; cls = 'tag-dn'; }
+  }
+  return `<span class="${cls}" style="padding:1px 6px;font-size:10.2px;" title="오늘 거시 체제 [${escapeHtml(reg)}] 기준">${label}</span>`;
+}
+
 function openThemeStockChart(ticker) {
   if (typeof currentChartTicker !== 'undefined') currentChartTicker = ticker;
   switchTab('part3');
@@ -13615,6 +13672,7 @@ function renderThemeMoneyFlow(d) {
               <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="${retCls}" style="font-size:12px;">${ret >= 0 ? '▲ +' : '▼ '}${Math.abs(ret).toFixed(2)}%</span></b>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
                 <span class="pill" style="padding:1px 6px;color:${sCol};border-color:${sCol};font-weight:700;">강도 ${score}</span>
+                ${getThemeMacroRegimeBadge(t.name)}
                 ${bfTxt ? `<span class="muted">${bfTxt}</span>` : ''}
                 ${persTxt ? `<span class="muted">${persTxt}</span>` : ''}
                 ${(isPro || !themeCleanMode) && tvTxt ? `<span class="muted">${tvTxt}</span>` : ''}
@@ -13682,6 +13740,7 @@ function renderThemeMoneyFlow(d) {
               <b style="font-size:14px;color:var(--text);">${t.icon} ${escapeHtml(t.name)} <span class="muted" style="font-size:11px;">(${t.etf})</span></b>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10.8px;">
                 <span class="pill" style="padding:1px 6px;color:${fCol};border-color:${fCol};font-weight:700;">강도 ${t.flow_score}</span>
+                ${getThemeMacroRegimeBadge(t.name, t.etf)}
                 ${persTxt ? `<span class="muted">${persTxt}</span>` : ''}
                 ${(isPro || !themeCleanMode) && tvTxt ? `<span class="muted">${tvTxt}</span>` : ''}
               </div>

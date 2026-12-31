@@ -1097,7 +1097,20 @@ function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
     ? `<div class="xray-drag-box">⚡ <b>이토 변동성 잠식 (횡보 시 연 추정, −½σ²):</b> ${dragItems.slice(0, 4).map(d => `<b>${escapeHtml(d.tk)}(${d.m}X)</b> <span class="dn">-${d.dragPct.toFixed(1)}%/년</span>`).join(' · ')}<div class="muted" style="font-size:10.5px;margin-top:2px;">최근 20일 연환산 변동성 기준 — 제자리 횡보장에서도 레버리지 상품은 매일 복리 재조정으로 가치가 녹습니다.</div></div>`
     : '';
 
+  const myRiskPct = grandTotalKrw > 0 ? (totalValKrw / grandTotalKrw) * 100 : 100;
+  const refDeployPct = (typeof ORCH_ADJ_PCT === 'number' && Number.isFinite(ORCH_ADJ_PCT)) ? ORCH_ADJ_PCT : ((typeof DEPLOY_PCT === 'number') ? DEPLOY_PCT : 0);
+  const riskGapPct = myRiskPct - refDeployPct;
+  const riskGapCls = Math.abs(riskGapPct) <= 5 ? 'up' : (riskGapPct > 0 ? 'dn' : 'neu');
+  const riskGapMsg = Math.abs(riskGapPct) <= 5
+    ? `브리핑 기준과 유사 (${riskGapPct >= 0 ? '+' : ''}${riskGapPct.toFixed(1)}%p)`
+    : (riskGapPct > 0 ? `브리핑 기준 대비 +${riskGapPct.toFixed(1)}%p 공격적` : `브리핑 기준 대비 현금 여유 ${Math.abs(riskGapPct).toFixed(1)}%p`);
+  const briefingCompareStrip = `<div class="subcard" id="xrayBriefingCompare" style="padding:8px 12px;margin-bottom:10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-left:3px solid var(--primary);">
+    <span>브리핑 참고 비중 대조: 내 위험자산 <b>${myRiskPct.toFixed(1)}%</b> vs 오늘 브리핑 <b>${refDeployPct}%</b></span>
+    <span class="${riskGapCls}" style="font-weight:700;">${riskGapMsg}</span>
+  </div>`;
+
   body.innerHTML = `
+    ${briefingCompareStrip}
     <div class="xray-top-grid" style="margin-bottom:12px;">
       <div class="subcard" style="padding:13px 14px;display:flex;flex-direction:column;gap:12px;">
         <div>
