@@ -115,6 +115,7 @@ def build_command_center() -> Path:
     deep_macro_path = STATE_DIR / "macro_deep_snapshot.json"
     morning_path = STATE_DIR / "morning_scan.json"
     rd_lab_path = STATE_DIR / "rd_agent_lab.json"
+    src_eval_path = STATE_DIR / "source_evaluation.json"
     eng4_poly = brief.get("engine4_polymarket") or (json.loads(poly_path.read_text(encoding="utf-8")) if poly_path.exists() else {})
     eng5_league = brief.get("engine5_expert_league") or (json.loads(league_path.read_text(encoding="utf-8")) if league_path.exists() else {})
     eng6_evo = json.loads(evo_path.read_text(encoding="utf-8")) if evo_path.exists() else {}
@@ -128,6 +129,7 @@ def build_command_center() -> Path:
     eng14_deep = json.loads(deep_macro_path.read_text(encoding="utf-8")) if deep_macro_path.exists() else {}
     eng15_morning = json.loads(morning_path.read_text(encoding="utf-8")) if morning_path.exists() else {}
     eng16_rdlab = json.loads(rd_lab_path.read_text(encoding="utf-8")) if rd_lab_path.exists() else {}
+    eng17_src_eval = json.loads(src_eval_path.read_text(encoding="utf-8")) if src_eval_path.exists() else {}
     ledger_sum_path = STATE_DIR / "decision_ledger_summary.json"
     eng17_ledger = json.loads(ledger_sum_path.read_text(encoding="utf-8")) if ledger_sum_path.exists() else {}
     spark_map = eng7_tools.get("sparklines", {})
@@ -1809,6 +1811,24 @@ def build_command_center() -> Path:
     else:
         ng_trust_html = f'<div class="muted" style="font-size:11.2px;margin-top:8px;">출처별 5일 사후 적중률 자동 채점(3단계): 아카이브 축적 중 — 5거래일 경과 글부터 자동 채점됩니다.</div>'
 
+    # v5.3.0 Step 5-4: Compact Source Evaluation WARMING UP drawer (NO leaderboard while <100 samples)
+    _se_status_lbl = _esc_txt(eng17_src_eval.get("status_label_kr") or "WARMING UP (0/100건)")
+    _se_ev_cnt = int(eng17_src_eval.get("merged_events_total") or 0)
+    _se_multi_cnt = int(eng17_src_eval.get("multi_source_events_total") or 0)
+    _se_arch_cnt = int(eng17_src_eval.get("total_archived") or 0)
+    _se_defs = eng17_src_eval.get("scoring_definitions") or {}
+    source_eval_drawer_html = f"""
+      <details class="mini-help" id="sourceEvalDrawer" style="margin-top:8px;">
+        <summary>출처 선행성·신규성·방향성 평가: <b>{_se_status_lbl}</b> · 병합 사건 {_se_ev_cnt}건 (다출처 {_se_multi_cnt}건) ▾</summary>
+        <div class="mini-help-body" style="font-size:11.3px;line-height:1.55;">
+          <div style="margin-bottom:4px;"><span class="tag-neu" style="font-size:10px;padding:1px 6px;">{_se_status_lbl}</span> <span class="muted">누적 아카이브 {_se_arch_cnt}건 · 표본 100건 미만 구간은 순위표를 만들지 않습니다.</span></div>
+          <div>• <b>사건 병합:</b> {_esc_txt(_se_defs.get('event_merge_rule') or '동일 티커 또는 제목 유사도 ≥ 0.45 + 48시간 창 병합')}</div>
+          <div>• <b>선행성:</b> {_esc_txt(_se_defs.get('lead_metric') or '다출처 병합 사건 중 최초 포착 비율')}</div>
+          <div>• <b>신규성:</b> {_esc_txt(_se_defs.get('novelty_metric') or '기존 48시간 사건 중복이 아닌 신규 개시 비율')}</div>
+          <div>• <b>방향성:</b> {_esc_txt(_se_defs.get('direction_metric') or '5거래일 실측 방향 일치율 + 95% Wilson 신뢰구간')}</div>
+        </div>
+      </details>"""
+
     if narr_cards_html:
         noise_gate_card_html = f"""
     <div class="card" id="noiseGateCard" style="margin-top:16px;margin-bottom:0;">
@@ -1824,6 +1844,7 @@ def build_command_center() -> Path:
       <div class="explain"><b>이 카드 읽는 법:</b> 자체 수집 + 외부 피드를 교차검증해 <b>공식·기대·주의</b>로 분류합니다. (공통 기준점: <b>{_ng_shared_anchor}</b>)</div>
       <div class="ng-list">{''.join(narr_cards_html)}</div>
       {ng_trust_html}
+      {source_eval_drawer_html}
       <div class="sec-src">자체 수집 {eng13_narr.get('track_a_count', 0)}건 · 외부 피드 {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_label)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 갱신: {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
     </div>"""
     else:

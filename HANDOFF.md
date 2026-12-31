@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.2.7`)
-- **Version:** `v5.2.7` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.2.7` (뮤즈 독립 CSV QA 3건 마감: 타임스탬프 없는 동일 행 중복 제외 · `XYZ999` 가짜 티커 차단 · UTF-8 `fatal:true` 한글 헤더 깨짐 수정)
+## 2. 현재 라이브 스냅샷 (`v5.3.0`)
+- **Version:** `v5.3.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.3.0` (`v5.0` 5-4단계 골격 선구축 완료: 출처 선행성·신규성·방향성 채점 정의 & 48h 사건 병합 `WARMING UP (0/100건)` + `RD-Agent` Append-Only 섀도 원장 & 사람 승인 게이트)
 - **Pipeline Health:** `state/pipeline_health.json` **`18/18` 단계 `OK`** (`2026-12-31 01:15 KST`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + RSS·뮤즈·제미나이 자동 수집 `ACTIVE`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중(`3/10일`) · `docs/40yr_strategy_battle.html` **21전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
@@ -130,9 +130,9 @@ git checkout v3.7.2 -- engine/orchestrator.py
 - **`weekly_evolution.py` 치명적 오답 회귀 게이트(`failure_journal` 연동):** 스트레스 구간 `BSS -0.5pt` 방어 시에만 승격 통과 완료
 - **`docs/MYDATA_B2B_RESEARCH.md`:** CODEF·쿠콘 비용/요건/신용정보법·개인정보보호법 사전 조사 완료 (무료 웹은 어댑터 A/B 유지)
 - **안전 분할 리팩토링 & 비자문 톤 마감:** `02_chart_and_draw.js` → `02_chart_and_draw.js` + `02a_draw_and_vpvr.js`, `engine/render_sections_v39d.py` 분리, `macro_economist_debate.py` 옛 `"권장"` 제거, `verify_terminal.py` 비자문 가드 추가 완료
-- **다음 차례 (`v5.0` 5-1~5-3 완료 · `v5.2.7` 뮤즈+제미나이 태스크 전원 최종 통과 · 2026-12-31):**
+- **다음 차례 (`v5.0` 5-1~5-4 골격 전체 완료 · `v5.3.0` · 2026-12-31):**
   1. **실제 마스킹 카카오페이/토스 CSV 1회 실전 검산** *(EUC-KR/CP949 폴백 회귀 확인 포함 · 필요 시 `중복 제외 행 강제 포함` 선택지 검토)*
-  2. **`5-4단계` 골격 선구축** *(순위표 X · 출처 선행성·신규성·방향성 채점 정의 & 사건 병합 규칙 · `WARMING UP (N/100)` 표본 표시 · `RD-Agent` 섀도 원장 & 사람 승인 게이트)*
+  2. **(4~6주 표본 숙성)** `state/source_evaluation.json` 100건 달성 시 선행성·신규성·방향성(95% Wilson CI) 자동 활성화 · `state/rd_shadow_ledger.jsonl` 20~60거래일 섀도 검증 후 사람 승인 게이트 검토
   3. *(여유 시)* 무료 `FRED_API_KEY` 1개 GitHub Secrets 등록 (`HY/IG OAS` 2건 대체 경고 → 0건)
   *(텔레그램 `#67` · KIS 자동매매는 서랍 보관 유지 · 뮤즈 1시간 자동 배포 감시는 토큰 절약을 위해 미설정 유지)*
 - **완료된 후속:** ✅ Google Sheets `Macro_Bee_Inbox` Track B 실연결(`CONNECTED_EMPTY`, ID `1vuz3VDSv0WmmUnlqIQ_Fv8a3owZCqHhgAEnr8Rr8gyk`), ✅ 로컬 `secrets/` 비민감 인벤토리 최신화, ✅ AI 리그 13인 실전 반영(`변동성 타겟팅` 1위)

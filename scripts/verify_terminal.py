@@ -411,6 +411,21 @@ def check_v5_auto_regression_qa() -> list[str]:
             if vix_s not in body_only:
                 errors.append(f"[qa_parity] VIX value {vix_s} from daily_briefing.json not found in rendered HTML")
 
+    # 5. Step 5-4 guards: source_evaluation WARMING_UP no-leaderboard + RD-Agent no-auto-promotion
+    se_path = state_dir / "source_evaluation.json"
+    if se_path.exists():
+        se = json.loads(se_path.read_text(encoding="utf-8"))
+        if se.get("status") == "WARMING_UP" and se.get("leaderboard_enabled") is not False:
+            errors.append("[qa_5_4] source_evaluation.json enabled leaderboard while WARMING_UP")
+        if se.get("min_samples_required", 0) < 100:
+            errors.append("[qa_5_4] source_evaluation.json min_samples_required must be >= 100")
+    rd_path = state_dir / "rd_agent_lab.json"
+    if rd_path.exists():
+        rd = json.loads(rd_path.read_text(encoding="utf-8"))
+        sg = rd.get("shadow_gate") or {}
+        if sg.get("auto_promotion_enabled") is not False:
+            errors.append("[qa_5_4] rd_agent_lab.json shadow_gate.auto_promotion_enabled must be False")
+
     return errors
 
 

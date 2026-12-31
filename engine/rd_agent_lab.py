@@ -10,7 +10,9 @@ v4.7.0 — RD-Agent Independent Quant Hypothesis Lab (독립 가설 실험실)
 from __future__ import annotations
 
 from datetime import datetime, timezone, timedelta
+import hashlib
 from itertools import combinations
+import json
 from pathlib import Path
 import sys
 import warnings
@@ -33,6 +35,12 @@ warnings.filterwarnings("ignore")
 
 KST = timezone(timedelta(hours=9))
 OUT_PATH = STATE_DIR / "rd_agent_lab.json"
+SHADOW_LEDGER_PATH = STATE_DIR / "rd_shadow_ledger.jsonl"
+APPROVALS_PATH = STATE_DIR / "rd_human_approvals.json"
+
+SHADOW_MIN_DAYS = 20
+SHADOW_MAX_DAYS = 60
+AUTO_PROMOTION_ENABLED = False  # Step 5-4 immutable guard: never auto-promote without human sign-off
 
 HYPOTHESIS_SPECS = [
     {
@@ -165,6 +173,144 @@ def _evaluate_hypothesis_cpcv_and_friction(
     }
 
 
+def _load_human_approvals() -> dict:
+    """Load explicit human approval records (auto-creates empty template if missing)."""
+    default_doc = {
+        "schema_version": "1.0",
+        "auto_promotion_enabled": False,
+        "policy": "RD-Agent 가설 후보는 CPCV 15폴드 + 마찰 검증 통과 후 20~60거래일 섀도 검증을 거쳐 사람이 명시적으로 승인(approved)해야만 정식 편입 후보가 됩니다.",
+        "decisions": {},
+    }
+    if not APPROVALS_PATH.exists():
+        write_json_atomic(APPROVALS_PATH, default_doc)
+        return default_doc
+    try:
+        doc = json.loads(APPROVALS_PATH.read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            return default_doc
+        doc["auto_promotion_enabled"] = False
+        if not isinstance(doc.get("decisions"), dict):
+            doc["decisions"] = {}
+        return doc
+    except Exception:
+        return default_doc
+
+
+def _load_shadow_ledger() -> list[dict]:
+    if not SHADOW_LEDGER_PATH.exists():
+        return []
+    rows = []
+    for line in SHADOW_LEDGER_PATH.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+            if isinstance(rec, dict):
+                rows.append(rec)
+        except Exception:
+            continue
+    return rows
+
+
+def _seal_shadow_record(rec: dict) -> str:
+    body = json.dumps({k: v for k, v in rec.items() if k != "sha256"}, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
+
+
+def _sync_shadow_ledger_and_gate(results: list[dict], now_kst: str, save_state: bool = True) -> dict:
+    """Append newly passing RD-Agent hypotheses to the Append-Only shadow ledger and evaluate human-approval gate."""
+    approvals_doc = _load_human_approvals() if save_state else {"decisions": {}}
+    decisions = approvals_doc.get("decisions", {})
+    ledger_rows = _load_shadow_ledger()
+    today_iso = now_kst[:10]
+
+    # Append-only: add a sealed shadow entry for each hypothesis that passed CPCV+friction today (1 entry/id/date)
+    existing_keys = {(str(r.get("hypothesis_id") or ""), str(r.get("date") or "")) for r in ledger_rows}
+    new_rows = []
+    for r in results:
+        if not r.get("passed"):
+            continue
+        key = (r["id"], today_iso)
+        if key in existing_keys:
+            continue
+        entry = {
+            "schema_version": "1.0",
+            "date": today_iso,
+            "recorded_at": now_kst,
+            "hypothesis_id": r["id"],
+            "name": r["name"],
+            "mean_bss": r.get("mean_bss"),
+            "pbo_pct": r.get("pbo_pct"),
+            "net_pnl_pct": r.get("net_pnl_pct"),
+            "gate_status": "SHADOW_TRACKING",
+        }
+        entry["sha256"] = _seal_shadow_record(entry)
+        new_rows.append(entry)
+        ledger_rows.append(entry)
+        existing_keys.add(key)
+
+    if save_state and new_rows:
+        with SHADOW_LEDGER_PATH.open("a", encoding="utf-8") as f:
+            for row in new_rows:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    elif save_state and not SHADOW_LEDGER_PATH.exists():
+        SHADOW_LEDGER_PATH.write_text("", encoding="utf-8")
+
+    # Compute per-candidate shadow days & human approval state
+    first_seen: dict[str, str] = {}
+    for row in ledger_rows:
+        hid = str(row.get("hypothesis_id") or "")
+        d = str(row.get("date") or "")
+        if hid and d and (hid not in first_seen or d < first_seen[hid]):
+            first_seen[hid] = d
+
+    candidates = []
+    tracking_cnt = 0
+    awaiting_cnt = 0
+    approved_cnt = 0
+
+    for hid, start_date in sorted(first_seen.items()):
+        try:
+            cal_days = max(0, (datetime.strptime(today_iso, "%Y-%m-%d") - datetime.strptime(start_date, "%Y-%m-%d")).days)
+            shadow_tdays = int(round(cal_days * 5.0 / 7.0))
+        except Exception:
+            shadow_tdays = 0
+        dec = decisions.get(hid) or {}
+        dec_status = str(dec.get("status") or "").upper()
+        if dec_status == "APPROVED":
+            stage = "APPROVED_BY_HUMAN"
+            approved_cnt += 1
+        elif dec_status == "REJECTED":
+            stage = "REJECTED_BY_HUMAN"
+        elif shadow_tdays >= SHADOW_MIN_DAYS:
+            stage = "AWAITING_HUMAN_APPROVAL"
+            awaiting_cnt += 1
+        else:
+            stage = "SHADOW_TRACKING"
+            tracking_cnt += 1
+        candidates.append({
+            "hypothesis_id": hid,
+            "shadow_start_date": start_date,
+            "shadow_trading_days": shadow_tdays,
+            "min_required_days": SHADOW_MIN_DAYS,
+            "max_window_days": SHADOW_MAX_DAYS,
+            "stage": stage,
+            "human_note": str(dec.get("note") or ""),
+        })
+
+    return {
+        "auto_promotion_enabled": AUTO_PROMOTION_ENABLED,
+        "shadow_window_days": f"{SHADOW_MIN_DAYS}~{SHADOW_MAX_DAYS}거래일",
+        "shadow_ledger_entries": len(ledger_rows),
+        "tracking_count": tracking_cnt,
+        "awaiting_approval_count": awaiting_cnt,
+        "approved_count": approved_cnt,
+        "policy_kr": "자동 편입 금지 · CPCV+마찰 통과 후 20~60거래일 섀도 원장 추적 및 사람 승인 필수",
+        "candidates": candidates,
+    }
+
+
 def run_rd_agent_lab(df: pd.DataFrame = None, save_state: bool = True) -> dict:
     now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
     if df is None:
@@ -192,20 +338,22 @@ def run_rd_agent_lab(df: pd.DataFrame = None, save_state: bool = True) -> dict:
 
     results.sort(key=lambda x: (x["passed"], x["mean_bss"], x["net_pnl_pct"]), reverse=True)
     passed_cnt = sum(1 for r in results if r["passed"])
+    shadow_gate = _sync_shadow_ledger_and_gate(results, now_kst, save_state=save_state)
 
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "patch_version": TERMINAL_VERSION,
         "updated_at": now_kst,
         "tested_count": len(results),
         "passed_count": passed_cnt,
         "rejected_count": len(results) - passed_cnt,
         "gate_rule": "CPCV 15폴드 PBO ≤ 45% · 평균 BSS > 0 · 0.20% 왕복 마찰 차감 Net PnL > 0%",
+        "shadow_gate": shadow_gate,
         "hypotheses": results,
     }
     if save_state:
         write_json_atomic(OUT_PATH, payload)
-    print(f"[RD-AGENT LAB {TERMINAL_VERSION}] Tested {len(results)} hypotheses -> Passed {passed_cnt} / Rejected {len(results) - passed_cnt}", flush=True)
+    print(f"[RD-AGENT LAB {TERMINAL_VERSION}] Tested {len(results)} hypotheses -> Passed {passed_cnt} / Rejected {len(results) - passed_cnt} | Shadow gate: tracking={shadow_gate['tracking_count']} awaiting={shadow_gate['awaiting_approval_count']}", flush=True)
     return payload
 
 

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "patch_version": "v5.3.0",
+  "updated_at": "2026-12-31 13:57 KST",
+  "status": "WARMING_UP",
+  "status_label_kr": "WARMING UP (0/100건)",
+  "leaderboard_enabled": false,
+  "min_samples_required": 100,
+  "graded_samples": 0,
+  "total_archived": 151,
+  "merged_events_total": 99,
+  "multi_source_events_total": 2,
+  "scoring_definitions": {
+    "event_merge_rule": "동일 티커 1개 이상 일치 또는 제목 핵심 토큰 Jaccard >= 0.45 + 48시간(±2일) 창 내 복수 출처 글을 1개 사건으로 병합",
+    "lead_metric": "선행성(Lead): 다출처(2개 이상) 병합 사건 중 최초 포착 출처 비율 (단독 보도 제외)",
+    "novelty_metric": "신규성(Novelty): 전체 포착 중 기존 48시간 사건 중복이 아닌 신규 사건 최초 개시 비율",
+    "direction_metric": "방향성(Direction): 5거래일 경과 후 실측 5일 수익률 일치율 + 95% Wilson 신뢰구간 [하한, 상한] 병기",
+    "sample_gate_policy": "5거래일 사후 채점 표본 100건 미만 구간에서는 WARMING UP만 표시하며 출처 순위표를 만들지 않음"
+  },
+  "sources": [
+    {
+      "source": "newsletter",
+      "label_kr": "newsletter",
+      "archived_count": 63,
+      "graded_count": 0,
+      "events_initiated": 42,
+      "multi_source_leads": 1,
+      "multi_source_participations": 1
+    },
+    {
+      "source": "rss_news",
+      "label_kr": "RSS 뉴스",
+      "archived_count": 35,
+      "graded_count": 0,
+      "events_initiated": 31,
+      "multi_source_leads": 0,
+      "multi_source_participations": 1
+    },
+    {
+      "source": "muse",
+      "label_kr": "뮤즈 (해외)",
+      "archived_count": 21,
+      "graded_count": 0,
+      "events_initiated": 9,
+      "multi_source_leads": 0,
+      "multi_source_participations": 2
+    },
+    {
+      "source": "polymarket",
+      "label_kr": "폴리마켓",
+      "archived_count": 14,
+      "graded_count": 0,
+      "events_initiated": 9,
+      "multi_source_leads": 0,
+      "multi_source_participations": 0
+    },
+    {
+      "source": "external",
+      "label_kr": "external",
+      "archived_count": 11,
+      "graded_count": 0,
+      "events_initiated": 6,
+      "multi_source_leads": 0,
+      "multi_source_participations": 0
+    },
+    {
+      "source": "official_quant",
+      "label_kr": "공식 정량",
+      "archived_count": 6,
+      "graded_count": 0,
+      "events_initiated": 1,
+      "multi_source_leads": 1,
+      "multi_source_participations": 1
+    },
+    {
+      "source": "gemini",
+      "label_kr": "제미나이 (국내)",
+      "archived_count": 1,
+      "graded_count": 0,
+      "events_initiated": 1,
+      "multi_source_leads": 0,
+      "multi_source_participations": 0
+    }
+  ]
+}

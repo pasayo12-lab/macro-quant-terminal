@@ -371,11 +371,22 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
             f"<td class='nw'><span class='{'tag-up' if h.get('passed') else 'tag-dn'}'>{'통과' if h.get('passed') else '기각'}</span> <span class='muted' style='font-size:10.5px;'>{_e(h.get('reason',''))}</span></td></tr>"
             for h in rd_hyps[:6]
         )
+        _sg = (eng16_rdlab or {}).get("shadow_gate") or {}
+        _sg_bar = (
+            f'<div style="font-size:11px;margin-bottom:6px;padding:5px 8px;border-radius:6px;'
+            f'background:var(--surface);border:1px solid var(--border);line-height:1.5;">'
+            f'<b>🔒 섀도 원장 &amp; 사람 승인 게이트:</b> 자동 편입 금지 · '
+            f'섀도 추적 <b>{_sg.get("tracking_count", 0)}건</b> · '
+            f'사람 승인 대기 <b>{_sg.get("awaiting_approval_count", 0)}건</b> · '
+            f'승인 완료 <b>{_sg.get("approved_count", 0)}건</b> '
+            f'<span class="muted">(검증 창 {_e(_sg.get("shadow_window_days", "20~60거래일"))})</span></div>'
+        )
         rd_html = (
             f'<details class="mini-help" style="margin-top:8px;">'
-            f'<summary>RD-Agent 독립 가설 실험실 (테스트 {len(rd_hyps)}종 · 통과 {eng16_rdlab.get("passed_count",0)} · 기각 {eng16_rdlab.get("rejected_count",0)}) ▾</summary>'
+            f'<summary>RD-Agent 독립 가설 실험실 (테스트 {len(rd_hyps)}종 · 통과 {eng16_rdlab.get("passed_count",0)} · 기각 {eng16_rdlab.get("rejected_count",0)} · 승인 대기 {_sg.get("awaiting_approval_count",0)}) ▾</summary>'
             f'<div class="mini-help-body">'
             f'<div class="muted" style="font-size:11px;margin-bottom:6px;">기준: {_e(eng16_rdlab.get("gate_rule",""))}</div>'
+            f'{_sg_bar}'
             f'<div class="tbl-wrap"><table style="font-size:11.5px;">'
             f'<tr><th>가설</th><th class="nw">PBO</th><th class="nw">CPCV BSS</th><th class="nw">실전 PnL</th><th>판정</th></tr>'
             f'{rd_rows}</table></div></div></details>'

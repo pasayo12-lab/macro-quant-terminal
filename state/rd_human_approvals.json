@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "auto_promotion_enabled": false,
+  "policy": "RD-Agent 가설 후보는 CPCV 15폴드 + 마찰 검증 통과 후 20~60거래일 섀도 검증을 거쳐 사람이 명시적으로 승인(approved)해야만 정식 편입 후보가 됩니다.",
+  "decisions": {}
+}

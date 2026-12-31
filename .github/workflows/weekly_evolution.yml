@@ -57,5 +57,7 @@ jobs:
           git add docs/index.html state/evolution_genome.json state/evolution_archive.json state/reflection_memory.json state/orchestrator.json
           [ -f state/failure_journal.json ] && git add state/failure_journal.json || true
           [ -f state/rd_agent_lab.json ] && git add state/rd_agent_lab.json || true
+          [ -f state/rd_shadow_ledger.jsonl ] && git add state/rd_shadow_ledger.jsonl || true
+          [ -f state/rd_human_approvals.json ] && git add state/rd_human_approvals.json || true
           git diff --staged --quiet || git commit -m "chore: weekly AI evolution tournament update"
           git push

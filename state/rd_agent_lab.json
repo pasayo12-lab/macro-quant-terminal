@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "patch_version": "v4.7.1",
   "updated_at": "2026-12-30 02:03 KST",
   "tested_count": 6,
@@ -79,5 +79,15 @@
       "passed": false,
       "reason": "CPCV 과적합 탈락 (PBO 100.0% · BSS -28.3)"
     }
-  ]
+  ],
+  "shadow_gate": {
+    "auto_promotion_enabled": false,
+    "shadow_window_days": "20~60거래일",
+    "shadow_ledger_entries": 0,
+    "tracking_count": 0,
+    "awaiting_approval_count": 0,
+    "approved_count": 0,
+    "policy_kr": "자동 편입 금지 · CPCV+마찰 통과 후 20~60거래일 섀도 원장 추적 및 사람 승인 필수",
+    "candidates": []
+  }
 }

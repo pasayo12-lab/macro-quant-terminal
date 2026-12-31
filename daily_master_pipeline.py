@@ -266,6 +266,7 @@ def run_master_pipeline():
     run_step_guarded("reflection_memory", lambda: __import__("reflection_memory").run_reflection_memory(), health_log=health_log)
     run_step_guarded("orchestrator", lambda: __import__("orchestrator").run_orchestrator(), health_log=health_log)
     run_step_guarded("narrative_refiner", lambda: __import__("narrative_refiner").run_narrative_refiner(), health_log=health_log)
+    run_step_guarded("source_eval", lambda: __import__("source_eval").run_source_evaluation(), health_log=health_log)
     run_step_guarded("morning_scanner", lambda: __import__("morning_scanner").run_morning_scanner(), health_log=health_log)
     run_step_guarded("decision_ledger", lambda: __import__("decision_ledger").run_decision_ledger(), health_log=health_log)
     run_step_guarded("build_command_center", lambda: __import__("build_quant_command_center").build_command_center(), health_log=health_log)
