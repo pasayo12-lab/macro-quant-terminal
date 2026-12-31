@@ -311,7 +311,7 @@ def build_command_center() -> Path:
         f"</tr></thead><tbody>{''.join(_pm_rows_html)}</tbody></table></div>"
     )
 
-    if h_status == "OK" and hard_fail_cnt == 0:
+    if hard_fail_cnt == 0 and len(h_fred_fail) == 0:
         health_chip_html = (
             f"<button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'>"
             f"<span class='btn-lbl-long'>데이터 정상 ⓘ</span><span class='btn-lbl-short'>✓ⓘ</span></button>"
