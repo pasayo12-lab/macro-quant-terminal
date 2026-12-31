@@ -636,6 +636,13 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
   if (btnEl) {
     document.querySelectorAll('#chartBtns button').forEach(b => b.classList.remove('active'));
     btnEl.classList.add('active');
+  } else {
+    const _upTk = String(ticker || '').toUpperCase();
+    document.querySelectorAll('#chartBtns button').forEach(b => {
+      const oc = String(b.getAttribute('onclick') || '');
+      const m = oc.match(/loadChart\(['"]([^'"]+)['"]/);
+      b.classList.toggle('active', Boolean(m && m[1].toUpperCase() === _upTk));
+    });
   }
   const tfMeta = {
     '5m': { label: '5분봉 (5일 · VWAP)', range: '5d', interval: '5m', intraday: true },

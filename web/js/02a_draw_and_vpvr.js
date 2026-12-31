@@ -1564,7 +1564,7 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
   if (btn) { btn.disabled = true; btn.textContent = '⏳ 분석 중...'; }
   out.innerHTML = `<div class="mentor-card"><span class="muted" style="font-size:12.2px;">✨ Gemini AI가 <b>${escapeHtml(snap.ticker)}</b> 차트·지지/저항·최근 뉴스·임박 거시 일정·통합 두뇌를 교차 점검 중입니다... (2~5초)</span></div>`;
   try {
-    const mCacheKey = `qcc_mentor_cache_v1`;
+    const mCacheKey = `qcc_mentor_cache_v2`;
     const mSig = `${snap.ticker}|${snap.tf}|${mode}|${Math.round(snap.price * 100)}|${userThesis}|${holdingMeta ? Math.round(holdingMeta.pnlPct) : 'n'}`;
     let j = null;
     if (!forceRefresh) {
@@ -1637,8 +1637,9 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
     const _tkBaseDisp = _tkUpDisp.replace(/\.(KS|KQ)$/i, '');
     const _narrMatchedDisp = _allNarrDisp.filter(it => Array.isArray(it.tickers) && it.tickers.some(t => t === _tkUpDisp || t === _tkBaseDisp)).slice(0, 2);
     const _narrFallbackDisp = _narrMatchedDisp.length ? _narrMatchedDisp : _allNarrDisp.filter(it => it.trust_level === 'official' || it.trust_level === 'consensus').slice(0, 1);
+    const _narrScopeLbl = _narrMatchedDisp.length ? '종목 일치' : '거시 참고';
     const _narrBlock = _narrFallbackDisp.length
-      ? `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed var(--border);font-size:11.1px;line-height:1.45;"><b>노이즈게이트 대조:</b> ${_narrFallbackDisp.map(it => {
+      ? `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed var(--border);font-size:11.1px;line-height:1.45;"><b>노이즈게이트 대조 (${_narrScopeLbl}):</b> ${_narrFallbackDisp.map(it => {
           const gCls = it.trust_level === 'official' ? 'tag-up' : (it.trust_level === 'consensus' ? 'tag-neu' : 'tag-dn');
           const rumNote = it.trust_level === 'rumor' ? ' <span class="muted">(비중 미반영 · 차트 대조 참고)</span>' : '';
           return `<div style="margin-top:2px;"><span class="${gCls}" style="font-size:9.8px;padding:0 5px;">${escapeHtml(it.trust_label || '참고')}</span> <span class="muted">[${escapeHtml(it.channel || it.source_type || '피드')} · ${escapeHtml(it.timestamp || '최근')}]</span> ${escapeHtml(it.title || '')}${rumNote}</div>`;
@@ -1648,7 +1649,7 @@ async function requestChartSwingMentor(forceHoldingMode = false, forceRefresh = 
       ? `<div style="margin-top:4px;font-size:11.1px;color:var(--text-2);"><b>스윙 3축합의:</b> <span class="pill" style="font-size:10px;padding:0 5px;">${escapeHtml(snap.swing3Axis.label)}</span> <span class="muted">(${escapeHtml(snap.swing3Axis.detail || '')})</span></div>`
       : '';
     const _ycDisp = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX && BRAIN_CTX.yen_carry && BRAIN_CTX.yen_carry.score != null)
-      ? `<div style="margin-top:3px;font-size:10.9px;" class="muted">엔캐리 경보: <b>${BRAIN_CTX.yen_carry.score}/100</b> (${escapeHtml(BRAIN_CTX.yen_carry.level_kr || '-')})${(BRAIN_CTX.spx_eps && BRAIN_CTX.spx_eps.pe_ratio != null) ? ` · S&amp;P PER <b>${BRAIN_CTX.spx_eps.pe_ratio}x</b>` : ''}</div>`
+      ? `<div style="margin-top:3px;font-size:10.9px;" class="muted">엔캐리 경보: <b>${BRAIN_CTX.yen_carry.score}/100</b> (${escapeHtml(BRAIN_CTX.yen_carry.level_kr || '안정')})${(BRAIN_CTX.spx_eps && BRAIN_CTX.spx_eps.pe_ratio != null) ? ` · S&amp;P PER <b>${BRAIN_CTX.spx_eps.pe_ratio}x</b>${BRAIN_CTX.spx_eps.status_kr ? ` (${escapeHtml(BRAIN_CTX.spx_eps.status_kr)})` : ''}` : ''}</div>`
       : '';
     const dragBlock = m.hold_vs_reentry_note
       ? `<div class="drag-note-box">⚖️ <b>변동성 드래그 · 보유 vs 재진입(#74):</b> ${escapeHtml(m.hold_vs_reentry_note)}</div>`

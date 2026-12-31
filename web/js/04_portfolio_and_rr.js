@@ -944,7 +944,8 @@ function renderPortfolioXray(validItems, totalValKrw, usdKrw) {
     window._xrayLastCtx = null;
     badge.className = 'pill';
     badge.textContent = '종목 대기 중';
-    body.innerHTML = `<div class="subcard muted" style="font-size:13px;text-align:center;">위 계좌에 보유 종목을 1개 이상 추가하시면 <b>USD vs KRW 환율 노출 · 레버리지/현금 비중 · 섹터 도넛 · 나스닥 -10% / VIX 30 스트레스 테스트</b> 결과를 자동으로 계산해 드립니다.</div>`;
+    const _refEmpty = (typeof ORCH_ADJ_PCT === 'number' && Number.isFinite(ORCH_ADJ_PCT)) ? ORCH_ADJ_PCT : ((typeof DEPLOY_PCT === 'number') ? DEPLOY_PCT : 0);
+    body.innerHTML = `<div class="subcard" id="xrayBriefingCompare" style="padding:8px 12px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-left:3px solid var(--primary);"><span>브리핑 참고 비중 대조: 오늘 브리핑 최종 참고 비중 <b>${_refEmpty}%</b> (현금 ${Math.max(0, 100 - _refEmpty)}%)</span><span class="muted" style="font-size:11.2px;">종목 등록 시 내 위험자산 비중과 자동 비교</span></div><div class="subcard muted" style="font-size:13px;text-align:center;">위 계좌에 보유 종목을 1개 이상 추가하시면 <b>USD vs KRW 환율 노출 · 레버리지/현금 비중 · 섹터 도넛 · 나스닥 -10% / VIX 30 스트레스 테스트</b> 결과를 자동으로 계산해 드립니다.</div>`;
     return;
   }
 

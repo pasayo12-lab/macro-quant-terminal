@@ -394,6 +394,25 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
     else:
         rd_html = '<div class="muted" style="font-size:11.2px;margin-top:6px;">RD-Agent 독립 가설 실험실: 주간 자동 검증 대기 중 (CPCV 15폴드 + 마찰 검증 통과 가설만 승격 후보)</div>'
 
+    _fpa = ((eng5_league or {}).get("reality_verifier") or {}).get("friction_penalty_audit") or {}
+    if _fpa:
+        _fp_line = (
+            f'<div style="font-size:11.2px;margin-top:4px;color:var(--text-2);">'
+            f'<b>마찰 페널티 적용 (0.85x · 상한 6%):</b> 적자 모델 <b>{_fpa.get("penalized_count", 0)}개</b> 부드러운 상한 → '
+            f'5D 상승확률 <b>{_fpa.get("before_5d_up_prob_pct", "-")}% → {_fpa.get("after_5d_up_prob_pct", "-")}%</b> · '
+            f'리그 단독 비중 <b>{_fpa.get("before_tactical_deploy_pct", "-")}% → {_fpa.get("after_tactical_deploy_pct", "-")}%</b></div>'
+        )
+    else:
+        _q_lb = [x for x in lb if x.get("id") != "E9_PolymarketGambler"]
+        _pen_n = sum(1 for x in _q_lb if int(x.get("trades_5d") or 0) >= 5 and x.get("net_closed_pnl_pct") is not None and float(x["net_closed_pnl_pct"]) <= 0.0)
+        _pos_top = next((x for x in _q_lb if x.get("net_closed_pnl_pct") is not None and float(x["net_closed_pnl_pct"]) > 0.0), None)
+        _pos_nm = _e(_pos_top["name_kr"]) if _pos_top else "실전 흑자 모델"
+        _fp_line = (
+            f'<div style="font-size:11.2px;margin-top:4px;color:var(--text-2);">'
+            f'<b>마찰 페널티 (0.85x · 상한 6% 예약):</b> 마찰 적자 <b>{_pen_n}/{len(_q_lb)}개</b> 부드러운 상한 적용 시 '
+            f'<b>{_pos_nm}</b> 발언권 상향 · 다음 정기 수집부터 전후 수치 자동 기록</div>'
+        )
+
     return (
         f'<div class="card" id="byFingerCard">'
         f'<div class="card-hdr">'
@@ -402,7 +421,7 @@ def render_by_finger_card(eng5_league: dict, eng6_evo: dict, eng12_fj: dict, gen
         f'</div>'
         f'<div class="explain">👉 <b>이 카드 읽는 법:</b> 이론상 수익률에 속지 않도록 <b>왕복 수수료·슬리피지(0.20%)를 매 거래마다 강제 차감한 실전 손익(Net PnL)</b>과 마찰 잠식폭을 분리 검증합니다. 아래 과적합 방어막(CPCV 15폴드 · 보상해킹 방지 · 4대 국면 라우터 · RD-Agent 독립 실험실)은 과거 시험지만 외운 모델의 승격을 원천 차단합니다.</div>'
         f'<div class="subcard" style="margin-bottom:10px;padding:10px 12px;font-size:12px;line-height:1.6;border-left:3px solid var(--accent);">'
-        f'{rv_line}<br>'
+        f'{rv_line}{_fp_line}<br>'
         f'<span class="muted" style="font-size:11.2px;">순위 산식: 최근 1년 종합 점수(실전 마찰 -0.20% 차감 누적 손익 + 확률 보정 점수) 기준 · 단순 방향 적중률(%)이 높아도 손익비·마찰 차이로 순위가 달라질 수 있습니다.</span>'
         f'</div>'
         f'<div class="swipe-hint">← 표를 좌우로 밀어보세요 →</div>'

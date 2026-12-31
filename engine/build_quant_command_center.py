@@ -1624,7 +1624,7 @@ def build_command_center() -> Path:
     mkt_s_txt = f" · SPY <b>{float(spy_vs_ma200_pct):+.1f}%</b>" if spy_vs_ma200_pct is not None else ""
     mkt_z_txt = ' · <span class="up">⚡ ZBT 강세 초입</span>' if zbt_state == "TRIGGERED" else (' · <span class="neu">⚡ ZBT 임박</span>' if zbt_state == "ARMED" else "")
     _yc_deep = (eng14_deep.get("yen_carry") or {}) if isinstance(eng14_deep, dict) else {}
-    _spx_deep = (eng14_deep.get("spx_eps") or {}) if isinstance(eng14_deep, dict) else {}
+    _spx_deep = (eng14_deep.get("spx_vs_eps") or eng14_deep.get("spx_eps") or {}) if isinstance(eng14_deep, dict) else {}
     _narr_ctx_items = [
         {
             "title": str(it.get("title_ko") or it.get("title") or "")[:110],
@@ -1664,13 +1664,14 @@ def build_command_center() -> Path:
         "qqq_close": float(qqq_close_val) if qqq_close_val is not None else None,
         "yen_carry": {
             "score": _yc_deep.get("risk_score"),
-            "level_kr": str(_yc_deep.get("level_kr") or ""),
-            "usdjpy": _yc_deep.get("usdjpy"),
-            "spread_pct": _yc_deep.get("rate_spread_pct"),
+            "level_kr": str(_yc_deep.get("badge") or _yc_deep.get("level_kr") or ""),
+            "usdjpy": (_yc_deep.get("usd_jpy") or {}).get("now") if isinstance(_yc_deep.get("usd_jpy"), dict) else _yc_deep.get("usdjpy"),
+            "spread_pct": _yc_deep.get("us_jp_spread_10y") if _yc_deep.get("us_jp_spread_10y") is not None else _yc_deep.get("rate_spread_pct"),
         } if _yc_deep else None,
         "spx_eps": {
-            "pe_ratio": _spx_deep.get("current_pe"),
-            "status_kr": str(_spx_deep.get("status_kr") or _spx_deep.get("verdict_kr") or ""),
+            "pe_ratio": _spx_deep.get("trailing_pe") if _spx_deep.get("trailing_pe") is not None else _spx_deep.get("current_pe"),
+            "cape": _spx_deep.get("cape_latest"),
+            "status_kr": str(_spx_deep.get("heat_badge") or _spx_deep.get("status_kr") or _spx_deep.get("verdict_kr") or ""),
         } if _spx_deep else None,
         "narrative_feed": _narr_ctx_items,
     }
