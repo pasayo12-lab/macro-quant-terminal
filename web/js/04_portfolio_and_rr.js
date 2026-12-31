@@ -2071,6 +2071,8 @@ async function parsePortfolioCsvText(txt, opts = {}) {
 
   const holdingsMap = new Map();
   const seenTxKeys = new Set();
+  const seenExactRows = new Set();
+  const isValidTickerFmt = (t) => /^(\d{6}\.(KS|KQ)|[A-Z]{1,5}([.\-][A-Z]{1,3})?)$/.test(String(t || ''));
   const auditLog = [];
   const stats = { totalRows: 0, matched: 0, merged: 0, dupSkipped: 0, sold: 0, failed: 0 };
 
@@ -2117,10 +2119,10 @@ async function parsePortfolioCsvText(txt, opts = {}) {
     const isSell = /매도|판매|출고|sell/i.test(sideRaw);
     const refRaw = cRef >= 0 ? String(cols[cRef] || '').trim() : '';
 
-    // Strict validation with transparent failure reporting
-    if (!tk || /[가-힣]/.test(tk) || !/^[A-Z0-9.\-^=]{1,20}$/.test(tk)) {
+    // Strict validation with transparent failure reporting (rejects unregistered/malformed ASCII like XYZ999)
+    if (!tk || /[가-힣]/.test(tk) || !isValidTickerFmt(tk)) {
       stats.failed++;
-      auditLog.push({ rowNo, status: 'FAIL', rawLine, matchedTicker: tk || '미매칭', reason: `종목코드 매칭 실패 ("${rawNm || rawTk || '빈 값'}")` });
+      auditLog.push({ rowNo, status: 'FAIL', rawLine, matchedTicker: tk || '미매칭', reason: `종목코드 유효성 실패 ("${rawNm || rawTk || '빈 값'}")` });
       continue;
     }
     if (!(qty > 0) || !(basePrice > 0)) {
@@ -2132,7 +2134,7 @@ async function parsePortfolioCsvText(txt, opts = {}) {
     const curRaw = cCur >= 0 ? String(cols[cCur] || '') : '';
     const cur = inferCsvCurrency(curRaw, avgRaw, tk, basePrice);
 
-    // Exact duplicate transaction guard (only when transaction reference/timestamp column exists)
+    // Exact duplicate transaction guard (works BOTH with timestamp/orderId column AND for identical duplicate rows without one)
     if (refRaw) {
       const txKey = `${refRaw}|${isSell ? 'S' : 'B'}|${tk}|${qty}|${basePrice}|${cur}`;
       if (seenTxKeys.has(txKey)) {
@@ -2141,6 +2143,14 @@ async function parsePortfolioCsvText(txt, opts = {}) {
         continue;
       }
       seenTxKeys.add(txKey);
+    } else {
+      const exactKey = `${isSell ? 'S' : 'B'}|${tk}|${qty}|${basePrice}|${cur}|${fee}|${tax}`;
+      if (seenExactRows.has(exactKey)) {
+        stats.dupSkipped++;
+        auditLog.push({ rowNo, status: 'DUP_SKIP', rawLine, matchedTicker: tk, reason: `완전 동일 중복 행 제외 (${qty}주 · ${basePrice} ${cur})` });
+        continue;
+      }
+      seenExactRows.add(exactKey);
     }
 
     // Effective unit price including buy fee/tax (if fee/tax is in same currency as basePrice)
@@ -2265,9 +2275,12 @@ async function handlePortfolioCsvFile(file) {
   if (st) st.innerHTML = `⏳ <b>${escapeHtml(fname)}</b> 파일 읽는 중... (브라우저 로컬 · 서버 전송 0B)`;
   try {
     const buf = await file.arrayBuffer();
-    let txt = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, '');
-    if (!/(종목|티커|주식명|자산명|수량|잔고|평단|매입|구매단가|체결|ticker|symbol|qty|shares|avg)/i.test(txt)) {
-      try { txt = new TextDecoder('euc-kr').decode(buf).replace(/^\uFEFF/, ''); } catch (_e) {}
+    let txt = '';
+    try {
+      txt = new TextDecoder('utf-8', { fatal: true }).decode(buf).replace(/^\uFEFF/, '');
+    } catch (_utfErr) {
+      try { txt = new TextDecoder('euc-kr').decode(buf).replace(/^\uFEFF/, ''); }
+      catch (_eucErr) { txt = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, ''); }
     }
     await processPortfolioCsvText(txt, fname);
   } catch (e) {
