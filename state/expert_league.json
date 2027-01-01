@@ -3,7 +3,7 @@
   "source": "13인 AI 전문가 리그 (최근 1년 250일 매일 채점 + 진화 Gen 2 + Polymarket)",
   "evolved_champion_linked": true,
   "evolved_champion_gen": 2,
-  "fetched_at": "2027-01-01 18:11 KST",
+  "fetched_at": "2027-01-01 18:22 KST",
   "as_of_date": "2026-12-31",
   "today_regime": "하락장",
   "warmup_days_scored": 250,
@@ -25,8 +25,8 @@
     "friction_penalty_audit": {
       "mode": "SOFT_CAP_085X_MAX_6PCT",
       "penalized_count": 3,
-      "before_5d_up_prob_pct": 55.0,
-      "after_5d_up_prob_pct": 55.1,
+      "before_5d_up_prob_pct": 54.9,
+      "after_5d_up_prob_pct": 55.0,
       "before_tactical_deploy_pct": 15,
       "after_tactical_deploy_pct": 24,
       "penalized_models": [
@@ -63,12 +63,12 @@
     "weight_pct": 12.3
   },
   "ace_verdict": {
-    "one_line": "🟡 중립 탐색 (향후 5일 상승 확률 55.1%) — 확실한 우위 없음, 현금 지키며 대기",
+    "one_line": "🟡 중립 탐색 (향후 5일 상승 확률 55.0%) — 확실한 우위 없음, 현금 지키며 대기",
     "color": "#eab308",
     "ace_1d_up_prob_pct": 49.0,
-    "ace_5d_up_prob_pct": 55.1,
+    "ace_5d_up_prob_pct": 55.0,
     "top3_5d_up_prob_pct": 54.7,
-    "kelly_full_edge_pct": 16.1,
+    "kelly_full_edge_pct": 15.9,
     "kelly_quarter_total_pct": 4.0,
     "tactical_cash_deploy_pct": 24
   },
@@ -184,8 +184,8 @@
       "regime_samples": 5,
       "brier_skill_5d": null,
       "comp_score": null,
-      "today_p1_up_pct": 43.1,
-      "today_p5_up_pct": 43.1,
+      "today_p1_up_pct": 42.4,
+      "today_p5_up_pct": 42.4,
       "yesterday_p1_up_pct": null,
       "yesterday_correct": true,
       "delta_1d_arrow": "실시간",
