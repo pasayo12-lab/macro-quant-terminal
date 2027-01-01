@@ -272,11 +272,22 @@ def collect_polymarket_consensus() -> Dict:
         if not lead:
             continue
         lead_label, lead_prob = lead
+        end_raw = ev.get("endDate") or ev.get("end_date_iso") or ev.get("endDateIso")
+        if lead_prob >= 99.5 and end_raw:
+            try:
+                end_dt = datetime.fromisoformat(str(end_raw).replace("Z", "+00:00"))
+                if end_dt.tzinfo is None:
+                    end_dt = end_dt.replace(tzinfo=timezone.utc)
+                if (end_dt - now_utc).total_seconds() <= 86400:
+                    continue
+            except Exception:
+                pass
         tilt, interp_kr = _score_event_sentiment(title, lead_label, lead_prob)
         parsed_markets.append(
             {
                 "category": ev.get("_cat_kr", "거시"),
                 "title": title,
+                "end_date": str(end_raw)[:10] if end_raw else None,
                 "lead_outcome": lead_label,
                 "lead_prob_pct": lead_prob,
                 "volume_24h_usd": round(vol24, 0),

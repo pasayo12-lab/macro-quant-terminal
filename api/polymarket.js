@@ -176,10 +176,15 @@ export default async function handler(req, res) {
     const lead = extractLeading(ev);
     if (!lead) continue;
     const [leadOutcome, leadProb] = lead;
+    const endRaw = ev.endDate || ev.end_date_iso || ev.endDateIso || null;
+    const endMs = endRaw ? Date.parse(String(endRaw)) : NaN;
+    // Exclude already-decided same-day bets (>=99.5% probability expiring within 24h)
+    if (leadProb >= 99.5 && Number.isFinite(endMs) && (endMs - nowMs) <= 24 * 3600 * 1000) continue;
     const [tilt, interpKr] = scoreSentiment(title, leadOutcome, leadProb);
     parsed.push({
       category: ev._cat_kr || "거시",
       title,
+      end_date: endRaw ? String(endRaw).slice(0, 10) : null,
       lead_outcome: leadOutcome,
       lead_prob_pct: leadProb,
       volume_24h_usd: Math.round(vol24),

@@ -668,7 +668,7 @@ def run_daily_expert_league(
             "before_5d_up_prob_pct": before_5d_prob,
             "after_5d_up_prob_pct": ace_5d_up,
             "before_tactical_deploy_pct": before_deploy_pct,
-            "after_tactical_deploy_pct": tactical_deploy_pct,
+            "after_tactical_deploy_pct": tactical_cash_deploy_pct,
             "penalized_models": penalized_models,
         },
     }
