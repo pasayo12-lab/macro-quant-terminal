@@ -1083,9 +1083,13 @@ def run_narrative_refiner() -> dict:
         seen_all.add(cid)
         all_deduped.append(_classify_trust_and_crosscheck(raw, ctx))
 
-    # Select top MAX_FEED_ITEMS (24) for public display: up to 14 prioritized Track B + Track A
+    # Select top MAX_FEED_ITEMS (24) for public display: up to 14 prioritized Track B + 10 balanced Track A
     tb_display = [x for x in all_deduped if x["track"] == "B"][:14]
-    ta_display = [x for x in all_deduped if x["track"] == "A"]
+    ta_all = [x for x in all_deduped if x["track"] == "A"]
+    ta_social = [x for x in ta_all if x.get("source_type") in ("reddit_vel", "bluesky", "hn")][:3]
+    ta_core = [x for x in ta_all if x.get("source_type") not in ("reddit_vel", "bluesky", "hn")]
+    ta_slots = max(0, MAX_FEED_ITEMS - len(tb_display))
+    ta_display = (ta_core[:max(0, ta_slots - len(ta_social))] + ta_social)[:ta_slots]
     deduped = (tb_display + ta_display)[:MAX_FEED_ITEMS]
 
     enriched, mode = _enrich_with_gemini_once(deduped, ctx)
