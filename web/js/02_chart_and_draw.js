@@ -645,6 +645,7 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
   currentChartTicker = ticker;
   const _preSym = document.getElementById('tvSymInput');
   if (_preSym) _preSym.value = ticker;
+  if (typeof syncChartSubInputs === 'function') syncChartSubInputs(ticker);
   if (btnEl) {
     document.querySelectorAll('#chartBtns button').forEach(b => b.classList.remove('active'));
     btnEl.classList.add('active');

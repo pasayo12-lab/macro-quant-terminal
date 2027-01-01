@@ -221,6 +221,52 @@ function applyQuickTpLinesToChart() {
 }
 
 // --- INDEPENDENT SUB-MENU SWITCHER (PART 3) ---
+let _cmpManualB = false;
+
+function _smartComparePeer(ticker) {
+  const tk = String(ticker || '').trim().toUpperCase();
+  const pairs = {
+    'QQQ': 'SPY',
+    'SPY': 'QQQ',
+    'SOXX': 'QQQ',
+    'SOXL': 'SOXX',
+    'QLD': 'QQQ',
+    'TQQQ': 'QQQ',
+    'SCHD': 'QQQ',
+    'NVDA': 'AMD',
+    'AMD': 'NVDA',
+    '005930.KS': '000660.KS',
+    '000660.KS': '005930.KS',
+  };
+  if (pairs[tk]) return pairs[tk];
+  if (/\.(KS|KQ)$/.test(tk)) return tk === '005930.KS' ? '000660.KS' : '005930.KS';
+  return tk === 'SPY' ? 'QQQ' : 'SPY';
+}
+
+function syncChartSubInputs(ticker, fromSubSwitch = false) {
+  const tk = String(ticker || currentChartTicker || 'QQQ').trim();
+  if (!tk) return;
+  const aInp = document.getElementById('cmpTickerA');
+  const bInp = document.getElementById('cmpTickerB');
+  if (bInp && !bInp.dataset.manualBound) {
+    bInp.dataset.manualBound = '1';
+    bInp.addEventListener('input', () => { _cmpManualB = true; });
+  }
+  if (aInp) aInp.value = tk;
+  if (bInp) {
+    const curB = String(bInp.value || '').trim().toUpperCase();
+    const sameAsA = curB && curB === tk.toUpperCase();
+    if (!curB || !_cmpManualB || sameAsA) {
+      bInp.value = _smartComparePeer(tk);
+      if (sameAsA) _cmpManualB = false;
+    }
+  }
+  const eInp = document.getElementById('earnTickerInp');
+  const dInp = document.getElementById('dcfTickerInp');
+  if (eInp) eInp.value = tk;
+  if (dInp) dInp.value = tk;
+}
+
 function switchChartSubTab(mode) {
   const valid = ['chart', 'compare', 'research'].includes(mode) ? mode : 'chart';
   document.querySelectorAll('#chartSubNav button[data-sub]').forEach((b) => {
@@ -237,16 +283,8 @@ function switchChartSubTab(mode) {
 
   if (valid === 'chart') {
     setTimeout(() => { if (typeof resizeAllCharts === 'function') resizeAllCharts(); }, 45);
-  } else if (valid === 'compare') {
-    const aInp = document.getElementById('cmpTickerA');
-    const bInp = document.getElementById('cmpTickerB');
-    if (aInp && !aInp.value.trim()) aInp.value = currentChartTicker || 'QQQ';
-    if (bInp && !bInp.value.trim()) bInp.value = (aInp && aInp.value.toUpperCase() === 'SPY') ? 'QQQ' : 'SPY';
-  } else if (valid === 'research') {
-    const eInp = document.getElementById('earnTickerInp');
-    const dInp = document.getElementById('dcfTickerInp');
-    if (eInp && !eInp.value.trim()) eInp.value = currentChartTicker || 'QQQ';
-    if (dInp && !dInp.value.trim()) dInp.value = currentChartTicker || 'QQQ';
+  } else if (valid === 'compare' || valid === 'research') {
+    syncChartSubInputs(currentChartTicker || 'QQQ', true);
   }
 }
 
