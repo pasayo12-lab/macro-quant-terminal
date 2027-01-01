@@ -1,7 +1,7 @@
 {
-  "patch_version": "v5.5.1",
+  "patch_version": "v5.5.2",
   "status": "OK",
-  "updated_at": "2027-01-01 15:27 KST",
+  "updated_at": "2027-01-01 15:44 KST",
   "today_regime": "하락장",
   "confidence_factor": 0.96,
   "failure_journal_count": 10,
