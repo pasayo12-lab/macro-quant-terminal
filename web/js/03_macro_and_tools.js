@@ -1055,6 +1055,23 @@ async function refreshLiveMacroAndPoly(manual = false) {
         if (sumEl) sumEl.textContent = pd.summary_kr || '';
         if (srcEl) srcEl.innerHTML = `📡 출처: ${pd.source} &nbsp;|&nbsp; 🕒 수집시각: ${pd.fetched_at}`;
         if (gridEl) {
+          const _trPolyOut = (lbl) => {
+            const raw = String(lbl || '').trim();
+            const low = raw.toLowerCase();
+            if (!raw) return '';
+            if (low === 'yes') return '예 (Yes)';
+            if (low === 'no') return '아니오 (No)';
+            if (low === 'no change' || low === 'hold' || low === 'pause') return '금리 동결';
+            if (low === 'cut' || low === 'rate cut') return '금리 인하';
+            if (low === 'hike' || low === 'rate hike') return '금리 인상';
+            const mDec = low.match(/^(\d+)(\+?)\s*bps?\s*(decrease|cut|lower|reduction)$/);
+            if (mDec) return `${mDec[1]}bp${mDec[2]} 인하`;
+            const mInc = low.match(/^(\d+)(\+?)\s*bps?\s*(increase|hike|raise)$/);
+            if (mInc) return `${mInc[1]}bp${mInc[2]} 인상`;
+            if (low.includes('no change')) return '금리 동결';
+            return raw;
+          };
+          const _koMap = (typeof POLY_KO_MAP !== 'undefined' && POLY_KO_MAP) ? POLY_KO_MAP : {};
           gridEl.innerHTML = pd.top_markets.map(pm => {
             const tCls = pm.sentiment_tilt > 0.05 ? 'up' : (pm.sentiment_tilt < -0.05 ? 'dn' : 'neu');
             const badge = pm.sentiment_tilt > 0.05 ? "<span class='tag-up'>▲ 주식 호재</span>" : (pm.sentiment_tilt < -0.05 ? "<span class='tag-dn'>▼ 주식 경계</span>" : "<span class='tag-neu'>● 중립 참고</span>");
@@ -1063,14 +1080,23 @@ async function refreshLiveMacroAndPoly(manual = false) {
               ? '<span class="ng-badge ng-consensus">🟡 시장 기대</span>'
               : '<span class="ng-badge ng-rumor">🔴 얇은 호가</span>';
             const gTxt = POLY_GUIDE_JS[pm.category] || '실제 현금이 걸린 글로벌 예측 시장 실시간 확률입니다.';
+            const origTitle = String(pm.title || '').trim();
+            const normKey = origTitle.replace(/\s+/g, ' ').toLowerCase();
+            const koTitle = String(pm.title_ko || _koMap[normKey] || '').trim();
+            const dispTitle = koTitle || origTitle;
+            const pmUrl = pm.slug ? `https://polymarket.com/event/${pm.slug}` : '';
+            const origBtn = (koTitle && koTitle !== origTitle && /[A-Za-z]{4,}/.test(origTitle))
+              ? ` <button type="button" class="orig-chip" data-orig="${escapeHtml(origTitle)}" data-orig-url="${escapeHtml(pmUrl)}" onclick="showOrigPopover(this)">원문</button>`
+              : '';
+            const outKo = String(pm.lead_outcome_ko || _trPolyOut(pm.lead_outcome) || pm.lead_outcome || '');
             return `
               <div class="subcard">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                   <span class="pill" style="font-size:11px;">${pm.category} ${badge}</span>
                   <div style="display:flex;align-items:center;gap:4px;">${ngBadge}<span class="muted">24h ${volK}</span></div>
                 </div>
-                <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">${pm.title}</div>
-                <div class="${tCls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ${pm.lead_outcome} (${pm.lead_prob_pct}%)</div>
+                <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">${escapeHtml(dispTitle)}${origBtn}</div>
+                <div class="${tCls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ${escapeHtml(outKo)} (${pm.lead_prob_pct}%)</div>
                 <div class="muted" style="font-size:12px;margin-bottom:6px;">${pm.interp_kr}</div>
                 <details class="mini-help"><summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary><div class="mini-help-body">${gTxt}</div></details>
               </div>`;

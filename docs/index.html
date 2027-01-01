@@ -2272,7 +2272,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.7.1</span>
+      <span class="ver-tag">v5.7.2</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-31</span>
       <button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'><span class='btn-lbl-long'>데이터 정상 ⓘ</span><span class='btn-lbl-short'>✓ⓘ</span></button>
@@ -2368,7 +2368,7 @@
           <button type="button" class="all-hub-card" onclick="switchTab('part2')">
             <div class="all-hub-top"><span class="sec-num">05</span><span class="all-hub-link">열기 ↗</span></div>
             <div class="all-hub-title">거시·툴 · 4축 &amp; 리스크</div>
-            <div class="all-hub-metric">VIX <b>17.69</b> · 나스닥 변동성 <b>27.7%</b> · 공포·탐욕 <b>50.0</b></div>
+            <div class="all-hub-metric">VIX <b>17.69</b> · 나스닥 변동성 <b>27.8%</b> · 공포·탐욕 <b>50.0</b></div>
           </button>
           <button type="button" class="all-hub-card" onclick="switchTab('part4')">
             <div class="all-hub-top"><span class="sec-num">06</span><span class="all-hub-link">열기 ↗</span></div>
@@ -2420,14 +2420,14 @@
               <span>AI 보정 <b>10%</b></span>
               <span class="muted">→</span>
               <span>실효 레버리지 <b style="color:#eab308;">7.0%</b></span>
-              <span class="pill" style="padding:1px 6px;font-size:10.8px;" title="대기현금 기준 AI 보정 10% × 변동성 신호등 70% = 실효 레버리지 7.0% (나스닥 고점 대비 <span class='dn'>▼ 12.7%</span>)">? 분모</span>
+              <span class="pill" style="padding:1px 6px;font-size:10.8px;" title="대기현금 기준 AI 보정 10% × 변동성 신호등 70% = 실효 레버리지 7.0% (나스닥 고점 대비 <span class='dn'>▼ 10.7%</span>)">? 분모</span>
             </div>
-            <span class="muted" style="font-size:11.2px;">고점 대비 <span class='dn'>▼ 12.7%</span> · 노란불 (보통 흔들림 · 연변동성 27.7%) — 2배(QLD) 중립 구간</span>
+            <span class="muted" style="font-size:11.2px;">고점 대비 <span class='dn'>▼ 10.7%</span> · 노란불 (보통 흔들림 · 연변동성 27.8%) — 2배(QLD) 중립 구간</span>
           </div>
           <div class="hero-v2-kpis">
             <div class="hero-v2-kpi">
               <div class="hero-v2-kpi-lbl">NASDAQ VOL</div>
-              <div class="hero-v2-kpi-val">27.7%</div>
+              <div class="hero-v2-kpi-val">27.8%</div>
               <div class="hero-v2-kpi-sub neu">주의 구간</div>
             </div>
             <div class="hero-v2-kpi">
@@ -4522,6 +4522,7 @@ const DEPLOY_PCT = 70;
 const ORCH_CB_CNT = 0;
 const ORCH_ADJ_PCT = 10;
 const BRAIN_CTX = {"evo_gen": 2, "evo_champ_label": "추세·RSI 모멘텀·AI트리 (4.8년기억)", "evo_linked": true, "evo_champ_weight": 9.6, "ace_name": "변동성 타겟팅", "ace_5d_prob": 55.1, "today_regime": "하락장", "macro_regime": "🟢 리플레이션 (실물 경기 회복)", "macro_verdict": "매파(58.9점) vs 비둘기파(57.3점) 팽팽 — 억지 합의 없이 양측 근거 병기", "cb_count": 0, "adj_deploy_pct": 10, "vix_now": 17.69, "confidence_factor_pct": 96, "trap_prob": 25.6, "reflection_lessons": ["🟡 직전 거래일 혼조 채점 (4/12명 적중): QQQ(-1.06%) 방향성 혼재 → 추격 매수보다 분할 대응 유지.", "과신 모델 자동 제동: [선형 거시경제 모델]이 브라이어 점수 -26.42로 과신 오답 누적 → 발언권 0.3%로 강등, [변동성 타겟팅](12.3%) 중심 운영.", "고금리 압박 기억: 미국 10년물 금리(5.20%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.", "SEC 약점 과외 & DGM 아카이브: 하락·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (진화 아카이브 4개 유전자 교배 풀 가동 중)."], "zbt_state": "BUILDING_HISTORY", "zbt_ema10": 0.542, "zbt_days": 5, "zbt_label": "공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음", "vrp_spread_pct": -2.9, "vrp_label": "🟡 변동성 균형 (VRP -2.9%p)", "qqq_vs_ma200_pct": -3.7, "spy_vs_ma200_pct": -1.5, "qqq_close": 662.52, "yen_carry": {"score": 23, "level_kr": "🟢 안정 구간", "usdjpy": 162.55, "spread_pct": 2.44}, "spx_eps": {"pe_ratio": 26.0, "cape": 38.3, "status_kr": "🔴 멀티플 과열 경계"}, "narrative_feed": [{"title": "삼성이 만든 휴머노이드, CES서 K팝 아이돌과 손발 맞춘다", "source_type": "gemini", "channel": "매일경제", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01 17:01", "tickers": ["005930.KS"]}, {"title": "K휴머노이드, 美中 로봇 패권 격파 나선다", "source_type": "gemini", "channel": "동아일보", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01 17:01", "tickers": ["005930.KS", "005380.KS"]}, {"title": "뉴욕증시, 중동·관세·고금리 악재에 30년 만에 최악 연말 마감", "source_type": "gemini", "channel": "산경투데이", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01 17:01", "tickers": []}, {"title": "2027년부터 상장사 전부 정보보호 공시…과기부 프론티어 AI 출범", "source_type": "gemini", "channel": "위런치", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01 17:01", "tickers": []}, {"title": "뉴욕증시, 새해 앞두고 나흘 연속 하락…유가·금리 급등", "source_type": "gemini", "channel": "조선비즈", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01 17:01", "tickers": []}, {"title": "트럼프, 중국차 美판매 금지법 서명…정제구리 관세 15% 부과도", "source_type": "gemini", "channel": "연합뉴스", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01 17:01", "tickers": []}, {"title": "트럼프, 정련 구리에 15% 관세…구리 선물 한때 18% 급등", "source_type": "gemini", "channel": "이데일리", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01 17:01", "tickers": []}, {"title": "2026년 12월 및 연간 수출입 동향 (반도체 월 744.5억 달러)", "source_type": "gemini", "channel": "산업통상부", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01 17:01", "tickers": []}, {"title": "2027년 초 소보로 테마와 주목주 부상", "source_type": "gemini", "channel": "머니터링", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "美 수출통제법 앞두고 반도체 주가 일제 하락", "source_type": "gemini", "channel": "재경일보", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "[오후판] 삼성전자·SK하이닉스 중국 공장, 1월부터 '건별 심사' 우려", "source_type": "gemini", "channel": "코인리더스", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "코스피 4000이냐 9300이냐....2027년 증시 향방은?", "source_type": "gemini", "channel": "조세일보", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "경제계 정미년 화두는 'AI 대전환'", "source_type": "gemini", "channel": "매일경제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "한미 증시 함께 쉬는 날, 올해는 1월 1일 단 하루", "source_type": "gemini", "channel": "시사저널e", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "공식 거래소 시장 폭(ZBT) EMA10 0.542 — 공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음", "source_type": "official_quant", "channel": "WSJ NYSE 시장 폭 (ZBT)", "trust_level": "official", "trust_label": "공식", "timestamp": "2026-12-31", "tickers": ["SPY", "QQQ"]}, {"title": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 매파(58.9점) vs 비둘기파(57.3점) 팽팽 — 억지 합의 없이 양측 근거 병기", "source_type": "official_quant", "channel": "FRED·선물 교차자산 체제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01 18:28", "tickers": ["SPY", "TLT", "GLD"]}]};
+const POLY_KO_MAP = {"fed decision in january?": "1월 FOMC 결정은?", "fed decision in march?": "3월 FOMC 결정 관측", "which ai companies default before 2028?": "2028년 이전 파산할 AI 기업 주장", "crude oil all time high by...?": "원유 가격 사상 최고치 경신 가능성", "canadian unwrought aluminum duty rate on december 31, 2027?": "2027년 12월 31일 캐나다 미가공 알루미늄 관세율 관측", "largest company end of 2027?": "2027년 말 최대 기업 전망", "fed decision in january? → 25 bps increase (91.5%)": "1월 FOMC 결정? → 25 bps 인상 (91.5%)", "fed decision in march? → 25 bps increase (72.5%)": "3월 FOMC 결정? → 25 bps 인상 (72.5%) 관측", "which ai companies default before 2028? → nscale (28.5%)": "2028년 이전 디폴트할 AI 기업은? → Nscale (28.5%) 주장", "i'm picking the best stock in every sector for 2027. here's my top technology stock.": "2027년 섹터별 최고 종목 선정: 기술주 탑픽", "most u.s. stocks have lost to treasury bills since 1926. here's whether i think picking 25 of them beats 1 index fund.": "1926년 이후 T-bill에 밀린 미 주식, 인덱스 펀드와의 비교", "[선행] just in: virginia has declared a state of emergency over ai-fueled cyberattacks on state agencies and is activating its…": "속보: 버지니아주, AI 사이버 공격으로 비상사태 선포 관측", "[선행] companies revamped their operations after oil shocks of decades past to squeeze more products and services out of the…": "과거 유가 충격 후 기업들의 운영 방식 개편 주장", "[선행] honest errors or fraud? ai audits of scientific papers raise host of questions (hn 194pt)": "선의의 실수인가 사기인가? AI 과학 논문 감사의 의혹들"};
 const US_MARKET_CLOSE_DATE = "2026-12-31";
 const SUPABASE_URL = 'https://yugmefcgtawwtgfxvmpj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_UYxl1e7JZVgKl60EBEqrDQ_iXL-ZZhU';
@@ -9767,6 +9768,23 @@ async function refreshLiveMacroAndPoly(manual = false) {
         if (sumEl) sumEl.textContent = pd.summary_kr || '';
         if (srcEl) srcEl.innerHTML = `📡 출처: ${pd.source} &nbsp;|&nbsp; 🕒 수집시각: ${pd.fetched_at}`;
         if (gridEl) {
+          const _trPolyOut = (lbl) => {
+            const raw = String(lbl || '').trim();
+            const low = raw.toLowerCase();
+            if (!raw) return '';
+            if (low === 'yes') return '예 (Yes)';
+            if (low === 'no') return '아니오 (No)';
+            if (low === 'no change' || low === 'hold' || low === 'pause') return '금리 동결';
+            if (low === 'cut' || low === 'rate cut') return '금리 인하';
+            if (low === 'hike' || low === 'rate hike') return '금리 인상';
+            const mDec = low.match(/^(\d+)(\+?)\s*bps?\s*(decrease|cut|lower|reduction)$/);
+            if (mDec) return `${mDec[1]}bp${mDec[2]} 인하`;
+            const mInc = low.match(/^(\d+)(\+?)\s*bps?\s*(increase|hike|raise)$/);
+            if (mInc) return `${mInc[1]}bp${mInc[2]} 인상`;
+            if (low.includes('no change')) return '금리 동결';
+            return raw;
+          };
+          const _koMap = (typeof POLY_KO_MAP !== 'undefined' && POLY_KO_MAP) ? POLY_KO_MAP : {};
           gridEl.innerHTML = pd.top_markets.map(pm => {
             const tCls = pm.sentiment_tilt > 0.05 ? 'up' : (pm.sentiment_tilt < -0.05 ? 'dn' : 'neu');
             const badge = pm.sentiment_tilt > 0.05 ? "<span class='tag-up'>▲ 주식 호재</span>" : (pm.sentiment_tilt < -0.05 ? "<span class='tag-dn'>▼ 주식 경계</span>" : "<span class='tag-neu'>● 중립 참고</span>");
@@ -9775,14 +9793,23 @@ async function refreshLiveMacroAndPoly(manual = false) {
               ? '<span class="ng-badge ng-consensus">🟡 시장 기대</span>'
               : '<span class="ng-badge ng-rumor">🔴 얇은 호가</span>';
             const gTxt = POLY_GUIDE_JS[pm.category] || '실제 현금이 걸린 글로벌 예측 시장 실시간 확률입니다.';
+            const origTitle = String(pm.title || '').trim();
+            const normKey = origTitle.replace(/\s+/g, ' ').toLowerCase();
+            const koTitle = String(pm.title_ko || _koMap[normKey] || '').trim();
+            const dispTitle = koTitle || origTitle;
+            const pmUrl = pm.slug ? `https://polymarket.com/event/${pm.slug}` : '';
+            const origBtn = (koTitle && koTitle !== origTitle && /[A-Za-z]{4,}/.test(origTitle))
+              ? ` <button type="button" class="orig-chip" data-orig="${escapeHtml(origTitle)}" data-orig-url="${escapeHtml(pmUrl)}" onclick="showOrigPopover(this)">원문</button>`
+              : '';
+            const outKo = String(pm.lead_outcome_ko || _trPolyOut(pm.lead_outcome) || pm.lead_outcome || '');
             return `
               <div class="subcard">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                   <span class="pill" style="font-size:11px;">${pm.category} ${badge}</span>
                   <div style="display:flex;align-items:center;gap:4px;">${ngBadge}<span class="muted">24h ${volK}</span></div>
                 </div>
-                <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">${pm.title}</div>
-                <div class="${tCls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ${pm.lead_outcome} (${pm.lead_prob_pct}%)</div>
+                <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">${escapeHtml(dispTitle)}${origBtn}</div>
+                <div class="${tCls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: ${escapeHtml(outKo)} (${pm.lead_prob_pct}%)</div>
                 <div class="muted" style="font-size:12px;margin-bottom:6px;">${pm.interp_kr}</div>
                 <details class="mini-help"><summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary><div class="mini-help-body">${gTxt}</div></details>
               </div>`;

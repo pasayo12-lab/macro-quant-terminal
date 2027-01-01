@@ -1689,6 +1689,25 @@ def build_command_center() -> Path:
         "narrative_feed": _narr_ctx_items,
     }
     brain_ctx_json = json.dumps(brain_ctx, ensure_ascii=False)
+    # v5.7.2: Embed Polymarket & translation_cache English->Korean map so live /api/polymarket refresh preserves Korean titles & [원문] chips
+    _poly_ko_map: dict[str, str] = {}
+    for _pm in (eng4_poly.get("top_markets") or []):
+        _po = re.sub(r"\s+", " ", str(_pm.get("title") or "").strip().lower())
+        _pk = str(_pm.get("title_ko") or "").strip()
+        if _po and _pk and _pk != str(_pm.get("title") or "").strip():
+            _poly_ko_map[_po] = _pk
+    _tc_file = STATE_DIR / "translation_cache.json"
+    if _tc_file.exists():
+        try:
+            _tc_raw = json.loads(_tc_file.read_text(encoding="utf-8"))
+            for _ent in ((_tc_raw.get("entries") or {}).values()):
+                if isinstance(_ent, dict) and _ent.get("orig") and _ent.get("ko"):
+                    _po = re.sub(r"\s+", " ", str(_ent["orig"]).strip().lower())
+                    if _po and _po not in _poly_ko_map:
+                        _poly_ko_map[_po] = str(_ent["ko"]).strip()
+        except Exception:
+            pass
+    poly_ko_map_json = json.dumps(_poly_ko_map, ensure_ascii=False)
     orch_cb_cnt = int(eng8_orch.get("circuit_breaker", {}).get("triggered_count", 0)) if eng8_orch.get("status") == "OK" else 0
     orch_adj_pct = int(eng8_orch.get("final_allocation", {}).get("adjusted_deploy_pct", deploy_pct)) if eng8_orch.get("status") == "OK" else deploy_pct
     us_market_close_date_json = json.dumps(brief["us_market_close_date"], ensure_ascii=False)
@@ -3152,6 +3171,7 @@ const DEPLOY_PCT = {deploy_pct};
 const ORCH_CB_CNT = {orch_cb_cnt};
 const ORCH_ADJ_PCT = {orch_adj_pct};
 const BRAIN_CTX = {brain_ctx_json};
+const POLY_KO_MAP = {poly_ko_map_json};
 const US_MARKET_CLOSE_DATE = {us_market_close_date_json};
 __TERMINAL_JS__
 </script>
