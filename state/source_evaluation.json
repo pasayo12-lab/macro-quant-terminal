@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v5.5.0",
-  "updated_at": "2027-01-01 15:24 KST",
+  "patch_version": "v5.5.1",
+  "updated_at": "2027-01-01 15:27 KST",
   "status": "WARMING_UP",
   "status_label_kr": "WARMING UP (0/100건)",
   "leaderboard_enabled": false,

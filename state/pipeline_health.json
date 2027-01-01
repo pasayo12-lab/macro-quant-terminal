@@ -1,67 +1,67 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-01 15:24:14 KST",
+  "updated_at": "2027-01-01 15:27:54 KST",
   "ok_count": 19,
   "total_steps": 19,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 9.35,
+      "elapsed_s": 15.32,
       "error": null
     },
     {
       "step": "build_macro_features",
       "status": "OK",
-      "elapsed_s": 0.08,
+      "elapsed_s": 0.09,
       "error": null
     },
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 28.54,
+      "elapsed_s": 31.66,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 0.24,
+      "elapsed_s": 0.31,
       "error": null
     },
     {
       "step": "engine5_expert_league",
       "status": "OK",
-      "elapsed_s": 36.59,
+      "elapsed_s": 38.59,
       "error": null
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.08,
+      "elapsed_s": 0.15,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 11.81,
+      "elapsed_s": 12.5,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 1.67,
+      "elapsed_s": 2.13,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.44,
+      "elapsed_s": 0.73,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.28,
+      "elapsed_s": 0.56,
       "error": null
     },
     {
@@ -73,7 +73,7 @@
     {
       "step": "macro_v39d_pack",
       "status": "OK",
-      "elapsed_s": 1.33,
+      "elapsed_s": 0.72,
       "error": null
     },
     {
@@ -91,13 +91,13 @@
     {
       "step": "narrative_refiner",
       "status": "OK",
-      "elapsed_s": 3.34,
+      "elapsed_s": 3.06,
       "error": null
     },
     {
       "step": "source_eval",
       "status": "OK",
-      "elapsed_s": 0.02,
+      "elapsed_s": 0.03,
       "error": null
     },
     {
@@ -109,7 +109,7 @@
     {
       "step": "decision_ledger",
       "status": "OK",
-      "elapsed_s": 0.25,
+      "elapsed_s": 0.36,
       "error": null
     },
     {
