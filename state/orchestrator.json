@@ -2,15 +2,15 @@
   "patch_version": "v5.7.6",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2027-01-02 01:47 KST",
+  "computed_at": "2027-01-02 07:48 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 51.5,
+      "score": 51.8,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 43.5% · 베이시스 +49.9"
+      "basis": "폴리마켓 43.8% · 베이시스 +49.9"
     },
     {
       "key": "short",
@@ -98,7 +98,7 @@
   },
   "convergence": {
     "score_pct": 50.0,
-    "std_dev": 12.71,
+    "std_dev": 12.7,
     "badge": "🟠 의견 충돌 (50.0%)",
     "message_kr": "강세·약세 의견이 크게 갈리는 불확실 구간! 투입 비중을 40%로 강제 축소합니다.",
     "factor": 0.4

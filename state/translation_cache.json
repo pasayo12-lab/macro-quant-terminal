@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "updated_at_kst": "2027-01-02 01:47 KST",
+  "updated_at_kst": "2027-01-02 07:48 KST",
   "max_entries": 500,
   "max_age_days": 30,
-  "count": 34,
+  "count": 58,
   "entries": {
     "54f25f170f99c7d4": {
       "orig": "Fed Decision in January?",
@@ -206,6 +206,150 @@
     "ca1d817e6300ab0d": {
       "orig": "[선행] Tell HN: You can't ever change your Anthropic email (HN 292pt)",
       "ko": "[선행] HN 공지: Anthropic 이메일은 변경할 수 없다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "21c3e9f28ad9a68b": {
+      "orig": "What will WTI Crude Oil (WTI) hit in January 2027?",
+      "ko": "2027년 1월 WTI (WTI) 가격은 어떻게 될까?",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "aac78c31beb1d54d": {
+      "orig": "Strait of Hormuz traffic returns to normal by...?",
+      "ko": "호르무즈 해협 통행량이 정상화될 것이라는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "4e9d0114af5415dd": {
+      "orig": "Fed decisions December 2026 to March 2027?",
+      "ko": "2026년 12월부터 2027년 3월까지 Fed 결정은?",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "9fb75327c4319811": {
+      "orig": "How many Fed rate hikes in 2027?",
+      "ko": "2027년 Fed 금리 인상 횟수는 몇 차례가 될까?",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "c36a5aa23e4319e1": {
+      "orig": "[선행] Can neoclouds finance without Nvidia?",
+      "ko": "네오클라우드는 Nvidia 없이 자금조달이 가능한가?",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "b8b8f80cdf0d75da": {
+      "orig": "[선행] Markets price 83% chance of January Fed hike",
+      "ko": "시장은 1월 Fed 금리 인상 확률을 83%로 반영 중",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "826fef9e3f0f2a1d": {
+      "orig": "[선행] Markets price 88% Fed hike at Jan 27 meeting",
+      "ko": "시장은 1월 27일 회의에서 Fed 금리 인상 확률을 88%로 반영 중",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "37e2f0d39a7b11c2": {
+      "orig": "[역발상-패닉] Nvidia dip seen as accumulation opportunity",
+      "ko": "Nvidia 조정을 매집 기회로 보는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "c8fe84d756d4f3cf": {
+      "orig": "[역발상-과열] Grok predicts Nvidia retakes $200 by end-2027",
+      "ko": "Grok, Nvidia가 2027년말까지 $200를 회복할 것이라는 전망",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "549c2d535622f153": {
+      "orig": "[역발상-패닉] Nvidia market value down $2.5T from peak",
+      "ko": "Nvidia 시가총액, 고점 대비 $2.5T 하락했다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "73725c52c0a2c6f5": {
+      "orig": "[역발상-패닉] Nvidia fell about 27% in 2026 despite AI spending",
+      "ko": "AI 지출에도 불구하고 Nvidia가 2026년에 약 27% 하락했다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "d42a750df4043a87": {
+      "orig": "[선행] Bitcoin January levels: $50,000 and realized price",
+      "ko": "비트코인 1월 가격대: $50,000 및 실현수가",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "462036c4ed5ef166": {
+      "orig": "[역발상-패닉] Bitcoin $49,414, Fear & Greed 19 Extreme Fear",
+      "ko": "비트코인 $49,414, 공포·탐욕 지수 19로 극단적 공포라는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "96c02239a8b4e14b": {
+      "orig": "[역발상-패닉] Bitcoin falls back below $50,000, fear extreme",
+      "ko": "비트코인 $50,000 아래로 하락, 극단적 공포라는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "27a9ac7797c1ee23": {
+      "orig": "[역발상-패닉] Brent closes $90.33 after 7.1% jump on Iran reports",
+      "ko": "이란 관련 보도에 브렌트유 7.1% 급등 후 $90.33 마감 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "d1d067ac3bddee76": {
+      "orig": "[역발상-패닉] Iran strike talk drives oil prices higher",
+      "ko": "이란 공습설이 유가 상승을 부추긴다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "21c0e6f895687517": {
+      "orig": "Stock Market Week Ahead: Jobs Report Tests a Shaky Start to 2027",
+      "ko": "증시 주간 전망: 고용보고서, 2027년 불안정한 출발 시험",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "4402c771bdaef799": {
+      "orig": "CES 2027 preview: schedule and what to expect",
+      "ko": "CES 2027 미리보기: 일정 및 주요 관전 포인트",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "6ca55cf8c321cd3d": {
+      "orig": "Crude Oil all time high by...? → December 31, 2027 (24.0%)",
+      "ko": "원유 사상 최고가 도달 시기... 2027년 12월 31일 (24.0%) 전망",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "459949bada6cf719": {
+      "orig": "What will WTI Crude Oil (WTI) hit in January 2027? → ↑ $85 (85.5%)",
+      "ko": "2027년 1월 WTI 원유 가격 전망: $85 상승 (85.5%) 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "5b466026806173af": {
+      "orig": "Every major Wall Street S&P 500 price target for 2027",
+      "ko": "2027년 월가 주요 기관의 S&P 500 목표가 총정리",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "ec1d9e3ab2ed646b": {
+      "orig": "What Warren Buffett's Investing Philosophy Can Teach Stock Buyers in 2027",
+      "ko": "워런 버핏의 투자 철학이 2027년 주식 투자자에 주는 교훈",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "cc14670ce91a59dd": {
+      "orig": "[선행] Seven-byline alert: 🚨 “.. Even as the United States and Singapore opened inquiries into Megaspeed, Mr. Huang remained in…",
+      "ko": "미국과 싱가포르가 메가스피드 조사에 착수했음에도 황 씨는… 이라는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "db47ee057e83d44d": {
+      "orig": "[선행] Ask HN: What career will you switch to when AI replaces developers? (HN 334pt)",
+      "ko": "AI가 개발자를 대체할 때 어떤 직업으로 전환할 것인가라는 질문",
       "created": "2027-01-02",
       "last_used": "2027-01-02"
     }

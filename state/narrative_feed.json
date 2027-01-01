@@ -1,256 +1,255 @@
 {
   "schema_version": "1.0",
-  "generated_at_kst": "2027-01-02 01:47 KST",
+  "generated_at_kst": "2027-01-02 07:48 KST",
   "track_a_count": 10,
   "track_b_count": 14,
   "track_b_status": "ACTIVE (Google Sheets(50))",
   "cross_check_mode": "quant_rules",
   "counts": {
-    "official": 4,
-    "consensus": 7,
+    "official": 6,
+    "consensus": 5,
     "rumor": 13
   },
-  "summary_kr": "공식 근거 4건 · 시장 기대 7건 · 루머 주의 13건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
+  "summary_kr": "공식 근거 6건 · 시장 기대 5건 · 루머 주의 13건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
   "items": [
     {
-      "id": "b3ded6e586bd",
+      "id": "da718334b6ff",
       "track": "B",
       "source_type": "muse",
-      "channel": "bluesky/@news.shortstopmedia.com.ap.brid.gy",
-      "signal_type": "contrarian_panic",
-      "title": "[역발상-패닉] Nvidia slides, OpenAI shortfall hits CoreWeave and Oracle",
-      "title_ko": "[역발상-패닉] NVDA 하락, OpenAI 실적 부진이 CoreWeave와 Oracle에 타격이라는 관측",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "channel": "threads/@morningstarinc",
+      "signal_type": "lead",
+      "title": "[선행] Can neoclouds finance without Nvidia?",
+      "title_ko": "네오클라우드는 Nvidia 없이 자금조달이 가능한가?",
+      "trust_level": "consensus",
+      "trust_label": "🟡 시장 기대·컨센서스",
+      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [
         "NVDA",
         "CRWV",
         "ORCL"
       ],
-      "url": "https://bsky.app/profile/news.shortstopmedia.com.ap.brid.gy/post/3n5qfo7gubqd2",
-      "timestamp": "2027-01-01T21:31:00+09:00"
+      "url": "https://www.threads.com/@morningstarinc/post/DhoMjYpCe3n",
+      "timestamp": "2027-01-02 07:31:34"
     },
     {
-      "id": "8a84b61dd5f4",
+      "id": "f5c1e9552b6e",
       "track": "B",
       "source_type": "muse",
-      "channel": "threads/@mrskitt55",
+      "channel": "bluesky/@glsequity.com",
       "signal_type": "lead",
-      "title": "[선행] China accessing Nvidia chips by renting compute capacity",
-      "title_ko": "[선행] 중국, 연산 능력을 임대해 NVDA 칩에 접근",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
-      "tickers": [
-        "NVDA"
-      ],
-      "url": "https://www.threads.com/@mrskitt55/post/DhlECHNoCGi",
-      "timestamp": "2027-01-01T21:31:00+09:00"
-    },
-    {
-      "id": "151b908457d9",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads/@1000wrdsinapic",
-      "signal_type": "lead",
-      "title": "[선행] 87 banned Nvidia B300 chips traced inside China claim",
-      "title_ko": "[선행] 금지된 NVDA B300 칩 87개가 중국 내에서 발견되었다는 주장",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
-      "tickers": [
-        "NVDA"
-      ],
-      "url": "https://www.threads.com/@1000wrdsinapic/post/Dhi3d2hmyeg",
-      "timestamp": "2027-01-01T21:31:00+09:00"
-    },
-    {
-      "id": "c621e665f1b4",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads/@thejeseniav",
-      "signal_type": "contrarian_panic",
-      "title": "[역발상-패닉] Bitcoin falls back to $49,000 after $51,000 spike",
-      "title_ko": "[역발상-패닉] Bitcoin, 51,000달러 급등 후 49,000달러로 하락했다는 관측",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "BTC"
-      ],
-      "url": "https://www.threads.com/@thejeseniav/post/DhoYgATurXW",
-      "timestamp": "2027-01-01T21:31:00+09:00"
-    },
-    {
-      "id": "a942375588ff",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads/@missteencrypto",
-      "signal_type": "contrarian_euphoria",
-      "title": "[역발상-과열] Bitcoin reaches $50,000 milestone excitement",
-      "title_ko": "[역발상-과열] Bitcoin, 50,000달러 돌파에 대한 기대감 확산",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "BTC"
-      ],
-      "url": "https://www.threads.com/@missteencrypto/post/Dhl7DeqnU18",
-      "timestamp": "2027-01-01T21:31:00+09:00"
-    },
-    {
-      "id": "0e270912e567",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads/@crazevestors",
-      "signal_type": "contrarian_euphoria",
-      "title": "[역발상-과열] Freeport surges as 15% copper tariff takes effect",
-      "title_ko": "[역발상-과열] 15% 구리 관세 발효로 Freeport 급등 가능성",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "FCX"
-      ],
-      "url": "https://www.threads.com/@crazevestors/post/Dho5lKJk16o",
-      "timestamp": "2027-01-01T21:31:00+09:00"
-    },
-    {
-      "id": "827007fcc409",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads/@mohamed.el.erian",
-      "signal_type": "contrarian_panic",
-      "title": "[역발상-패닉] El-Erian: little suggests Fed will refrain from January hike",
-      "title_ko": "[역발상-패닉] 엘에리안: 연준이 1월 금리 인상을 자제할 조이  거의 없다는 관측",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.threads.com/@mohamed.el.erian/post/Dhk0MCaGIMA",
-      "timestamp": "2027-01-01T21:31:00+09:00"
-    },
-    {
-      "id": "0bc16dd4e91e",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "threads/@daytrading.gold",
-      "signal_type": "lead",
-      "title": "[선행] Major banks split on Fed 2027 rate path",
-      "title_ko": "[선행] 주요 은행들, 연준의 2027년 금리 경로를 두고 의견 엇갈려",
+      "title": "[선행] Markets price 83% chance of January Fed hike",
+      "title_ko": "시장은 1월 Fed 금리 인상 확률을 83%로 반영 중",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
       "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [],
-      "url": "https://www.threads.com/@daytrading.gold/post/Dhpx5C7iMZK",
-      "timestamp": "2027-01-01T21:31:00+09:00"
+      "url": "https://bsky.app/profile/glsequity.com/post/3n5suett2422p",
+      "timestamp": "2027-01-02 07:31:34"
     },
     {
-      "id": "c753a12f1b9a",
+      "id": "a294a9b94375",
       "track": "B",
       "source_type": "muse",
-      "channel": "threads/@iandeeptech",
+      "channel": "bluesky/@capitalsnitch.bsky.social",
+      "signal_type": "lead",
+      "title": "[선행] Markets price 88% Fed hike at Jan 27 meeting",
+      "title_ko": "시장은 1월 27일 회의에서 Fed 금리 인상 확률을 88%로 반영 중",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "tickers": [],
+      "url": "https://bsky.app/profile/capitalsnitch.bsky.social/post/3n5lni7qtgq2o",
+      "timestamp": "2027-01-02 07:31:34"
+    },
+    {
+      "id": "ec7433b7cf47",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "threads/@kelvinhan120879",
       "signal_type": "contrarian_panic",
-      "title": "[역발상-패닉] CoreWeave falls after OpenAI target miss report",
-      "title_ko": "[역발상-패닉] OpenAI 목표치 미달 보도 이후 CoreWeave 하락세라는 관측",
+      "title": "[역발상-패닉] Nvidia dip seen as accumulation opportunity",
+      "title_ko": "Nvidia 조정을 매집 기회로 보는 관측",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
-        "CRWV",
-        "ORCL"
+        "NVDA"
       ],
-      "url": "https://www.threads.com/@iandeeptech/post/Dhflb_OHxm1",
-      "timestamp": "2027-01-01T21:31:00+09:00"
+      "url": "https://www.threads.com/@kelvinhan120879/post/Dho-AgAHxZT",
+      "timestamp": "2027-01-02 07:31:34"
     },
     {
-      "id": "0b65d15dd6d7",
+      "id": "d990c626ff06",
       "track": "B",
       "source_type": "muse",
-      "channel": "threads/@trillion.business_media",
-      "signal_type": "contrarian_panic",
-      "title": "[역발상-패닉] AI debt bubble bursting warning on OpenAI data centers",
-      "title_ko": "[역발상-패닉] OpenAI 데이터센터를 향한 AI 부채 버블 붕괴 경고",
+      "channel": "threads/@lana.bicanicc",
+      "signal_type": "contrarian_euphoria",
+      "title": "[역발상-과열] Grok predicts Nvidia retakes $200 by end-2027",
+      "title_ko": "Grok, Nvidia가 2027년말까지 $200를 회복할 것이라는 전망",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
-        "CRWV",
-        "ORCL",
         "NVDA"
       ],
-      "url": "https://www.threads.com/@trillion.business_media/post/DhgWq2BpeEU",
-      "timestamp": "2027-01-01T21:31:00+09:00"
+      "url": "https://www.threads.com/@lana.bicanicc/post/DhoRrq8kS-v",
+      "timestamp": "2027-01-02 07:31:34"
     },
     {
-      "id": "e5cec51aecd8",
+      "id": "cb573c3eff30",
       "track": "B",
       "source_type": "muse",
-      "channel": "hn/front_page",
+      "channel": "threads/@sakeembradley",
+      "signal_type": "contrarian_panic",
+      "title": "[역발상-패닉] Nvidia market value down $2.5T from peak",
+      "title_ko": "Nvidia 시가총액, 고점 대비 $2.5T 하락했다는 관측",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "NVDA"
+      ],
+      "url": "https://www.threads.com/@sakeembradley/post/DhnpFuZILpF",
+      "timestamp": "2027-01-02 07:31:34"
+    },
+    {
+      "id": "7c5fa7d2ca5f",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "threads/@stasserfes",
+      "signal_type": "contrarian_panic",
+      "title": "[역발상-패닉] Nvidia fell about 27% in 2026 despite AI spending",
+      "title_ko": "AI 지출에도 불구하고 Nvidia가 2026년에 약 27% 하락했다는 관측",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "NVDA"
+      ],
+      "url": "https://www.threads.com/@stasserfes/post/DhqCRQ6JOhl",
+      "timestamp": "2027-01-02 07:31:34"
+    },
+    {
+      "id": "b1803c48390f",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "threads/@coinraptor",
       "signal_type": "lead",
-      "title": "[선행] AI chip location verification called mandatory hardware backdoor",
-      "title_ko": "[선행] AI 칩 위치 검증은 필수적인 하드웨어 백도어라고 불려",
+      "title": "[선행] Bitcoin January levels: $50,000 and realized price",
+      "title_ko": "비트코인 1월 가격대: $50,000 및 실현수가",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
       "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [
-        "NVDA",
-        "AMD"
+        "BTC"
       ],
-      "url": "https://news.ycombinator.com/item?id=51003459",
-      "timestamp": "2027-01-01T21:31:00+09:00"
+      "url": "https://www.threads.com/@coinraptor/post/Dhqg1C7j27P",
+      "timestamp": "2027-01-02 07:31:34"
     },
     {
-      "id": "04673c72294a",
+      "id": "44875480cf49",
       "track": "B",
       "source_type": "muse",
-      "channel": "hn/front_page",
-      "signal_type": "lead",
-      "title": "[선행] Jensen Huang says Nvidia will now be a frontier AI model company",
-      "title_ko": "[선행] 젠슨 황, NVDA가 이제 프론티어 AI 모델 기업이 될 것이라고 언급",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
+      "channel": "threads/@finds.global.co",
+      "signal_type": "contrarian_panic",
+      "title": "[역발상-패닉] Bitcoin $49,414, Fear & Greed 19 Extreme Fear",
+      "title_ko": "비트코인 $49,414, 공포·탐욕 지수 19로 극단적 공포라는 관측",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [
-        "NVDA"
+        "BTC"
       ],
-      "url": "https://news.ycombinator.com/item?id=51036170",
-      "timestamp": "2027-01-01T21:31:00+09:00"
+      "url": "https://www.threads.com/@finds.global.co/post/DhpwJBqCWio",
+      "timestamp": "2027-01-02 07:31:34"
     },
     {
-      "id": "387557e2ebfe",
+      "id": "ed3973d3fc3f",
       "track": "B",
       "source_type": "muse",
-      "channel": "ET Telecom",
+      "channel": "threads/@akeemvisionar",
+      "signal_type": "contrarian_panic",
+      "title": "[역발상-패닉] Bitcoin falls back below $50,000, fear extreme",
+      "title_ko": "비트코인 $50,000 아래로 하락, 극단적 공포라는 관측",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "BTC",
+        "MSTR"
+      ],
+      "url": "https://www.threads.com/@akeemvisionar/post/Dhp9SupFZvJ",
+      "timestamp": "2027-01-02 07:31:34"
+    },
+    {
+      "id": "314e29bd84fe",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "threads/@billiondollarlounge",
+      "signal_type": "contrarian_panic",
+      "title": "[역발상-패닉] Brent closes $90.33 after 7.1% jump on Iran reports",
+      "title_ko": "이란 관련 보도에 브렌트유 7.1% 급등 후 $90.33 마감 관측",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "XOM",
+        "CVX"
+      ],
+      "url": "https://www.threads.com/@billiondollarlounge/post/Dhp2fnhnGvj",
+      "timestamp": "2027-01-02 07:31:34"
+    },
+    {
+      "id": "d10bfaddd064",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "threads/@gasbuddyguy",
+      "signal_type": "contrarian_panic",
+      "title": "[역발상-패닉] Iran strike talk drives oil prices higher",
+      "title_ko": "이란 공습설이 유가 상승을 부추긴다는 관측",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "XOM",
+        "CVX"
+      ],
+      "url": "https://www.threads.com/@gasbuddyguy/post/DhnWNwplqcr",
+      "timestamp": "2027-01-02 07:31:34"
+    },
+    {
+      "id": "a96108d0e5e2",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "FinFlash",
       "signal_type": "general",
-      "title": "CES 2027: AI Gadgets, Robots and Smart Glasses Face Safety Concerns",
-      "title_ko": "CES 2027: AI 가전, 로봇, 스마트 안경, 안전성 우려 직면",
+      "title": "Stock Market Week Ahead: Jobs Report Tests a Shaky Start to 2027",
+      "title_ko": "증시 주간 전망: 고용보고서, 2027년 불안정한 출발 시험",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "tickers": [],
+      "url": "https://www.finflashapp.com/trending/stock-market-week-ahead-jobs-report-january-2027",
+      "timestamp": "2027-01-02 07:31:34"
+    },
+    {
+      "id": "2828ab15f307",
+      "track": "B",
+      "source_type": "muse",
+      "channel": "CloudNews",
+      "signal_type": "general",
+      "title": "CES 2027 preview: schedule and what to expect",
+      "title_ko": "CES 2027 미리보기: 일정 및 주요 관전 포인트",
       "trust_level": "official",
       "trust_label": "🟢 공식 근거 확인",
       "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [
-        "NVDA",
         "AMD",
-        "INTC"
+        "INTC",
+        "NVDA"
       ],
-      "url": "https://telecom.economictimes.indiatimes.com/news/devices/ai-dreams-take-stage-at-ces-exhibit-but-fears-lurk-in-background/137213920",
-      "timestamp": "2027-01-01T21:31:00+09:00"
-    },
-    {
-      "id": "5af0599d034a",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Reuters",
-      "signal_type": "general",
-      "title": "Wall St Week Ahead: Jobs data could provide early 2027 jolt for US stocks",
-      "title_ko": "월가 주간 전망: 고용 데이터가 2027년 미국 증시에 초기 충격을 줄 수 있다는 관측",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://www.reuters.com/business/wall-st-week-ahead-jobs-data-could-provide-early-2027-jolt-us-stocks-2026-12-31/",
-      "timestamp": "2027-01-01T21:31:00+09:00"
+      "url": "https://cloudnews.tech/ces-2027-preview-schedule-what-to-expect/",
+      "timestamp": "2027-01-02 07:31:34"
     },
     {
       "id": "a3b458890b1b",
@@ -287,97 +286,82 @@
         "GLD"
       ],
       "url": "",
-      "timestamp": "2027-01-02 01:47 KST"
+      "timestamp": "2027-01-02 07:48 KST"
     },
     {
       "id": "0dda3bad014f",
       "track": "A",
       "source_type": "polymarket",
-      "channel": "Polymarket (연준/금리)",
+      "channel": "Polymarket (거시/지정학)",
       "signal_type": "general",
       "title": "Fed Decision in January? → 25 bps increase (91.5%)",
       "title_ko": "1월 FOMC 결정? → 25 bps 인상 (91.5%)",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $928K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조",
+      "cross_check_note": "실제 자금 $800K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-02 01:46 KST"
+      "timestamp": "2027-01-02 07:47 KST"
     },
     {
-      "id": "2191f8f29d12",
+      "id": "8d3da7852800",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (금융/AI)",
       "signal_type": "general",
-      "title": "Which AI companies default before 2028? → Nscale (28.5%)",
-      "title_ko": "2028년 이전 디폴트할 AI 기업은? → Nscale (28.5%) 주장",
+      "title": "Crude Oil all time high by...? → December 31, 2027 (24.0%)",
+      "title_ko": "원유 사상 최고가 도달 시기... 2027년 12월 31일 (24.0%) 전망",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "24h 베팅액 $124K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "cross_check_note": "24h 베팅액 $176K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-02 01:46 KST"
+      "timestamp": "2027-01-02 07:47 KST"
     },
     {
-      "id": "2d504ab87bee",
+      "id": "c1b6dbdba9c9",
       "track": "A",
       "source_type": "polymarket",
-      "channel": "Polymarket (연준/금리)",
+      "channel": "Polymarket (금융/AI)",
       "signal_type": "general",
-      "title": "Fed Decision in March? → 25 bps increase (70.5%)",
-      "title_ko": "3월 FOMC 금리 결정? → 25 bps 인상 (70.5%) 가능성",
+      "title": "What will WTI Crude Oil (WTI) hit in January 2027? → ↑ $85 (85.5%)",
+      "title_ko": "2027년 1월 WTI 원유 가격 전망: $85 상승 (85.5%) 관측",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "24h 베팅액 $117K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "cross_check_note": "24h 베팅액 $154K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-02 01:46 KST"
+      "timestamp": "2027-01-02 07:47 KST"
     },
     {
-      "id": "0a3ae6f05b40",
+      "id": "63605cae8ec3",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
       "signal_type": "general",
-      "title": "I'm Picking the Best Stock in Every Sector for 2027. Here's My Top Communications Services Stock.",
-      "title_ko": "2027년 모든 섹터 최고의 종목 선정. 커뮤니케이션 서비스 종목 소개",
+      "title": "Every major Wall Street S&P 500 price target for 2027",
+      "title_ko": "2027년 월가 주요 기관의 S&P 500 목표가 총정리",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
       "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [],
-      "url": "https://www.fool.com/investing/2027/01/01/i-m-picking-the-best-stock-in-every-sector-for-2027-here-s-my-top-communications-services-stock/?.tsrc=rss",
-      "timestamp": "Fri, 01 Jan 2027 16:35:02"
+      "url": "https://www.thestreet.com/investing/wall-street-sp-500-price-targets-2027-goldman-sachs-jp-morgan-morgan-stanley-more?.tsrc=rss",
+      "timestamp": "Fri, 01 Jan 2027 21:50:35"
     },
     {
-      "id": "c56cd1004493",
+      "id": "ded7281996aa",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
       "signal_type": "general",
-      "title": "Wall Street Is Entering 2027 With a $1.5 Trillion Bubble (No, Not AI) Possibly Bursting Before Our Eyes",
-      "title_ko": "월가는 AI가 아닌 1조 5천억 달러 규모의 버블과 함께 2027년에 진입 중",
+      "title": "What Warren Buffett's Investing Philosophy Can Teach Stock Buyers in 2027",
+      "title_ko": "워런 버핏의 투자 철학이 2027년 주식 투자자에 주는 교훈",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
       "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [],
-      "url": "https://www.fool.com/investing/2027/01/01/wall-street-entering-2027-with-15-trillion-bubble-not-ai-bursting-before-our-eyes/?.tsrc=rss",
-      "timestamp": "Fri, 01 Jan 2027 16:26:02"
-    },
-    {
-      "id": "9651cdfb3632",
-      "track": "A",
-      "source_type": "bluesky",
-      "channel": "bluesky/@reuters.com",
-      "signal_type": "lead",
-      "title": "[선행] BYD ends 2026 as Brazil's fourth-largest automaker, nearly doubling market share reut.rs/4kjI6GP",
-      "title_ko": "[선행] BYD, 시장 점유율을 거의 두 배로 늘리며 2026년 브라질 4위 완성차 업체로 마감했다는 관측",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://bsky.app/profile/reuters.com/post/3n62nil2w3v2f",
-      "timestamp": "2027-01-01T16:45:11"
+      "url": "https://www.fool.com/investing/2027/01/01/what-warren-buffett-s-investing-philosophy-can-teach-stock-buyers-in-2027/?.tsrc=rss",
+      "timestamp": "Fri, 01 Jan 2027 21:35:01"
     },
     {
       "id": "c4efc631b15b",
@@ -395,19 +379,34 @@
       "timestamp": "2026-12-31T21:20:49"
     },
     {
-      "id": "62c5685278c7",
+      "id": "225dbdb52403",
       "track": "A",
-      "source_type": "hn",
-      "channel": "hn/front_page",
+      "source_type": "bluesky",
+      "channel": "bluesky/@carlquintanilla.bsky.social",
       "signal_type": "lead",
-      "title": "[선행] Tell HN: You can't ever change your Anthropic email (HN 292pt)",
-      "title_ko": "[선행] HN 공지: Anthropic 이메일은 변경할 수 없다는 관측",
+      "title": "[선행] Seven-byline alert: 🚨 “.. Even as the United States and Singapore opened inquiries into Megaspeed, Mr. Huang remained in…",
+      "title_ko": "미국과 싱가포르가 메가스피드 조사에 착수했음에도 황 씨는… 이라는 관측",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
       "tickers": [],
-      "url": "https://news.ycombinator.com/item?id=51145835",
-      "timestamp": "2027-01-01T12:02:37"
+      "url": "https://bsky.app/profile/carlquintanilla.bsky.social/post/3n5wee4fdlk2y",
+      "timestamp": "2026-12-30T23:50:59"
+    },
+    {
+      "id": "29c520802f10",
+      "track": "A",
+      "source_type": "hn",
+      "channel": "hn/front_page",
+      "signal_type": "lead",
+      "title": "[선행] Ask HN: What career will you switch to when AI replaces developers? (HN 334pt)",
+      "title_ko": "AI가 개발자를 대체할 때 어떤 직업으로 전환할 것인가라는 질문",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://news.ycombinator.com/item?id=51146328",
+      "timestamp": "2027-01-01T13:04:49"
     }
   ],
   "sources": {
@@ -415,7 +414,7 @@
     "track_b": "Google Workspace Macro_Bee_Inbox (수동 구글폼 · Gemini Pro · 뮤즈 Gmail 라벨)"
   },
   "source_trust": {
-    "total_archived": 383,
+    "total_archived": 416,
     "scored_5d": 0,
     "channels": [
       {
@@ -531,15 +530,15 @@
     ]
   },
   "pipeline_monitor": {
-    "updated_at_kst": "2027-01-02 01:47 KST",
+    "updated_at_kst": "2027-01-02 07:48 KST",
     "sources": [
       {
         "key": "muse",
         "label": "뮤즈 (해외)",
         "status": "OK",
-        "count_24h": 20,
-        "raw_total": 20,
-        "last_success_kst": "01-01 21:31",
+        "count_24h": 40,
+        "raw_total": 40,
+        "last_success_kst": "01-02 07:31",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -548,9 +547,9 @@
         "key": "gemini",
         "label": "제미나이 (국내)",
         "status": "OK",
-        "count_24h": 20,
-        "raw_total": 20,
-        "last_success_kst": "01-01 18:50",
+        "count_24h": 3,
+        "raw_total": 3,
+        "last_success_kst": "01-01 17:01",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -559,9 +558,9 @@
         "key": "rss",
         "label": "RSS·뉴스레터",
         "status": "OK",
-        "count_24h": 15,
-        "raw_total": 15,
-        "last_success_kst": "01-02 01:58",
+        "count_24h": 12,
+        "raw_total": 12,
+        "last_success_kst": "01-02 07:58",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -570,9 +569,9 @@
         "key": "social_auto",
         "label": "SNS·테크 자동 (Bluesky/HN/레딧)",
         "status": "OK",
-        "count_24h": 6,
-        "raw_total": 7,
-        "last_success_kst": "01-01 16:45",
+        "count_24h": 3,
+        "raw_total": 5,
+        "last_success_kst": "01-01 20:54",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0

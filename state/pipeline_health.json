@@ -1,67 +1,67 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-02 01:47:22 KST",
+  "updated_at": "2027-01-02 07:48:59 KST",
   "ok_count": 19,
   "total_steps": 19,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 19.45,
+      "elapsed_s": 9.58,
       "error": null
     },
     {
       "step": "build_macro_features",
       "status": "OK",
-      "elapsed_s": 0.06,
+      "elapsed_s": 0.09,
       "error": null
     },
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 27.4,
+      "elapsed_s": 28.92,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 1.15,
+      "elapsed_s": 4.07,
       "error": null
     },
     {
       "step": "engine5_expert_league",
       "status": "OK",
-      "elapsed_s": 36.45,
+      "elapsed_s": 39.9,
       "error": null
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.2,
+      "elapsed_s": 0.06,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 11.88,
+      "elapsed_s": 13.1,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 1.58,
+      "elapsed_s": 1.72,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.89,
+      "elapsed_s": 0.44,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.54,
+      "elapsed_s": 0.32,
       "error": null
     },
     {
@@ -73,7 +73,7 @@
     {
       "step": "macro_v39d_pack",
       "status": "OK",
-      "elapsed_s": 1.02,
+      "elapsed_s": 1.24,
       "error": null
     },
     {
@@ -91,13 +91,13 @@
     {
       "step": "narrative_refiner",
       "status": "OK",
-      "elapsed_s": 8.27,
+      "elapsed_s": 7.35,
       "error": null
     },
     {
       "step": "source_eval",
       "status": "OK",
-      "elapsed_s": 0.02,
+      "elapsed_s": 0.03,
       "error": null
     },
     {
@@ -109,13 +109,13 @@
     {
       "step": "decision_ledger",
       "status": "OK",
-      "elapsed_s": 0.43,
+      "elapsed_s": 0.22,
       "error": null
     },
     {
       "step": "build_command_center",
       "status": "OK",
-      "elapsed_s": 0.05,
+      "elapsed_s": 0.06,
       "error": null
     }
   ]
