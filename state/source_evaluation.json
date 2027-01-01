@@ -1,26 +1,48 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v5.4.6",
-  "updated_at": "2027-01-01 14:48 KST",
+  "patch_version": "v5.5.0",
+  "updated_at": "2027-01-01 15:24 KST",
   "status": "WARMING_UP",
   "status_label_kr": "WARMING UP (0/100건)",
   "leaderboard_enabled": false,
   "min_samples_required": 100,
   "graded_samples": 0,
-  "total_archived": 294,
-  "merged_events_total": 184,
-  "multi_source_events_total": 3,
+  "total_archived": 302,
+  "merged_events_total": 191,
+  "multi_source_events_total": 4,
   "scoring_definitions": {
     "event_merge_rule": "동일 티커 1개 이상 일치 또는 제목 핵심 토큰 Jaccard >= 0.45 + 48시간(±2일) 창 내 복수 출처 글을 1개 사건으로 병합",
     "lead_metric": "선행성(Lead): 다출처(2개 이상) 병합 사건 중 최초 포착 출처 비율 (단독 보도 제외)",
     "novelty_metric": "신규성(Novelty): 전체 포착 중 기존 48시간 사건 중복이 아닌 신규 사건 최초 개시 비율",
-    "direction_metric": "방향성(Direction): 5거래일 경과 후 실측 5일 수익률 일치율 + 95% Wilson 신뢰구간 [하한, 상한] 병기",
+    "direction_metric": "방향성(Direction): [선행] 추세 방향 · [역발상-과열] 하락 채점 · [역발상-패닉] 반등 채점 (5거래일 실측 + 95% Wilson 신뢰구간)",
     "sample_gate_policy": "5거래일 사후 채점 표본 100건 미만 구간에서는 WARMING UP만 표시하며 출처 순위표를 만들지 않음"
+  },
+  "by_signal_type": {
+    "lead": {
+      "label_kr": "선행 ([선행])",
+      "archived_count": 5,
+      "graded_count": 0
+    },
+    "contrarian_euphoria": {
+      "label_kr": "역발상-과열 (하락 채점)",
+      "archived_count": 0,
+      "graded_count": 0
+    },
+    "contrarian_panic": {
+      "label_kr": "역발상-패닉 (반등 채점)",
+      "archived_count": 0,
+      "graded_count": 0
+    },
+    "general": {
+      "label_kr": "일반",
+      "archived_count": 297,
+      "graded_count": 0
+    }
   },
   "sources": [
     {
       "source": "newsletter",
-      "label_kr": "newsletter",
+      "label_kr": "뉴스레터·RSS",
       "archived_count": 85,
       "graded_count": 0,
       "events_initiated": 60,
@@ -28,20 +50,11 @@
       "multi_source_participations": 1
     },
     {
-      "source": "muse",
-      "label_kr": "뮤즈 (해외)",
-      "archived_count": 61,
-      "graded_count": 0,
-      "events_initiated": 29,
-      "multi_source_leads": 0,
-      "multi_source_participations": 2
-    },
-    {
       "source": "rss_news",
       "label_kr": "RSS 뉴스",
-      "archived_count": 57,
+      "archived_count": 58,
       "graded_count": 0,
-      "events_initiated": 51,
+      "events_initiated": 52,
       "multi_source_leads": 0,
       "multi_source_participations": 1
     },
@@ -55,9 +68,27 @@
       "multi_source_participations": 1
     },
     {
+      "source": "threads_search",
+      "label_kr": "스레드 검색확인",
+      "archived_count": 35,
+      "graded_count": 0,
+      "events_initiated": 16,
+      "multi_source_leads": 1,
+      "multi_source_participations": 3
+    },
+    {
+      "source": "muse",
+      "label_kr": "뮤즈 (해외)",
+      "archived_count": 26,
+      "graded_count": 0,
+      "events_initiated": 13,
+      "multi_source_leads": 0,
+      "multi_source_participations": 3
+    },
+    {
       "source": "polymarket",
       "label_kr": "폴리마켓",
-      "archived_count": 20,
+      "archived_count": 21,
       "graded_count": 0,
       "events_initiated": 10,
       "multi_source_leads": 0,
@@ -66,9 +97,9 @@
     {
       "source": "external",
       "label_kr": "external",
-      "archived_count": 18,
+      "archived_count": 19,
       "graded_count": 0,
-      "events_initiated": 9,
+      "events_initiated": 10,
       "multi_source_leads": 1,
       "multi_source_participations": 1
     },
@@ -80,6 +111,24 @@
       "events_initiated": 1,
       "multi_source_leads": 1,
       "multi_source_participations": 1
+    },
+    {
+      "source": "bluesky",
+      "label_kr": "Bluesky",
+      "archived_count": 4,
+      "graded_count": 0,
+      "events_initiated": 4,
+      "multi_source_leads": 0,
+      "multi_source_participations": 0
+    },
+    {
+      "source": "hn",
+      "label_kr": "Hacker News",
+      "archived_count": 1,
+      "graded_count": 0,
+      "events_initiated": 1,
+      "multi_source_leads": 0,
+      "multi_source_participations": 0
     }
   ]
 }
