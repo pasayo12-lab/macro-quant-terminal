@@ -1805,7 +1805,10 @@ def build_command_center() -> Path:
             if str(tk).strip().upper() not in ("MACRO", "NONE", "ALL")
         )
         url_str = str(nit.get("url") or "").strip()
-        raw_t = _esc_txt(nit.get("title_ko") or nit.get("title") or "")
+        _disp_t = str(nit.get("title_ko") or nit.get("title") or "")
+        if _sig_badge:
+            _disp_t = re.sub(r"^(?:\s*\[(?:미확인 화제|선행|역발상-과열|역발상:과열|역발상-패닉|역발상:패닉)\]\s*)+", "", _disp_t).strip()
+        raw_t = _esc_txt(_disp_t)
         title_html = f"<a href='{_esc_txt(url_str)}' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>{raw_t} ↗</a>" if url_str.startswith("http") else raw_t
         raw_note = str(nit.get("cross_check_note") or "").strip()
         is_boiler = any(raw_note.startswith(bp) for bp in _ng_boiler_prefixes)

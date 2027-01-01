@@ -295,6 +295,17 @@ def _collect_track_a(ctx: dict) -> list[dict]:
     return items
 
 
+def _truncate_word_boundary(text: str, max_len: int = 125) -> str:
+    """Truncate text at a clean word boundary with ellipsis so words are never cut mid-word."""
+    s = re.sub(r"\s+", " ", str(text or "")).strip()
+    if len(s) <= max_len:
+        return s
+    cut = s[:max_len].rstrip()
+    if " " in cut and cut.rfind(" ") >= int(max_len * 0.55):
+        cut = cut[:cut.rfind(" ")].rstrip(" ,;:-")
+    return cut + "…"
+
+
 def _collect_bluesky_posts(now_str: str) -> list[dict]:
     """Fetch recent market/macro posts from verified Bluesky finance handles via public REST API."""
     def _fetch_handle(handle: str, is_social: bool) -> list[dict]:
@@ -316,21 +327,20 @@ def _collect_bluesky_posts(now_str: str) -> list[dict]:
                 rkey = uri.rsplit("/", 1)[-1] if "/" in uri else ""
                 post_url = f"https://bsky.app/profile/{handle}/post/{rkey}" if rkey else f"https://bsky.app/profile/{handle}"
                 created = str(rec.get("createdAt") or now_str)[:19]
-                short_txt = txt[:135]
-                prefixed = f"[선행] {short_txt}" if is_social else short_txt
+                short_txt = _truncate_word_boundary(txt, 125)
                 out.append({
                     "track": "A",
                     "dedup_key": f"bsky|{handle}|{rkey or short_txt[:60].lower()}",
                     "source_type": "bluesky",
                     "channel": f"bluesky/@{handle}",
                     "signal_type": "lead",
-                    "title": prefixed[:160],
+                    "title": f"[선행] {short_txt}",
                     "title_ko": "",
-                    "raw_text": short_txt[:220],
+                    "raw_text": _truncate_word_boundary(txt, 210),
                     "url": post_url,
                     "timestamp": created,
                     "tickers": tks,
-                    "force_trust": "rumor" if is_social else None,
+                    "force_trust": "rumor",
                     "volume_usd": None,
                 })
                 if len(out) >= 1:
@@ -379,9 +389,9 @@ def _collect_hn_tech_narratives(now_str: str) -> list[dict]:
                 "source_type": "hn",
                 "channel": "hn/front_page",
                 "signal_type": "lead",
-                "title": f"[선행] {title[:125]} (HN {pts}pt)"[:160],
+                "title": f"[선행] {_truncate_word_boundary(title, 115)} (HN {pts}pt)",
                 "title_ko": "",
-                "raw_text": f"[선행] Hacker News {pts}pt: {title[:180]}",
+                "raw_text": f"[선행] Hacker News {pts}pt: {_truncate_word_boundary(title, 175)}",
                 "url": link,
                 "timestamp": created,
                 "tickers": tks,
@@ -1086,7 +1096,23 @@ def run_narrative_refiner() -> dict:
     # Select top MAX_FEED_ITEMS (24) for public display: up to 14 prioritized Track B + 10 balanced Track A
     tb_display = [x for x in all_deduped if x["track"] == "B"][:14]
     ta_all = [x for x in all_deduped if x["track"] == "A"]
-    ta_social = [x for x in ta_all if x.get("source_type") in ("reddit_vel", "bluesky", "hn")][:3]
+    ta_rvel = [x for x in ta_all if x.get("source_type") == "reddit_vel"]
+    ta_bsky = [x for x in ta_all if x.get("source_type") == "bluesky"]
+    ta_hn = [x for x in ta_all if x.get("source_type") == "hn"]
+    # Balanced 3-slot social allocation: 1+1+1 when reddit_vel triggers, else Bluesky 2 + HN 1
+    if ta_rvel:
+        ta_social = ta_rvel[:1] + ta_bsky[:1] + ta_hn[:1]
+    else:
+        ta_social = ta_bsky[:2] + ta_hn[:1]
+    # Backfill up to 3 social slots if one source had 0 items
+    if len(ta_social) < 3:
+        seen_soc = {x["id"] for x in ta_social}
+        for cand in ta_rvel + ta_bsky + ta_hn:
+            if cand["id"] not in seen_soc:
+                ta_social.append(cand)
+                seen_soc.add(cand["id"])
+                if len(ta_social) >= 3:
+                    break
     ta_core = [x for x in ta_all if x.get("source_type") not in ("reddit_vel", "bluesky", "hn")]
     ta_slots = max(0, MAX_FEED_ITEMS - len(tb_display))
     ta_display = (ta_core[:max(0, ta_slots - len(ta_social))] + ta_social)[:ta_slots]
