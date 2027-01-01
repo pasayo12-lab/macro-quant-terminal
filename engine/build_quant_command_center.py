@@ -1883,7 +1883,7 @@ def build_command_center() -> Path:
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">주의 {_ng_show_rum}</button>
         </div>
       </div>
-      <div class="explain"><b>이 카드 읽는 법:</b> 자체 수집 + 외부 피드를 교차검증해 <b>공식·기대·주의</b>로 분류합니다. (공통 기준점: <b>{_ng_shared_anchor}</b>)</div>
+      <div class="explain"><b>이 카드 읽는 법:</b> 뉴스·커뮤니티 소식을 공식 지표와 대조해 <b>공식·기대·주의</b> 3단계로 걸러줍니다. (공통 기준점: <b>{_ng_shared_anchor}</b>)</div>
       <div class="ng-list">{''.join(narr_cards_html)}</div>
       {ng_trust_html}
       {source_eval_drawer_html}
@@ -2045,7 +2045,8 @@ __TERMINAL_CSS__
       <input id="globalSearchInp" type="text" placeholder="종목 검색 (예: NVDA, QQQ, 삼성전자 → 엔터로 차트)" onkeydown="if(event.key==='Enter') runGlobalTickerSearch()" />
     </div>
     <div class="nav-pills">
-      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(쉬운 1줄 풀이) / 실전(원시 지표 집중) 전환"><span class="btn-lbl-long">입문</span><span class="btn-lbl-short">입문</span></button>
+      <button class="nav-pill" id="depthModeBtn" onclick="toggleDepthMode()" title="입문(카드별 쉬운 설명) / 실전(수치 집중) 전환"><span class="btn-lbl-long">입문</span><span class="btn-lbl-short">입문</span></button>
+      <button class="nav-pill" id="manualBtn" onclick="toggleManualModal(true)" title="터미널 3분 입문서 — 보는 순서·경제 기초"><span class="btn-lbl-long">입문서</span><span class="btn-lbl-short">입문서</span></button>
       <button class="nav-pill" id="glossaryBtn" onclick="toggleGlossaryModal(true)" title="한은 경제금융용어 800선 핵심 풀이 &amp; Q&amp;A"><span class="btn-lbl-long">용어</span><span class="btn-lbl-short">용어</span></button>
       <button class="nav-pill" id="themeToggleMobile" style="display:none;" onclick="toggleThemeMode()" title="라이트/다크 전환">테마</button>
       <button class="nav-pill" id="colorModeBtn" onclick="toggleColorScheme()" title="상승·하락 색상 스타일 전환"><span class="up">▲</span><span class="dn">▼</span></button>
@@ -2105,14 +2106,9 @@ __TERMINAL_CSS__
       <span class="part-title">오늘의 결론 — 3초 핵심 파악</span>
       <span class="part-line"></span>
     </div>
-    <div class="beginner-guide-strip" id="beginnerGuideStrip">
-      <span id="depthInlineLabel"><b>입문 가이드:</b> 궁금한 용어를 눌러 확인하세요 (데이터는 실전 모드와 동일)</span>
-      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vix', this)">VIX</button>
-      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('zbt', this)">ZBT</button>
-      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vrp', this)">VRP</button>
-      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('vol_drag', this)">변동성 드래그</button>
-      <button type="button" class="gloss-term beginner-only-chip" onclick="showGlossaryPopover('noise_gate', this)">노이즈게이트</button>
-      <button type="button" id="depthInlineSwitchBtn" class="radar-fbtn" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="toggleDepthMode()">실전 모드로 전환</button>
+    <div class="first-visit-guide" id="firstVisitGuideBar">
+      <span>처음 오셨나요? <button type="button" class="fvg-link" onclick="toggleManualModal(true)">3분 입문서로 보는 순서 익히기 →</button> <span class="muted" style="font-size:11px;">(입문 모드에서는 각 카드 아래 쉬운 설명이 함께 표시됩니다)</span></span>
+      <button type="button" class="fvg-close" onclick="dismissFirstVisitGuide()" title="안내 닫기" aria-label="안내 닫기">✕</button>
     </div>
     {orchestrator_html}
     {one_line_html}
@@ -3053,7 +3049,7 @@ __TERMINAL_CSS__
     </section>
 
     <footer class="legal-footer" id="terminalLegalFooter">
-      <div class="legal-footer-title">법적 고지 및 보안 안전선 (제4원칙)</div>
+      <div class="legal-footer-title">법적 고지 및 보안 안전선</div>
       <ul class="legal-footer-list">
         <li><b>투자 자문·일임 아님:</b> 본 터미널의 모든 지표·AI 브리핑·통계는 참고용 현황 정보이며, 특정 종목 매수·매도 권유나 리밸런싱 주문 대행이 아닙니다. 최종 투자 판단과 책임은 본인에게 있습니다.</li>
         <li><b>금융사 로그인 정보 미수집:</b> 은행·증권사의 아이디·비밀번호·공동인증서를 절대 요구하거나 서버에 저장하지 않습니다.</li>
@@ -3089,6 +3085,18 @@ __TERMINAL_CSS__
         <span class="muted" style="font-size:11.5px;">📐 손익비 <b>1 : 2.0</b> 자동 작도 (현재가 → 지지 1R / 목표 2R)</span>
         <button class="btn" style="padding:6px 12px;font-size:12px;" onclick="transferRrToMainChart()">📈 메인 차트에 이 1:2 작도선 옮기기 ↗</button>
       </div>
+    </div>
+  </div>
+  <div id="manualModal" class="modal-backdrop" onclick="if(event.target===this) toggleManualModal(false)">
+    <div class="modal-card" style="max-width:740px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <div>
+          <b style="font-size:16px;color:var(--text);">터미널 3분 입문서</b>
+          <div class="muted" style="font-size:11.5px;margin-top:2px;">처음 오신 분과 경제·투자 초심자를 위한 읽는 순서 가이드</div>
+        </div>
+        <button class="btn dark" onclick="toggleManualModal(false)">닫기</button>
+      </div>
+      <div id="manualModalBody"></div>
     </div>
   </div>
   <div id="glossaryModal" class="modal-backdrop" onclick="if(event.target===this) toggleGlossaryModal(false)">

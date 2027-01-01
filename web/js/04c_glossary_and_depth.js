@@ -1,7 +1,121 @@
 // --- v3.9.2 (v3.9-C) Beginner/Pro Explanation Depth & BoK 800 Economic Glossary ---
 const DEPTH_STORAGE_KEY = 'qcc_depth_mode_v1';
+const FIRST_VISIT_GUIDE_KEY = 'qcc_first_visit_guide_dismissed_v1';
 let currentGlossaryCat = 'all';
 let glossaryPopoverTermId = '';
+
+// v5.6.0: Beginner card guides (strict 3-line formula: what / how to read / what to check; zero buy/sell directives)
+const BEGINNER_CARD_GUIDES = [
+  {
+    id: 'orchHeroCard',
+    defaultOpen: true,
+    oneLine: '오늘 미국 증시 날씨와 현금을 얼마나 쥐고 있을지 3초 만에 확인하는 출발점입니다.',
+    what: '여러 거시·시장 지표를 하나로 묶어 오늘 장의 온도(좋음·눈치보기·주의)와 참고 위험 비중을 요약한 카드입니다.',
+    read: '참고 비중이 20%라면 나머지 80%는 현금으로 두고 천천히 보라는 뜻이며, 경고 개수가 늘수록 변동성 주의 구간입니다.',
+    check: '오늘의 판단 문구, 참고 비중(%), 그리고 하단 VIX·미국 10년물 금리·다음 주요 일정을 먼저 확인하세요.',
+  },
+  {
+    id: 'morningScanPreviewCard',
+    oneLine: '어젯밤 거래량이 튀거나 가격이 크게 흔들린 미국 주요 종목 TOP 3를 모아둡니다.',
+    what: '26개 대표 종목·ETF 중 평소보다 거래량이 몰리거나 낙폭·변동성이 커진 종목을 장 마감 후 자동 추린 목록입니다.',
+    read: '거래량 배수(Vol)가 높을수록 시장 관심이 쏠렸다는 뜻이고, 3축 합의는 추세·가격 위치·손익비 3조건 충족 개수입니다.',
+    check: '관심 있는 종목 이름을 눌러 차트 탭으로 이동해 전체 흐름을 확인해 보세요.',
+  },
+  {
+    id: 'noiseGateCard',
+    oneLine: '뉴스와 SNS 소문을 공식 지표와 대조해 믿을 만한 정보인지 먼저 걸러주는 거름망입니다.',
+    what: '공식 통계·언론 뉴스·커뮤니티 화제를 모아 공식 근거 / 시장 기대 / 미확인 주의 3단계로 분류한 피드입니다.',
+    read: '빨간색(주의)은 아직 확인되지 않은 소문·SNS 화제이며, 브리핑의 참고 비중 계산에는 0%만 반영됩니다.',
+    check: '자극적인 제목에 흔들리기 전에 옆에 붙은 등급 배지와 출처를 먼저 확인하는 습관을 들여보세요.',
+  },
+  {
+    id: 'themeFlowCard',
+    oneLine: '오늘 주식 시장에서 돈이 어느 업종·테마로 몰리고 있는지 한눈에 보는 자금 지도입니다.',
+    what: '한국과 미국 시장의 주요 테마별 거래대금, 상승 종목 수, 최근 3일 지속성을 정리한 수급 보드입니다.',
+    read: '테마 강도 점수가 높고 3일 연속 강세가 이어질수록 단발성 반짝이 아닌 자금 유입 흐름으로 읽습니다.',
+    check: '상단 KR/US 버튼으로 원하는 시장을 고르고, 대장주 칩을 눌러 차트에서 위치를 확인해 보세요.',
+  },
+  {
+    id: 'tvChartCard',
+    oneLine: '개별 종목의 주가 흐름, 지지·저항선, AI 자리 해설을 함께 보는 메인 차트입니다.',
+    what: '일봉·주봉·월봉 캔들과 이동평균선·거래량·보조지표를 한 화면에서 확인하고 AI 스윙 브리핑을 받는 공간입니다.',
+    read: '이동평균선이 아래에서 위로 나란히 서면(정배열) 힘이 좋은 흐름, 역배열이면 반등 저항을 점검하는 구간입니다.',
+    check: '종목을 검색한 뒤 클린 스윙 버튼이나 AI 스윙 멘토링으로 현재 자리의 핵심 근거만 깔끔하게 확인하세요.',
+  },
+  {
+    id: 'pfXrayCard',
+    oneLine: '내 계좌가 특정 종목이나 섹터에 너무 쏠려 있지 않은지 건강검진해 주는 카드입니다.',
+    what: '보유 종목을 입력하거나 스샷·CSV로 불러오면 업종 편중(HHI), 현금 비중, 하락 시나리오 영향을 점검합니다.',
+    read: '한 종목·한 업종 비중이 과도하면 시장 충격 시 계좌 흔들림이 커집니다. 오늘 브리핑 참고 비중과 나란히 비교해 보세요.',
+    check: '상단 브리핑 비중 대조 1줄과 현금·충격 슬라이더로 내 계좌의 버팀력을 확인해 보세요.',
+  },
+  {
+    id: 'pfHoldingsCard',
+    oneLine: '내가 들고 있는 종목들의 관련 뉴스와 과거 매매 복기를 한곳에 모아둡니다.',
+    what: '내 계좌에 등록한 종목과 연결된 최근 뉴스 요약과 스냅샷 변화(추가·축소 내역)를 정리하는 공간입니다.',
+    read: '뉴스 제목 옆 영향 표시와 과거 매수 근거(thesis)가 아직 유효한지 차분히 대조해 읽습니다.',
+    check: '보유 종목 중 큰 뉴스가 뜬 종목이 있는지 확인하고, 필요 시 손실 헷징·리밸런싱 탭으로 이동하세요.',
+  },
+  {
+    id: 'macroCalCard',
+    oneLine: '금리 결정(FOMC), 물가(CPI), 고용(NFP) 등 시장이 크게 흔들리는 공식 발표 일정표입니다.',
+    what: '미국 연준·노동부·상무부 공식 경제 지표 발표일과 주요 빅테크 실적 일정을 다가오는 순서대로 보여줍니다.',
+    read: 'D-Day가 가까울수록 발표 직전·직후 주가 변동성이 커지기 쉬우므로 무리한 추격을 피하는 기준표로 씁니다.',
+    check: '가장 가까운 일정의 발표 시각(한국 시간)과 이전 치·예상 치를 미리 체크해 두세요.',
+  },
+  {
+    id: 'macro4AxisCard',
+    oneLine: '미국 경제의 4가지 기둥(성장·경기·물가·고용)이 지금 건강한지 2×2로 보는 성적표입니다.',
+    what: '미국 공식 통계(BEA·BLS·연준)를 성장·경기·물가·고용 4축으로 묶어 큰 경기 흐름을 확인하는 카드입니다.',
+    read: '물가가 안정되면서 성장·고용이 버티면 우호적(연착륙), 물가가 다시 뛰거나 고용이 급랭하면 경계 구간입니다.',
+    check: '4개 축 중 빨간 경고등이 켜진 축이 있는지 먼저 훑어보세요.',
+  },
+  {
+    id: 'spxEpsCard',
+    oneLine: '미국 주가(S&P 500)가 기업이 실제로 버는 돈(EPS)에 비해 비싼지 싼지 장기 비교합니다.',
+    what: '주가지수 상승이 진짜 기업 이익 성장 덕분인지, 아니면 기대감(PER)만 부풀었는지 장기 그래프로 보여줍니다.',
+    read: '주가 선이 이익(EPS) 선보다 너무 가파르게 앞서 나가면 밸류에이션(멀티플) 과열 경계 구간으로 읽습니다.',
+    check: '현재 PER 배수와 과열/적정 배지를 보고 중장기 기대수익 눈높이를 조절하는 참고 자료로 쓰세요.',
+  },
+  {
+    id: 'yenCarryCard',
+    oneLine: '싼 엔화를 빌려 미국 주식에 들어온 자금이 빠져나갈 위험이 있는지 보는 경보등입니다.',
+    what: '엔/달러 환율, 미국-일본 국채 금리차, VIX를 합쳐 엔캐리 청산 압력을 0~100점으로 나타냅니다.',
+    read: '점수가 낮으면(초록) 안정 구간, 엔화 급등과 함께 점수가 높아지면 글로벌 증시 단기 흔들림 주의 구간입니다.',
+    check: '환율 급변 뉴스가 나올 때 진짜 청산 압력이 커졌는지 숫자로 확인하는 용도로 활용하세요.',
+  },
+  {
+    id: 'byFingerCard',
+    oneLine: '13개 AI·정량 모델이 실제 수수료까지 떼고 누가 진짜 잘 맞추는지 성적표를 매깁니다.',
+    what: '각 전략·AI 모델의 모의 채점 성적, 마찰 비용(수수료·슬리피지) 반영 결과, 주간 과적합 검증 상태를 보여줍니다.',
+    read: '단순 수익률보다 마찰 비용을 뺀 순성과와 표본 일수(20일 이상 정식 반영)가 충분한지 함께 읽습니다.',
+    check: '현재 어떤 모델이 1위인지, 브리핑 발언권 비중이 어떻게 배분됐는지 투명하게 확인해 보세요.',
+  },
+];
+
+const BEGINNER_HEADING_GUIDES = [
+  {
+    match: '한줄 시황',
+    oneLine: '간밤 미국 증시에서 무슨 일이 있었는지 출근길에 10초 만에 읽는 요약입니다.',
+    what: '지수 등락과 핵심 이슈를 전문 용어 없이 한 문장·핵심 포인트로 압축한 데일리 시황 카드입니다.',
+    read: '지수 방향과 함께 채권 금리·달러·VIX가 같은 방향인지 엇갈리는지 함께 읽으면 시장 분위기가 잡힙니다.',
+    check: '오늘 장을 움직인 가장 큰 이유 1가지만 기억해 두고 다음 카드로 넘어가세요.',
+  },
+  {
+    match: 'AI 전문가 대표 판정',
+    oneLine: '최근 1년 성적이 가장 좋았던 AI 모델들이 보는 단기(5~20일) 상승·조정 확률입니다.',
+    what: '매일 채점 리그의 상위 모델 판정과 66년 역사 확률을 나란히 보여주는 근거 카드입니다.',
+    read: '55% 이상이면 상승 쪽 우세, 45~55%는 방향성이 팽팽한 중립(눈치보기) 구간으로 읽습니다.',
+    check: '단기(5일)와 중기(20일) 확률이 같은 방향인지 엇갈리는지 확인해 보세요.',
+  },
+  {
+    match: '폴리마켓',
+    oneLine: '전 세계 사람들이 실제 돈을 걸고 예측한 금리·경기·이슈 확률을 보여줍니다.',
+    what: '글로벌 예측 시장(Polymarket)에서 실제 거래 대금이 유입된 주요 거시 이벤트의 실시간 확률입니다.',
+    read: '뉴스 의견보다 실제 자금이 걸린 시장 기대치를 보되, 24시간 거래액이 얇은 베팅은 과민 해석을 피합니다.',
+    check: '연준 금리 인하/동결 등 핵심 거시 이벤트의 시장 컨센서스가 어제보다 크게 바뀌었는지 확인하세요.',
+  },
+];
 
 const BOK_GLOSSARY_DATA = [
   // 거시·금리
@@ -107,6 +221,130 @@ function applyDepthMode(mode) {
   if (typeof themeFlowData !== 'undefined' && themeFlowData && typeof renderThemeMoneyFlow === 'function') {
     renderThemeMoneyFlow(themeFlowData);
   }
+  syncFirstVisitGuideVisibility();
+}
+
+function syncFirstVisitGuideVisibility() {
+  const bar = document.getElementById('firstVisitGuideBar');
+  if (!bar) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(FIRST_VISIT_GUIDE_KEY) === '1'; } catch (e) {}
+  bar.style.display = (dismissed || getDepthMode() === 'pro') ? 'none' : 'flex';
+}
+
+function dismissFirstVisitGuide() {
+  try { localStorage.setItem(FIRST_VISIT_GUIDE_KEY, '1'); } catch (e) {}
+  const bar = document.getElementById('firstVisitGuideBar');
+  if (bar) bar.style.display = 'none';
+}
+
+function _getLiveHeroExampleLine() {
+  try {
+    const ctx = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX) ? BRAIN_CTX : {};
+    const adj = (ctx.orch_adj_pct != null) ? Number(ctx.orch_adj_pct) : null;
+    const vix = (ctx.vix != null) ? Number(ctx.vix) : null;
+    if (adj != null && !Number.isNaN(adj)) {
+      const cash = Math.max(0, Math.round(100 - adj));
+      const vixTxt = (vix != null && !Number.isNaN(vix)) ? ` · 현재 공포지수(VIX) ${vix.toFixed(1)}` : '';
+      return `오늘 숫자 예시: 참고 비중 ${Math.round(adj)}% = 현금 약 ${cash}%를 쥐고 흐름을 확인하는 날${vixTxt}`;
+    }
+  } catch (e) {}
+  return '오늘 숫자 예시: 참고 비중이 낮을수록 현금을 넉넉히 두고 천천히 흐름을 살피는 구간입니다.';
+}
+
+function _buildBeginnerGuideEl(g, extraLiveLine) {
+  const det = document.createElement('details');
+  det.className = 'beg-card-guide';
+  if (g.defaultOpen) det.open = true;
+  const liveHtml = extraLiveLine
+    ? `<div style="margin-top:3px;color:var(--primary);font-weight:600;">• ${escapeHtml(extraLiveLine)}</div>`
+    : '';
+  det.innerHTML = `
+    <summary>
+      <span class="beg-guide-one">${escapeHtml(g.oneLine)}</span>
+      <span class="beg-guide-pill">쉽게 읽기 ▾</span>
+    </summary>
+    <div class="beg-guide-body">
+      <div><b>1. 이게 뭔가요:</b> ${escapeHtml(g.what)}</div>
+      <div><b>2. 어떻게 읽나요:</b> ${escapeHtml(g.read)}</div>
+      <div><b>3. 뭘 보면 되나요:</b> ${escapeHtml(g.check)}</div>
+      ${liveHtml}
+    </div>
+  `;
+  return det;
+}
+
+function injectBeginnerCardGuides() {
+  const liveLine = _getLiveHeroExampleLine();
+  // 1) Inject by exact card ID
+  BEGINNER_CARD_GUIDES.forEach((g) => {
+    const card = document.getElementById(g.id);
+    if (!card || card.querySelector('.beg-card-guide')) return;
+    const anchor = card.querySelector('.card-hdr, h2, .orch-top-bar');
+    const el = _buildBeginnerGuideEl(g, g.id === 'orchHeroCard' ? liveLine : '');
+    if (anchor && anchor.parentNode === card) {
+      anchor.insertAdjacentElement('afterend', el);
+    } else {
+      card.insertBefore(el, card.firstChild);
+    }
+  });
+  // 2) Inject by heading text for cards without fixed IDs
+  document.querySelectorAll('.card').forEach((card) => {
+    if (card.querySelector('.beg-card-guide')) return;
+    const h2 = card.querySelector('h2');
+    if (!h2) return;
+    const txt = String(h2.textContent || '');
+    const matched = BEGINNER_HEADING_GUIDES.find((g) => txt.includes(g.match));
+    if (!matched) return;
+    const anchor = card.querySelector('.card-hdr') || h2;
+    const el = _buildBeginnerGuideEl(matched, '');
+    if (anchor && anchor.parentNode === card) {
+      anchor.insertAdjacentElement('afterend', el);
+    } else {
+      card.insertBefore(el, card.firstChild);
+    }
+  });
+}
+
+function toggleManualModal(open) {
+  const modal = document.getElementById('manualModal');
+  if (!modal) return;
+  modal.classList.toggle('open', Boolean(open));
+  if (!open) return;
+  closeGlossaryPopover();
+  const body = document.getElementById('manualModalBody');
+  if (!body) return;
+  const liveLine = _getLiveHeroExampleLine();
+  body.innerHTML = `
+    <div class="manual-ch">
+      <div class="manual-ch-title">1장. 아침 3분, 터미널 보는 순서</div>
+      <div style="font-size:12.3px;line-height:1.65;color:var(--text-2);">
+        <div><b>① 브리핑 탭 (30초):</b> 오늘 시장 날씨(좋음·눈치보기·주의)와 참고 비중을 확인해 전체 분위기부터 잡습니다.</div>
+        <div><b>② 테마수급 탭 (30초):</b> 오늘 한국·미국 시장에서 돈이 어느 업종으로 몰리는지 확인합니다.</div>
+        <div><b>③ 차트 탭 (1분):</b> 관심 있는 종목을 검색해 이동평균선 흐름과 AI 자리 브리핑을 읽어봅니다.</div>
+        <div><b>④ 내계좌 탭 (1분):</b> 내 보유 비중이 한쪽으로 쏠리지 않았는지 X-Ray와 리밸런싱 계산기로 점검합니다.</div>
+      </div>
+      <div class="manual-live-box">${escapeHtml(liveLine)}</div>
+    </div>
+    <div class="manual-ch">
+      <div class="manual-ch-title">2장. 경제·투자 초보 필수 5개념 <span class="muted" style="font-weight:500;font-size:11px;">(누르면 용어사전 상세 풀이)</span></div>
+      <div class="manual-concept-grid">
+        <div class="manual-concept-item"><b>기준금리 · 국채금리</b><br>돈의 가격입니다. 금리가 오르면 주식에 부담, 내려가면 숨통이 트입니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'기준금리')">자세히 →</button></div>
+        <div class="manual-concept-item"><b>물가 (CPI · PCE)</b><br>생활 물가가 너무 빠르게 오르면 중앙은행이 금리를 내리기 어려워집니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'CPI')">자세히 →</button></div>
+        <div class="manual-concept-item"><b>공포지수 (VIX)</b><br>미국 증시의 긴장 온도계입니다. 20↓ 평온 · 30↑ 흔들림 주의 구간입니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'VIX')">자세히 →</button></div>
+        <div class="manual-concept-item"><b>이동평균선 (MA)</b><br>최근 5·20·60·200일 평균 가격을 이은 선으로 주가의 큰 물결을 봅니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'이동평균선')">자세히 →</button></div>
+        <div class="manual-concept-item"><b>손익비 (1:2 RR)</b><br>틀렸을 때 감수할 폭(1)보다 맞았을 때 기대 폭(2)이 2배 이상인지 따집니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'손익비')">자세히 →</button></div>
+      </div>
+    </div>
+    <div class="manual-ch" style="margin-bottom:0;">
+      <div class="manual-ch-title">3장. 안심하고 쓰는 법 (이 터미널이 하지 않는 것)</div>
+      <div style="font-size:12.2px;line-height:1.6;color:var(--text-2);">
+        • <b>종목 추천·매매 대행 없음:</b> "사라/팔아라" 지시가 아니라 현재 날씨와 자리를 읽는 참고 도구입니다.<br>
+        • <b>비밀번호 요구 없음:</b> 은행·증권사 로그인 정보를 절대 수집하지 않으며, 업로드한 캡처·CSV는 즉시 폐기됩니다.<br>
+        • <b>입문 ↔ 실전 전환:</b> 익숙해지면 상단 <b>[입문]</b> 버튼을 눌러 카드 설명을 숨기고 수치 집중 화면으로 쓸 수 있습니다.
+      </div>
+    </div>
+  `;
 }
 
 function toggleDepthMode() {
@@ -236,6 +474,7 @@ function toggleGlossaryModal(open, initialQuery = '') {
 }
 
 function initGlossaryAndDepth() {
+  injectBeginnerCardGuides();
   applyDepthMode(getDepthMode());
   document.addEventListener('click', (e) => {
     const pop = document.getElementById('glossaryPopover');
