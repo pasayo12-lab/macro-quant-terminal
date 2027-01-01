@@ -33,7 +33,7 @@ const BEGINNER_CARD_GUIDES = [
     oneLine: '오늘 주식 시장에서 돈이 어느 업종·테마로 몰리고 있는지 한눈에 보는 자금 지도입니다.',
     what: '한국과 미국 시장의 주요 테마별 거래대금, 상승 종목 수, 최근 3일 지속성을 정리한 수급 보드입니다.',
     read: '테마 강도 점수가 높고 3일 연속 강세가 이어질수록 단발성 반짝이 아닌 자금 유입 흐름으로 읽습니다.',
-    check: '상단 KR/US 버튼으로 원하는 시장을 고르고, 대장주 칩을 눌러 차트에서 위치를 확인해 보세요.',
+    check: '상단 한국/미국 버튼으로 원하는 시장을 고르고, 대장주 칩을 눌러 차트에서 위치를 확인해 보세요.',
   },
   {
     id: 'tvChartCard',
@@ -241,11 +241,19 @@ function dismissFirstVisitGuide() {
 function _getLiveHeroExampleLine() {
   try {
     const ctx = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX) ? BRAIN_CTX : {};
-    const adj = (ctx.orch_adj_pct != null) ? Number(ctx.orch_adj_pct) : null;
-    const vix = (ctx.vix != null) ? Number(ctx.vix) : null;
+    const adjRaw = (ctx.adj_deploy_pct != null)
+      ? ctx.adj_deploy_pct
+      : ((typeof ORCH_ADJ_PCT !== 'undefined' && ORCH_ADJ_PCT != null) ? ORCH_ADJ_PCT : null);
+    const adj = (adjRaw != null) ? Number(adjRaw) : null;
+    let vix = (ctx.vix_now != null) ? Number(ctx.vix_now) : null;
+    if (vix == null || Number.isNaN(vix)) {
+      const vEl = document.getElementById('heroKpiVix');
+      const m = vEl ? String(vEl.textContent || '').match(/\d+(?:\.\d+)?/) : null;
+      if (m) vix = Number(m[0]);
+    }
     if (adj != null && !Number.isNaN(adj)) {
       const cash = Math.max(0, Math.round(100 - adj));
-      const vixTxt = (vix != null && !Number.isNaN(vix)) ? ` · 현재 공포지수(VIX) ${vix.toFixed(1)}` : '';
+      const vixTxt = (vix != null && !Number.isNaN(vix)) ? ` · 현재 공포지수(VIX) ${vix.toFixed(2)}` : '';
       return `오늘 숫자 예시: 참고 비중 ${Math.round(adj)}% = 현금 약 ${cash}%를 쥐고 흐름을 확인하는 날${vixTxt}`;
     }
   } catch (e) {}
@@ -334,6 +342,9 @@ function toggleManualModal(open) {
         <div class="manual-concept-item"><b>공포지수 (VIX)</b><br>미국 증시의 긴장 온도계입니다. 20↓ 평온 · 30↑ 흔들림 주의 구간입니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'VIX')">자세히 →</button></div>
         <div class="manual-concept-item"><b>이동평균선 (MA)</b><br>최근 5·20·60·200일 평균 가격을 이은 선으로 주가의 큰 물결을 봅니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'이동평균선')">자세히 →</button></div>
         <div class="manual-concept-item"><b>손익비 (1:2 RR)</b><br>틀렸을 때 감수할 폭(1)보다 맞았을 때 기대 폭(2)이 2배 이상인지 따집니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'손익비')">자세히 →</button></div>
+      </div>
+      <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+        <button type="button" class="radar-fbtn" style="padding:4px 10px;font-size:11.5px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'')">한은 경제금융용어 800선 핵심 사전 전체 열기 →</button>
       </div>
     </div>
     <div class="manual-ch" style="margin-bottom:0;">

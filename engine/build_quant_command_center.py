@@ -1650,6 +1650,7 @@ def build_command_center() -> Path:
         "macro_verdict": str((eng10_deb.get("debate") or {}).get("verdict_kr") or ""),
         "cb_count": int((eng8_orch.get("circuit_breaker") or {}).get("triggered_count") or 0),
         "adj_deploy_pct": int((eng8_orch.get("final_allocation") or {}).get("adjusted_deploy_pct") or deploy_pct),
+        "vix_now": round(float(vix_now), 2) if vix_now is not None else None,
         "confidence_factor_pct": int(round(float(eng9_ref.get("confidence_factor") or 1.0) * 100)),
         "trap_prob": float((eng6_evo.get("adversarial_pair") or {}).get("trap_detector_prob_pct") or 25.0),
         "reflection_lessons": clean_lessons,
@@ -2107,8 +2108,8 @@ __TERMINAL_CSS__
       <span class="part-line"></span>
     </div>
     <div class="first-visit-guide" id="firstVisitGuideBar">
-      <span>처음 오셨나요? <button type="button" class="fvg-link" onclick="toggleManualModal(true)">3분 입문서로 보는 순서 익히기 →</button> <span class="muted" style="font-size:11px;">(입문 모드에서는 각 카드 아래 쉬운 설명이 함께 표시됩니다)</span></span>
-      <button type="button" class="fvg-close" onclick="dismissFirstVisitGuide()" title="안내 닫기" aria-label="안내 닫기">✕</button>
+      <span>처음 오셨나요? <button type="button" class="fvg-link" onclick="toggleManualModal(true)">3분 입문서로 보는 순서 익히기 →</button> <span class="muted" style="font-size:11px;">(입문 모드에서는 각 카드 위쪽에 쉬운 설명이 함께 표시됩니다)</span></span>
+      <button type="button" class="fvg-close" onclick="dismissFirstVisitGuide()" title="안내 닫기" aria-label="안내 닫기">&times;</button>
     </div>
     {orchestrator_html}
     {one_line_html}

@@ -936,6 +936,17 @@
   .ind-btn { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .ind-btn.active { color: var(--primary); border-color: var(--primary); background: var(--primary-bg); }
   @media (max-width: 1200px) { #liveSyncMeta { display: none; } }
+  @media (max-width: 1380px) and (min-width: 961px) {
+    .topbar { padding: 0 12px; gap: 6px; }
+    .brand { gap: 6px; font-size: 14px; }
+    #liveSyncMeta { max-width: 138px; font-size: 11px; }
+    .top-search { flex: 1 1 130px; min-width: 120px; max-width: 220px; }
+    .top-search input { font-size: 12px; padding: 0 10px 0 30px; }
+    .top-search svg { left: 9px; }
+    .nav-pills { gap: 4px; }
+    .nav-pill { padding: 5px 8px; font-size: 11.8px; }
+    .btn-primary-save { padding: 6px 10px; font-size: 12px; }
+  }
   @media (max-width: 960px) { .grid2, .grid3, .calc-grid { grid-template-columns: 1fr; } .top-search { display: none; } }
   @media (max-width: 768px) {
     :root { --rail-w: 0px; }
@@ -2229,7 +2240,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.6.0</span>
+      <span class="ver-tag">v5.6.1</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-31</span>
       <button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'><span class='btn-lbl-long'>데이터 정상 ⓘ</span><span class='btn-lbl-short'>✓ⓘ</span></button>
@@ -2344,8 +2355,8 @@
       <span class="part-line"></span>
     </div>
     <div class="first-visit-guide" id="firstVisitGuideBar">
-      <span>처음 오셨나요? <button type="button" class="fvg-link" onclick="toggleManualModal(true)">3분 입문서로 보는 순서 익히기 →</button> <span class="muted" style="font-size:11px;">(입문 모드에서는 각 카드 아래 쉬운 설명이 함께 표시됩니다)</span></span>
-      <button type="button" class="fvg-close" onclick="dismissFirstVisitGuide()" title="안내 닫기" aria-label="안내 닫기">✕</button>
+      <span>처음 오셨나요? <button type="button" class="fvg-link" onclick="toggleManualModal(true)">3분 입문서로 보는 순서 익히기 →</button> <span class="muted" style="font-size:11px;">(입문 모드에서는 각 카드 위쪽에 쉬운 설명이 함께 표시됩니다)</span></span>
+      <button type="button" class="fvg-close" onclick="dismissFirstVisitGuide()" title="안내 닫기" aria-label="안내 닫기">&times;</button>
     </div>
     
         <div class="card hero-verdict clickable" id="orchHeroCard" style="margin-bottom:14px;" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
@@ -4477,7 +4488,7 @@
 const DEPLOY_PCT = 70;
 const ORCH_CB_CNT = 0;
 const ORCH_ADJ_PCT = 10;
-const BRAIN_CTX = {"evo_gen": 2, "evo_champ_label": "추세·RSI 모멘텀·AI트리 (4.8년기억)", "evo_linked": true, "evo_champ_weight": 9.6, "ace_name": "변동성 타겟팅", "ace_5d_prob": 55.1, "today_regime": "하락장", "macro_regime": "🟢 리플레이션 (실물 경기 회복)", "macro_verdict": "매파(58.9점) vs 비둘기파(57.3점) 팽팽 — 억지 합의 없이 양측 근거 병기", "cb_count": 0, "adj_deploy_pct": 10, "confidence_factor_pct": 96, "trap_prob": 25.6, "reflection_lessons": ["🟡 직전 거래일 혼조 채점 (4/12명 적중): QQQ(-1.06%) 방향성 혼재 → 추격 매수보다 분할 대응 유지.", "과신 모델 자동 제동: [선형 거시경제 모델]이 브라이어 점수 -26.42로 과신 오답 누적 → 발언권 0.3%로 강등, [변동성 타겟팅](12.3%) 중심 운영.", "고금리 압박 기억: 미국 10년물 금리(5.20%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.", "SEC 약점 과외 & DGM 아카이브: 하락·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (진화 아카이브 4개 유전자 교배 풀 가동 중)."], "zbt_state": "BUILDING_HISTORY", "zbt_ema10": 0.542, "zbt_days": 5, "zbt_label": "공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음", "vrp_spread_pct": -2.9, "vrp_label": "🟡 변동성 균형 (VRP -2.9%p)", "qqq_vs_ma200_pct": -3.7, "spy_vs_ma200_pct": -1.5, "qqq_close": 662.52, "yen_carry": {"score": 23, "level_kr": "🟢 안정 구간", "usdjpy": 162.55, "spread_pct": 2.44}, "spx_eps": {"pe_ratio": 26.0, "cape": 38.3, "status_kr": "🔴 멀티플 과열 경계"}, "narrative_feed": [{"title": "2027년 초 소보로 테마와 주목주 부상", "source_type": "gemini", "channel": "머니터링", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "美 수출통제법 앞두고 반도체 주가 일제 하락", "source_type": "gemini", "channel": "재경일보", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "[오후판] 삼성전자·SK하이닉스 중국 공장, 1월부터 '건별 심사' 우려", "source_type": "gemini", "channel": "코인리더스", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "코스피 4000이냐 9300이냐....2027년 증시 향방은?", "source_type": "gemini", "channel": "조세일보", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "경제계 정미년 화두는 'AI 대전환'", "source_type": "gemini", "channel": "매일경제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "한미 증시 함께 쉬는 날, 올해는 1월 1일 단 하루", "source_type": "gemini", "channel": "시사저널e", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "새해 첫 주 증시, 이것만은 꼭 챙겨야…삼성전자 실적부터 CES까지 [증시 예보]", "source_type": "gemini", "channel": "헤럴드경제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "뉴욕증시, 인플레 우려에 하락 출발", "source_type": "gemini", "channel": "연합뉴스", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "중국에 판 韓 반도체 장비, 수리도 美 허락받아야 하나", "source_type": "gemini", "channel": "주간동아", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "12월 수출 1천413억달러·컨센서스 상회…반도체 또 역대 최대(상보)", "source_type": "gemini", "channel": "연합인포맥스", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "[속보] 12월 반도체 수출 745억달러…월간 첫 700달러 돌파", "source_type": "gemini", "channel": "한국경제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "[2보] 작년 수출, 역대 최대 1조1천931억달러…세계 4위 전망", "source_type": "gemini", "channel": "연합뉴스", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "Threads @worldscopex2: Bitcoin tops $50,000 quantum plan", "source_type": "muse", "channel": "Threads", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T07:31", "tickers": ["BTC"]}, {"title": "Threads @themoneyforeman: Bitcoin briefly above $51,600", "source_type": "muse", "channel": "Threads", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T07:31", "tickers": ["BTC"]}, {"title": "공식 거래소 시장 폭(ZBT) EMA10 0.542 — 공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음", "source_type": "official_quant", "channel": "WSJ NYSE 시장 폭 (ZBT)", "trust_level": "official", "trust_label": "공식", "timestamp": "2026-12-31", "tickers": ["SPY", "QQQ"]}, {"title": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 매파(58.9점) vs 비둘기파(57.3점) 팽팽 — 억지 합의 없이 양측 근거 병기", "source_type": "official_quant", "channel": "FRED·선물 교차자산 체제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01 16:05", "tickers": ["SPY", "TLT", "GLD"]}]};
+const BRAIN_CTX = {"evo_gen": 2, "evo_champ_label": "추세·RSI 모멘텀·AI트리 (4.8년기억)", "evo_linked": true, "evo_champ_weight": 9.6, "ace_name": "변동성 타겟팅", "ace_5d_prob": 55.1, "today_regime": "하락장", "macro_regime": "🟢 리플레이션 (실물 경기 회복)", "macro_verdict": "매파(58.9점) vs 비둘기파(57.3점) 팽팽 — 억지 합의 없이 양측 근거 병기", "cb_count": 0, "adj_deploy_pct": 10, "vix_now": 17.69, "confidence_factor_pct": 96, "trap_prob": 25.6, "reflection_lessons": ["🟡 직전 거래일 혼조 채점 (4/12명 적중): QQQ(-1.06%) 방향성 혼재 → 추격 매수보다 분할 대응 유지.", "과신 모델 자동 제동: [선형 거시경제 모델]이 브라이어 점수 -26.42로 과신 오답 누적 → 발언권 0.3%로 강등, [변동성 타겟팅](12.3%) 중심 운영.", "고금리 압박 기억: 미국 10년물 금리(5.20%)가 5% 부근일 때는 기술주 멀티플 부담이 커지므로 고점 추격 금지, 과매도 골짜기만 노림.", "SEC 약점 과외 & DGM 아카이브: 하락·공포장 1.8배 가중 시험에서 [추세·RSI 모멘텀·AI트리 (4.8년기억)] 1위 유지 (진화 아카이브 4개 유전자 교배 풀 가동 중)."], "zbt_state": "BUILDING_HISTORY", "zbt_ema10": 0.542, "zbt_days": 5, "zbt_label": "공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음", "vrp_spread_pct": -2.9, "vrp_label": "🟡 변동성 균형 (VRP -2.9%p)", "qqq_vs_ma200_pct": -3.7, "spy_vs_ma200_pct": -1.5, "qqq_close": 662.52, "yen_carry": {"score": 23, "level_kr": "🟢 안정 구간", "usdjpy": 162.55, "spread_pct": 2.44}, "spx_eps": {"pe_ratio": 26.0, "cape": 38.3, "status_kr": "🔴 멀티플 과열 경계"}, "narrative_feed": [{"title": "2027년 초 소보로 테마와 주목주 부상", "source_type": "gemini", "channel": "머니터링", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "美 수출통제법 앞두고 반도체 주가 일제 하락", "source_type": "gemini", "channel": "재경일보", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "[오후판] 삼성전자·SK하이닉스 중국 공장, 1월부터 '건별 심사' 우려", "source_type": "gemini", "channel": "코인리더스", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "코스피 4000이냐 9300이냐....2027년 증시 향방은?", "source_type": "gemini", "channel": "조세일보", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "경제계 정미년 화두는 'AI 대전환'", "source_type": "gemini", "channel": "매일경제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "한미 증시 함께 쉬는 날, 올해는 1월 1일 단 하루", "source_type": "gemini", "channel": "시사저널e", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "새해 첫 주 증시, 이것만은 꼭 챙겨야…삼성전자 실적부터 CES까지 [증시 예보]", "source_type": "gemini", "channel": "헤럴드경제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "뉴욕증시, 인플레 우려에 하락 출발", "source_type": "gemini", "channel": "연합뉴스", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "중국에 판 韓 반도체 장비, 수리도 美 허락받아야 하나", "source_type": "gemini", "channel": "주간동아", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "12월 수출 1천413억달러·컨센서스 상회…반도체 또 역대 최대(상보)", "source_type": "gemini", "channel": "연합인포맥스", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "[속보] 12월 반도체 수출 745억달러…월간 첫 700달러 돌파", "source_type": "gemini", "channel": "한국경제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": ["005930.KS", "000660.KS"]}, {"title": "[2보] 작년 수출, 역대 최대 1조1천931억달러…세계 4위 전망", "source_type": "gemini", "channel": "연합뉴스", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01T09:50", "tickers": []}, {"title": "Threads @worldscopex2: Bitcoin tops $50,000 quantum plan", "source_type": "muse", "channel": "Threads", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T07:31", "tickers": ["BTC"]}, {"title": "Threads @themoneyforeman: Bitcoin briefly above $51,600", "source_type": "muse", "channel": "Threads", "trust_level": "rumor", "trust_label": "미확인 화제", "timestamp": "2027-01-01T07:31", "tickers": ["BTC"]}, {"title": "공식 거래소 시장 폭(ZBT) EMA10 0.542 — 공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음", "source_type": "official_quant", "channel": "WSJ NYSE 시장 폭 (ZBT)", "trust_level": "official", "trust_label": "공식", "timestamp": "2026-12-31", "tickers": ["SPY", "QQQ"]}, {"title": "교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 매파(58.9점) vs 비둘기파(57.3점) 팽팽 — 억지 합의 없이 양측 근거 병기", "source_type": "official_quant", "channel": "FRED·선물 교차자산 체제", "trust_level": "official", "trust_label": "공식", "timestamp": "2027-01-01 16:05", "tickers": ["SPY", "TLT", "GLD"]}]};
 const US_MARKET_CLOSE_DATE = "2026-12-31";
 const SUPABASE_URL = 'https://yugmefcgtawwtgfxvmpj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_UYxl1e7JZVgKl60EBEqrDQ_iXL-ZZhU';
@@ -13208,7 +13219,7 @@ const BEGINNER_CARD_GUIDES = [
     oneLine: '오늘 주식 시장에서 돈이 어느 업종·테마로 몰리고 있는지 한눈에 보는 자금 지도입니다.',
     what: '한국과 미국 시장의 주요 테마별 거래대금, 상승 종목 수, 최근 3일 지속성을 정리한 수급 보드입니다.',
     read: '테마 강도 점수가 높고 3일 연속 강세가 이어질수록 단발성 반짝이 아닌 자금 유입 흐름으로 읽습니다.',
-    check: '상단 KR/US 버튼으로 원하는 시장을 고르고, 대장주 칩을 눌러 차트에서 위치를 확인해 보세요.',
+    check: '상단 한국/미국 버튼으로 원하는 시장을 고르고, 대장주 칩을 눌러 차트에서 위치를 확인해 보세요.',
   },
   {
     id: 'tvChartCard',
@@ -13416,11 +13427,19 @@ function dismissFirstVisitGuide() {
 function _getLiveHeroExampleLine() {
   try {
     const ctx = (typeof BRAIN_CTX !== 'undefined' && BRAIN_CTX) ? BRAIN_CTX : {};
-    const adj = (ctx.orch_adj_pct != null) ? Number(ctx.orch_adj_pct) : null;
-    const vix = (ctx.vix != null) ? Number(ctx.vix) : null;
+    const adjRaw = (ctx.adj_deploy_pct != null)
+      ? ctx.adj_deploy_pct
+      : ((typeof ORCH_ADJ_PCT !== 'undefined' && ORCH_ADJ_PCT != null) ? ORCH_ADJ_PCT : null);
+    const adj = (adjRaw != null) ? Number(adjRaw) : null;
+    let vix = (ctx.vix_now != null) ? Number(ctx.vix_now) : null;
+    if (vix == null || Number.isNaN(vix)) {
+      const vEl = document.getElementById('heroKpiVix');
+      const m = vEl ? String(vEl.textContent || '').match(/\d+(?:\.\d+)?/) : null;
+      if (m) vix = Number(m[0]);
+    }
     if (adj != null && !Number.isNaN(adj)) {
       const cash = Math.max(0, Math.round(100 - adj));
-      const vixTxt = (vix != null && !Number.isNaN(vix)) ? ` · 현재 공포지수(VIX) ${vix.toFixed(1)}` : '';
+      const vixTxt = (vix != null && !Number.isNaN(vix)) ? ` · 현재 공포지수(VIX) ${vix.toFixed(2)}` : '';
       return `오늘 숫자 예시: 참고 비중 ${Math.round(adj)}% = 현금 약 ${cash}%를 쥐고 흐름을 확인하는 날${vixTxt}`;
     }
   } catch (e) {}
@@ -13509,6 +13528,9 @@ function toggleManualModal(open) {
         <div class="manual-concept-item"><b>공포지수 (VIX)</b><br>미국 증시의 긴장 온도계입니다. 20↓ 평온 · 30↑ 흔들림 주의 구간입니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'VIX')">자세히 →</button></div>
         <div class="manual-concept-item"><b>이동평균선 (MA)</b><br>최근 5·20·60·200일 평균 가격을 이은 선으로 주가의 큰 물결을 봅니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'이동평균선')">자세히 →</button></div>
         <div class="manual-concept-item"><b>손익비 (1:2 RR)</b><br>틀렸을 때 감수할 폭(1)보다 맞았을 때 기대 폭(2)이 2배 이상인지 따집니다. <button type="button" class="fvg-link" style="font-size:11px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'손익비')">자세히 →</button></div>
+      </div>
+      <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+        <button type="button" class="radar-fbtn" style="padding:4px 10px;font-size:11.5px;" onclick="toggleManualModal(false);toggleGlossaryModal(true,'')">한은 경제금융용어 800선 핵심 사전 전체 열기 →</button>
       </div>
     </div>
     <div class="manual-ch" style="margin-bottom:0;">

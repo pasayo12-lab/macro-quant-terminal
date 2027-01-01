@@ -923,6 +923,17 @@
   .ind-btn { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .ind-btn.active { color: var(--primary); border-color: var(--primary); background: var(--primary-bg); }
   @media (max-width: 1200px) { #liveSyncMeta { display: none; } }
+  @media (max-width: 1380px) and (min-width: 961px) {
+    .topbar { padding: 0 12px; gap: 6px; }
+    .brand { gap: 6px; font-size: 14px; }
+    #liveSyncMeta { max-width: 138px; font-size: 11px; }
+    .top-search { flex: 1 1 130px; min-width: 120px; max-width: 220px; }
+    .top-search input { font-size: 12px; padding: 0 10px 0 30px; }
+    .top-search svg { left: 9px; }
+    .nav-pills { gap: 4px; }
+    .nav-pill { padding: 5px 8px; font-size: 11.8px; }
+    .btn-primary-save { padding: 6px 10px; font-size: 12px; }
+  }
   @media (max-width: 960px) { .grid2, .grid3, .calc-grid { grid-template-columns: 1fr; } .top-search { display: none; } }
   @media (max-width: 768px) {
     :root { --rail-w: 0px; }
