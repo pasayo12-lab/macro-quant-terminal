@@ -1,39 +1,39 @@
 {
   "schema_version": "1.0",
-  "updated_at_kst": "2027-01-01 18:28 KST",
+  "updated_at_kst": "2027-01-02 01:47 KST",
   "max_entries": 500,
   "max_age_days": 30,
-  "count": 14,
+  "count": 34,
   "entries": {
     "54f25f170f99c7d4": {
       "orig": "Fed Decision in January?",
       "ko": "1월 FOMC 결정은?",
       "created": "2027-01-01",
-      "last_used": "2027-01-01"
+      "last_used": "2027-01-02"
     },
     "054bab34211194d7": {
       "orig": "Fed Decision in March?",
       "ko": "3월 FOMC 결정 관측",
       "created": "2027-01-01",
-      "last_used": "2027-01-01"
+      "last_used": "2027-01-02"
     },
     "73680cfd762a65f1": {
       "orig": "Which AI companies default before 2028?",
       "ko": "2028년 이전 파산할 AI 기업 주장",
       "created": "2027-01-01",
-      "last_used": "2027-01-01"
+      "last_used": "2027-01-02"
     },
     "f503aac80de87b2f": {
       "orig": "Crude Oil all time high by...?",
       "ko": "원유 가격 사상 최고치 경신 가능성",
       "created": "2027-01-01",
-      "last_used": "2027-01-01"
+      "last_used": "2027-01-02"
     },
     "6abb0aa8fc527c7f": {
       "orig": "Canadian unwrought aluminum duty rate on December 31, 2027?",
       "ko": "2027년 12월 31일 캐나다 미가공 알루미늄 관세율 관측",
       "created": "2027-01-01",
-      "last_used": "2027-01-01"
+      "last_used": "2027-01-02"
     },
     "3292eb0f09478913": {
       "orig": "Largest company end of 2027?",
@@ -45,7 +45,7 @@
       "orig": "Fed Decision in January? → 25 bps increase (91.5%)",
       "ko": "1월 FOMC 결정? → 25 bps 인상 (91.5%)",
       "created": "2027-01-01",
-      "last_used": "2027-01-01"
+      "last_used": "2027-01-02"
     },
     "b4dcfec4bc9cba7c": {
       "orig": "Fed Decision in March? → 25 bps increase (72.5%)",
@@ -57,7 +57,7 @@
       "orig": "Which AI companies default before 2028? → Nscale (28.5%)",
       "ko": "2028년 이전 디폴트할 AI 기업은? → Nscale (28.5%) 주장",
       "created": "2027-01-01",
-      "last_used": "2027-01-01"
+      "last_used": "2027-01-02"
     },
     "d2db56f3aebbeff7": {
       "orig": "I'm Picking the Best Stock in Every Sector for 2027. Here's My Top Technology Stock.",
@@ -75,7 +75,7 @@
       "orig": "[선행] JUST IN: Virginia has declared a state of emergency over AI-fueled cyberattacks on state agencies and is activating its…",
       "ko": "속보: 버지니아주, AI 사이버 공격으로 비상사태 선포 관측",
       "created": "2027-01-01",
-      "last_used": "2027-01-01"
+      "last_used": "2027-01-02"
     },
     "0cb9ee538eb2c82c": {
       "orig": "[선행] Companies revamped their operations after oil shocks of decades past to squeeze more products and services out of the…",
@@ -88,6 +88,126 @@
       "ko": "선의의 실수인가 사기인가? AI 과학 논문 감사의 의혹들",
       "created": "2027-01-01",
       "last_used": "2027-01-01"
+    },
+    "7656764c0d76239c": {
+      "orig": "ECB Interest Rates: February 2027",
+      "ko": "2027년 2월 ECB 금리 관련 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "f69e47649ee4824a": {
+      "orig": "[역발상-패닉] Nvidia slides, OpenAI shortfall hits CoreWeave and Oracle",
+      "ko": "[역발상-패닉] NVDA 하락, OpenAI 실적 부진이 CoreWeave와 Oracle에 타격이라는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "94699eac4f72ebfb": {
+      "orig": "[선행] China accessing Nvidia chips by renting compute capacity",
+      "ko": "[선행] 중국, 연산 능력을 임대해 NVDA 칩에 접근",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "3e358d12114a2890": {
+      "orig": "[선행] 87 banned Nvidia B300 chips traced inside China claim",
+      "ko": "[선행] 금지된 NVDA B300 칩 87개가 중국 내에서 발견되었다는 주장",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "d10b30985866e23c": {
+      "orig": "[역발상-패닉] Bitcoin falls back to $49,000 after $51,000 spike",
+      "ko": "[역발상-패닉] Bitcoin, 51,000달러 급등 후 49,000달러로 하락했다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "0ea4e48aa02fcab7": {
+      "orig": "[역발상-과열] Bitcoin reaches $50,000 milestone excitement",
+      "ko": "[역발상-과열] Bitcoin, 50,000달러 돌파에 대한 기대감 확산",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "005fda89109ea98d": {
+      "orig": "[역발상-과열] Freeport surges as 15% copper tariff takes effect",
+      "ko": "[역발상-과열] 15% 구리 관세 발효로 Freeport 급등 가능성",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "48b86569092f1447": {
+      "orig": "[역발상-패닉] El-Erian: little suggests Fed will refrain from January hike",
+      "ko": "[역발상-패닉] 엘에리안: 연준이 1월 금리 인상을 자제할 조이  거의 없다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "3dd736ca79fc1b5c": {
+      "orig": "[선행] Major banks split on Fed 2027 rate path",
+      "ko": "[선행] 주요 은행들, 연준의 2027년 금리 경로를 두고 의견 엇갈려",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "df1d5875b96c044a": {
+      "orig": "[역발상-패닉] CoreWeave falls after OpenAI target miss report",
+      "ko": "[역발상-패닉] OpenAI 목표치 미달 보도 이후 CoreWeave 하락세라는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "e2950facf19781f0": {
+      "orig": "[역발상-패닉] AI debt bubble bursting warning on OpenAI data centers",
+      "ko": "[역발상-패닉] OpenAI 데이터센터를 향한 AI 부채 버블 붕괴 경고",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "c1656d5670db3613": {
+      "orig": "[선행] AI chip location verification called mandatory hardware backdoor",
+      "ko": "[선행] AI 칩 위치 검증은 필수적인 하드웨어 백도어라고 불려",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "2cc61b40a9725c8d": {
+      "orig": "[선행] Jensen Huang says Nvidia will now be a frontier AI model company",
+      "ko": "[선행] 젠슨 황, NVDA가 이제 프론티어 AI 모델 기업이 될 것이라고 언급",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "837f5e0c34719a21": {
+      "orig": "CES 2027: AI Gadgets, Robots and Smart Glasses Face Safety Concerns",
+      "ko": "CES 2027: AI 가전, 로봇, 스마트 안경, 안전성 우려 직면",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "7930ce4adb27d88b": {
+      "orig": "Wall St Week Ahead: Jobs data could provide early 2027 jolt for US stocks",
+      "ko": "월가 주간 전망: 고용 데이터가 2027년 미국 증시에 초기 충격을 줄 수 있다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "e9c0c03c86b44fe1": {
+      "orig": "Fed Decision in March? → 25 bps increase (70.5%)",
+      "ko": "3월 FOMC 금리 결정? → 25 bps 인상 (70.5%) 가능성",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "ec5587b43bf68300": {
+      "orig": "I'm Picking the Best Stock in Every Sector for 2027. Here's My Top Communications Services Stock.",
+      "ko": "2027년 모든 섹터 최고의 종목 선정. 커뮤니케이션 서비스 종목 소개",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "640d49a43afe0a41": {
+      "orig": "Wall Street Is Entering 2027 With a $1.5 Trillion Bubble (No, Not AI) Possibly Bursting Before Our Eyes",
+      "ko": "월가는 AI가 아닌 1조 5천억 달러 규모의 버블과 함께 2027년에 진입 중",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "af3df610170822d8": {
+      "orig": "[선행] BYD ends 2026 as Brazil's fourth-largest automaker, nearly doubling market share reut.rs/4kjI6GP",
+      "ko": "[선행] BYD, 시장 점유율을 거의 두 배로 늘리며 2026년 브라질 4위 완성차 업체로 마감했다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
+    },
+    "ca1d817e6300ab0d": {
+      "orig": "[선행] Tell HN: You can't ever change your Anthropic email (HN 292pt)",
+      "ko": "[선행] HN 공지: Anthropic 이메일은 변경할 수 없다는 관측",
+      "created": "2027-01-02",
+      "last_used": "2027-01-02"
     }
   }
 }
