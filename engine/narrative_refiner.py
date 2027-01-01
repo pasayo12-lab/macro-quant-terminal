@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from config import STATE_DIR, TERMINAL_VERSION  # noqa: E402
 from pipeline_utils import load_json_safe, write_json_atomic  # noqa: E402
+from translation_cache import batch_translate_to_korean, is_mostly_english  # noqa: E402
 
 RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,SOXX,NVDA&region=US&lang=en-US"
 ARCHIVE_PATH = STATE_DIR / "narrative_archive.jsonl"
@@ -1117,6 +1118,19 @@ def run_narrative_refiner() -> dict:
     ta_slots = max(0, MAX_FEED_ITEMS - len(tb_display))
     ta_display = (ta_core[:max(0, ta_slots - len(ta_social))] + ta_social)[:ta_slots]
     deduped = (tb_display + ta_display)[:MAX_FEED_ITEMS]
+
+    # v5.7.0: Full 24-item English->Korean translation via hash cache + 1-shot Gemini batch
+    tr_req = []
+    for idx, x in enumerate(deduped):
+        raw_t = str(x.get("title") or "").strip()
+        cur_ko = str(x.get("title_ko") or "").strip()
+        # Translate when title_ko is empty OR still predominantly English
+        if is_mostly_english(raw_t) and (not cur_ko or is_mostly_english(cur_ko)):
+            tr_req.append({"key": str(idx), "text": raw_t, "is_rumor": x.get("trust_level") == "rumor"})
+    if tr_req:
+        tr_map = batch_translate_to_korean(tr_req)
+        for k_idx, ko_txt in tr_map.items():
+            deduped[int(k_idx)]["title_ko"] = ko_txt
 
     enriched, mode = _enrich_with_gemini_once(deduped, ctx)
 

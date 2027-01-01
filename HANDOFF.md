@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.6.1`)
-- **Version:** `v5.6.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.6.1` (푸터 `(제4원칙)` 삭제 + 전 탭 15개 카드 초심자 1줄·3줄 공식 + `3분 입문서` 실시간 숫자 예시·한은 800선 바로가기 + `1280px` 헤더 잘림 수정 완료)
+## 2. 현재 라이브 스냅샷 (`v5.7.0`)
+- **Version:** `v5.7.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.7.0` (노이즈게이트 24건 전량 + 폴리마켓 질문/선택지 한글화 · 제목 해시 번역 캐시 500건/30일 자동 정리 · 영문 항목 전용 `[원문]` 팝오버)
 - **Pipeline Health:** `state/pipeline_health.json` **`18/18` 단계 `OK`** (`2026-12-31 01:15 KST`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + RSS·뮤즈·제미나이 자동 수집 `ACTIVE`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중(`3/10일`) · `docs/40yr_strategy_battle.html` **21전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

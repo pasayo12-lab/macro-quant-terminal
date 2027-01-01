@@ -2124,6 +2124,38 @@
     font-size: 11.8px;
     line-height: 1.45;
   }
+  /* --- v5.7.0 [원문] English Original Chip & Popover --- */
+  .orig-chip {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 5px;
+    padding: 0 5px;
+    height: 17px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-3);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    vertical-align: middle;
+    line-height: 1;
+  }
+  .orig-chip:hover { color: var(--primary); border-color: var(--primary); }
+  .orig-popover {
+    display: none;
+    position: fixed;
+    z-index: 1350;
+    max-width: 360px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+  }
   .health-chip {
     display: inline-flex;
     align-items: center;
@@ -2240,7 +2272,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.6.1</span>
+      <span class="ver-tag">v5.7.0</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-31</span>
       <button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'><span class='btn-lbl-long'>데이터 정상 ⓘ</span><span class='btn-lbl-short'>✓ⓘ</span></button>
@@ -2699,7 +2731,7 @@
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · Polymarket (연준/금리)</span>
           </div>
-          <div class="ng-item-title">[연준/금리] Fed Decision in January? → 25 bps increase 91.5%</div>
+          <div class="ng-item-title">[연준/금리] Fed Decision in January? → 25 bps increase 91.5% <button type="button" class="orig-chip" data-orig="Fed Decision in January? → 25 bps increase (91.5%)" data-orig-url="" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">실제 자금 $1,829K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조</div>
           
         </div>
@@ -2708,7 +2740,7 @@
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · Polymarket (연준/금리)</span>
           </div>
-          <div class="ng-item-title">[연준/금리] Fed Decision in March? → 25 bps increase 72.5%</div>
+          <div class="ng-item-title">[연준/금리] Fed Decision in March? → 25 bps increase 72.5% <button type="button" class="orig-chip" data-orig="Fed Decision in March? → 25 bps increase (72.5%)" data-orig-url="" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">24h 베팅액 $192K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)</div>
           
         </div>
@@ -2717,7 +2749,7 @@
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · Polymarket (금융/AI)</span>
           </div>
-          <div class="ng-item-title">[금융/AI] Which AI companies default before 2028? → Nscale 28.5%</div>
+          <div class="ng-item-title">[금융/AI] Which AI companies default before 2028? → Nscale 28.5% <button type="button" class="orig-chip" data-orig="Which AI companies default before 2028? → Nscale (28.5%)" data-orig-url="" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">24h 베팅액 $78K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)</div>
           
         </div>
@@ -3853,8 +3885,8 @@
                 <span class="pill" style="font-size:11px;">연준/금리 <span class='tag-dn'>▼ 주식 경계</span></span>
                 <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대</span><span class="muted">24h $1,829K</span></div>
               </div>
-              <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Fed Decision in January?</div>
-              <div class="dn" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: 25 bps increase (91.5%)</div>
+              <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">Fed Decision in January?</div>
+              <div class="dn" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: 25bp 인상 (91.5%)</div>
               <div class="muted" style="font-size:12px;margin-bottom:6px;">금리 인상 <span class='dn'>경계</span> (주식 부담)</div>
               <details class="mini-help">
                 <summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary>
@@ -3867,8 +3899,8 @@
                 <span class="pill" style="font-size:11px;">연준/금리 <span class='tag-dn'>▼ 주식 경계</span></span>
                 <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $192K</span></div>
               </div>
-              <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Fed Decision in March?</div>
-              <div class="dn" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: 25 bps increase (72.5%)</div>
+              <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">Fed Decision in March?</div>
+              <div class="dn" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: 25bp 인상 (72.5%)</div>
               <div class="muted" style="font-size:12px;margin-bottom:6px;">금리 인상 <span class='dn'>경계</span> (주식 부담)</div>
               <details class="mini-help">
                 <summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary>
@@ -3881,7 +3913,7 @@
                 <span class="pill" style="font-size:11px;">금융/AI <span class='tag-up'>▲ 주식 호재</span></span>
                 <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $78K</span></div>
               </div>
-              <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Which AI companies default before 2028?</div>
+              <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">Which AI companies default before 2028?</div>
               <div class="up" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: Nscale (28.5%)</div>
               <div class="muted" style="font-size:12px;margin-bottom:6px;">신용 리스크 제한적</div>
               <details class="mini-help">
@@ -3895,7 +3927,7 @@
                 <span class="pill" style="font-size:11px;">금융/AI <span class='tag-neu'>● 중립 참고</span></span>
                 <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $70K</span></div>
               </div>
-              <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Crude Oil all time high by...?</div>
+              <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">Crude Oil all time high by...?</div>
               <div class="neu" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: December 31, 2027 (24.0%)</div>
               <div class="muted" style="font-size:12px;margin-bottom:6px;">거시 이벤트 실시간 모니터링</div>
               <details class="mini-help">
@@ -3909,8 +3941,8 @@
                 <span class="pill" style="font-size:11px;">거시/지정학 <span class='tag-neu'>● 중립 참고</span></span>
                 <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $40K</span></div>
               </div>
-              <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Canadian unwrought aluminum duty rate on December 31, 2027?</div>
-              <div class="neu" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: >20-40% (41.0%)</div>
+              <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">Canadian unwrought aluminum duty rate on December 31, 2027?</div>
+              <div class="neu" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: &gt;20-40% (41.0%)</div>
               <div class="muted" style="font-size:12px;margin-bottom:6px;">거시 이벤트 실시간 모니터링</div>
               <details class="mini-help">
                 <summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary>
@@ -3923,7 +3955,7 @@
                 <span class="pill" style="font-size:11px;">거시/지정학 <span class='tag-neu'>● 중립 참고</span></span>
                 <div style="display:flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 얇은 호가</span><span class="muted">24h $16K</span></div>
               </div>
-              <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">Largest company end of 2027?</div>
+              <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">Largest company end of 2027?</div>
               <div class="neu" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: Apple (49.5%)</div>
               <div class="muted" style="font-size:12px;margin-bottom:6px;">거시 이벤트 실시간 모니터링</div>
               <details class="mini-help">
@@ -4482,6 +4514,7 @@
       <div class="sec-src" style="margin-top:8px;">📡 공식 기준 참고: <a href="https://www.bok.or.kr/portal/ecEdu/ecWordDicary/search.do?menuNo=200688" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">한국은행 경제금융용어 800선 공식 검색 ↗</a></div>
     </div>
   </div>
+  <div id="origPopover" class="orig-popover" role="dialog" aria-label="영어 원문"></div>
   <div id="glossaryPopover" role="dialog" aria-label="용어 쉬운 풀이"></div>
 
 <script>
@@ -13670,10 +13703,57 @@ function toggleGlossaryModal(open, initialQuery = '') {
   }
 }
 
+function showOrigPopover(btnEl) {
+  const pop = document.getElementById('origPopover');
+  if (!pop || !btnEl) return;
+  const orig = String(btnEl.getAttribute('data-orig') || '').trim();
+  const url = String(btnEl.getAttribute('data-orig-url') || '').trim();
+  if (!orig) return;
+  if (pop.style.display === 'block' && pop.dataset.anchorOrig === orig) {
+    closeOrigPopover();
+    return;
+  }
+  pop.dataset.anchorOrig = orig;
+  const linkHtml = url.startsWith('http')
+    ? `<div style="margin-top:7px;display:flex;justify-content:flex-end;"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="fvg-link" style="font-size:11.3px;">원문 링크 열기 ↗</a></div>`
+    : '';
+  pop.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+      <span style="font-size:10.8px;font-weight:700;color:var(--text-3);">영어 원문</span>
+      <button type="button" class="fvg-close" style="width:20px;height:20px;" onclick="closeOrigPopover()" aria-label="닫기">&times;</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-2);word-break:break-word;">${escapeHtml(orig)}</div>
+    ${linkHtml}
+  `;
+  pop.style.display = 'block';
+  const rect = btnEl.getBoundingClientRect();
+  const popW = Math.min(350, window.innerWidth - 24);
+  pop.style.width = popW + 'px';
+  const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left - 40));
+  const spaceBelow = window.innerHeight - rect.bottom;
+  const top = spaceBelow > 150 ? rect.bottom + 6 : Math.max(12, rect.top - 135);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function closeOrigPopover() {
+  const pop = document.getElementById('origPopover');
+  if (pop) {
+    pop.style.display = 'none';
+    pop.dataset.anchorOrig = '';
+  }
+}
+
 function initGlossaryAndDepth() {
   injectBeginnerCardGuides();
   applyDepthMode(getDepthMode());
   document.addEventListener('click', (e) => {
+    const opop = document.getElementById('origPopover');
+    if (opop && opop.style.display === 'block') {
+      if (!opop.contains(e.target) && !(e.target && e.target.closest && e.target.closest('.orig-chip'))) {
+        closeOrigPopover();
+      }
+    }
     const pop = document.getElementById('glossaryPopover');
     if (!pop || pop.style.display !== 'block') return;
     if (pop.contains(e.target) || (e.target && e.target.closest && e.target.closest('.gloss-term'))) return;

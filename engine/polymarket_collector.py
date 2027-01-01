@@ -16,6 +16,7 @@ from typing import Dict, List, Optional, Tuple
 import requests
 
 from config import STATE_DIR
+from translation_cache import batch_translate_to_korean, translate_outcome_kr
 
 GAMMA_EVENTS_URL = "https://gamma-api.polymarket.com/events"
 
@@ -287,8 +288,10 @@ def collect_polymarket_consensus() -> Dict:
             {
                 "category": ev.get("_cat_kr", "거시"),
                 "title": title,
+                "title_ko": "",
                 "end_date": str(end_raw)[:10] if end_raw else None,
                 "lead_outcome": lead_label,
+                "lead_outcome_ko": translate_outcome_kr(lead_label),
                 "lead_prob_pct": lead_prob,
                 "volume_24h_usd": round(vol24, 0),
                 "sentiment_tilt": round(tilt, 3),
@@ -309,6 +312,15 @@ def collect_polymarket_consensus() -> Dict:
                 top_markets.append(m)
                 cat_counts[cat] = cat_counts.get(cat, 0) + 1
     top_markets.sort(key=lambda x: x["volume_24h_usd"], reverse=True)
+
+    # v5.7.0: Translate top Polymarket English questions via hash cache (0 duplicate calls)
+    if top_markets:
+        tr_map = batch_translate_to_korean(
+            [{"key": str(i), "text": m["title"], "is_rumor": float(m.get("volume_24h_usd") or 0) < 500000} for i, m in enumerate(top_markets)]
+        )
+        for i, m in enumerate(top_markets):
+            if str(i) in tr_map:
+                m["title_ko"] = tr_map[str(i)]
 
     if not top_markets:
         gambler_prob = 50.0

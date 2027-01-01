@@ -2111,6 +2111,38 @@
     font-size: 11.8px;
     line-height: 1.45;
   }
+  /* --- v5.7.0 [원문] English Original Chip & Popover --- */
+  .orig-chip {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 5px;
+    padding: 0 5px;
+    height: 17px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-3);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    vertical-align: middle;
+    line-height: 1;
+  }
+  .orig-chip:hover { color: var(--primary); border-color: var(--primary); }
+  .orig-popover {
+    display: none;
+    position: fixed;
+    z-index: 1350;
+    max-width: 360px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+  }
   .health-chip {
     display: inline-flex;
     align-items: center;

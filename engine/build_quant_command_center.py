@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from config import DATA_DIR, OUTPUT_DIR, STATE_DIR, TERMINAL_VERSION, WEB_DIR
+from translation_cache import is_mostly_english as _is_mostly_english, translate_outcome_kr as _translate_outcome_kr
 
 
 def _load_web_assets() -> tuple[str, str]:
@@ -610,14 +611,25 @@ def build_command_center() -> Path:
             vol_k = f"${pm['volume_24h_usd']/1000:,.0f}K"
             ng_poly = '<span class="ng-badge ng-consensus">🟡 시장 기대</span>' if float(pm.get("volume_24h_usd") or 0) >= 500000 else '<span class="ng-badge ng-rumor">🔴 얇은 호가</span>'
             guide_txt = poly_cat_guide.get(pm["category"], "글로벌 참가자들이 실제 현금을 걸고 예측한 실시간 확률입니다. 24h 거래대금이 클수록 신뢰도가 높습니다.")
+            _pm_orig = str(pm.get("title") or "").strip()
+            _pm_ko = str(pm.get("title_ko") or "").strip()
+            _pm_disp = _pm_ko if _pm_ko else _pm_orig
+            _pm_slug = str(pm.get("slug") or "").strip()
+            _pm_url = f"https://polymarket.com/event/{_pm_slug}" if _pm_slug else ""
+            _pm_orig_btn = (
+                f' <button type="button" class="orig-chip" data-orig="{_esc_txt(_pm_orig)}" data-orig-url="{_esc_txt(_pm_url)}" onclick="showOrigPopover(this)">원문</button>'
+                if (_pm_ko and _pm_ko != _pm_orig and _is_mostly_english(_pm_orig))
+                else ""
+            )
+            _pm_out_ko = str(pm.get("lead_outcome_ko") or _translate_outcome_kr(pm.get("lead_outcome", "")) or pm.get("lead_outcome", ""))
             poly_cards.append(f"""
             <div class="subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px;flex-wrap:wrap;">
                 <span class="pill" style="font-size:11px;">{pm['category']} {impact_badge}</span>
                 <div style="display:flex;align-items:center;gap:4px;">{ng_poly}<span class="muted">24h {vol_k}</span></div>
               </div>
-              <div style="font-size:13.2px;font-weight:bold;color:#fff;margin-bottom:6px;line-height:1.35;">{pm['title']}</div>
-              <div class="{t_cls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: {pm['lead_outcome']} ({pm['lead_prob_pct']}%)</div>
+              <div style="font-size:13.2px;font-weight:bold;color:var(--text);margin-bottom:6px;line-height:1.4;">{_esc_txt(_pm_disp)}{_pm_orig_btn}</div>
+              <div class="{t_cls}" style="font-size:14.5px;margin-bottom:4px;">▶ 유력: {_esc_txt(_pm_out_ko)} ({pm['lead_prob_pct']}%)</div>
               <div class="muted" style="font-size:12px;margin-bottom:6px;">{_colorize_kr(pm['interp_kr'])}</div>
               <details class="mini-help">
                 <summary>ℹ️ 이게 주식에 무슨 뜻? ▾</summary>
@@ -1806,11 +1818,19 @@ def build_command_center() -> Path:
             if str(tk).strip().upper() not in ("MACRO", "NONE", "ALL")
         )
         url_str = str(nit.get("url") or "").strip()
-        _disp_t = str(nit.get("title_ko") or nit.get("title") or "")
+        _orig_raw = str(nit.get("title") or "").strip()
+        _ko_raw = str(nit.get("title_ko") or "").strip()
+        _disp_t = _ko_raw or _orig_raw
         if _sig_badge:
             _disp_t = re.sub(r"^(?:\s*\[(?:미확인 화제|선행|역발상-과열|역발상:과열|역발상-패닉|역발상:패닉)\]\s*)+", "", _disp_t).strip()
         raw_t = _esc_txt(_disp_t)
-        title_html = f"<a href='{_esc_txt(url_str)}' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>{raw_t} ↗</a>" if url_str.startswith("http") else raw_t
+        _clean_orig = re.sub(r"^(?:\s*\[(?:미확인 화제|선행|역발상-과열|역발상:과열|역발상-패닉|역발상:패닉)\]\s*)+", "", _orig_raw).strip()
+        _orig_btn = (
+            f' <button type="button" class="orig-chip" data-orig="{_esc_txt(_clean_orig)}" data-orig-url="{_esc_txt(url_str)}" onclick="showOrigPopover(this)">원문</button>'
+            if (_ko_raw and _clean_orig and _disp_t != _clean_orig and _is_mostly_english(_clean_orig))
+            else ""
+        )
+        title_html = (f"<a href='{_esc_txt(url_str)}' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>{raw_t} ↗</a>" if url_str.startswith("http") else raw_t) + _orig_btn
         raw_note = str(nit.get("cross_check_note") or "").strip()
         is_boiler = any(raw_note.startswith(bp) for bp in _ng_boiler_prefixes)
         note_html = "" if (not raw_note or is_boiler) else f'<div class="ng-item-note">{_esc_txt(raw_note)}</div>'
@@ -3124,6 +3144,7 @@ __TERMINAL_CSS__
       <div class="sec-src" style="margin-top:8px;">📡 공식 기준 참고: <a href="https://www.bok.or.kr/portal/ecEdu/ecWordDicary/search.do?menuNo=200688" target="_blank" rel="noopener noreferrer" style="color:var(--primary);">한국은행 경제금융용어 800선 공식 검색 ↗</a></div>
     </div>
   </div>
+  <div id="origPopover" class="orig-popover" role="dialog" aria-label="영어 원문"></div>
   <div id="glossaryPopover" role="dialog" aria-label="용어 쉬운 풀이"></div>
 
 <script>

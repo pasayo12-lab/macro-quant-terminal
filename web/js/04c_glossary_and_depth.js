@@ -484,10 +484,57 @@ function toggleGlossaryModal(open, initialQuery = '') {
   }
 }
 
+function showOrigPopover(btnEl) {
+  const pop = document.getElementById('origPopover');
+  if (!pop || !btnEl) return;
+  const orig = String(btnEl.getAttribute('data-orig') || '').trim();
+  const url = String(btnEl.getAttribute('data-orig-url') || '').trim();
+  if (!orig) return;
+  if (pop.style.display === 'block' && pop.dataset.anchorOrig === orig) {
+    closeOrigPopover();
+    return;
+  }
+  pop.dataset.anchorOrig = orig;
+  const linkHtml = url.startsWith('http')
+    ? `<div style="margin-top:7px;display:flex;justify-content:flex-end;"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="fvg-link" style="font-size:11.3px;">원문 링크 열기 ↗</a></div>`
+    : '';
+  pop.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+      <span style="font-size:10.8px;font-weight:700;color:var(--text-3);">영어 원문</span>
+      <button type="button" class="fvg-close" style="width:20px;height:20px;" onclick="closeOrigPopover()" aria-label="닫기">&times;</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-2);word-break:break-word;">${escapeHtml(orig)}</div>
+    ${linkHtml}
+  `;
+  pop.style.display = 'block';
+  const rect = btnEl.getBoundingClientRect();
+  const popW = Math.min(350, window.innerWidth - 24);
+  pop.style.width = popW + 'px';
+  const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left - 40));
+  const spaceBelow = window.innerHeight - rect.bottom;
+  const top = spaceBelow > 150 ? rect.bottom + 6 : Math.max(12, rect.top - 135);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function closeOrigPopover() {
+  const pop = document.getElementById('origPopover');
+  if (pop) {
+    pop.style.display = 'none';
+    pop.dataset.anchorOrig = '';
+  }
+}
+
 function initGlossaryAndDepth() {
   injectBeginnerCardGuides();
   applyDepthMode(getDepthMode());
   document.addEventListener('click', (e) => {
+    const opop = document.getElementById('origPopover');
+    if (opop && opop.style.display === 'block') {
+      if (!opop.contains(e.target) && !(e.target && e.target.closest && e.target.closest('.orig-chip'))) {
+        closeOrigPopover();
+      }
+    }
     const pop = document.getElementById('glossaryPopover');
     if (!pop || pop.style.display !== 'block') return;
     if (pop.contains(e.target) || (e.target && e.target.closest && e.target.closest('.gloss-term'))) return;
