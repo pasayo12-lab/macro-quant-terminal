@@ -301,7 +301,9 @@ function jumpFromSkillToCompare(a, b) {
 
 // --- #68-4: INDEPENDENT 2-STOCK DUEL COMPARISON ---
 async function _fetchSymbolCandlesForSkill(rawTicker, range = '2y') {
-  const tk = normalizeTicker(rawTicker);
+  const tk = (typeof resolveTickerAsync === 'function')
+    ? await resolveTickerAsync(rawTicker)
+    : normalizeTicker(rawTicker);
   if (!tk) return null;
   let d = null;
   if (IS_VERCEL || LIVE_RELAY_BASE) {

@@ -96,7 +96,7 @@ const TICKER_LABELS = {
 };
 const TICKER_ALIASES = {
   'S&P': 'SPY', 'S&P500': 'SPY', 'SP500': 'SPY', '나스닥': 'QQQ', '반도체': 'SOXX', '슈드': 'SCHD',
-  '삼성전자': '005930.KS', '삼성': '005930.KS', '삼성전기': '009150.KS', '삼성SDI': '006400.KS', '삼성바이오로직스': '207940.KS', '삼성물산': '028260.KS', '삼성중공업': '010140.KS',
+  '삼성전자': '005930.KS', '삼성': '005930.KS', '삼전': '005930.KS', '하닉': '000660.KS', '하이닉스': '000660.KS', '현차': '005380.KS', '삼성전기': '009150.KS', '삼성SDI': '006400.KS', '삼성바이오로직스': '207940.KS', '삼성물산': '028260.KS', '삼성중공업': '010140.KS',
   'SK하이닉스': '000660.KS', 'SK 하이닉스': '000660.KS', '하이닉스': '000660.KS', 'LG에너지솔루션': '373220.KS', 'LG전자': '066570.KS',
   '네이버': '035420.KS', '카카오': '035720.KS', '현대차': '005380.KS', '기아': '000270.KS', '셀트리온': '068270.KS',
   '한화에어로스페이스': '012450.KS', '두산에너빌리티': '034020.KS', 'HD현대중공업': '329180.KS', 'KB금융': '105560.KS',
@@ -328,6 +328,12 @@ function initStockAutocompletes() {
     }
     inp.value = '';
     refreshWatchlist();
+  });
+  // v5.7.5: Attach autocomplete dropdown to ALL remaining ticker search inputs across Chart/Duel/Research/Account
+  ['cmpTickerA', 'cmpTickerB', 'earnTickerInp', 'dcfTickerInp', 'pfAddTicker', 'hedgeTicker'].forEach((id) => {
+    attachStockAutocomplete(id, (it, inp) => {
+      inp.value = it.ticker;
+    });
   });
 }
 
