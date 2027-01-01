@@ -1,32 +1,32 @@
 {
-  "patch_version": "v5.4.4",
+  "patch_version": "v5.4.6",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2027-01-01 07:43 KST",
+  "computed_at": "2027-01-01 14:48 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 51.9,
+      "score": 51.4,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 43.9% · 베이시스 +40.4"
+      "basis": "폴리마켓 43.4% · 베이시스 +49.9"
     },
     {
       "key": "short",
       "name": "단기 (1~5일)",
-      "score": 56.3,
+      "score": 55.1,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "13인 에이스 56.3% · 함정경고 25.6%"
+      "basis": "13인 에이스 55.1% · 함정경고 25.6%"
     },
     {
       "key": "medium",
       "name": "중기 (20~60일)",
-      "score": 54.1,
+      "score": 54.0,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "56선물 54.1% · 공포탐욕 54.2점"
+      "basis": "56선물 54.0% · 공포탐욕 54.2점"
     },
     {
       "key": "long",
@@ -49,17 +49,17 @@
   },
   "zbt_summary": {
     "status": "OK",
-    "as_of_date": "2026-12-30",
+    "as_of_date": "2026-12-31",
     "state": "BUILDING_HISTORY",
-    "ema10": 0.5918,
-    "days_collected": 4,
-    "label_kr": "공식 NYSE 일봉 누적 중 (4/10일) · 대용 추정 없음",
-    "nyse_adv": 629,
-    "nyse_dec": 2073
+    "ema10": 0.5424,
+    "days_collected": 5,
+    "label_kr": "공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음",
+    "nyse_adv": 866,
+    "nyse_dec": 1838
   },
   "skip_audit_log": [
-    "AI 의견 합의도 부족 (59%) → 비중 70%로 축소",
-    "직전 오답 반성 제동 → 확신도 88%로 감쇠"
+    "AI 의견 합의도 부족 (50%) → 비중 40%로 축소",
+    "직전 오답 반성 제동 → 확신도 96%로 감쇠"
   ],
   "circuit_breaker": {
     "level": "NORMAL",
@@ -81,7 +81,7 @@
       {
         "name": "S&P 선물 백워데이션 (< 0)",
         "triggered": false,
-        "val": "+40.4pt"
+        "val": "+49.9pt"
       },
       {
         "name": "VIX 기간구조 역전 (≥ 1.0)",
@@ -91,26 +91,26 @@
       {
         "name": "주식·국채·금 하락 동반 붕괴",
         "triggered": false,
-        "val": "상관 -0.06"
+        "val": "상관 -0.09"
       }
     ],
     "factor": 1.0
   },
   "convergence": {
-    "score_pct": 58.8,
-    "std_dev": 8.97,
-    "badge": "🟡 보통 합의 (58.8%)",
-    "message_kr": "전문가 간 일부 이견이 있어 확증 편향 방지를 위해 투입 비중을 70%로 보수 조정합니다.",
-    "factor": 0.7
+    "score_pct": 50.0,
+    "std_dev": 12.72,
+    "badge": "🟠 의견 충돌 (50.0%)",
+    "message_kr": "강세·약세 의견이 크게 갈리는 불확실 구간! 투입 비중을 40%로 강제 축소합니다.",
+    "factor": 0.4
   },
   "final_allocation": {
-    "raw_kelly_pct": 27,
-    "reflection_factor": 0.88,
+    "raw_kelly_pct": 24,
+    "reflection_factor": 0.96,
     "atr_factor": 1.0,
     "atr_ratio": 1.04,
     "bottleneck_name": "AI합의도",
-    "bottleneck_factor": 0.7,
-    "adjusted_deploy_pct": 19,
-    "formula_kr": "켈리 27% × 최강 브레이크 [AI합의도 70%] = 최종 참고 비중 19% (중복 감속 제거)"
+    "bottleneck_factor": 0.4,
+    "adjusted_deploy_pct": 10,
+    "formula_kr": "켈리 24% × 최강 브레이크 [AI합의도 40%] = 최종 참고 비중 10% (중복 감속 제거)"
   }
 }

@@ -1,36 +1,28 @@
 {
   "status": "OK",
   "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-  "fetched_at": "2027-01-01 14:39 KST",
+  "fetched_at": "2027-01-01 14:47 KST",
   "errors": [],
   "total_scanned_events": 40,
-  "gambler_up_prob_pct": 43.5,
-  "risk_on_score_0_100": 37.2,
-  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.5%)로 쏠려 있습니다.",
+  "gambler_up_prob_pct": 43.4,
+  "risk_on_score_0_100": 37.0,
+  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.4%)로 쏠려 있습니다.",
   "top_markets": [
     {
       "category": "연준/금리",
       "title": "Fed Decision in January?",
+      "end_date": "2027-01-28",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 91.5,
-      "volume_24h_usd": 1822865.0,
+      "volume_24h_usd": 1830872.0,
       "sentiment_tilt": -0.64,
       "interp_kr": "금리 인상 경계 (주식 부담)",
       "slug": "fed-decision-in-january-20260729233815502"
     },
     {
-      "category": "크립토 위험선호",
-      "title": "Bitcoin above ___ on January 1?",
-      "lead_outcome": "40,000",
-      "lead_prob_pct": 100.0,
-      "volume_24h_usd": 361116.0,
-      "sentiment_tilt": 0.25,
-      "interp_kr": "크립토 위험자산 심리 반영",
-      "slug": "bitcoin-above-on-january-1-2027"
-    },
-    {
       "category": "연준/금리",
       "title": "Fed Decision in March?",
+      "end_date": "2027-03-18",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 72.5,
       "volume_24h_usd": 196928.0,
@@ -39,11 +31,23 @@
       "slug": "fed-decision-in-march-2027"
     },
     {
+      "category": "크립토 위험선호",
+      "title": "What price will Bitcoin hit December 28-January 3?",
+      "end_date": "2027-01-04",
+      "lead_outcome": "↑ 50,000",
+      "lead_prob_pct": 65.5,
+      "volume_24h_usd": 163587.0,
+      "sentiment_tilt": 0.25,
+      "interp_kr": "크립토 위험자산 심리 반영",
+      "slug": "what-price-will-bitcoin-hit-december-28-january-3-2027"
+    },
+    {
       "category": "금융/AI",
       "title": "Crude Oil all time high by...?",
+      "end_date": "2027-04-01",
       "lead_outcome": "December 31, 2027",
       "lead_prob_pct": 19.5,
-      "volume_24h_usd": 48376.0,
+      "volume_24h_usd": 48342.0,
       "sentiment_tilt": 0.0,
       "interp_kr": "거시 이벤트 실시간 모니터링",
       "slug": "crude-oil-all-time-high-by"
@@ -51,6 +55,7 @@
     {
       "category": "거시/지정학",
       "title": "Canadian unwrought aluminum duty rate on December 31, 2027?",
+      "end_date": "2027-12-31",
       "lead_outcome": ">20-40%",
       "lead_prob_pct": 40.5,
       "volume_24h_usd": 36744.0,
@@ -61,6 +66,7 @@
     {
       "category": "거시/지정학",
       "title": "Largest company end of 2027?",
+      "end_date": "2028-01-01",
       "lead_outcome": "Apple",
       "lead_prob_pct": 49.5,
       "volume_24h_usd": 16422.0,

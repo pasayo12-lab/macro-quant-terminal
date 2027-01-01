@@ -1,67 +1,67 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-01 07:43:43 KST",
-  "ok_count": 18,
+  "updated_at": "2027-01-01 14:48:29 KST",
+  "ok_count": 19,
   "total_steps": 19,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 12.8,
+      "elapsed_s": 15.07,
       "error": null
     },
     {
       "step": "build_macro_features",
       "status": "OK",
-      "elapsed_s": 0.13,
+      "elapsed_s": 0.06,
       "error": null
     },
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 33.37,
+      "elapsed_s": 28.37,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 0.34,
+      "elapsed_s": 0.48,
       "error": null
     },
     {
       "step": "engine5_expert_league",
-      "status": "FALLBACK",
-      "elapsed_s": 42.34,
-      "error": "NameError: name 'tactical_deploy_pct' is not defined"
+      "status": "OK",
+      "elapsed_s": 36.8,
+      "error": null
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.05,
+      "elapsed_s": 0.15,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 13.01,
+      "elapsed_s": 12.16,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 2.75,
+      "elapsed_s": 1.7,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.63,
+      "elapsed_s": 0.87,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.42,
+      "elapsed_s": 0.56,
       "error": null
     },
     {
@@ -73,7 +73,7 @@
     {
       "step": "macro_v39d_pack",
       "status": "OK",
-      "elapsed_s": 0.99,
+      "elapsed_s": 1.69,
       "error": null
     },
     {
@@ -91,7 +91,7 @@
     {
       "step": "narrative_refiner",
       "status": "OK",
-      "elapsed_s": 2.08,
+      "elapsed_s": 3.2,
       "error": null
     },
     {
@@ -103,19 +103,19 @@
     {
       "step": "morning_scanner",
       "status": "OK",
-      "elapsed_s": 0.01,
+      "elapsed_s": 0.0,
       "error": null
     },
     {
       "step": "decision_ledger",
       "status": "OK",
-      "elapsed_s": 0.36,
+      "elapsed_s": 0.34,
       "error": null
     },
     {
       "step": "build_command_center",
       "status": "OK",
-      "elapsed_s": 0.07,
+      "elapsed_s": 0.05,
       "error": null
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 07:43:38",
+  "updated_at": "2027-01-01 14:48:22",
   "targets": {
     "SPY": {
       "last_date": "2026-12-31",
@@ -7,20 +7,20 @@
       "daily": {
         "ret_pct": -0.85,
         "is_green": false,
-        "vol_ratio_20d": 1.23,
-        "volume_m": 65.0,
+        "vol_ratio_20d": 1.24,
+        "volume_m": 65.5,
         "rsi14": 61.7,
         "vs_ma20_pct": 0.4,
         "vs_ma60_pct": -2.2,
         "vs_ma200_pct": -1.5,
-        "pattern": "일반 음봉 · 거래량 유입(1.23배)"
+        "pattern": "일반 음봉 · 거래량 유입(1.24배)"
       },
       "weekly": {
         "week_end": "2027-01-01",
         "ret_pct": -2.27,
         "is_green": false,
         "vol_ratio_10w": 0.71,
-        "volume_m": 186.3,
+        "volume_m": 186.8,
         "rsi14": 41.0,
         "vs_ma20w_pct": -3.0,
         "vs_ma40w_pct": -1.9,
@@ -35,20 +35,20 @@
       "daily": {
         "ret_pct": -1.06,
         "is_green": false,
-        "vol_ratio_20d": 0.82,
-        "volume_m": 33.9,
+        "vol_ratio_20d": 0.83,
+        "volume_m": 34.2,
         "rsi14": 63.7,
         "vs_ma20_pct": 0.6,
         "vs_ma60_pct": -2.4,
         "vs_ma200_pct": -3.7,
-        "pattern": "일반 음봉 · 보통 거래량(0.82배)"
+        "pattern": "일반 음봉 · 보통 거래량(0.83배)"
       },
       "weekly": {
         "week_end": "2027-01-01",
         "ret_pct": -2.69,
         "is_green": false,
         "vol_ratio_10w": 0.5,
-        "volume_m": 117.3,
+        "volume_m": 117.7,
         "rsi14": 37.2,
         "vs_ma20w_pct": -4.1,
         "vs_ma40w_pct": -4.2,
@@ -63,24 +63,24 @@
       "daily": {
         "ret_pct": -1.56,
         "is_green": false,
-        "vol_ratio_20d": 0.57,
-        "volume_m": 19.0,
+        "vol_ratio_20d": 0.58,
+        "volume_m": 19.5,
         "rsi14": 57.1,
         "vs_ma20_pct": -1.9,
         "vs_ma60_pct": -9.3,
         "vs_ma200_pct": -17.1,
-        "pattern": "일반 음봉 · 거래량 급감(0.57배)"
+        "pattern": "일반 음봉 · 거래량 급감(0.58배)"
       },
       "weekly": {
         "week_end": "2027-01-01",
         "ret_pct": -4.3,
         "is_green": false,
-        "vol_ratio_10w": 0.39,
-        "volume_m": 73.7,
+        "vol_ratio_10w": 0.4,
+        "volume_m": 74.2,
         "rsi14": 31.7,
         "vs_ma20w_pct": -14.1,
         "vs_ma40w_pct": -17.9,
-        "pattern": "윗꼬리 음봉 (고점 매도 압력) · 거래량 급감(0.39배)"
+        "pattern": "윗꼬리 음봉 (고점 매도 압력) · 거래량 급감(0.40배)"
       },
       "verdict_color": "#64748b",
       "verdict": "중립 / 방향성 탐색 구간"
