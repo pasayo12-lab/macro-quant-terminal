@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v5.5.2",
-  "updated_at": "2027-01-01 16:05 KST",
+  "patch_version": "v5.7.0",
+  "updated_at": "2027-01-01 18:12 KST",
   "status": "WARMING_UP",
   "status_label_kr": "WARMING UP (0/100건)",
   "leaderboard_enabled": false,
   "min_samples_required": 100,
   "graded_samples": 0,
-  "total_archived": 302,
-  "merged_events_total": 191,
+  "total_archived": 316,
+  "merged_events_total": 203,
   "multi_source_events_total": 4,
   "scoring_definitions": {
     "event_merge_rule": "동일 티커 1개 이상 일치 또는 제목 핵심 토큰 Jaccard >= 0.45 + 48시간(±2일) 창 내 복수 출처 글을 1개 사건으로 병합",
@@ -20,7 +20,7 @@
   "by_signal_type": {
     "lead": {
       "label_kr": "선행 ([선행])",
-      "archived_count": 5,
+      "archived_count": 6,
       "graded_count": 0
     },
     "contrarian_euphoria": {
@@ -35,7 +35,7 @@
     },
     "general": {
       "label_kr": "일반",
-      "archived_count": 297,
+      "archived_count": 310,
       "graded_count": 0
     }
   },
@@ -52,18 +52,18 @@
     {
       "source": "rss_news",
       "label_kr": "RSS 뉴스",
-      "archived_count": 58,
+      "archived_count": 60,
       "graded_count": 0,
-      "events_initiated": 52,
+      "events_initiated": 54,
       "multi_source_leads": 0,
       "multi_source_participations": 1
     },
     {
       "source": "gemini",
       "label_kr": "제미나이 (국내)",
-      "archived_count": 45,
+      "archived_count": 53,
       "graded_count": 0,
-      "events_initiated": 24,
+      "events_initiated": 30,
       "multi_source_leads": 0,
       "multi_source_participations": 1
     },
@@ -88,18 +88,18 @@
     {
       "source": "polymarket",
       "label_kr": "폴리마켓",
-      "archived_count": 21,
+      "archived_count": 22,
       "graded_count": 0,
-      "events_initiated": 10,
+      "events_initiated": 11,
       "multi_source_leads": 0,
       "multi_source_participations": 0
     },
     {
       "source": "external",
       "label_kr": "external",
-      "archived_count": 19,
+      "archived_count": 21,
       "graded_count": 0,
-      "events_initiated": 10,
+      "events_initiated": 12,
       "multi_source_leads": 1,
       "multi_source_participations": 1
     },
@@ -115,9 +115,9 @@
     {
       "source": "bluesky",
       "label_kr": "Bluesky",
-      "archived_count": 4,
+      "archived_count": 5,
       "graded_count": 0,
-      "events_initiated": 4,
+      "events_initiated": 5,
       "multi_source_leads": 0,
       "multi_source_participations": 0
     },

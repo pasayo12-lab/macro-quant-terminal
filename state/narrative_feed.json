@@ -1,17 +1,142 @@
 {
   "schema_version": "1.0",
-  "generated_at_kst": "2027-01-01 16:05 KST",
+  "generated_at_kst": "2027-01-01 18:12 KST",
   "track_a_count": 10,
   "track_b_count": 14,
   "track_b_status": "ACTIVE (Google Sheets(50))",
   "cross_check_mode": "quant_rules",
   "counts": {
     "official": 10,
-    "consensus": 3,
-    "rumor": 11
+    "consensus": 2,
+    "rumor": 12
   },
-  "summary_kr": "공식 근거 10건 · 시장 기대 3건 · 루머 주의 11건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
+  "summary_kr": "공식 근거 10건 · 시장 기대 2건 · 루머 주의 12건 (자체 수집 A 10건 / 워크스페이스 B 14건 · ACTIVE (Google Sheets(50)))",
   "items": [
+    {
+      "id": "d8de839d87b5",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "매일경제",
+      "signal_type": "general",
+      "title": "삼성이 만든 휴머노이드, CES서 K팝 아이돌과 손발 맞춘다",
+      "title_ko": "삼성이 만든 휴머노이드, CES서 K팝 아이돌과 손발 맞춘다",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "005930.KS"
+      ],
+      "url": "https://www.mk.co.kr/news/business/12242877",
+      "timestamp": "2027-01-01 17:01"
+    },
+    {
+      "id": "07ec26d631ef",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "동아일보",
+      "signal_type": "general",
+      "title": "K휴머노이드, 美中 로봇 패권 격파 나선다",
+      "title_ko": "K휴머노이드, 美中 로봇 패권 격파 나선다",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [
+        "005930.KS",
+        "005380.KS"
+      ],
+      "url": "https://www.donga.com/news/Physical%2BAI/article/all/20270101/135300908/2",
+      "timestamp": "2027-01-01 17:01"
+    },
+    {
+      "id": "f100442a169a",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "산경투데이",
+      "signal_type": "general",
+      "title": "뉴욕증시, 중동·관세·고금리 악재에 30년 만에 최악 연말 마감",
+      "title_ko": "뉴욕증시, 중동·관세·고금리 악재에 30년 만에 최악 연말 마감",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://www.sankyungtoday.com/news/articleView.html?idxno=65170",
+      "timestamp": "2027-01-01 17:01"
+    },
+    {
+      "id": "c6e2a2c06b3a",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "위런치",
+      "signal_type": "general",
+      "title": "2027년부터 상장사 전부 정보보호 공시…과기부 프론티어 AI 출범",
+      "title_ko": "2027년부터 상장사 전부 정보보호 공시…과기부 프론티어 AI 출범",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "tickers": [],
+      "url": "https://welaunch.kr/post/welaunch/hGfehfiwiRX254bE7zEm",
+      "timestamp": "2027-01-01 17:01"
+    },
+    {
+      "id": "ba12016b44b7",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "조선비즈",
+      "signal_type": "general",
+      "title": "뉴욕증시, 새해 앞두고 나흘 연속 하락…유가·금리 급등",
+      "title_ko": "뉴욕증시, 새해 앞두고 나흘 연속 하락…유가·금리 급등",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "tickers": [],
+      "url": "https://biz.chosun.com/stock/overseas_stock/2027/01/01/TEFJQCCDEND2PEOASJL7PKQM3U/",
+      "timestamp": "2027-01-01 17:01"
+    },
+    {
+      "id": "f4a9d9533c3e",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "연합뉴스",
+      "signal_type": "general",
+      "title": "트럼프, 중국차 美판매 금지법 서명…정제구리 관세 15% 부과도",
+      "title_ko": "트럼프, 중국차 美판매 금지법 서명…정제구리 관세 15% 부과도",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "tickers": [],
+      "url": "https://www.yna.co.kr/view/AKR20261231084051009",
+      "timestamp": "2027-01-01 17:01"
+    },
+    {
+      "id": "b53e2e8d53a2",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "이데일리",
+      "signal_type": "general",
+      "title": "트럼프, 정련 구리에 15% 관세…구리 선물 한때 18% 급등",
+      "title_ko": "트럼프, 정련 구리에 15% 관세…구리 선물 한때 18% 급등",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "tickers": [],
+      "url": "https://marketin.edaily.co.kr/News/ReadE?newsId=01197206648593456",
+      "timestamp": "2027-01-01 17:01"
+    },
+    {
+      "id": "22074ec2ede1",
+      "track": "B",
+      "source_type": "gemini",
+      "channel": "산업통상부",
+      "signal_type": "general",
+      "title": "2026년 12월 및 연간 수출입 동향 (반도체 월 744.5억 달러)",
+      "title_ko": "2026년 12월 및 연간 수출입 동향 (반도체 월 744.5억 달러)",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "tickers": [],
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172611/view",
+      "timestamp": "2027-01-01 17:01"
+    },
     {
       "id": "6e7b0b028793",
       "track": "B",
@@ -109,139 +234,6 @@
       "timestamp": "2027-01-01T09:50:00.000Z"
     },
     {
-      "id": "845a8e2aee9f",
-      "track": "B",
-      "source_type": "gemini",
-      "channel": "헤럴드경제",
-      "signal_type": "general",
-      "title": "새해 첫 주 증시, 이것만은 꼭 챙겨야…삼성전자 실적부터 CES까지 [증시 예보]",
-      "title_ko": "새해 첫 주 증시, 이것만은 꼭 챙겨야…삼성전자 실적부터 CES까지 [증시 예보]",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
-      "tickers": [
-        "005930.KS",
-        "000660.KS"
-      ],
-      "url": "https://biz.heraldcorp.com/article/10985580",
-      "timestamp": "2027-01-01T09:50:00.000Z"
-    },
-    {
-      "id": "b27c03ae4dfa",
-      "track": "B",
-      "source_type": "gemini",
-      "channel": "연합뉴스",
-      "signal_type": "general",
-      "title": "뉴욕증시, 인플레 우려에 하락 출발",
-      "title_ko": "뉴욕증시, 인플레 우려에 하락 출발",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
-      "tickers": [],
-      "url": "https://www.yna.co.kr/view/AKR20261231169400009",
-      "timestamp": "2027-01-01T09:50:00.000Z"
-    },
-    {
-      "id": "88ccafffafe1",
-      "track": "B",
-      "source_type": "gemini",
-      "channel": "주간동아",
-      "signal_type": "general",
-      "title": "중국에 판 韓 반도체 장비, 수리도 美 허락받아야 하나",
-      "title_ko": "중국에 판 韓 반도체 장비, 수리도 美 허락받아야 하나",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
-      "tickers": [
-        "005930.KS",
-        "000660.KS"
-      ],
-      "url": "https://weekly.donga.com/List/article/all/11/6520333/1",
-      "timestamp": "2027-01-01T09:50:00.000Z"
-    },
-    {
-      "id": "7ed2b44b6002",
-      "track": "B",
-      "source_type": "gemini",
-      "channel": "연합인포맥스",
-      "signal_type": "general",
-      "title": "12월 수출 1천413억달러·컨센서스 상회…반도체 또 역대 최대(상보)",
-      "title_ko": "12월 수출 1천413억달러·컨센서스 상회…반도체 또 역대 최대(상보)",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
-      "tickers": [],
-      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4452180",
-      "timestamp": "2027-01-01T09:50:00.000Z"
-    },
-    {
-      "id": "efb6f3b6f87f",
-      "track": "B",
-      "source_type": "gemini",
-      "channel": "한국경제",
-      "signal_type": "general",
-      "title": "[속보] 12월 반도체 수출 745억달러…월간 첫 700달러 돌파",
-      "title_ko": "[속보] 12월 반도체 수출 745억달러…월간 첫 700달러 돌파",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
-      "tickers": [
-        "005930.KS",
-        "000660.KS"
-      ],
-      "url": "https://www.hankyung.com/article/2027010147367",
-      "timestamp": "2027-01-01T09:50:00.000Z"
-    },
-    {
-      "id": "afd9699ecd06",
-      "track": "B",
-      "source_type": "gemini",
-      "channel": "연합뉴스",
-      "signal_type": "general",
-      "title": "[2보] 작년 수출, 역대 최대 1조1천931억달러…세계 4위 전망",
-      "title_ko": "[2보] 작년 수출, 역대 최대 1조1천931억달러…세계 4위 전망",
-      "trust_level": "official",
-      "trust_label": "🟢 공식 근거 확인",
-      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
-      "tickers": [],
-      "url": "https://www.yna.co.kr/view/AKR20270101023951003",
-      "timestamp": "2027-01-01T09:50:00.000Z"
-    },
-    {
-      "id": "18085ff80cc3",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "signal_type": "general",
-      "title": "Threads @worldscopex2: Bitcoin tops $50,000 quantum plan",
-      "title_ko": "Threads @worldscopex2: Bitcoin tops $50,000 quantum plan",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "BTC"
-      ],
-      "url": "https://www.threads.com/@worldscopex2/post/DhoNJLslEnM",
-      "timestamp": "2027-01-01T07:31:00.000Z"
-    },
-    {
-      "id": "62319119d941",
-      "track": "B",
-      "source_type": "muse",
-      "channel": "Threads",
-      "signal_type": "general",
-      "title": "Threads @themoneyforeman: Bitcoin briefly above $51,600",
-      "title_ko": "Threads @themoneyforeman: Bitcoin briefly above $51,600",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [
-        "BTC"
-      ],
-      "url": "https://www.threads.com/@themoneyforeman/post/DhngPbCAKeI",
-      "timestamp": "2027-01-01T07:31:00.000Z"
-    },
-    {
       "id": "a3b458890b1b",
       "track": "A",
       "source_type": "official_quant",
@@ -276,7 +268,7 @@
         "GLD"
       ],
       "url": "",
-      "timestamp": "2027-01-01 16:05 KST"
+      "timestamp": "2027-01-01 18:12 KST"
     },
     {
       "id": "0dda3bad014f",
@@ -288,10 +280,10 @@
       "title_ko": "[연준/금리] Fed Decision in January? → 25 bps increase 91.5%",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "실제 자금 $1,829K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조",
+      "cross_check_note": "실제 자금 $1,861K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-01 16:04 KST"
+      "timestamp": "2027-01-01 18:11 KST"
     },
     {
       "id": "2d504ab87bee",
@@ -303,55 +295,70 @@
       "title_ko": "[연준/금리] Fed Decision in March? → 25 bps increase 72.5%",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "24h 베팅액 $192K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "cross_check_note": "24h 베팅액 $194K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-01 16:04 KST"
+      "timestamp": "2027-01-01 18:11 KST"
     },
     {
-      "id": "2191f8f29d12",
+      "id": "8d3da7852800",
       "track": "A",
       "source_type": "polymarket",
       "channel": "Polymarket (금융/AI)",
       "signal_type": "general",
-      "title": "Which AI companies default before 2028? → Nscale (28.5%)",
-      "title_ko": "[금융/AI] Which AI companies default before 2028? → Nscale 28.5%",
+      "title": "Crude Oil all time high by...? → December 31, 2027 (23.0%)",
+      "title_ko": "[금융/AI] Crude Oil all time high by...? → December 31, 2027 23.0%",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "24h 베팅액 $78K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)",
+      "cross_check_note": "24h 베팅액 $79K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [],
       "url": "",
-      "timestamp": "2027-01-01 16:04 KST"
+      "timestamp": "2027-01-01 18:11 KST"
     },
     {
-      "id": "24920d468ea4",
+      "id": "7405fba81897",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
       "signal_type": "general",
-      "title": "Our five-step guide to smart investing in 2027",
-      "title_ko": "Our five-step guide to smart investing in 2027",
+      "title": "I'm Picking the Best Stock in Every Sector for 2027. Here's My Top Technology Stock.",
+      "title_ko": "I'm Picking the Best Stock in Every Sector for 2027. Here's My Top Technology Stock.",
       "trust_level": "consensus",
       "trust_label": "🟡 시장 기대·컨센서스",
       "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
       "tickers": [],
-      "url": "https://uk.finance.yahoo.com/news/five-step-guide-smart-investing-060000352.html?.tsrc=rss",
-      "timestamp": "Fri, 01 Jan 2027 06:00:00"
+      "url": "https://www.fool.com/investing/2027/01/01/i-m-picking-the-best-stock-in-every-sector-for-2027-here-s-my-top-technology-stock/?.tsrc=rss",
+      "timestamp": "Fri, 01 Jan 2027 08:35:01"
     },
     {
-      "id": "ebe9ff14defd",
+      "id": "2e66dcdeffbb",
       "track": "A",
       "source_type": "rss_news",
       "channel": "Yahoo Finance RSS",
       "signal_type": "general",
-      "title": "The Stock Market Is Showing Something It Has Shown Only 4 Other Times in Almost a Century. History Says How Stocks Fared From There.",
-      "title_ko": "The Stock Market Is Showing Something It Has Shown Only 4 Other Times in Almost a Century. History Says How Stocks Fared From There.",
-      "trust_level": "consensus",
-      "trust_label": "🟡 시장 기대·컨센서스",
-      "cross_check_note": "시장 기대·뉴스 흐름 참고 — 단기 추격 전 VIX 17.69 · QQQ 200일선 -3.7% 자리 확인",
+      "title": "Most U.S. Stocks Have Lost to Treasury Bills Since 1926. Here's Whether I Think Picking 25 of Them Beats 1 Index Fund.",
+      "title_ko": "Most U.S. Stocks Have Lost to Treasury Bills Since 1926. Here's Whether I Think Picking 25 of Them Beats 1 Index Fund.",
+      "trust_level": "official",
+      "trust_label": "🟢 공식 근거 확인",
+      "cross_check_note": "공식 원천·정량 데이터 기반 체크포인트 (VIX 17.69 · QQQ 200일선 -3.7%)",
       "tickers": [],
-      "url": "https://www.fool.com/investing/2026/12/31/the-stock-market-is-showing-something-it-has-shown-only-4-other-times-in-almost-a-century-history-says-how-stocks-fared-from-there/?.tsrc=rss",
-      "timestamp": "Fri, 01 Jan 2027 02:57:02"
+      "url": "https://www.fool.com/investing/2027/01/01/most-u-s-stocks-have-lost-to-treasury-bills-since-1926-here-s-whether-i-think-picking-25-of-them-beats-1-index-fund/?.tsrc=rss",
+      "timestamp": "Fri, 01 Jan 2027 08:27:02"
+    },
+    {
+      "id": "e3d1cec61018",
+      "track": "A",
+      "source_type": "bluesky",
+      "channel": "bluesky/@bloomberg.com",
+      "signal_type": "lead",
+      "title": "[선행] Published in November: AI companies are betting big on agents. But do we actually want them?",
+      "title_ko": "[선행] Published in November: AI companies are betting big on agents. But do we actually want them?",
+      "trust_level": "rumor",
+      "trust_label": "🔴 미확인 루머·과장 주의",
+      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
+      "tickers": [],
+      "url": "https://bsky.app/profile/bloomberg.com/post/3n5zogf244e2g",
+      "timestamp": "2027-01-01T07:29:12"
     },
     {
       "id": "c4efc631b15b",
@@ -369,28 +376,13 @@
       "timestamp": "2026-12-31T21:20:49"
     },
     {
-      "id": "19cf82b0e4f3",
-      "track": "A",
-      "source_type": "bluesky",
-      "channel": "bluesky/@wsj.com",
-      "signal_type": "lead",
-      "title": "[선행] Companies revamped their operations after oil shocks of decades past to squeeze more products and services out of the…",
-      "title_ko": "[선행] Companies revamped their operations after oil shocks of decades past to squeeze more products and services out of the…",
-      "trust_level": "rumor",
-      "trust_label": "🔴 미확인 루머·과장 주의",
-      "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
-      "tickers": [],
-      "url": "https://bsky.app/profile/wsj.com/post/3n5za5s36za2d",
-      "timestamp": "2027-01-01T03:13:51"
-    },
-    {
       "id": "08fc1efa6ac1",
       "track": "A",
       "source_type": "hn",
       "channel": "hn/front_page",
       "signal_type": "lead",
-      "title": "[선행] Honest errors or fraud? AI audits of scientific papers raise host of questions (HN 177pt)",
-      "title_ko": "[선행] Honest errors or fraud? AI audits of scientific papers raise host of questions (HN 177pt)",
+      "title": "[선행] Honest errors or fraud? AI audits of scientific papers raise host of questions (HN 190pt)",
+      "title_ko": "[선행] Honest errors or fraud? AI audits of scientific papers raise host of questions (HN 190pt)",
       "trust_level": "rumor",
       "trust_label": "🔴 미확인 루머·과장 주의",
       "cross_check_note": "추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요",
@@ -404,7 +396,7 @@
     "track_b": "Google Workspace Macro_Bee_Inbox (수동 구글폼 · Gemini Pro · 뮤즈 Gmail 라벨)"
   },
   "source_trust": {
-    "total_archived": 302,
+    "total_archived": 316,
     "scored_5d": 0,
     "channels": [
       {
@@ -444,17 +436,6 @@
         "channel": "WSJ",
         "track": "B",
         "total": 3,
-        "official_pct": 100.0,
-        "rumor_pct": 0.0,
-        "scored_5d": 0,
-        "hit_5d_pct": null,
-        "trust_weight": 1.35,
-        "grade": "축적중"
-      },
-      {
-        "channel": "매일경제",
-        "track": "B",
-        "total": 2,
         "official_pct": 100.0,
         "rumor_pct": 0.0,
         "scored_5d": 0,
@@ -516,19 +497,30 @@
         "hit_5d_pct": null,
         "trust_weight": 1.35,
         "grade": "축적중"
+      },
+      {
+        "channel": "Seeking Alpha",
+        "track": "B",
+        "total": 1,
+        "official_pct": 100.0,
+        "rumor_pct": 0.0,
+        "scored_5d": 0,
+        "hit_5d_pct": null,
+        "trust_weight": 1.35,
+        "grade": "축적중"
       }
     ]
   },
   "pipeline_monitor": {
-    "updated_at_kst": "2027-01-01 16:05 KST",
+    "updated_at_kst": "2027-01-01 18:12 KST",
     "sources": [
       {
         "key": "muse",
         "label": "뮤즈 (해외)",
         "status": "OK",
-        "count_24h": 28,
-        "raw_total": 28,
-        "last_success_kst": "01-01 07:31",
+        "count_24h": 20,
+        "raw_total": 20,
+        "last_success_kst": "01-01 16:31",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -537,9 +529,9 @@
         "key": "gemini",
         "label": "제미나이 (국내)",
         "status": "OK",
-        "count_24h": 12,
-        "raw_total": 12,
-        "last_success_kst": "01-01 09:50",
+        "count_24h": 20,
+        "raw_total": 20,
+        "last_success_kst": "01-01 17:01",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -550,7 +542,7 @@
         "status": "OK",
         "count_24h": 15,
         "raw_total": 15,
-        "last_success_kst": "01-01 15:58",
+        "last_success_kst": "01-01 17:58",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
@@ -559,9 +551,9 @@
         "key": "social_auto",
         "label": "SNS·테크 자동 (Bluesky/HN/레딧)",
         "status": "OK",
-        "count_24h": 3,
-        "raw_total": 4,
-        "last_success_kst": "01-01 03:13",
+        "count_24h": 4,
+        "raw_total": 5,
+        "last_success_kst": "01-01 07:29",
         "dedup_rate_pct": 0.0,
         "missing_url_pct": 0.0,
         "invalid_ticker_pct": 0.0
