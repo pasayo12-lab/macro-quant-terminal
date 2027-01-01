@@ -163,36 +163,49 @@ def batch_translate_to_korean(items: list[dict], timeout_s: float = 10.0) -> dic
         )
         payload = {
             "contents": [{"parts": [{"text": prompt}, {"text": json.dumps(sample, ensure_ascii=False)}]}],
-            "generationConfig": {"temperature": 0.15, "maxOutputTokens": 1800, "responseMimeType": "application/json"},
+            "generationConfig": {"temperature": 0.15, "maxOutputTokens": 2400, "responseMimeType": "application/json"},
         }
-        url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
-        try:
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            raw_out = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [{}])[0].get("text", "")
-            parsed = json.loads(raw_out) if raw_out.strip().startswith("{") else None
-            if isinstance(parsed, dict) and isinstance(parsed.get("items"), list):
-                for row in parsed["items"]:
-                    idx = row.get("idx")
-                    ko = str(row.get("ko") or "").strip()
-                    if isinstance(idx, int) and 0 <= idx < len(batch) and ko:
-                        m = batch[idx]
-                        result[m["key"]] = ko[:110]
-                        cache[m["hash"]] = {
-                            "orig": m["text"][:160],
-                            "ko": ko[:110],
-                            "created": today,
-                            "last_used": today,
-                        }
-                        cache_mutated = True
-        except Exception:
-            pass
+        models = ("gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash")
+        last_err = ""
+        for model in models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            try:
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=max(timeout_s, 14.0)) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                raw_out = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [{}])[0].get("text", "")
+                clean_out = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_out.strip(), flags=re.IGNORECASE)
+                m_obj = re.search(r"\{[\s\S]*\}", clean_out)
+                parsed = json.loads(m_obj.group(0)) if m_obj else None
+                if isinstance(parsed, dict) and isinstance(parsed.get("items"), list):
+                    added = 0
+                    for row in parsed["items"]:
+                        idx = row.get("idx")
+                        ko = str(row.get("ko") or "").strip()
+                        if isinstance(idx, int) and 0 <= idx < len(batch) and ko:
+                            m = batch[idx]
+                            result[m["key"]] = ko[:110]
+                            cache[m["hash"]] = {
+                                "orig": m["text"][:160],
+                                "ko": ko[:110],
+                                "created": today,
+                                "last_used": today,
+                            }
+                            cache_mutated = True
+                            added += 1
+                    print(f"[TRANSLATE] model={model} translated={added}/{len(batch)} cache_total={len(cache)}", flush=True)
+                    break
+                last_err = f"{model}: bad_json"
+            except Exception as exc:
+                last_err = f"{model}: {type(exc).__name__} {getattr(exc, 'code', '')}".strip()
+                continue
+        else:
+            print(f"[TRANSLATE] fallback_original ({last_err})", flush=True)
 
     if cache_mutated or (CACHE_PATH.exists() and len(cache) > MAX_CACHE_ENTRIES):
         try:
