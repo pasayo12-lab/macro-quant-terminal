@@ -29,6 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -77,6 +78,43 @@ def _compile_cue_patterns(cues: tuple[str, ...]) -> list[re.Pattern]:
 
 _OFFICIAL_RES = _compile_cue_patterns(OFFICIAL_CUES)
 _RUMOR_RES = _compile_cue_patterns(RUMOR_CUES)
+
+_BLUESKY_HANDLES: tuple[tuple[str, bool], ...] = (
+    ("unusualwhales.bsky.social", True),
+    ("carlquintanilla.bsky.social", True),
+    ("reuters.com", False),
+    ("bloomberg.com", False),
+    ("wsj.com", False),
+)
+_SOCIAL_MARKET_RE = re.compile(
+    r"\b(?:fed|fomc|cpi|pce|gdp|payroll|tariff|yield|treasury|recession|inflation|rate cut|rate hike|"
+    r"s&p|nasdaq|dow|vix|nvidia|nvda|apple|aapl|microsoft|msft|google|googl|meta|amazon|amzn|tesla|tsla|"
+    r"amd|tsmc|asml|broadcom|avgo|semiconductor|chip|ai|gpu|datacenter|earnings|guidance|stock|stocks|market|markets|oil|gold|bitcoin|btc)\b",
+    re.IGNORECASE,
+)
+_HN_TECH_RE = re.compile(
+    r"\b(?:nvidia|nvda|semiconductor|tsmc|asml|chip|chips|gpu|datacenter|data center|openai|anthropic|"
+    r"ai|llm|apple|google|microsoft|meta|amazon|tesla|amd|intel|broadcom|tariff|fed|economy|recession|ipo|cloud)\b",
+    re.IGNORECASE,
+)
+
+
+def _parse_signal_type(title: str, raw_text: str = "", explicit: str | None = None) -> tuple[str, int]:
+    """Parse 3-way agreed signal tag: [선행] | [역발상-과열] (-1) | [역발상-패닉] (+1) | general (0)."""
+    if explicit in ("lead", "contrarian_euphoria", "contrarian_panic", "general"):
+        if explicit == "contrarian_euphoria":
+            return explicit, -1
+        if explicit == "contrarian_panic":
+            return explicit, 1
+        return explicit, 0
+    blob = f"{title} {raw_text}"
+    if "[역발상-과열]" in blob or "[역발상:과열]" in blob:
+        return "contrarian_euphoria", -1
+    if "[역발상-패닉]" in blob or "[역발상:패닉]" in blob:
+        return "contrarian_panic", 1
+    if "[선행]" in blob:
+        return "lead", 0
+    return "general", 0
 
 
 def _now_kst() -> datetime:
@@ -248,7 +286,185 @@ def _collect_track_a(ctx: dict) -> list[dict]:
     except Exception:
         pass
 
+    # 5. Free Official Bluesky Public REST API (getAuthorFeed, zero auth, fast parallel)
+    items.extend(_collect_bluesky_posts(now_str))
+
+    # 6. Free Official Hacker News Algolia API (front_page AI/semiconductor/macro narratives)
+    items.extend(_collect_hn_tech_narratives(now_str))
+
     return items
+
+
+def _collect_bluesky_posts(now_str: str) -> list[dict]:
+    """Fetch recent market/macro posts from verified Bluesky finance handles via public REST API."""
+    def _fetch_handle(handle: str, is_social: bool) -> list[dict]:
+        url = f"https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor={urllib.parse.quote(handle)}&limit=5"
+        out: list[dict] = []
+        try:
+            body = _http_get_text(url, timeout=4.0, headers={"Accept": "application/json"})
+            data = json.loads(body)
+            for row in (data.get("feed") or [])[:5]:
+                post = row.get("post") or {}
+                rec = post.get("record") or {}
+                txt = re.sub(r"\s+", " ", str(rec.get("text") or "")).strip()
+                if len(txt) < 20:
+                    continue
+                tks = _extract_tickers(txt)
+                if not tks and not _SOCIAL_MARKET_RE.search(txt):
+                    continue
+                uri = str(post.get("uri") or "")
+                rkey = uri.rsplit("/", 1)[-1] if "/" in uri else ""
+                post_url = f"https://bsky.app/profile/{handle}/post/{rkey}" if rkey else f"https://bsky.app/profile/{handle}"
+                created = str(rec.get("createdAt") or now_str)[:19]
+                short_txt = txt[:135]
+                prefixed = f"[선행] {short_txt}" if is_social else short_txt
+                out.append({
+                    "track": "A",
+                    "dedup_key": f"bsky|{handle}|{rkey or short_txt[:60].lower()}",
+                    "source_type": "bluesky",
+                    "channel": f"bluesky/@{handle}",
+                    "signal_type": "lead",
+                    "title": prefixed[:160],
+                    "title_ko": "",
+                    "raw_text": short_txt[:220],
+                    "url": post_url,
+                    "timestamp": created,
+                    "tickers": tks,
+                    "force_trust": "rumor" if is_social else None,
+                    "volume_usd": None,
+                })
+                if len(out) >= 1:
+                    break
+        except Exception:
+            pass
+        return out
+
+    collected: list[dict] = []
+    try:
+        with ThreadPoolExecutor(max_workers=5) as ex:
+            futs = [ex.submit(_fetch_handle, h, is_soc) for h, is_soc in _BLUESKY_HANDLES]
+            for f in as_completed(futs, timeout=6.0):
+                try:
+                    collected.extend(f.result())
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return collected[:4]
+
+
+def _collect_hn_tech_narratives(now_str: str) -> list[dict]:
+    """Fetch AI/semiconductor/macro tech stories from Hacker News Algolia free API."""
+    url = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=20"
+    out: list[dict] = []
+    try:
+        body = _http_get_text(url, timeout=4.0, headers={"Accept": "application/json"})
+        data = json.loads(body)
+        for hit in (data.get("hits") or []):
+            title = str(hit.get("title") or "").strip()
+            pts = int(hit.get("points") or 0)
+            if not title or pts < 30:
+                continue
+            tks = _extract_tickers(title)
+            if not tks and not _HN_TECH_RE.search(title):
+                continue
+            obj_id = str(hit.get("objectID") or "")
+            link = str(hit.get("url") or "").strip()
+            if not link.startswith("http") and obj_id:
+                link = f"https://news.ycombinator.com/item?id={obj_id}"
+            created = str(hit.get("created_at") or now_str)[:19]
+            out.append({
+                "track": "A",
+                "dedup_key": f"hn|{obj_id or title.lower()}",
+                "source_type": "hn",
+                "channel": "hn/front_page",
+                "signal_type": "lead",
+                "title": f"[선행] {title[:125]} (HN {pts}pt)"[:160],
+                "title_ko": "",
+                "raw_text": f"[선행] Hacker News {pts}pt: {title[:180]}",
+                "url": link,
+                "timestamp": created,
+                "tickers": tks,
+                "force_trust": "rumor",
+                "volume_usd": None,
+            })
+            if len(out) >= 3:
+                break
+    except Exception:
+        pass
+    return out
+
+
+def _detect_reddit_velocity(track_b_raw: list[dict], now: datetime) -> list[dict]:
+    """Detect 6h ticker mention spikes across existing Reddit RSS items (zero extra HTTP calls)."""
+    cutoff = now - timedelta(hours=6)
+    counts: dict[str, dict] = {}
+
+    def _scan_row(title: str, raw_text: str, tickers: list[str], ts_str: str, url: str) -> None:
+        dt = _parse_ts_kst(ts_str, now)
+        if dt is not None and dt < cutoff:
+            return
+        tks = tickers or _extract_tickers(f"{title} {raw_text}")
+        if not tks:
+            return
+        sdir = _infer_sentiment_dir(f"{title} {raw_text}")
+        for tk in tks[:3]:
+            if tk == "MACRO":
+                continue
+            box = counts.setdefault(tk, {"count": 0, "bull": 0, "bear": 0, "sample_url": ""})
+            box["count"] += 1
+            if sdir > 0:
+                box["bull"] += 1
+            elif sdir < 0:
+                box["bear"] += 1
+            if not box["sample_url"] and str(url or "").startswith("http"):
+                box["sample_url"] = url
+
+    for r in track_b_raw:
+        ch = str(r.get("channel") or "").lower()
+        u = str(r.get("url") or "").lower()
+        if "reddit" in ch or "r/" in ch or "reddit.com" in u:
+            _scan_row(str(r.get("title") or ""), str(r.get("raw_text") or ""), r.get("tickers") or [], str(r.get("timestamp") or ""), str(r.get("url") or ""))
+
+    if ARCHIVE_PATH.exists():
+        try:
+            for ln in ARCHIVE_PATH.read_text(encoding="utf-8", errors="replace").splitlines()[-300:]:
+                if not ln.strip():
+                    continue
+                rec = json.loads(ln)
+                ch = str(rec.get("channel") or "").lower()
+                if "reddit" in ch or "r/" in ch:
+                    _scan_row(str(rec.get("title") or ""), "", rec.get("tickers") or [], str(rec.get("timestamp") or rec.get("date") or ""), "")
+        except Exception:
+            pass
+
+    now_str = now.strftime("%Y-%m-%d %H:%M KST")
+    alerts: list[dict] = []
+    for tk, box in sorted(counts.items(), key=lambda kv: kv[1]["count"], reverse=True):
+        if box["count"] < 3:
+            continue
+        is_panic = box["bear"] > box["bull"]
+        sig_type = "contrarian_panic" if is_panic else "contrarian_euphoria"
+        tag = "[역발상-패닉]" if is_panic else "[역발상-과열]"
+        tone_kr = "공포·매도 언급 급증" if is_panic else "환호·관심 언급 급증"
+        alerts.append({
+            "track": "A",
+            "dedup_key": f"reddit_vel|{now.strftime('%Y-%m-%d')}|{tk}",
+            "source_type": "reddit_vel",
+            "channel": "reddit_vel/6h",
+            "signal_type": sig_type,
+            "title": f"{tag} Reddit 6h 언급 급증: {tk} ({box['count']}건 · {tone_kr})",
+            "title_ko": f"{tag} 레딧 6시간 언급 급증: {tk} ({box['count']}건 · {tone_kr})",
+            "raw_text": f"{tag} 기존 레딧 RSS 6시간 내 {tk} {box['count']}건 집중 언급 (긍정 {box['bull']} / 부정 {box['bear']})",
+            "url": box["sample_url"],
+            "timestamp": now_str,
+            "tickers": [tk],
+            "force_trust": "rumor",
+            "volume_usd": None,
+        })
+        if len(alerts) >= 2:
+            break
+    return alerts
 
 
 def _unwrap_redirect_url(url: str) -> str:
@@ -449,9 +665,12 @@ def _build_crosscheck_note(trust_level: str, item: dict, ctx: dict) -> str:
 def _classify_trust_and_crosscheck(item: dict, ctx: dict) -> dict:
     forced = item.get("force_trust")
     low = f"{item.get('title', '')} {item.get('raw_text', '')}".lower()
+    sig_type, _ = _parse_signal_type(item.get("title", ""), item.get("raw_text", ""), item.get("signal_type"))
 
     if forced in ("official", "consensus", "rumor"):
         trust_level = forced
+    elif sig_type in ("contrarian_euphoria", "contrarian_panic") or "[미확인 화제]" in f"{item.get('title', '')} {item.get('raw_text', '')}":
+        trust_level = "rumor"
     elif any(rx.search(low) for rx in _RUMOR_RES):
         trust_level = "rumor"
     elif any(rx.search(low) for rx in _OFFICIAL_RES):
@@ -469,6 +688,7 @@ def _classify_trust_and_crosscheck(item: dict, ctx: dict) -> dict:
         "track": item["track"],
         "source_type": item.get("source_type", "external"),
         "channel": item.get("channel", ""),
+        "signal_type": sig_type,
         "title": item["title"],
         "title_ko": item.get("title_ko") or item["title"],
         "trust_level": trust_level,
@@ -594,11 +814,18 @@ def _score_archive_and_compute_source_trust() -> dict:
                 c5 = qqq_closes[pos + 5]
                 if c0 > 0:
                     ret5 = round((c5 / c0 - 1.0) * 100.0, 2)
-                    sdir = int(rec.get("sentiment_dir") if rec.get("sentiment_dir") is not None else _infer_sentiment_dir(rec.get("title", "")))
+                    sig_type, forced_dir = _parse_signal_type(rec.get("title", ""), "", rec.get("signal_type"))
+                    rec["signal_type"] = sig_type
+                    if forced_dir != 0:
+                        sdir = forced_dir
+                    else:
+                        sdir = int(rec.get("sentiment_dir") if rec.get("sentiment_dir") is not None else _infer_sentiment_dir(rec.get("title", "")))
                     rec["sentiment_dir"] = sdir
                     rec["actual_qqq_5d_pct"] = ret5
                     rec["outcome_scored"] = True
-                    rec["hit_5d"] = (None if sdir == 0 else bool((sdir > 0) == (ret5 >= 0.0)))
+                    hit_val = (None if sdir == 0 else bool((sdir > 0) == (ret5 >= 0.0)))
+                    rec["hit_5d"] = hit_val
+                    rec["outcome_hit"] = hit_val
                     mutated = True
 
     if mutated:
@@ -684,16 +911,20 @@ def _append_archive(date_str: str, items: list[dict]) -> None:
         key = f"{date_str}|{it['id']}"
         if key in seen_keys:
             continue
+        sig_type, forced_dir = _parse_signal_type(it.get("title", ""), "", it.get("signal_type"))
+        sdir = forced_dir if forced_dir != 0 else _infer_sentiment_dir(it.get("title", ""))
         rec = {
             "date": date_str,
+            "timestamp": it.get("timestamp") or date_str,
             "id": it["id"],
             "track": it["track"],
             "source_type": it["source_type"],
             "channel": it["channel"],
+            "signal_type": sig_type,
             "trust_level": it["trust_level"],
             "title": it["title"][:120],
             "tickers": it["tickers"],
-            "sentiment_dir": _infer_sentiment_dir(it.get("title", "")),
+            "sentiment_dir": sdir,
             "outcome_scored": False,
         }
         existing_lines.append(json.dumps(rec, ensure_ascii=False))
@@ -740,6 +971,7 @@ def _compute_pipeline_monitor(raw_rows: list[dict], now: datetime) -> dict:
         ("muse", "뮤즈 (해외)"),
         ("gemini", "제미나이 (국내)"),
         ("rss", "RSS·뉴스레터"),
+        ("social_auto", "SNS·테크 자동 (Bluesky/HN/레딧)"),
         ("manual", "수동 입력"),
     ]
     buckets: dict[str, dict] = {
@@ -765,6 +997,8 @@ def _compute_pipeline_monitor(raw_rows: list[dict], now: datetime) -> dict:
             return "gemini"
         if src_type == "manual":
             return "manual"
+        if src_type in ("bluesky", "hn", "reddit_vel"):
+            return "social_auto"
         if src_type in ("newsletter", "external", "rss_news"):
             return "rss"
         return None
@@ -827,6 +1061,10 @@ def run_narrative_refiner() -> dict:
 
     track_a_raw = _collect_track_a(ctx)
     track_b_raw, track_b_status = _collect_track_b()
+    # v5.5.0: Reddit 6h mention velocity contrarian detector (zero extra HTTP calls)
+    reddit_vel_items = _detect_reddit_velocity(track_b_raw, now)
+    if reddit_vel_items:
+        track_a_raw.extend(reddit_vel_items)
 
     # Prioritize curated AI/manual Track B rows (muse/gemini/manual) ahead of automated RSS
     _prio = {"muse": 0, "gemini": 0, "manual": 1}
@@ -874,7 +1112,7 @@ def run_narrative_refiner() -> dict:
         "summary_kr": summary_kr,
         "items": enriched,
         "sources": {
-            "track_a": "WSJ NYSE ZBT · FRED/선물 교차자산 체제 · Polymarket · Yahoo Finance RSS",
+            "track_a": "WSJ NYSE ZBT · FRED/선물 교차자산 체제 · Polymarket · Yahoo RSS · Bluesky · Hacker News · Reddit 6h 속도",
             "track_b": "Google Workspace Macro_Bee_Inbox (수동 구글폼 · Gemini Pro · 뮤즈 Gmail 라벨)",
         },
     }

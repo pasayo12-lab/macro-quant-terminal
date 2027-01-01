@@ -40,13 +40,28 @@ _STOPWORDS = {
 }
 
 _SOURCE_LABELS = {
+    "bluesky": "Bluesky",
+    "hn": "Hacker News",
+    "reddit_vel": "레딧 6h 속도",
+    "x_search": "X 검색확인",
+    "threads_search": "스레드 검색확인",
+    "kr_comm": "한국 커뮤니티",
+    "telegram": "텔레그램 공개",
     "muse": "뮤즈 (해외)",
     "gemini": "제미나이 (국내)",
     "rss_news": "RSS 뉴스",
     "rss": "RSS 자동",
+    "newsletter": "뉴스레터·RSS",
     "polymarket": "폴리마켓",
     "official_quant": "공식 정량",
     "manual": "수동 입력",
+}
+
+_SIGNAL_TYPE_LABELS = {
+    "lead": "선행 ([선행])",
+    "contrarian_euphoria": "역발상-과열 (하락 채점)",
+    "contrarian_panic": "역발상-패닉 (반등 채점)",
+    "general": "일반",
 }
 
 
@@ -99,11 +114,40 @@ def _jaccard(a: set[str], b: set[str]) -> float:
     return inter / float(len(a | b))
 
 
+def _norm_signal_type(rec: dict) -> str:
+    st = str(rec.get("signal_type") or "").strip().lower()
+    if st in _SIGNAL_TYPE_LABELS:
+        return st
+    title = str(rec.get("title") or rec.get("title_ko") or "")
+    if "[역발상-과열]" in title or "[역발상:과열]" in title:
+        return "contrarian_euphoria"
+    if "[역발상-패닉]" in title or "[역발상:패닉]" in title:
+        return "contrarian_panic"
+    if "[선행]" in title:
+        return "lead"
+    return "general"
+
+
 def _norm_source(rec: dict) -> str:
     st = str(rec.get("source_type") or "").strip().lower()
+    ch = str(rec.get("channel") or "").strip().lower()
+    # v5.5.0: Fine-grained channel/sub-source tracking first
+    if st == "bluesky" or ch.startswith("bluesky"):
+        return "bluesky"
+    if st == "hn" or ch.startswith("hn/") or ch == "hn" or "hacker news" in ch:
+        return "hn"
+    if st == "reddit_vel" or ch.startswith("reddit_vel"):
+        return "reddit_vel"
+    if ch.startswith("x_search") or ch.startswith("x/") or "twitter" in ch:
+        return "x_search"
+    if ch.startswith("threads"):
+        return "threads_search"
+    if ch.startswith("kr_comm") or any(k in ch for k in ("디시", "미주갤", "에펨", "종토방", "네이버 금융")):
+        return "kr_comm"
+    if ch.startswith("tg/") or ch.startswith("telegram") or "텔레그램" in ch:
+        return "telegram"
     if st in _SOURCE_LABELS:
         return st
-    ch = str(rec.get("channel") or "").lower()
     if "muse" in ch or "뮤즈" in ch:
         return "muse"
     if "gemini" in ch or "제미나이" in ch:
@@ -143,16 +187,18 @@ def run_source_evaluation(save_state: bool = True) -> dict:
         tickers = {str(t).upper().strip() for t in (rec.get("tickers") or []) if str(t).strip() and str(t).upper() != "MACRO"}
         tokens = _tokenize_title(rec.get("title") or rec.get("title_ko") or "")
         scored = bool(rec.get("outcome_scored"))
-        hit = rec.get("outcome_hit")
+        raw_hit = rec.get("hit_5d") if rec.get("hit_5d") is not None else rec.get("outcome_hit")
+        sig_type = _norm_signal_type(rec)
         enriched.append({
             "idx": idx,
             "id": str(rec.get("id") or f"row_{idx}"),
             "ts": ts,
             "source": src,
+            "signal_type": sig_type,
             "tickers": tickers,
             "tokens": tokens,
             "scored": scored,
-            "hit": hit if isinstance(hit, bool) else None,
+            "hit": raw_hit if isinstance(raw_hit, bool) else None,
         })
 
     # Sort chronologically so earliest report opens each merged event
@@ -197,8 +243,12 @@ def run_source_evaluation(save_state: bool = True) -> dict:
     multi_source_events = [ev for ev in events if len(ev["sources"]) >= 2]
     is_ready = graded_samples >= MIN_SAMPLES_FOR_EVAL
 
-    # Raw counters per source (NO leaderboard / NO ranking while WARMING_UP)
+    # Raw counters per source & per signal_type (NO leaderboard / NO ranking while WARMING_UP)
     src_stats: dict[str, dict] = {}
+    sig_stats: dict[str, dict] = {
+        k: {"signal_type": k, "label_kr": lbl, "archived_count": 0, "graded_count": 0, "directional_hits": 0}
+        for k, lbl in _SIGNAL_TYPE_LABELS.items()
+    }
     for item in enriched:
         s = item["source"]
         box = src_stats.setdefault(s, {
@@ -212,10 +262,14 @@ def run_source_evaluation(save_state: bool = True) -> dict:
             "multi_source_participations": 0,
         })
         box["archived_count"] += 1
-        if item["scored"]:
+        st_box = sig_stats[item["signal_type"]]
+        st_box["archived_count"] += 1
+        if item["scored"] and item["hit"] is not None:
             box["graded_count"] += 1
+            st_box["graded_count"] += 1
             if item["hit"] is True:
                 box["directional_hits"] += 1
+                st_box["directional_hits"] += 1
 
     for ev in events:
         init_src = ev["first_source"]
@@ -254,6 +308,19 @@ def run_source_evaluation(save_state: bool = True) -> dict:
             entry["directional_ci95_pct"] = [ci_lo, ci_hi]
         source_list.append(entry)
 
+    signal_type_summary: dict[str, dict] = {}
+    for k, st_box in sig_stats.items():
+        s_entry = {
+            "label_kr": st_box["label_kr"],
+            "archived_count": st_box["archived_count"],
+            "graded_count": st_box["graded_count"],
+        }
+        if is_ready and st_box["graded_count"] > 0:
+            s_lo, s_hi = wilson_ci_95(st_box["directional_hits"], st_box["graded_count"])
+            s_entry["directional_acc_pct"] = round((st_box["directional_hits"] / st_box["graded_count"]) * 100.0, 1)
+            s_entry["directional_ci95_pct"] = [s_lo, s_hi]
+        signal_type_summary[k] = s_entry
+
     payload = {
         "schema_version": "1.0",
         "patch_version": TERMINAL_VERSION,
@@ -274,9 +341,10 @@ def run_source_evaluation(save_state: bool = True) -> dict:
             "event_merge_rule": f"동일 티커 1개 이상 일치 또는 제목 핵심 토큰 Jaccard >= {TITLE_JACCARD_THRESHOLD} + {EVENT_MERGE_WINDOW_HOURS}시간(±2일) 창 내 복수 출처 글을 1개 사건으로 병합",
             "lead_metric": "선행성(Lead): 다출처(2개 이상) 병합 사건 중 최초 포착 출처 비율 (단독 보도 제외)",
             "novelty_metric": "신규성(Novelty): 전체 포착 중 기존 48시간 사건 중복이 아닌 신규 사건 최초 개시 비율",
-            "direction_metric": "방향성(Direction): 5거래일 경과 후 실측 5일 수익률 일치율 + 95% Wilson 신뢰구간 [하한, 상한] 병기",
+            "direction_metric": "방향성(Direction): [선행] 추세 방향 · [역발상-과열] 하락 채점 · [역발상-패닉] 반등 채점 (5거래일 실측 + 95% Wilson 신뢰구간)",
             "sample_gate_policy": f"5거래일 사후 채점 표본 {MIN_SAMPLES_FOR_EVAL}건 미만 구간에서는 WARMING UP만 표시하며 출처 순위표를 만들지 않음",
         },
+        "by_signal_type": signal_type_summary,
         "sources": source_list,
     }
 

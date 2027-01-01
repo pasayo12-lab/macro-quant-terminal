@@ -1790,8 +1790,15 @@ def build_command_center() -> Path:
         tlv = str(nit.get("trust_level") or "consensus")
         ng_cls = "ng-official" if tlv == "official" else ("ng-rumor" if tlv == "rumor" else "ng-consensus")
         _st = str(nit.get("source_type") or "")
-        _trk_map = {"muse": "뮤즈", "gemini": "제미나이", "manual": "직접 입력", "reddit": "레딧"}
-        trk = "자체 수집" if nit.get("track") == "A" else _trk_map.get(_st, "외부 피드")
+        _trk_map = {"muse": "뮤즈", "gemini": "제미나이", "manual": "직접 입력", "reddit": "레딧", "bluesky": "Bluesky", "hn": "Hacker News", "reddit_vel": "레딧 6h 속도"}
+        trk = _trk_map.get(_st, "자체 수집") if nit.get("track") == "A" else _trk_map.get(_st, "외부 피드")
+        _sig_t = str(nit.get("signal_type") or "general")
+        _sig_badge_map = {
+            "lead": "<span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span>",
+            "contrarian_euphoria": "<span class='tag-dn' style='font-size:9.5px;padding:1px 5px;'>역발상·과열</span>",
+            "contrarian_panic": "<span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span>",
+        }
+        _sig_badge = _sig_badge_map.get(_sig_t, "")
         tks = " ".join(
             f"<button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick=\"openThemeStockChart('{_esc_txt(tk)}')\">{_esc_txt(tk)}</button>"
             for tk in (nit.get("tickers") or [])[:3]
@@ -1806,7 +1813,7 @@ def build_command_center() -> Path:
         narr_cards_html.append(f"""
         <div class="ng-item" data-ng-level="{_esc_txt(tlv)}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span class="ng-badge {ng_cls}">{_esc_txt(nit.get('trust_label', '🟡 시장 기대'))}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge {ng_cls}">{_esc_txt(nit.get('trust_label', '🟡 시장 기대'))}</span>{_sig_badge}</span>
             <span class="muted" style="font-size:10.3px;">{trk} · {_esc_txt(nit.get('channel', ''))}</span>
           </div>
           <div class="ng-item-title">{title_html}</div>
@@ -1844,11 +1851,16 @@ def build_command_center() -> Path:
     _se_multi_cnt = int(eng17_src_eval.get("multi_source_events_total") or 0)
     _se_arch_cnt = int(eng17_src_eval.get("total_archived") or 0)
     _se_defs = eng17_src_eval.get("scoring_definitions") or {}
+    _se_sig = eng17_src_eval.get("by_signal_type") or {}
+    _se_lead_n = int((_se_sig.get("lead") or {}).get("archived_count") or 0)
+    _se_euph_n = int((_se_sig.get("contrarian_euphoria") or {}).get("archived_count") or 0)
+    _se_pan_n = int((_se_sig.get("contrarian_panic") or {}).get("archived_count") or 0)
+    _se_src_n = len(eng17_src_eval.get("sources") or [])
     source_eval_drawer_html = f"""
       <details class="mini-help" id="sourceEvalDrawer" style="margin-top:8px;">
         <summary>출처 선행성·신규성·방향성 평가: <b>{_se_status_lbl}</b> · 병합 사건 {_se_ev_cnt}건 (다출처 {_se_multi_cnt}건) ▾</summary>
         <div class="mini-help-body" style="font-size:11.3px;line-height:1.55;">
-          <div style="margin-bottom:4px;"><span class="tag-neu" style="font-size:10px;padding:1px 6px;">{_se_status_lbl}</span> <span class="muted">누적 아카이브 {_se_arch_cnt}건 · 표본 100건 미만 구간은 순위표를 만들지 않습니다.</span></div>
+          <div style="margin-bottom:4px;"><span class="tag-neu" style="font-size:10px;padding:1px 6px;">{_se_status_lbl}</span> <span class="muted">누적 {_se_arch_cnt}건 · 세부 출처 {_se_src_n}개 · 유형별(선행 {_se_lead_n} · 역발상-과열 {_se_euph_n} · 역발상-패닉 {_se_pan_n}) · 100건 미만 순위표 비공개</span></div>
           <div>• <b>사건 병합:</b> {_esc_txt(_se_defs.get('event_merge_rule') or '동일 티커 또는 제목 유사도 ≥ 0.45 + 48시간 창 병합')}</div>
           <div>• {_esc_txt(_se_defs.get('lead_metric') or '선행성(Lead): 다출처 병합 사건 중 최초 포착 비율')}</div>
           <div>• {_esc_txt(_se_defs.get('novelty_metric') or '신규성(Novelty): 기존 48시간 사건 중복이 아닌 신규 개시 비율')}</div>
