@@ -325,72 +325,72 @@
   "engine4_polymarket": {
     "status": "OK",
     "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-    "fetched_at": "2027-01-01 07:42 KST",
+    "fetched_at": "2027-01-01 14:39 KST",
     "errors": [],
-    "total_scanned_events": 26,
-    "gambler_up_prob_pct": 43.9,
-    "risk_on_score_0_100": 38.1,
-    "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.9%)로 쏠려 있습니다.",
+    "total_scanned_events": 40,
+    "gambler_up_prob_pct": 43.5,
+    "risk_on_score_0_100": 37.2,
+    "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.5%)로 쏠려 있습니다.",
     "top_markets": [
       {
         "category": "연준/금리",
         "title": "Fed Decision in January?",
         "lead_outcome": "25 bps increase",
-        "lead_prob_pct": 90.5,
-        "volume_24h_usd": 1745806.0,
-        "sentiment_tilt": -0.633,
+        "lead_prob_pct": 91.5,
+        "volume_24h_usd": 1822865.0,
+        "sentiment_tilt": -0.64,
         "interp_kr": "금리 인상 경계 (주식 부담)",
         "slug": "fed-decision-in-january-20260729233815502"
       },
       {
         "category": "크립토 위험선호",
-        "title": "What price will Bitcoin hit in December?",
-        "lead_outcome": "↑ 50,000",
-        "lead_prob_pct": 42.0,
-        "volume_24h_usd": 1322809.0,
-        "sentiment_tilt": -0.15,
+        "title": "Bitcoin above ___ on January 1?",
+        "lead_outcome": "40,000",
+        "lead_prob_pct": 100.0,
+        "volume_24h_usd": 361116.0,
+        "sentiment_tilt": 0.25,
         "interp_kr": "크립토 위험자산 심리 반영",
-        "slug": "what-price-will-bitcoin-hit-in-december-2026"
-      },
-      {
-        "category": "크립토 위험선호",
-        "title": "Will Satoshi move any Bitcoin by...?",
-        "lead_outcome": "December 31, 2027",
-        "lead_prob_pct": 25.5,
-        "volume_24h_usd": 708669.0,
-        "sentiment_tilt": -0.15,
-        "interp_kr": "크립토 위험자산 심리 반영",
-        "slug": "will-satoshi-move-any-bitcoin-in-2026"
+        "slug": "bitcoin-above-on-january-1-2027"
       },
       {
         "category": "연준/금리",
         "title": "Fed Decision in March?",
         "lead_outcome": "25 bps increase",
         "lead_prob_pct": 72.5,
-        "volume_24h_usd": 164896.0,
+        "volume_24h_usd": 196928.0,
         "sentiment_tilt": -0.507,
         "interp_kr": "금리 인상 경계 (주식 부담)",
         "slug": "fed-decision-in-march-2027"
       },
       {
-        "category": "거시/지정학",
-        "title": "Largest Company end of December 2026?",
-        "lead_outcome": "Apple",
-        "lead_prob_pct": 100.0,
-        "volume_24h_usd": 87891.0,
+        "category": "금융/AI",
+        "title": "Crude Oil all time high by...?",
+        "lead_outcome": "December 31, 2027",
+        "lead_prob_pct": 19.5,
+        "volume_24h_usd": 48376.0,
         "sentiment_tilt": 0.0,
         "interp_kr": "거시 이벤트 실시간 모니터링",
-        "slug": "largest-company-end-of-december-2026"
+        "slug": "crude-oil-all-time-high-by"
       },
       {
         "category": "거시/지정학",
-        "title": "US recession by end of 2026?",
-        "lead_outcome": "No",
-        "lead_prob_pct": 99.6,
-        "volume_24h_usd": 54996.0,
-        "sentiment_tilt": 0.498,
-        "interp_kr": "경기침체 가능성 낮음 (안정)",
-        "slug": "us-recession-by-end-of-2026"
+        "title": "Canadian unwrought aluminum duty rate on December 31, 2027?",
+        "lead_outcome": ">20-40%",
+        "lead_prob_pct": 40.5,
+        "volume_24h_usd": 36744.0,
+        "sentiment_tilt": 0.0,
+        "interp_kr": "거시 이벤트 실시간 모니터링",
+        "slug": "section-232-rate-on-canadian-primary-aluminum"
+      },
+      {
+        "category": "거시/지정학",
+        "title": "Largest company end of 2027?",
+        "lead_outcome": "Apple",
+        "lead_prob_pct": 49.5,
+        "volume_24h_usd": 16422.0,
+        "sentiment_tilt": 0.0,
+        "interp_kr": "거시 이벤트 실시간 모니터링",
+        "slug": "largest-company-end-of-december-2027"
       }
     ]
   },
@@ -438,7 +438,7 @@
       "tactical_cash_deploy_pct": 27
     },
     "yesterday_scorecard": {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "qqq_ret_pct": -0.75,
       "spy_ret_pct": -0.9,
       "soxx_ret_pct": -1.54,

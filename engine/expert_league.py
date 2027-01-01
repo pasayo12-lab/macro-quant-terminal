@@ -611,8 +611,8 @@ def run_daily_expert_league(
     top_ace = top3_aces[0] if top3_aces else leaderboard[0]
     top3_5d_up = round(float(np.mean([x["today_p5_up_pct"] for x in top3_aces])), 1) if top3_aces else ace_5d_up
 
-    # Yesterday's immediate scorecard summary
-    yest_date = str(df.index[-2].date()) if len(df) >= 2 else str(df.index[-1].date())
+    # Yesterday's immediate scorecard summary (target close date is df.index[-1], matching iloc[-1]/iloc[-2] return)
+    yest_date = str(df.index[-1].date()) if len(df) >= 1 else ""
     yest_ret_qqq = round(float((df["QQQ"].iloc[-1] / df["QQQ"].iloc[-2] - 1.0) * 100.0), 2) if len(df) >= 2 else 0.0
     yest_ret_spy = round(float((df["SPY"].iloc[-1] / df["SPY"].iloc[-2] - 1.0) * 100.0), 2) if ("SPY" in df.columns and len(df) >= 2) else 0.0
     yest_ret_soxx = round(float((df["SOXX"].iloc[-1] / df["SOXX"].iloc[-2] - 1.0) * 100.0), 2) if ("SOXX" in df.columns and len(df) >= 2) else 0.0

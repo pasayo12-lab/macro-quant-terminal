@@ -6,10 +6,10 @@
 
 const GAMMA_URL = "https://gamma-api.polymarket.com/events";
 const TAG_SPECS = [
-  ["fed", "연준/금리", 8],
-  ["economy", "거시/지정학", 8],
-  ["finance", "금융/AI", 8],
-  ["crypto", "크립토 위험선호", 6],
+  ["fed", "연준/금리", 12],
+  ["economy", "거시/지정학", 12],
+  ["finance", "금융/AI", 12],
+  ["crypto", "크립토 위험선호", 10],
 ];
 const MACRO_KEYWORDS = [
   "fed", "rate", "recession", "inflation", "cpi", "gdp", "s&p", "sp500", "nasdaq",
@@ -17,6 +17,41 @@ const MACRO_KEYWORDS = [
 ];
 
 import { kstNowString, applyCorsAndSecurityHeaders, fetchJsonWithTimeout } from "./_shared.js";
+
+const MONTHS_EN = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+];
+
+function isExpiredEvent(ev, nowMs) {
+  if (!ev || ev.closed === true || ev.active === false || ev.archived === true) return true;
+  const endRaw = ev.endDate || ev.end_date_iso || ev.endDateIso;
+  if (endRaw) {
+    const endMs = Date.parse(String(endRaw));
+    if (Number.isFinite(endMs) && endMs <= nowMs) return true;
+  }
+  const nowDt = new Date(nowMs);
+  const curYear = nowDt.getUTCFullYear();
+  const curMonth0 = nowDt.getUTCMonth(); // 0=Jan .. 11=Dec
+  const title = String(ev.title || "").toLowerCase();
+  const slug = String(ev.slug || "").toLowerCase();
+  const hay = `${title} ${slug}`;
+
+  // Exclude explicit past-year markets (e.g. "in 2026" / "end of 2026" / "december-2026") unless a current/future year is also referenced
+  const years = [...hay.matchAll(/\b(20\d{2})\b/g)].map((m) => Number(m[1]));
+  if (years.length > 0 && Math.max(...years) < curYear) return true;
+
+  // Exclude month-only rollover titles whose month just ended (e.g. "in December?" on Jan 1)
+  const mHit = title.match(/\bin\s+(january|february|march|april|may|june|july|august|september|october|november|december)\b/);
+  if (mHit && years.length === 0) {
+    const mIdx = MONTHS_EN.indexOf(mHit[1]);
+    if (mIdx >= 0) {
+      if (curMonth0 === 0 && mIdx === 11) return true; // December market in January
+      if (mIdx < curMonth0) return true;
+    }
+  }
+  return false;
+}
 
 function safeList(val) {
   if (Array.isArray(val)) return val;
@@ -128,8 +163,10 @@ export default async function handler(req, res) {
     });
   }
 
+  const nowMs = Date.now();
   const parsed = [];
   for (const ev of rawEvents) {
+    if (isExpiredEvent(ev, nowMs)) continue;
     const title = String(ev.title || "").trim();
     if (!title) continue;
     const tLow = title.toLowerCase();

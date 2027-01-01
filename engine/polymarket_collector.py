@@ -7,9 +7,10 @@ Polymarket Live Macro Gambler Consensus Collector ("도박사 모델링")
 """
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 from typing import Dict, List, Optional, Tuple
 
 import requests
@@ -19,11 +20,47 @@ from config import STATE_DIR
 GAMMA_EVENTS_URL = "https://gamma-api.polymarket.com/events"
 
 TAG_SPECS = [
-    ("fed", "연준/금리", 8),
-    ("economy", "거시/지정학", 8),
-    ("finance", "금융/AI", 8),
-    ("crypto", "크립토 위험선호", 6),
+    ("fed", "연준/금리", 12),
+    ("economy", "거시/지정학", 12),
+    ("finance", "금융/AI", 12),
+    ("crypto", "크립토 위험선호", 10),
 ]
+
+_MONTHS_EN = (
+    "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december",
+)
+
+
+def _is_expired_event(ev: dict, now_utc: datetime) -> bool:
+    if not ev or ev.get("closed") is True or ev.get("active") is False or ev.get("archived") is True:
+        return True
+    end_raw = ev.get("endDate") or ev.get("end_date_iso") or ev.get("endDateIso")
+    if end_raw:
+        try:
+            end_dt = datetime.fromisoformat(str(end_raw).replace("Z", "+00:00"))
+            if end_dt.tzinfo is None:
+                end_dt = end_dt.replace(tzinfo=timezone.utc)
+            if end_dt <= now_utc:
+                return True
+        except Exception:
+            pass
+    cur_year = now_utc.year
+    cur_month = now_utc.month  # 1..12
+    title = str(ev.get("title") or "").lower()
+    slug = str(ev.get("slug") or "").lower()
+    hay = f"{title} {slug}"
+    years = [int(y) for y in re.findall(r"\b(20\d{2})\b", hay)]
+    if years and max(years) < cur_year:
+        return True
+    m_hit = re.search(r"\bin\s+(january|february|march|april|may|june|july|august|september|october|november|december)\b", title)
+    if m_hit and not years:
+        m_num = _MONTHS_EN.index(m_hit.group(1)) + 1
+        if cur_month == 1 and m_num == 12:
+            return True
+        if m_num < cur_month:
+            return True
+    return False
 
 MACRO_KEYWORDS = (
     "fed",
@@ -217,8 +254,11 @@ def collect_polymarket_consensus() -> Dict:
         (STATE_DIR / "polymarket_pulse.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
         return res
 
+    now_utc = datetime.now(timezone.utc)
     parsed_markets = []
     for ev in raw_events:
+        if _is_expired_event(ev, now_utc):
+            continue
         title = str(ev.get("title") or "").strip()
         if not title:
             continue
