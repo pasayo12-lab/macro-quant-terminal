@@ -2272,7 +2272,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.7.5</span>
+      <span class="ver-tag">v5.7.6</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-31</span>
       <button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'><span class='btn-lbl-long'>데이터 정상 ⓘ</span><span class='btn-lbl-short'>✓ⓘ</span></button>
@@ -8846,14 +8846,43 @@ const TICKER_LABELS = {
 };
 const TICKER_ALIASES = {
   'S&P': 'SPY', 'S&P500': 'SPY', 'SP500': 'SPY', '나스닥': 'QQQ', '반도체': 'SOXX', '슈드': 'SCHD',
-  '삼성전자': '005930.KS', '삼성': '005930.KS', '삼전': '005930.KS', '하닉': '000660.KS', '하이닉스': '000660.KS', '현차': '005380.KS', '삼성전기': '009150.KS', '삼성SDI': '006400.KS', '삼성바이오로직스': '207940.KS', '삼성물산': '028260.KS', '삼성중공업': '010140.KS',
-  'SK하이닉스': '000660.KS', 'SK 하이닉스': '000660.KS', '하이닉스': '000660.KS', 'LG에너지솔루션': '373220.KS', 'LG전자': '066570.KS',
+  '삼성전자': '005930.KS', '삼성': '005930.KS', '삼전': '005930.KS', '하닉': '000660.KS', '하이닉스': '000660.KS', '현차': '005380.KS', '삼성전기': '009150.KS', '삼성SDI': '006400.KS', '삼성바이오로직스': '207940.KS', '삼바': '207940.KS', '삼성물산': '028260.KS', '삼성중공업': '010140.KS',
+  'SK하이닉스': '000660.KS', 'SK 하이닉스': '000660.KS', 'LG에너지솔루션': '373220.KS', '엘엔솔': '373220.KS', 'LG전자': '066570.KS',
   '네이버': '035420.KS', '카카오': '035720.KS', '현대차': '005380.KS', '기아': '000270.KS', '셀트리온': '068270.KS',
-  '한화에어로스페이스': '012450.KS', '두산에너빌리티': '034020.KS', 'HD현대중공업': '329180.KS', 'KB금융': '105560.KS',
+  '한화에어로스페이스': '012450.KS', '한화에어로': '012450.KS', '두산에너빌리티': '034020.KS', '두빌': '034020.KS', 'HD현대중공업': '329180.KS', 'KB금융': '105560.KS',
   '에코프로비엠': '247540.KQ', '에코프로': '086520.KQ', '알테오젠': '196170.KQ', 'HLB': '028300.KQ', '레인보우로보틱스': '277810.KQ',
   '엔비디아': 'NVDA', '테슬라': 'TSLA', '애플': 'AAPL', '마이크론': 'MU', 'TSMC': 'TSM', '아이온큐': 'IONQ', '리얼티인컴': 'O',
   '마소': 'MSFT', '마이크로소프트': 'MSFT', '구글': 'GOOGL', '알파벳': 'GOOGL', '아마존': 'AMZN', '메타': 'META', '브로드컴': 'AVGO', '팔란티어': 'PLTR', 'AMD': 'AMD'
 };
+const CANONICAL_STOCK_NAMES = {
+  '005930.KS': '삼성전자', '000660.KS': 'SK하이닉스', '005380.KS': '현대차', '009150.KS': '삼성전기',
+  '006400.KS': '삼성SDI', '207940.KS': '삼성바이오로직스', '028260.KS': '삼성물산', '010140.KS': '삼성중공업',
+  '373220.KS': 'LG에너지솔루션', '066570.KS': 'LG전자', '035420.KS': '네이버', '035720.KS': '카카오',
+  '000270.KS': '기아', '068270.KS': '셀트리온', '012450.KS': '한화에어로스페이스', '034020.KS': '두산에너빌리티',
+  '329180.KS': 'HD현대중공업', '105560.KS': 'KB금융', '204320.KS': 'HL만도',
+  '247540.KQ': '에코프로비엠', '086520.KQ': '에코프로', '196170.KQ': '알테오젠', '028300.KQ': 'HLB', '277810.KQ': '레인보우로보틱스',
+  'SPY': 'S&P 500 ETF', 'QQQ': '나스닥100 ETF', 'SOXX': '반도체 ETF', 'SCHD': '슈드 배당 ETF',
+  'QLD': '나스닥 2배 ETF', 'TQQQ': '나스닥 3배 ETF', 'SOXL': '반도체 3배 ETF', 'TLT': '미국 장기채 ETF', 'GLD': '금 ETF', 'IBIT': '비트코인 ETF',
+  'NVDA': '엔비디아', 'TSLA': '테슬라', 'AAPL': '애플', 'MSFT': '마이크로소프트', 'GOOGL': '알파벳 (구글)',
+  'AMZN': '아마존', 'META': '메타', 'AVGO': '브로드컴', 'PLTR': '팔란티어', 'AMD': 'AMD',
+  'MU': '마이크론', 'TSM': 'TSMC', 'IONQ': '아이온큐', 'O': '리얼티인컴', 'OPEN': '오픈도어 테크놀로지스'
+};
+const _KR_CHOSUNG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function _toChosung(str) {
+  let out = '';
+  for (const ch of String(str || '')) {
+    const code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) out += _KR_CHOSUNG[Math.floor((code - 0xAC00) / 588)];
+    else if (code >= 0x3131 && code <= 0x314E) out += ch;
+  }
+  return out;
+}
+function _canonicalStockName(tk, fallback) {
+  const up = String(tk || '').toUpperCase();
+  if (CANONICAL_STOCK_NAMES[up]) return CANONICAL_STOCK_NAMES[up];
+  if (TICKER_LABELS[up]) return String(TICKER_LABELS[up]).replace(/\s*\([^)]+\)\s*$/, '').trim();
+  return fallback || up;
+}
 
 function normalizeTicker(raw) {
   const s = raw.trim();
@@ -8868,11 +8897,13 @@ function normalizeTicker(raw) {
 const STOCK_SEARCH_CACHE = new Map();
 
 function getLocalStockSuggestions(q) {
-  const s = String(q || '').trim().toLowerCase();
+  const raw = String(q || '').trim();
+  const s = raw.toLowerCase();
   if (!s) return [];
+  const isCho = /^[ㄱ-ㅎ]+$/.test(raw);
   const seen = new Set();
   const out = [];
-  const add = (ticker, name) => {
+  const add = (ticker) => {
     const tk = String(ticker || '').toUpperCase();
     if (!tk || seen.has(tk)) return;
     seen.add(tk);
@@ -8880,19 +8911,25 @@ function getLocalStockSuggestions(q) {
     out.push({
       ticker: tk,
       code: tk.replace(/\.(KS|KQ)$/, ''),
-      name: name || TICKER_LABELS[tk] || tk,
+      name: _canonicalStockName(tk),
       market: tk.endsWith('.KQ') ? 'KOSDAQ' : (tk.endsWith('.KS') ? 'KOSPI' : 'US'),
       nation: isKr ? 'KR' : 'US',
     });
   };
+  for (const [tk, cname] of Object.entries(CANONICAL_STOCK_NAMES)) {
+    const cLow = cname.toLowerCase();
+    if (tk.toLowerCase().includes(s) || cLow.includes(s) || (isCho && _toChosung(cname).includes(raw))) {
+      add(tk);
+    }
+  }
   for (const [alias, tk] of Object.entries(TICKER_ALIASES)) {
-    if (alias.toLowerCase().includes(s) || tk.toLowerCase().includes(s)) {
-      add(tk, alias.length >= 2 && /[가-힣]/.test(alias) ? alias : (TICKER_LABELS[tk] || alias));
+    if (alias.toLowerCase().includes(s) || tk.toLowerCase().includes(s) || (isCho && _toChosung(alias).includes(raw))) {
+      add(tk);
     }
   }
   for (const [tk, lbl] of Object.entries(TICKER_LABELS)) {
-    if (tk.toLowerCase().includes(s) || String(lbl).toLowerCase().includes(s)) {
-      add(tk, lbl);
+    if (tk.toLowerCase().includes(s) || String(lbl).toLowerCase().includes(s) || (isCho && _toChosung(lbl).includes(raw))) {
+      add(tk);
     }
   }
   return out.slice(0, 8);
@@ -9039,10 +9076,14 @@ function attachStockAutocomplete(inputId, onSelect) {
       renderMenu();
     } else if (ev.key === 'Escape') {
       hideMenu();
-    } else if (ev.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      pickItem(items[activeIdx]);
+    } else if (ev.key === 'Enter') {
+      if (activeIdx >= 0 && items[activeIdx]) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        pickItem(items[activeIdx]);
+      } else {
+        hideMenu();
+      }
     }
   }, true);
 

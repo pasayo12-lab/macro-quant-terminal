@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.7.5`)
-- **Version:** `v5.7.5` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.7.5` (전 종목 검색창 10/10 자동완성 드롭다운 확대 · `삼전`/`하닉` 별칭 & 맞대결/스킬랩 비동기 티커 변환 적용)
+## 2. 현재 라이브 스냅샷 (`v5.7.6`)
+- **Version:** `v5.7.6` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.7.6` (전 10/10 종목 검색창 약칭·별칭·한글 초성 검색 시 정식 종목명·종목번호·티커 표기 + 엔터 시 드롭다운 자동 닫힘 완료)
 - **Pipeline Health:** `state/pipeline_health.json` **`18/18` 단계 `OK`** (`2026-12-31 01:15 KST`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + RSS·뮤즈·제미나이 자동 수집 `ACTIVE`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중(`3/10일`) · `docs/40yr_strategy_battle.html` **21전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/
