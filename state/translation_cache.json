@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "updated_at_kst": "2027-01-01 18:28 KST",
+  "max_entries": 500,
+  "max_age_days": 30,
+  "count": 14,
+  "entries": {
+    "54f25f170f99c7d4": {
+      "orig": "Fed Decision in January?",
+      "ko": "1월 FOMC 결정은?",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "054bab34211194d7": {
+      "orig": "Fed Decision in March?",
+      "ko": "3월 FOMC 결정 관측",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "73680cfd762a65f1": {
+      "orig": "Which AI companies default before 2028?",
+      "ko": "2028년 이전 파산할 AI 기업 주장",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "f503aac80de87b2f": {
+      "orig": "Crude Oil all time high by...?",
+      "ko": "원유 가격 사상 최고치 경신 가능성",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "6abb0aa8fc527c7f": {
+      "orig": "Canadian unwrought aluminum duty rate on December 31, 2027?",
+      "ko": "2027년 12월 31일 캐나다 미가공 알루미늄 관세율 관측",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "3292eb0f09478913": {
+      "orig": "Largest company end of 2027?",
+      "ko": "2027년 말 최대 기업 전망",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "3f280e90dfe71470": {
+      "orig": "Fed Decision in January? → 25 bps increase (91.5%)",
+      "ko": "1월 FOMC 결정? → 25 bps 인상 (91.5%)",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "b4dcfec4bc9cba7c": {
+      "orig": "Fed Decision in March? → 25 bps increase (72.5%)",
+      "ko": "3월 FOMC 결정? → 25 bps 인상 (72.5%) 관측",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "0fb8c6d102dbf325": {
+      "orig": "Which AI companies default before 2028? → Nscale (28.5%)",
+      "ko": "2028년 이전 디폴트할 AI 기업은? → Nscale (28.5%) 주장",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "d2db56f3aebbeff7": {
+      "orig": "I'm Picking the Best Stock in Every Sector for 2027. Here's My Top Technology Stock.",
+      "ko": "2027년 섹터별 최고 종목 선정: 기술주 탑픽",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "e3aeaba1945df205": {
+      "orig": "Most U.S. Stocks Have Lost to Treasury Bills Since 1926. Here's Whether I Think Picking 25 of Them Beats 1 Index Fund.",
+      "ko": "1926년 이후 T-bill에 밀린 미 주식, 인덱스 펀드와의 비교",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "d804f139dfc406d2": {
+      "orig": "[선행] JUST IN: Virginia has declared a state of emergency over AI-fueled cyberattacks on state agencies and is activating its…",
+      "ko": "속보: 버지니아주, AI 사이버 공격으로 비상사태 선포 관측",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "0cb9ee538eb2c82c": {
+      "orig": "[선행] Companies revamped their operations after oil shocks of decades past to squeeze more products and services out of the…",
+      "ko": "과거 유가 충격 후 기업들의 운영 방식 개편 주장",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    },
+    "5a786e381008141a": {
+      "orig": "[선행] Honest errors or fraud? AI audits of scientific papers raise host of questions (HN 194pt)",
+      "ko": "선의의 실수인가 사기인가? AI 과학 논문 감사의 의혹들",
+      "created": "2027-01-01",
+      "last_used": "2027-01-01"
+    }
+  }
+}

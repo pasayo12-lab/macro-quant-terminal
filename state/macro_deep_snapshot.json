@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "patch_version": "v5.7.0",
+  "patch_version": "v5.7.1",
   "status": "OK",
-  "generated_at_kst": "2027-01-01 18:23 KST",
+  "generated_at_kst": "2027-01-01 18:28 KST",
   "axes_2x2": {
     "growth": {
       "title": "성장 · 기업이익",

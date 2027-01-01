@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "status": "OK",
   "source": "WSJ Markets Diary (공식 NYSE/NASDAQ 거래소 집계)",
-  "fetched_at": "2027-01-01 18:23 KST",
+  "fetched_at": "2027-01-01 18:28 KST",
   "as_of_date": "2026-12-31",
   "latest": {
     "date": "2026-12-31",

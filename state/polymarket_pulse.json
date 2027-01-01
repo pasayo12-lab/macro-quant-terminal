@@ -1,17 +1,17 @@
 {
   "status": "OK",
   "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-  "fetched_at": "2027-01-01 18:22 KST",
+  "fetched_at": "2027-01-01 18:27 KST",
   "errors": [],
   "total_scanned_events": 42,
-  "gambler_up_prob_pct": 42.4,
-  "risk_on_score_0_100": 35.1,
-  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 42.4%)로 쏠려 있습니다.",
+  "gambler_up_prob_pct": 43.1,
+  "risk_on_score_0_100": 36.5,
+  "summary_kr": "폴리마켓 거시 베팅 자금이 금리·지정학·신용 경계(하락 경계 · 상승확률 43.1%)로 쏠려 있습니다.",
   "top_markets": [
     {
-      "category": "거시/지정학",
+      "category": "연준/금리",
       "title": "Fed Decision in January?",
-      "title_ko": "",
+      "title_ko": "1월 FOMC 결정은?",
       "end_date": "2027-01-28",
       "lead_outcome": "25 bps increase",
       "lead_outcome_ko": "25bp 인상",
@@ -22,9 +22,9 @@
       "slug": "fed-decision-in-january-20260729233815502"
     },
     {
-      "category": "거시/지정학",
+      "category": "연준/금리",
       "title": "Fed Decision in March?",
-      "title_ko": "",
+      "title_ko": "3월 FOMC 결정 관측",
       "end_date": "2027-03-18",
       "lead_outcome": "25 bps increase",
       "lead_outcome_ko": "25bp 인상",
@@ -37,7 +37,7 @@
     {
       "category": "금융/AI",
       "title": "Which AI companies default before 2028?",
-      "title_ko": "",
+      "title_ko": "2028년 이전 파산할 AI 기업 주장",
       "end_date": "2028-01-31",
       "lead_outcome": "Nscale",
       "lead_outcome_ko": "Nscale",
@@ -50,7 +50,7 @@
     {
       "category": "금융/AI",
       "title": "Crude Oil all time high by...?",
-      "title_ko": "",
+      "title_ko": "원유 가격 사상 최고치 경신 가능성",
       "end_date": "2027-04-01",
       "lead_outcome": "December 31, 2027",
       "lead_outcome_ko": "December 31, 2027",
@@ -61,30 +61,30 @@
       "slug": "crude-oil-all-time-high-by"
     },
     {
-      "category": "연준/금리",
-      "title": "Fed Decision in April?",
-      "title_ko": "",
-      "end_date": "2027-04-28",
-      "lead_outcome": "No change",
-      "lead_outcome_ko": "금리 동결",
-      "lead_prob_pct": 46.5,
-      "volume_24h_usd": 8885.0,
-      "sentiment_tilt": 0.07,
-      "interp_kr": "금리 동결 유력 (중립~안정)",
-      "slug": "fed-decision-in-april-2027"
+      "category": "거시/지정학",
+      "title": "Canadian unwrought aluminum duty rate on December 31, 2027?",
+      "title_ko": "2027년 12월 31일 캐나다 미가공 알루미늄 관세율 관측",
+      "end_date": "2027-12-31",
+      "lead_outcome": ">20-40%",
+      "lead_outcome_ko": ">20-40%",
+      "lead_prob_pct": 41.0,
+      "volume_24h_usd": 40988.0,
+      "sentiment_tilt": 0.0,
+      "interp_kr": "거시 이벤트 실시간 모니터링",
+      "slug": "section-232-rate-on-canadian-primary-aluminum"
     },
     {
-      "category": "연준/금리",
-      "title": "Fed decisions December 2026 to March 2027?",
-      "title_ko": "",
-      "end_date": "2027-03-17",
-      "lead_outcome": "Hike-Hike-Hike",
-      "lead_outcome_ko": "Hike-Hike-Hike",
-      "lead_prob_pct": 66.0,
-      "volume_24h_usd": 5869.0,
-      "sentiment_tilt": -0.462,
-      "interp_kr": "금리 인상 경계 (주식 부담)",
-      "slug": "fed-decisions-dec-mar"
+      "category": "거시/지정학",
+      "title": "Largest company end of 2027?",
+      "title_ko": "2027년 말 최대 기업 전망",
+      "end_date": "2028-01-01",
+      "lead_outcome": "Apple",
+      "lead_outcome_ko": "Apple",
+      "lead_prob_pct": 49.5,
+      "volume_24h_usd": 14256.0,
+      "sentiment_tilt": 0.0,
+      "interp_kr": "거시 이벤트 실시간 모니터링",
+      "slug": "largest-company-end-of-december-2027"
     }
   ]
 }

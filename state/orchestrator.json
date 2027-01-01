@@ -1,24 +1,24 @@
 {
-  "patch_version": "v5.7.0",
+  "patch_version": "v5.7.1",
   "mode_badge": "SIMULATION · 실측 모의채점",
   "status": "OK",
-  "computed_at": "2027-01-01 18:23 KST",
+  "computed_at": "2027-01-01 18:28 KST",
   "horizons": [
     {
       "key": "ultra_short",
       "name": "초단기 (실시간)",
-      "score": 50.4,
+      "score": 51.1,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "폴리마켓 42.4% · 베이시스 +49.9"
+      "basis": "폴리마켓 43.1% · 베이시스 +49.9"
     },
     {
       "key": "short",
       "name": "단기 (1~5일)",
-      "score": 55.0,
+      "score": 55.1,
       "label": "🟡 중립·혼조",
       "color": "#f59e0b",
-      "basis": "13인 에이스 55.0% · 함정경고 25.6%"
+      "basis": "13인 에이스 55.1% · 함정경고 25.6%"
     },
     {
       "key": "medium",
@@ -98,7 +98,7 @@
   },
   "convergence": {
     "score_pct": 50.0,
-    "std_dev": 12.77,
+    "std_dev": 12.74,
     "badge": "🟠 의견 충돌 (50.0%)",
     "message_kr": "강세·약세 의견이 크게 갈리는 불확실 구간! 투입 비중을 40%로 강제 축소합니다.",
     "factor": 0.4
