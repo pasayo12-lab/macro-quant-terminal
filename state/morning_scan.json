@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
   "patch_version": "v5.5.2",
-  "generated_at_kst": "2027-01-01 15:44 KST",
+  "generated_at_kst": "2027-01-01 16:05 KST",
   "scanned_count": 26,
   "flagged_count": 12,
   "shadow_consensus": {
     "schema_version": "1.0",
     "mode": "SHADOW_VALIDATION",
-    "updated_at_kst": "2027-01-01 15:44 KST",
+    "updated_at_kst": "2027-01-01 16:05 KST",
     "fee_assumption_pct": 0.25,
     "total_records": 74,
     "appended_today": 0,

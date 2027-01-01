@@ -1,7 +1,7 @@
 {
   "status": "OK",
   "source": "Polymarket Gamma API (실시간 베팅 오즈)",
-  "fetched_at": "2027-01-01 15:43 KST",
+  "fetched_at": "2027-01-01 16:04 KST",
   "errors": [],
   "total_scanned_events": 41,
   "gambler_up_prob_pct": 43.1,
@@ -14,7 +14,7 @@
       "end_date": "2027-01-28",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 91.5,
-      "volume_24h_usd": 1837617.0,
+      "volume_24h_usd": 1828753.0,
       "sentiment_tilt": -0.64,
       "interp_kr": "금리 인상 경계 (주식 부담)",
       "slug": "fed-decision-in-january-20260729233815502"
@@ -25,7 +25,7 @@
       "end_date": "2027-03-18",
       "lead_outcome": "25 bps increase",
       "lead_prob_pct": 72.5,
-      "volume_24h_usd": 192333.0,
+      "volume_24h_usd": 192280.0,
       "sentiment_tilt": -0.507,
       "interp_kr": "금리 인상 경계 (주식 부담)",
       "slug": "fed-decision-in-march-2027"
@@ -36,7 +36,7 @@
       "end_date": "2028-01-31",
       "lead_outcome": "Nscale",
       "lead_prob_pct": 28.5,
-      "volume_24h_usd": 78206.0,
+      "volume_24h_usd": 78191.0,
       "sentiment_tilt": 0.2,
       "interp_kr": "신용 리스크 제한적",
       "slug": "which-ai-companies-default-before-2028"
@@ -46,7 +46,7 @@
       "title": "Crude Oil all time high by...?",
       "end_date": "2027-04-01",
       "lead_outcome": "December 31, 2027",
-      "lead_prob_pct": 24.5,
+      "lead_prob_pct": 24.0,
       "volume_24h_usd": 69850.0,
       "sentiment_tilt": 0.0,
       "interp_kr": "거시 이벤트 실시간 모니터링",

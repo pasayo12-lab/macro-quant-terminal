@@ -1,67 +1,67 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-01 15:44:39 KST",
+  "updated_at": "2027-01-01 16:05:18 KST",
   "ok_count": 19,
   "total_steps": 19,
   "steps": [
     {
       "step": "data_collector_56",
       "status": "OK",
-      "elapsed_s": 13.26,
+      "elapsed_s": 11.56,
       "error": null
     },
     {
       "step": "build_macro_features",
       "status": "OK",
-      "elapsed_s": 0.11,
+      "elapsed_s": 0.13,
       "error": null
     },
     {
       "step": "engine1_56asset_ml",
       "status": "OK",
-      "elapsed_s": 33.23,
+      "elapsed_s": 33.15,
       "error": null
     },
     {
       "step": "engine4_polymarket",
       "status": "OK",
-      "elapsed_s": 0.31,
+      "elapsed_s": 0.17,
       "error": null
     },
     {
       "step": "engine5_expert_league",
       "status": "OK",
-      "elapsed_s": 40.64,
+      "elapsed_s": 42.21,
       "error": null
     },
     {
       "step": "engine6_market_breadth",
       "status": "OK",
-      "elapsed_s": 0.2,
+      "elapsed_s": 0.12,
       "error": null
     },
     {
       "step": "engine2_66yr_macro_ai",
       "status": "OK",
-      "elapsed_s": 14.12,
+      "elapsed_s": 14.21,
       "error": null
     },
     {
       "step": "engine3_40yr_battle_v2",
       "status": "OK",
-      "elapsed_s": 2.47,
+      "elapsed_s": 2.77,
       "error": null
     },
     {
       "step": "ohlcv_scanner",
       "status": "OK",
-      "elapsed_s": 0.91,
+      "elapsed_s": 0.6,
       "error": null
     },
     {
       "step": "quant_tools",
       "status": "OK",
-      "elapsed_s": 0.55,
+      "elapsed_s": 0.44,
       "error": null
     },
     {
@@ -73,7 +73,7 @@
     {
       "step": "macro_v39d_pack",
       "status": "OK",
-      "elapsed_s": 0.78,
+      "elapsed_s": 2.17,
       "error": null
     },
     {
@@ -91,7 +91,7 @@
     {
       "step": "narrative_refiner",
       "status": "OK",
-      "elapsed_s": 3.17,
+      "elapsed_s": 6.23,
       "error": null
     },
     {
@@ -103,13 +103,13 @@
     {
       "step": "morning_scanner",
       "status": "OK",
-      "elapsed_s": 0.0,
+      "elapsed_s": 0.01,
       "error": null
     },
     {
       "step": "decision_ledger",
       "status": "OK",
-      "elapsed_s": 0.34,
+      "elapsed_s": 0.35,
       "error": null
     },
     {
