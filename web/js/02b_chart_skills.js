@@ -238,14 +238,28 @@ function applyTopTickerInCompare(ticker) {
   }
 }
 
+function _clearCompareTopBtnHighlightIfMismatch(val) {
+  const up = String(val || '').trim().toUpperCase();
+  document.querySelectorAll('#chartBtns button.active').forEach((b) => {
+    const oc = String(b.getAttribute('onclick') || '');
+    const m = oc.match(/loadChart\(['"]([^'"]+)['"]/);
+    if (!m || m[1].toUpperCase() !== up) b.classList.remove('active');
+  });
+}
+
 function syncChartSubInputs(ticker, fromCompareEnter = false) {
   const tk = String(ticker || currentChartTicker || '').trim();
   const aInp = document.getElementById('cmpTickerA');
   const bInp = document.getElementById('cmpTickerB');
+  if (bInp && !bInp.dataset.hlClearBound) {
+    bInp.dataset.hlClearBound = '1';
+    bInp.addEventListener('input', () => _clearCompareTopBtnHighlightIfMismatch(bInp.value));
+  }
   if (fromCompareEnter) {
-    // Entering 2-Stock Duel from a chart: fill Left(A) with active chart ticker, leave Right(B) empty
-    if (aInp) aInp.value = tk;
+    // v5.7.7: Only prefill Left(A) when user explicitly picked a chart; otherwise start with BOTH A and B empty
+    if (aInp) aInp.value = window._userPickedChart ? tk : '';
     if (bInp) bInp.value = '';
+    if (!window._userPickedChart) _clearCompareTopBtnHighlightIfMismatch('');
   }
   const eInp = document.getElementById('earnTickerInp');
   const dInp = document.getElementById('dcfTickerInp');

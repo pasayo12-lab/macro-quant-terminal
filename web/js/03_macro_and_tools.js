@@ -374,6 +374,9 @@ function initStockAutocompletes() {
   ['cmpTickerA', 'cmpTickerB', 'earnTickerInp', 'dcfTickerInp', 'pfAddTicker', 'hedgeTicker'].forEach((id) => {
     attachStockAutocomplete(id, (it, inp) => {
       inp.value = it.ticker;
+      if (id === 'cmpTickerB' && typeof _clearCompareTopBtnHighlightIfMismatch === 'function') {
+        _clearCompareTopBtnHighlightIfMismatch(it.ticker);
+      }
     });
   });
 }
@@ -1436,7 +1439,7 @@ function switchTab(tabId, fromHash = false) {
   if (tabId === 'part3' || (tabId === 'all' && window._allFullStack)) {
     if (window._lazyDone && !window._lazyDone.chart) {
       window._lazyDone.chart = true;
-      loadChart(currentChartTicker || 'QQQ');
+      loadChart(currentChartTicker || 'QQQ', null, false, true);
     }
     if (window._lazyDone && !window._lazyDone.watchlist) {
       window._lazyDone.watchlist = true;

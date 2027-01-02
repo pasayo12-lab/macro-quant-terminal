@@ -639,7 +639,7 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
 
 let _chartLoadSeq = 0;
 
-async function loadChart(ticker, btnEl, keepScroll = false) {
+async function loadChart(ticker, btnEl, keepScroll = false, isAutoInit = false) {
   // v5.7.4: While inside 2-Stock Duel tab, clicking a top ticker button keeps Left(A) fixed and fills Right(B)
   const _cmpPane = document.getElementById('chartSubCompare');
   if (btnEl && _cmpPane && _cmpPane.style.display !== 'none' && typeof applyTopTickerInCompare === 'function') {
@@ -648,6 +648,7 @@ async function loadChart(ticker, btnEl, keepScroll = false) {
     applyTopTickerInCompare(ticker);
     return;
   }
+  if (!isAutoInit) window._userPickedChart = true;
   if (!chart) initChart();
   const reqId = ++_chartLoadSeq;
   currentChartTicker = ticker;
