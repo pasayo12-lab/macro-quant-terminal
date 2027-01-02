@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.9.0`)
-- **Version:** `v5.9.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.9.0` (4자 협의 벤치마크 Sprint 2: 차트 내 평단가 수평선·손익(%) + 종목별 1줄 메모 + 차트 하단 슬림 원스크린 종목 요약 + `#premarketStrip` 6칩 레이아웃 수정 완료)
+## 2. 현재 라이브 스냅샷 (`v5.9.1`)
+- **Version:** `v5.9.1` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.9.1` (Sprint 2 완료 + Yahoo quoteSummary Crumb 인증 핫픽스로 미국·한국 전 종목 시총·밸류·4분기 매출/영업이익 정상 수신)
 - **Pipeline Health:** `state/pipeline_health.json` **`18/18` 단계 `OK`** (`2026-12-31 01:15 KST`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + RSS·뮤즈·제미나이 자동 수집 `ACTIVE`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중(`3/10일`) · `docs/40yr_strategy_battle.html` **21전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

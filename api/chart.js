@@ -17,17 +17,64 @@ function _rawVal(obj) {
   return null;
 }
 
+let _yhCookie = "";
+let _yhCrumb = "";
+let _yhCrumbTs = 0;
+
+async function getYahooAuth(force = false) {
+  if (!force && _yhCookie && _yhCrumb && (Date.now() - _yhCrumbTs) < 1800000) {
+    return { cookie: _yhCookie, crumb: _yhCrumb };
+  }
+  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+  try {
+    const r1 = await fetch("https://fc.yahoo.com", { headers: { "User-Agent": ua }, redirect: "manual" });
+    const rawSet = typeof r1.headers.getSetCookie === "function"
+      ? r1.headers.getSetCookie()
+      : [r1.headers.get("set-cookie") || ""];
+    const cookie = rawSet.map((c) => String(c || "").split(";")[0].trim()).filter(Boolean).join("; ");
+    if (!cookie) return null;
+    const r2 = await fetch("https://query1.finance.yahoo.com/v1/test/getcrumb", {
+      headers: { "User-Agent": ua, Cookie: cookie },
+    });
+    if (!r2.ok) return null;
+    const crumb = (await r2.text()).trim();
+    if (!crumb) return null;
+    _yhCookie = cookie;
+    _yhCrumb = crumb;
+    _yhCrumbTs = Date.now();
+    return { cookie, crumb };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchYahooQuoteSummary(raw, modules) {
+  const auth = await getYahooAuth(false);
+  if (!auth) return null;
+  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+  const url = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(raw)}?modules=${modules}&crumb=${encodeURIComponent(auth.crumb)}`;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch(url, { headers: { "User-Agent": ua, Cookie: auth.cookie, Accept: "application/json" }, signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch {
+    return null;
+  }
+}
+
 async function handleStockSummary(req, res) {
   const raw = String(req.query.ticker || "").trim().toUpperCase();
   if (!raw || !/^[A-Z0-9.\-^=]{1,20}$/.test(raw)) {
     return res.status(400).json({ error: "올바른 티커를 입력해 주세요." });
   }
   const modules = "price,summaryDetail,defaultKeyStatistics,financialData,incomeStatementHistoryQuarterly";
-  const qsUrl = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(raw)}?modules=${modules}`;
   const chartMetaUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(raw)}?range=1y&interval=1d`;
 
   const [qsData, chartData] = await Promise.all([
-    fetchJsonWithTimeout(qsUrl, 4500, { allowNull: true }),
+    fetchYahooQuoteSummary(raw, modules),
     fetchJsonWithTimeout(chartMetaUrl, 4500, { allowNull: true }),
   ]);
 
