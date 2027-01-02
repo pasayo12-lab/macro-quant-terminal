@@ -1818,6 +1818,15 @@ def build_command_center() -> Path:
     narr_cards_html = []
     _ng_boiler_prefixes = ("시장 기대·뉴스 흐름 참고", "공식 원천·정량 데이터 기반 체크포인트")
     _ng_shared_anchor = f"VIX {vix_now:.2f}" + (f" · QQQ 200일선 {float(qqq_vs_ma200_pct):+.1f}%" if qqq_vs_ma200_pct is not None else "")
+    # v5.8.0 Sprint 1: Pre-compute cross-source ticker mention counts across all narr_items
+    _tk_src_map = {}
+    for _all_it in narr_items:
+        _src_key = f"{_all_it.get('source_type', '')}:{_all_it.get('channel', '')}"
+        for _tk_raw in (_all_it.get("tickers") or []):
+            _tk_u = str(_tk_raw).strip().upper()
+            if _tk_u and _tk_u not in ("MACRO", "NONE", "ALL"):
+                _tk_src_map.setdefault(_tk_u, set()).add(_src_key)
+
     for nit in shown_narr:
         tlv = str(nit.get("trust_level") or "consensus")
         ng_cls = "ng-official" if tlv == "official" else ("ng-rumor" if tlv == "rumor" else "ng-consensus")
@@ -1831,11 +1840,22 @@ def build_command_center() -> Path:
             "contrarian_panic": "<span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span>",
         }
         _sig_badge = _sig_badge_map.get(_sig_t, "")
-        tks = " ".join(
-            f"<button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick=\"openThemeStockChart('{_esc_txt(tk)}')\">{_esc_txt(tk)}</button>"
-            for tk in (nit.get("tickers") or [])[:3]
-            if str(tk).strip().upper() not in ("MACRO", "NONE", "ALL")
+        _valid_tks = [
+            str(tk).strip().upper()
+            for tk in (nit.get("tickers") or [])
+            if str(tk).strip().upper() not in ("", "MACRO", "NONE", "ALL")
+        ]
+        _cross_n = max((len(_tk_src_map.get(_tk_u, set())) for _tk_u in _valid_tks), default=1)
+        _cross_badge = (
+            f"<span class='ng-cross-badge' title='서로 다른 {_cross_n}개 출처에서 동일 종목 교차 포착'>교차 {_cross_n}곳</span>"
+            if _cross_n >= 2
+            else ""
         )
+        _tks_inline = "".join(
+            f" <button type='button' class='ng-tk-inline' onclick=\"openThemeStockChart('{_esc_txt(tk)}')\">{_esc_txt(tk)}</button>"
+            for tk in _valid_tks[:3]
+        )
+        _data_tks = ",".join(_valid_tks)
         url_str = str(nit.get("url") or "").strip()
         _orig_raw = str(nit.get("title") or "").strip()
         _ko_raw = str(nit.get("title_ko") or "").strip()
@@ -1849,19 +1869,18 @@ def build_command_center() -> Path:
             if (_ko_raw and _clean_orig and _disp_t != _clean_orig and _is_mostly_english(_clean_orig))
             else ""
         )
-        title_html = (f"<a href='{_esc_txt(url_str)}' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>{raw_t} ↗</a>" if url_str.startswith("http") else raw_t) + _orig_btn
+        title_html = (f"<a href='{_esc_txt(url_str)}' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>{raw_t} ↗</a>" if url_str.startswith("http") else raw_t) + _orig_btn + _tks_inline
         raw_note = str(nit.get("cross_check_note") or "").strip()
         is_boiler = any(raw_note.startswith(bp) for bp in _ng_boiler_prefixes)
         note_html = "" if (not raw_note or is_boiler) else f'<div class="ng-item-note">{_esc_txt(raw_note)}</div>'
         narr_cards_html.append(f"""
-        <div class="ng-item" data-ng-level="{_esc_txt(tlv)}">
+        <div class="ng-item" data-ng-level="{_esc_txt(tlv)}" data-ng-tickers="{_esc_txt(_data_tks)}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge {ng_cls}">{_esc_txt(nit.get('trust_label', '🟡 시장 기대'))}</span>{_sig_badge}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge {ng_cls}">{_esc_txt(nit.get('trust_label', '🟡 시장 기대'))}</span>{_sig_badge}{_cross_badge}</span>
             <span class="muted" style="font-size:10.3px;">{trk} · {_esc_txt(nit.get('channel', ''))}</span>
           </div>
           <div class="ng-item-title">{title_html}</div>
           {note_html}
-          {f'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">{tks}</div>' if tks else ''}
         </div>""")
     # v4.2.0 Noise Gate Stage 3: Source trust & 5D post-hoc scoring strip
     st_trust = eng13_narr.get("source_trust") or {}
@@ -1918,13 +1937,15 @@ def build_command_center() -> Path:
         <h2><span class="sec-num">검증</span>노이즈게이트 브리핑 — 공식·기대·주의 교차검증</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button type="button" class="radar-fbtn ng-filter-btn active" data-ngf="all" onclick="filterNoiseGate('all')">전체 {len(narr_cards_html)}</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="my" id="ngMyFilterBtn" onclick="filterNoiseGate('my')" title="내 계좌 보유종목 및 관심종목과 연결된 소식만 모아봅니다">내 종목</button>
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">공식 {_ng_show_off}</button>
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="consensus" onclick="filterNoiseGate('consensus')">기대 {_ng_show_con}</button>
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">주의 {_ng_show_rum}</button>
         </div>
       </div>
-      <div class="explain"><b>이 카드 읽는 법:</b> 뉴스·커뮤니티 소식을 공식 지표와 대조해 <b>공식·기대·주의</b> 3단계로 걸러줍니다. (공통 기준점: <b>{_ng_shared_anchor}</b>)</div>
+      <div class="explain"><b>이 카드 읽는 법:</b> 뉴스·커뮤니티 소식을 공식 지표와 대조해 <b>공식·기대·주의</b> 3단계로 걸러줍니다. <b>내 종목</b> 버튼으로 보유·관심종목 소식만 1초 만에 추려볼 수 있습니다. (공통 기준점: <b>{_ng_shared_anchor}</b>)</div>
       <div class="ng-list">{''.join(narr_cards_html)}</div>
+      <div id="ngEmptyMsg" class="muted" style="display:none;font-size:12px;padding:12px 10px;text-align:center;border:1px dashed var(--border);border-radius:8px;margin-top:6px;">현재 필터 조건(내 보유·관심종목)과 일치하는 최근 소식이 없습니다.</div>
       {ng_trust_html}
       {source_eval_drawer_html}
       <div class="sec-src">자체 수집 {eng13_narr.get('track_a_count', 0)}건 · 외부 피드 {eng13_narr.get('track_b_count', 0)}건 ({_esc_txt(narr_tb_label)}) &nbsp;|&nbsp; 검증: {narr_mode_lbl} &nbsp;|&nbsp; 갱신: {_esc_txt(eng13_narr.get('generated_at_kst', gen_ts))}</div>
@@ -2149,6 +2170,17 @@ __TERMINAL_CSS__
     <div class="first-visit-guide" id="firstVisitGuideBar">
       <span>처음 오셨나요? <button type="button" class="fvg-link" onclick="toggleManualModal(true)">3분 입문서로 보는 순서 익히기 →</button> <span class="muted" style="font-size:11px;">(입문 모드에서는 각 카드 위쪽에 쉬운 설명이 함께 표시됩니다)</span></span>
       <button type="button" class="fvg-close" onclick="dismissFirstVisitGuide()" title="안내 닫기" aria-label="안내 닫기">&times;</button>
+    </div>
+    <div class="premarket-strip" id="premarketStrip" aria-label="장전 선행 온도계 (야간 선행 대리 지표)">
+      <div class="pm-row">
+        <span class="pm-badge" title="코스피200 야간선물 추정값 대신 Yahoo 공식 시세 기반 선행 대리 지표 6종 표시">야간 선행 대리</span>
+        <div class="pm-items" id="premarketItems">
+          <span class="pm-chip muted">S&amp;P500선물 불러오는 중...</span>
+          <span class="pm-chip muted">나스닥선물 · 한국야간대리(EWY) · 원/달러 · 금 · 원유</span>
+        </div>
+        <span class="pm-ts muted" id="premarketTs">실시간 대기</span>
+      </div>
+      <div class="pm-beg-hint">개장 전 밤사이 미국 선물(S&amp;P·나스닥)·한국 ETF(EWY)·원/달러·금·유가 흐름으로 오늘 아침 시장 온도를 미리 가늠하는 1줄 계기판입니다.</div>
     </div>
     {orchestrator_html}
     {one_line_html}

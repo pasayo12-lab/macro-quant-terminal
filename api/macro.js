@@ -41,7 +41,7 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const fetchedAt = kstNowString();
-  const tickers = ["^VIX", "DX-Y.NYB", "^TNX", "ZT=F", "ES=F", "HG=F", "CL=F", "GC=F", "SI=F", "ZC=F", "ZS=F", "IEF", "HYG"];
+  const tickers = ["^VIX", "DX-Y.NYB", "^TNX", "ZT=F", "ES=F", "NQ=F", "EWY", "KRW=X", "HG=F", "CL=F", "GC=F", "SI=F", "ZC=F", "ZS=F", "IEF", "HYG"];
   const results = {};
 
   await Promise.all(
@@ -112,6 +112,33 @@ export default async function handler(req, res) {
     "대두 선물": pulse["대두 선물"],
   };
 
+  // v5.8.0 Sprint 1 (eSignal DNA): Pre-market leading proxy strip (transparent official Yahoo proxies)
+  const pmSpecs = [
+    ["S&P500선물", "ES=F", "미국 대형주 선물"],
+    ["나스닥선물", "NQ=F", "미국 기술주 선물"],
+    ["한국야간대리", "EWY", "미국 상장 한국 ETF (야간 선행 대리)"],
+    ["원/달러", "KRW=X", "달러/원 환율"],
+    ["금선물", "GC=F", "안전자산 금 선물"],
+    ["원유(WTI)", "CL=F", "서부텍사스산 원유 선물"],
+  ];
+  const premarketStrip = pmSpecs.map(([label, tk, desc]) => {
+    const arr = results[tk];
+    if (!arr || arr.length < 2) {
+      return { label, ticker: tk, desc, now: null, chg_1d_pct: null, status: "FAILED" };
+    }
+    const now = arr[arr.length - 1];
+    const prev = arr[arr.length - 2];
+    const chg1d = prev > 0 ? ((now / prev) - 1) * 100 : null;
+    return {
+      label,
+      ticker: tk,
+      desc,
+      now: Math.round(now * 100) / 100,
+      chg_1d_pct: chg1d != null ? Math.round(chg1d * 100) / 100 : null,
+      status: "OK",
+    };
+  });
+
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   return res.status(200).json({
@@ -119,5 +146,6 @@ export default async function handler(req, res) {
     fetched_at: fetchedAt,
     cache_ttl_sec: 300,
     macro_pulse: ordered,
+    premarket_strip: premarketStrip,
   });
 }

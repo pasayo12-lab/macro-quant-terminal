@@ -2009,7 +2009,8 @@
   /* --- v4.8.0 / v5.6.0 Global Header Health Chip, Beginner Card Guides & 3-Min Manual --- */
   body.depth-pro #beginnerGuideStrip,
   body.depth-pro #firstVisitGuideBar,
-  body.depth-pro .beg-card-guide { display: none !important; }
+  body.depth-pro .beg-card-guide,
+  body.depth-pro .pm-beg-hint { display: none !important; }
   .first-visit-guide {
     display: flex;
     align-items: center;
@@ -2266,13 +2267,109 @@
     color: var(--primary);
     font-weight: 600;
   }
+
+  /* v5.8.0 Sprint 1: Pre-market Leading Proxy Strip (eSignal DNA) & NoiseGate SaveTicker Chips */
+  .premarket-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .pm-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pm-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-bg);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pm-items {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pm-items::-webkit-scrollbar { display: none; }
+  .pm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 11.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .pm-chip:hover {
+    border-color: var(--primary);
+    background: var(--surface-hover);
+  }
+  .pm-lbl { color: var(--text-2); font-weight: 600; font-size: 11px; }
+  .pm-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--text); }
+  .pm-ts { font-size: 10.5px; white-space: nowrap; flex-shrink: 0; }
+  .pm-beg-hint {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.2px;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+  .ng-cross-badge {
+    font-size: 9.8px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    white-space: nowrap;
+  }
+  .ng-tk-inline {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.2px;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .ng-tk-inline:hover {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+  }
 </style>
 </head>
 <body class="dark-theme">
   <div class="topbar">
     <div class="brand">
       <span class="save-logo">QUANT</span>
-      <span class="ver-tag">v5.7.7</span>
+      <span class="ver-tag">v5.8.0</span>
       <span id="visitBadge" class="ver-tag">방문 확인 중</span>
       <span id="liveSyncMeta">미국 마감: 2026-12-31</span>
       <button type='button' id='dataHealthChip' class='health-chip ok' onclick='toggleDataHealthPopover()' title='데이터 수집 상태 상세 보기'><span class='btn-lbl-long'>데이터 정상 ⓘ</span><span class='btn-lbl-short'>✓ⓘ</span></button>
@@ -2389,6 +2486,17 @@
     <div class="first-visit-guide" id="firstVisitGuideBar">
       <span>처음 오셨나요? <button type="button" class="fvg-link" onclick="toggleManualModal(true)">3분 입문서로 보는 순서 익히기 →</button> <span class="muted" style="font-size:11px;">(입문 모드에서는 각 카드 위쪽에 쉬운 설명이 함께 표시됩니다)</span></span>
       <button type="button" class="fvg-close" onclick="dismissFirstVisitGuide()" title="안내 닫기" aria-label="안내 닫기">&times;</button>
+    </div>
+    <div class="premarket-strip" id="premarketStrip" aria-label="장전 선행 온도계 (야간 선행 대리 지표)">
+      <div class="pm-row">
+        <span class="pm-badge" title="코스피200 야간선물 추정값 대신 Yahoo 공식 시세 기반 선행 대리 지표 6종 표시">야간 선행 대리</span>
+        <div class="pm-items" id="premarketItems">
+          <span class="pm-chip muted">S&amp;P500선물 불러오는 중...</span>
+          <span class="pm-chip muted">나스닥선물 · 한국야간대리(EWY) · 원/달러 · 금 · 원유</span>
+        </div>
+        <span class="pm-ts muted" id="premarketTs">실시간 대기</span>
+      </div>
+      <div class="pm-beg-hint">개장 전 밤사이 미국 선물(S&amp;P·나스닥)·한국 ETF(EWY)·원/달러·금·유가 흐름으로 오늘 아침 시장 온도를 미리 가늠하는 1줄 계기판입니다.</div>
     </div>
     
         <div class="card hero-verdict clickable" id="orchHeroCard" style="margin-bottom:14px;" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
@@ -2575,229 +2683,207 @@
         <h2><span class="sec-num">검증</span>노이즈게이트 브리핑 — 공식·기대·주의 교차검증</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button type="button" class="radar-fbtn ng-filter-btn active" data-ngf="all" onclick="filterNoiseGate('all')">전체 24</button>
+          <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="my" id="ngMyFilterBtn" onclick="filterNoiseGate('my')" title="내 계좌 보유종목 및 관심종목과 연결된 소식만 모아봅니다">내 종목</button>
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="official" onclick="filterNoiseGate('official')">공식 6</button>
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="consensus" onclick="filterNoiseGate('consensus')">기대 5</button>
           <button type="button" class="radar-fbtn ng-filter-btn" data-ngf="rumor" onclick="filterNoiseGate('rumor')">주의 13</button>
         </div>
       </div>
-      <details class="help-toggle"><summary title="설명 보기"><span class="q-mark">?</span> 설명</summary><div class="explain"><b>이 카드 읽는 법:</b> 뉴스·커뮤니티 소식을 공식 지표와 대조해 <b>공식·기대·주의</b> 3단계로 걸러줍니다. (공통 기준점: <b>VIX 17.69 · QQQ 200일선 -3.7%</b>)</div></details>
+      <details class="help-toggle"><summary title="설명 보기"><span class="q-mark">?</span> 설명</summary><div class="explain"><b>이 카드 읽는 법:</b> 뉴스·커뮤니티 소식을 공식 지표와 대조해 <b>공식·기대·주의</b> 3단계로 걸러줍니다. <b>내 종목</b> 버튼으로 보유·관심종목 소식만 1초 만에 추려볼 수 있습니다. (공통 기준점: <b>VIX 17.69 · QQQ 200일선 -3.7%</b>)</div></details>
       <div class="ng-list">
-        <div class="ng-item" data-ng-level="consensus">
+        <div class="ng-item" data-ng-level="consensus" data-ng-tickers="NVDA,CRWV,ORCL">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span><span class='ng-cross-badge' title='서로 다른 6개 출처에서 동일 종목 교차 포착'>교차 6곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@morningstarinc</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@morningstarinc/post/DhoMjYpCe3n' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>네오클라우드는 Nvidia 없이 자금조달이 가능한가? ↗</a> <button type="button" class="orig-chip" data-orig="Can neoclouds finance without Nvidia?" data-orig-url="https://www.threads.com/@morningstarinc/post/DhoMjYpCe3n" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@morningstarinc/post/DhoMjYpCe3n' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>네오클라우드는 Nvidia 없이 자금조달이 가능한가? ↗</a> <button type="button" class="orig-chip" data-orig="Can neoclouds finance without Nvidia?" data-orig-url="https://www.threads.com/@morningstarinc/post/DhoMjYpCe3n" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('NVDA')">NVDA</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('CRWV')">CRWV</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('ORCL')">ORCL</button></div>
           
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('NVDA')">NVDA</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('CRWV')">CRWV</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('ORCL')">ORCL</button></div>
         </div>
-        <div class="ng-item" data-ng-level="official">
+        <div class="ng-item" data-ng-level="official" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · bluesky/@glsequity.com</span>
           </div>
           <div class="ng-item-title"><a href='https://bsky.app/profile/glsequity.com/post/3n5suett2422p' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>시장은 1월 Fed 금리 인상 확률을 83%로 반영 중 ↗</a> <button type="button" class="orig-chip" data-orig="Markets price 83% chance of January Fed hike" data-orig-url="https://bsky.app/profile/glsequity.com/post/3n5suett2422p" onclick="showOrigPopover(this)">원문</button></div>
           
-          
         </div>
-        <div class="ng-item" data-ng-level="official">
+        <div class="ng-item" data-ng-level="official" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · bluesky/@capitalsnitch.bsky.social</span>
           </div>
           <div class="ng-item-title"><a href='https://bsky.app/profile/capitalsnitch.bsky.social/post/3n5lni7qtgq2o' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>시장은 1월 27일 회의에서 Fed 금리 인상 확률을 88%로 반영 중 ↗</a> <button type="button" class="orig-chip" data-orig="Markets price 88% Fed hike at Jan 27 meeting" data-orig-url="https://bsky.app/profile/capitalsnitch.bsky.social/post/3n5lni7qtgq2o" onclick="showOrigPopover(this)">원문</button></div>
           
-          
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="NVDA">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span><span class='ng-cross-badge' title='서로 다른 6개 출처에서 동일 종목 교차 포착'>교차 6곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@kelvinhan120879</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@kelvinhan120879/post/Dho-AgAHxZT' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Nvidia 조정을 매집 기회로 보는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Nvidia dip seen as accumulation opportunity" data-orig-url="https://www.threads.com/@kelvinhan120879/post/Dho-AgAHxZT" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@kelvinhan120879/post/Dho-AgAHxZT' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Nvidia 조정을 매집 기회로 보는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Nvidia dip seen as accumulation opportunity" data-orig-url="https://www.threads.com/@kelvinhan120879/post/Dho-AgAHxZT" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="NVDA">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-dn' style='font-size:9.5px;padding:1px 5px;'>역발상·과열</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-dn' style='font-size:9.5px;padding:1px 5px;'>역발상·과열</span><span class='ng-cross-badge' title='서로 다른 6개 출처에서 동일 종목 교차 포착'>교차 6곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@lana.bicanicc</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@lana.bicanicc/post/DhoRrq8kS-v' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Grok, Nvidia가 2027년말까지 $200를 회복할 것이라는 전망 ↗</a> <button type="button" class="orig-chip" data-orig="Grok predicts Nvidia retakes $200 by end-2027" data-orig-url="https://www.threads.com/@lana.bicanicc/post/DhoRrq8kS-v" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@lana.bicanicc/post/DhoRrq8kS-v' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Grok, Nvidia가 2027년말까지 $200를 회복할 것이라는 전망 ↗</a> <button type="button" class="orig-chip" data-orig="Grok predicts Nvidia retakes $200 by end-2027" data-orig-url="https://www.threads.com/@lana.bicanicc/post/DhoRrq8kS-v" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="NVDA">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span><span class='ng-cross-badge' title='서로 다른 6개 출처에서 동일 종목 교차 포착'>교차 6곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@sakeembradley</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@sakeembradley/post/DhnpFuZILpF' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Nvidia 시가총액, 고점 대비 $2.5T 하락했다는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Nvidia market value down $2.5T from peak" data-orig-url="https://www.threads.com/@sakeembradley/post/DhnpFuZILpF" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@sakeembradley/post/DhnpFuZILpF' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>Nvidia 시가총액, 고점 대비 $2.5T 하락했다는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Nvidia market value down $2.5T from peak" data-orig-url="https://www.threads.com/@sakeembradley/post/DhnpFuZILpF" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="NVDA">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span><span class='ng-cross-badge' title='서로 다른 6개 출처에서 동일 종목 교차 포착'>교차 6곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@stasserfes</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@stasserfes/post/DhqCRQ6JOhl' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>AI 지출에도 불구하고 Nvidia가 2026년에 약 27% 하락했다는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Nvidia fell about 27% in 2026 despite AI spending" data-orig-url="https://www.threads.com/@stasserfes/post/DhqCRQ6JOhl" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@stasserfes/post/DhqCRQ6JOhl' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>AI 지출에도 불구하고 Nvidia가 2026년에 약 27% 하락했다는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Nvidia fell about 27% in 2026 despite AI spending" data-orig-url="https://www.threads.com/@stasserfes/post/DhqCRQ6JOhl" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
         </div>
-        <div class="ng-item" data-ng-level="consensus">
+        <div class="ng-item" data-ng-level="consensus" data-ng-tickers="BTC">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span><span class='ng-cross-badge' title='서로 다른 3개 출처에서 동일 종목 교차 포착'>교차 3곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@coinraptor</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@coinraptor/post/Dhqg1C7j27P' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>비트코인 1월 가격대: $50,000 및 실현수가 ↗</a> <button type="button" class="orig-chip" data-orig="Bitcoin January levels: $50,000 and realized price" data-orig-url="https://www.threads.com/@coinraptor/post/Dhqg1C7j27P" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@coinraptor/post/Dhqg1C7j27P' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>비트코인 1월 가격대: $50,000 및 실현수가 ↗</a> <button type="button" class="orig-chip" data-orig="Bitcoin January levels: $50,000 and realized price" data-orig-url="https://www.threads.com/@coinraptor/post/Dhqg1C7j27P" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('BTC')">BTC</button></div>
           
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('BTC')">BTC</button></div>
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="BTC">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span><span class='ng-cross-badge' title='서로 다른 3개 출처에서 동일 종목 교차 포착'>교차 3곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@finds.global.co</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@finds.global.co/post/DhpwJBqCWio' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>비트코인 $49,414, 공포·탐욕 지수 19로 극단적 공포라는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Bitcoin $49,414, Fear &amp; Greed 19 Extreme Fear" data-orig-url="https://www.threads.com/@finds.global.co/post/DhpwJBqCWio" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@finds.global.co/post/DhpwJBqCWio' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>비트코인 $49,414, 공포·탐욕 지수 19로 극단적 공포라는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Bitcoin $49,414, Fear &amp; Greed 19 Extreme Fear" data-orig-url="https://www.threads.com/@finds.global.co/post/DhpwJBqCWio" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('BTC')">BTC</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('BTC')">BTC</button></div>
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="BTC,MSTR">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span><span class='ng-cross-badge' title='서로 다른 3개 출처에서 동일 종목 교차 포착'>교차 3곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@akeemvisionar</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@akeemvisionar/post/Dhp9SupFZvJ' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>비트코인 $50,000 아래로 하락, 극단적 공포라는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Bitcoin falls back below $50,000, fear extreme" data-orig-url="https://www.threads.com/@akeemvisionar/post/Dhp9SupFZvJ" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@akeemvisionar/post/Dhp9SupFZvJ' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>비트코인 $50,000 아래로 하락, 극단적 공포라는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Bitcoin falls back below $50,000, fear extreme" data-orig-url="https://www.threads.com/@akeemvisionar/post/Dhp9SupFZvJ" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('BTC')">BTC</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('MSTR')">MSTR</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('BTC')">BTC</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('MSTR')">MSTR</button></div>
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="XOM,CVX">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span><span class='ng-cross-badge' title='서로 다른 2개 출처에서 동일 종목 교차 포착'>교차 2곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@billiondollarlounge</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@billiondollarlounge/post/Dhp2fnhnGvj' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>이란 관련 보도에 브렌트유 7.1% 급등 후 $90.33 마감 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Brent closes $90.33 after 7.1% jump on Iran reports" data-orig-url="https://www.threads.com/@billiondollarlounge/post/Dhp2fnhnGvj" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@billiondollarlounge/post/Dhp2fnhnGvj' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>이란 관련 보도에 브렌트유 7.1% 급등 후 $90.33 마감 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Brent closes $90.33 after 7.1% jump on Iran reports" data-orig-url="https://www.threads.com/@billiondollarlounge/post/Dhp2fnhnGvj" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('XOM')">XOM</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('CVX')">CVX</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('XOM')">XOM</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('CVX')">CVX</button></div>
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="XOM,CVX">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-up' style='font-size:9.5px;padding:1px 5px;'>역발상·패닉</span><span class='ng-cross-badge' title='서로 다른 2개 출처에서 동일 종목 교차 포착'>교차 2곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · threads/@gasbuddyguy</span>
           </div>
-          <div class="ng-item-title"><a href='https://www.threads.com/@gasbuddyguy/post/DhnWNwplqcr' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>이란 공습설이 유가 상승을 부추긴다는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Iran strike talk drives oil prices higher" data-orig-url="https://www.threads.com/@gasbuddyguy/post/DhnWNwplqcr" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://www.threads.com/@gasbuddyguy/post/DhnWNwplqcr' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>이란 공습설이 유가 상승을 부추긴다는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Iran strike talk drives oil prices higher" data-orig-url="https://www.threads.com/@gasbuddyguy/post/DhnWNwplqcr" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('XOM')">XOM</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('CVX')">CVX</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('XOM')">XOM</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('CVX')">CVX</button></div>
         </div>
-        <div class="ng-item" data-ng-level="official">
+        <div class="ng-item" data-ng-level="official" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · FinFlash</span>
           </div>
           <div class="ng-item-title"><a href='https://www.finflashapp.com/trending/stock-market-week-ahead-jobs-report-january-2027' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>증시 주간 전망: 고용보고서, 2027년 불안정한 출발 시험 ↗</a> <button type="button" class="orig-chip" data-orig="Stock Market Week Ahead: Jobs Report Tests a Shaky Start to 2027" data-orig-url="https://www.finflashapp.com/trending/stock-market-week-ahead-jobs-report-january-2027" onclick="showOrigPopover(this)">원문</button></div>
           
-          
         </div>
-        <div class="ng-item" data-ng-level="official">
+        <div class="ng-item" data-ng-level="official" data-ng-tickers="AMD,INTC,NVDA">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span><span class='ng-cross-badge' title='서로 다른 6개 출처에서 동일 종목 교차 포착'>교차 6곳</span></span>
             <span class="muted" style="font-size:10.3px;">뮤즈 · CloudNews</span>
           </div>
-          <div class="ng-item-title"><a href='https://cloudnews.tech/ces-2027-preview-schedule-what-to-expect/' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>CES 2027 미리보기: 일정 및 주요 관전 포인트 ↗</a> <button type="button" class="orig-chip" data-orig="CES 2027 preview: schedule and what to expect" data-orig-url="https://cloudnews.tech/ces-2027-preview-schedule-what-to-expect/" onclick="showOrigPopover(this)">원문</button></div>
+          <div class="ng-item-title"><a href='https://cloudnews.tech/ces-2027-preview-schedule-what-to-expect/' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>CES 2027 미리보기: 일정 및 주요 관전 포인트 ↗</a> <button type="button" class="orig-chip" data-orig="CES 2027 preview: schedule and what to expect" data-orig-url="https://cloudnews.tech/ces-2027-preview-schedule-what-to-expect/" onclick="showOrigPopover(this)">원문</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('AMD')">AMD</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('INTC')">INTC</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
           
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('AMD')">AMD</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('INTC')">INTC</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('NVDA')">NVDA</button></div>
         </div>
-        <div class="ng-item" data-ng-level="official">
+        <div class="ng-item" data-ng-level="official" data-ng-tickers="SPY,QQQ">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span><span class='ng-cross-badge' title='서로 다른 2개 출처에서 동일 종목 교차 포착'>교차 2곳</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · WSJ NYSE 시장 폭 (ZBT)</span>
           </div>
-          <div class="ng-item-title">공식 거래소 시장 폭(ZBT) EMA10 0.542 — 공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음</div>
+          <div class="ng-item-title">공식 거래소 시장 폭(ZBT) EMA10 0.542 — 공식 NYSE 일봉 누적 중 (5/10일) · 대용 추정 없음 <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('SPY')">SPY</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('QQQ')">QQQ</button></div>
           
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('SPY')">SPY</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('QQQ')">QQQ</button></div>
         </div>
-        <div class="ng-item" data-ng-level="official">
+        <div class="ng-item" data-ng-level="official" data-ng-tickers="SPY,TLT,GLD">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-official">🟢 공식 근거 확인</span><span class='ng-cross-badge' title='서로 다른 2개 출처에서 동일 종목 교차 포착'>교차 2곳</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · FRED·선물 교차자산 체제</span>
           </div>
-          <div class="ng-item-title">교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 매파(58.9점) vs 비둘기파(57.3점) 팽팽 — 억지 합의 없이 양측 근거 병기</div>
+          <div class="ng-item-title">교차자산 거시 체제: 🟢 리플레이션 (실물 경기 회복) · 매파(58.9점) vs 비둘기파(57.3점) 팽팽 — 억지 합의 없이 양측 근거 병기 <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('SPY')">SPY</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('TLT')">TLT</button> <button type='button' class='ng-tk-inline' onclick="openThemeStockChart('GLD')">GLD</button></div>
           
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"><button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('SPY')">SPY</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('TLT')">TLT</button> <button type='button' class='theme-chip' style='padding:1px 6px;font-size:10px;' onclick="openThemeStockChart('GLD')">GLD</button></div>
         </div>
-        <div class="ng-item" data-ng-level="consensus">
+        <div class="ng-item" data-ng-level="consensus" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · Polymarket (거시/지정학)</span>
           </div>
           <div class="ng-item-title">1월 FOMC 결정? → 25 bps 인상 (91.5%) <button type="button" class="orig-chip" data-orig="Fed Decision in January? → 25 bps increase (91.5%)" data-orig-url="" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">실제 자금 $800K 유입 컨센서스 — VIX 17.69 · QQQ 200일선 -3.7%와 나란히 대조</div>
-          
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · Polymarket (금융/AI)</span>
           </div>
           <div class="ng-item-title">원유 사상 최고가 도달 시기... 2027년 12월 31일 (24.0%) 전망 <button type="button" class="orig-chip" data-orig="Crude Oil all time high by...? → December 31, 2027 (24.0%)" data-orig-url="" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">24h 베팅액 $176K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)</div>
-          
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · Polymarket (금융/AI)</span>
           </div>
           <div class="ng-item-title">2027년 1월 WTI 원유 가격 전망: $85 상승 (85.5%) 관측 <button type="button" class="orig-chip" data-orig="What will WTI Crude Oil (WTI) hit in January 2027? → ↑ $85 (85.5%)" data-orig-url="" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">24h 베팅액 $154K로 호가가 얇아 과민 해석 주의 (VIX 17.69 · QQQ 200일선 -3.7%)</div>
-          
         </div>
-        <div class="ng-item" data-ng-level="consensus">
+        <div class="ng-item" data-ng-level="consensus" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · Yahoo Finance RSS</span>
           </div>
           <div class="ng-item-title"><a href='https://www.thestreet.com/investing/wall-street-sp-500-price-targets-2027-goldman-sachs-jp-morgan-morgan-stanley-more?.tsrc=rss' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>2027년 월가 주요 기관의 S&amp;P 500 목표가 총정리 ↗</a> <button type="button" class="orig-chip" data-orig="Every major Wall Street S&amp;P 500 price target for 2027" data-orig-url="https://www.thestreet.com/investing/wall-street-sp-500-price-targets-2027-goldman-sachs-jp-morgan-morgan-stanley-more?.tsrc=rss" onclick="showOrigPopover(this)">원문</button></div>
           
-          
         </div>
-        <div class="ng-item" data-ng-level="consensus">
+        <div class="ng-item" data-ng-level="consensus" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-consensus">🟡 시장 기대·컨센서스</span></span>
             <span class="muted" style="font-size:10.3px;">자체 수집 · Yahoo Finance RSS</span>
           </div>
           <div class="ng-item-title"><a href='https://www.fool.com/investing/2027/01/01/what-warren-buffett-s-investing-philosophy-can-teach-stock-buyers-in-2027/?.tsrc=rss' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>워런 버핏의 투자 철학이 2027년 주식 투자자에 주는 교훈 ↗</a> <button type="button" class="orig-chip" data-orig="What Warren Buffett's Investing Philosophy Can Teach Stock Buyers in 2027" data-orig-url="https://www.fool.com/investing/2027/01/01/what-warren-buffett-s-investing-philosophy-can-teach-stock-buyers-in-2027/?.tsrc=rss" onclick="showOrigPopover(this)">원문</button></div>
           
-          
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
             <span class="muted" style="font-size:10.3px;">Bluesky · bluesky/@unusualwhales.bsky.social</span>
           </div>
           <div class="ng-item-title"><a href='https://bsky.app/profile/unusualwhales.bsky.social/post/3n5ymgjh2lk2x' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>속보: 버지니아주, AI 사이버 공격으로 비상사태 선포 관측 ↗</a> <button type="button" class="orig-chip" data-orig="JUST IN: Virginia has declared a state of emergency over AI-fueled cyberattacks on state agencies and is activating its…" data-orig-url="https://bsky.app/profile/unusualwhales.bsky.social/post/3n5ymgjh2lk2x" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
             <span class="muted" style="font-size:10.3px;">Bluesky · bluesky/@carlquintanilla.bsky.social</span>
           </div>
           <div class="ng-item-title"><a href='https://bsky.app/profile/carlquintanilla.bsky.social/post/3n5wee4fdlk2y' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>미국과 싱가포르가 메가스피드 조사에 착수했음에도 황 씨는… 이라는 관측 ↗</a> <button type="button" class="orig-chip" data-orig="Seven-byline alert: “.. Even as the United States and Singapore opened inquiries into Megaspeed, Mr. Huang remained in…" data-orig-url="https://bsky.app/profile/carlquintanilla.bsky.social/post/3n5wee4fdlk2y" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          
         </div>
-        <div class="ng-item" data-ng-level="rumor">
+        <div class="ng-item" data-ng-level="rumor" data-ng-tickers="">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="ng-badge ng-rumor">🔴 미확인 루머·과장 주의</span><span class='tag-neu' style='font-size:9.5px;padding:1px 5px;'>선행</span></span>
             <span class="muted" style="font-size:10.3px;">Hacker News · hn/front_page</span>
           </div>
           <div class="ng-item-title"><a href='https://news.ycombinator.com/item?id=51146328' target='_blank' rel='noopener noreferrer' style='color:var(--text);text-decoration:none;'>AI가 개발자를 대체할 때 어떤 직업으로 전환할 것인가라는 질문 ↗</a> <button type="button" class="orig-chip" data-orig="Ask HN: What career will you switch to when AI replaces developers? (HN 334pt)" data-orig-url="https://news.ycombinator.com/item?id=51146328" onclick="showOrigPopover(this)">원문</button></div>
           <div class="ng-item-note">추측·미확인 표현 감지 — VIX 17.69 · QQQ 200일선 -3.7% 실제 숫자 변화가 동반되는지 확인 필요</div>
-          
         </div></div>
+      <div id="ngEmptyMsg" class="muted" style="display:none;font-size:12px;padding:12px 10px;text-align:center;border:1px dashed var(--border);border-radius:8px;margin-top:6px;">현재 필터 조건(내 보유·관심종목)과 일치하는 최근 소식이 없습니다.</div>
       
       <details class="mini-help" style="margin-top:10px;">
         <summary>출처별 신뢰 가중치 · 3단계 사후 채점 (누적 416건 · 5일 채점 0건) ▾</summary>
@@ -9852,6 +9938,33 @@ async function refreshLiveMacroAndPoly(manual = false) {
           }
         }
       }
+      // v5.8.0 Sprint 1 (eSignal DNA): Live Pre-market Leading Proxy Strip (ES=F, NQ=F, EWY, KRW=X, GC=F, CL=F)
+      if (Array.isArray(md.premarket_strip) && md.premarket_strip.length > 0) {
+        const pmItemsEl = document.getElementById('premarketItems');
+        const pmTsEl = document.getElementById('premarketTs');
+        if (pmItemsEl) {
+          pmItemsEl.innerHTML = md.premarket_strip.map((it) => {
+            const safeLbl = String(it.label || '');
+            const safeDesc = String(it.desc || '').replace(/"/g, '&quot;');
+            const safeTk = String(it.ticker || '').replace(/'/g, "\\'");
+            if (!it || it.status === 'FAILED' || it.now == null) {
+              return `<span class="pm-chip muted" title="${safeDesc}"><b>${safeLbl}</b> —</span>`;
+            }
+            const c1 = it.chg_1d_pct != null ? Number(it.chg_1d_pct) : null;
+            const cls = c1 == null ? 'muted' : (c1 > 0 ? 'up' : (c1 < 0 ? 'dn' : 'muted'));
+            const sign = c1 == null ? '' : (c1 > 0 ? '+' : '');
+            const chgTxt = c1 == null ? '' : ` <span class="${cls}">${sign}${c1.toFixed(2)}%</span>`;
+            const valTxt = Number(it.now) >= 1000
+              ? Number(it.now).toLocaleString('en-US', { maximumFractionDigits: 1 })
+              : Number(it.now).toFixed(2);
+            return `<button type="button" class="pm-chip" title="${safeDesc} (${it.ticker}) · 클릭 시 차트 보기" onclick="openThemeStockChart('${safeTk}')"><span class="pm-lbl">${safeLbl}</span> <span class="pm-val">${valTxt}</span>${chgTxt}</button>`;
+          }).join('');
+        }
+        if (pmTsEl && md.fetched_at) {
+          pmTsEl.textContent = String(md.fetched_at).replace(/^\d{4}-/, '');
+          pmTsEl.title = `Yahoo 공식 시세 기반 선행 대리 지표 (${md.fetched_at})`;
+        }
+      }
     }
 
     if (pResp && pResp.ok) {
@@ -10258,15 +10371,43 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+function _getMyNoiseGateTickers() {
+  const wl = typeof getWatchlist === 'function' ? getWatchlist() : [];
+  const pf = (typeof pfState !== 'undefined' && pfState && Array.isArray(pfState.holdings)) ? pfState.holdings : [];
+  const set = new Set();
+  [...wl, ...pf.map(h => h && h.ticker)].forEach(raw => {
+    const s = String(raw || '').trim().toUpperCase();
+    if (!s) return;
+    set.add(s);
+    if (s.endsWith('.KS') || s.endsWith('.KQ')) set.add(s.slice(0, -3));
+  });
+  return set;
+}
+
 function filterNoiseGate(level) {
   const card = document.getElementById('noiseGateCard');
   if (!card) return;
   const lv = level || 'all';
   card.querySelectorAll('.ng-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.ngf === lv));
+  const mySet = lv === 'my' ? _getMyNoiseGateTickers() : null;
+  let shownCnt = 0;
   card.querySelectorAll('.ng-item').forEach(el => {
-    const show = lv === 'all' || el.dataset.ngLevel === lv;
+    let show = false;
+    if (lv === 'all') {
+      show = true;
+    } else if (lv === 'my') {
+      const tks = String(el.dataset.ngTickers || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      show = tks.some(t => mySet.has(t) || ((t.endsWith('.KS') || t.endsWith('.KQ')) && mySet.has(t.slice(0, -3))));
+    } else {
+      show = el.dataset.ngLevel === lv;
+    }
     el.style.display = show ? 'block' : 'none';
+    if (show) shownCnt++;
   });
+  const myBtn = document.getElementById('ngMyFilterBtn');
+  if (myBtn && lv === 'my') myBtn.textContent = `내 종목 ${shownCnt}`;
+  const emptyEl = document.getElementById('ngEmptyMsg');
+  if (emptyEl) emptyEl.style.display = shownCnt === 0 ? 'block' : 'none';
 }
 
 async function loadLiveBreakingNews() {

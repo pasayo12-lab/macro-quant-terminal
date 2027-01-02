@@ -19,9 +19,9 @@
 
 ---
 
-## 2. 현재 라이브 스냅샷 (`v5.7.7`)
-- **Version:** `v5.7.7` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
-- **Branch / Commit / Tag:** `main` / `v5.7.7` (맞대결 미진입 시 A·B 모두 빈칸 시작 + 오른쪽 칸 수동/자동완성 변경 시 상단 버튼 잔여 하이라이트 자동 해제 완료)
+## 2. 현재 라이브 스냅샷 (`v5.8.0`)
+- **Version:** `v5.8.0` (`engine/config.py`의 `TERMINAL_VERSION` 단일 진실 소스)
+- **Branch / Commit / Tag:** `main` / `v5.8.0` (4자 협의 벤치마크 Sprint 1: SaveTicker형 노이즈게이트 `내 종목` 필터·종목 태그·`교차 N곳` 배지 + eSignal형 장전 선행 온도계 1줄 스트립 완료)
 - **Pipeline Health:** `state/pipeline_health.json` **`18/18` 단계 `OK`** (`2026-12-31 01:15 KST`) · **AI 리그 13인 실전 반영** · **Track B 실연결 + RSS·뮤즈·제미나이 자동 수집 `ACTIVE`** · `state/market_breadth.json` WSJ 공식 NYSE 일봉 누적 중(`3/10일`) · `docs/40yr_strategy_battle.html` **21전략 · Gross vs Net 실전 마찰 감사 토글**
 - **Live Vercel:** https://macro-quant-terminal.vercel.app *(HTTP 200 · 보안 헤더 적용 · 가짜 Origin `403` 차단 · Hobby `12/12` 라우트 한도 준수)*
 - **GitHub Pages Mirror:** https://pasayo12-lab.github.io/macro-quant-terminal/

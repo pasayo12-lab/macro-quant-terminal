@@ -1087,6 +1087,33 @@ async function refreshLiveMacroAndPoly(manual = false) {
           }
         }
       }
+      // v5.8.0 Sprint 1 (eSignal DNA): Live Pre-market Leading Proxy Strip (ES=F, NQ=F, EWY, KRW=X, GC=F, CL=F)
+      if (Array.isArray(md.premarket_strip) && md.premarket_strip.length > 0) {
+        const pmItemsEl = document.getElementById('premarketItems');
+        const pmTsEl = document.getElementById('premarketTs');
+        if (pmItemsEl) {
+          pmItemsEl.innerHTML = md.premarket_strip.map((it) => {
+            const safeLbl = String(it.label || '');
+            const safeDesc = String(it.desc || '').replace(/"/g, '&quot;');
+            const safeTk = String(it.ticker || '').replace(/'/g, "\\'");
+            if (!it || it.status === 'FAILED' || it.now == null) {
+              return `<span class="pm-chip muted" title="${safeDesc}"><b>${safeLbl}</b> —</span>`;
+            }
+            const c1 = it.chg_1d_pct != null ? Number(it.chg_1d_pct) : null;
+            const cls = c1 == null ? 'muted' : (c1 > 0 ? 'up' : (c1 < 0 ? 'dn' : 'muted'));
+            const sign = c1 == null ? '' : (c1 > 0 ? '+' : '');
+            const chgTxt = c1 == null ? '' : ` <span class="${cls}">${sign}${c1.toFixed(2)}%</span>`;
+            const valTxt = Number(it.now) >= 1000
+              ? Number(it.now).toLocaleString('en-US', { maximumFractionDigits: 1 })
+              : Number(it.now).toFixed(2);
+            return `<button type="button" class="pm-chip" title="${safeDesc} (${it.ticker}) · 클릭 시 차트 보기" onclick="openThemeStockChart('${safeTk}')"><span class="pm-lbl">${safeLbl}</span> <span class="pm-val">${valTxt}</span>${chgTxt}</button>`;
+          }).join('');
+        }
+        if (pmTsEl && md.fetched_at) {
+          pmTsEl.textContent = String(md.fetched_at).replace(/^\d{4}-/, '');
+          pmTsEl.title = `Yahoo 공식 시세 기반 선행 대리 지표 (${md.fetched_at})`;
+        }
+      }
     }
 
     if (pResp && pResp.ok) {
@@ -1493,15 +1520,43 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+function _getMyNoiseGateTickers() {
+  const wl = typeof getWatchlist === 'function' ? getWatchlist() : [];
+  const pf = (typeof pfState !== 'undefined' && pfState && Array.isArray(pfState.holdings)) ? pfState.holdings : [];
+  const set = new Set();
+  [...wl, ...pf.map(h => h && h.ticker)].forEach(raw => {
+    const s = String(raw || '').trim().toUpperCase();
+    if (!s) return;
+    set.add(s);
+    if (s.endsWith('.KS') || s.endsWith('.KQ')) set.add(s.slice(0, -3));
+  });
+  return set;
+}
+
 function filterNoiseGate(level) {
   const card = document.getElementById('noiseGateCard');
   if (!card) return;
   const lv = level || 'all';
   card.querySelectorAll('.ng-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.ngf === lv));
+  const mySet = lv === 'my' ? _getMyNoiseGateTickers() : null;
+  let shownCnt = 0;
   card.querySelectorAll('.ng-item').forEach(el => {
-    const show = lv === 'all' || el.dataset.ngLevel === lv;
+    let show = false;
+    if (lv === 'all') {
+      show = true;
+    } else if (lv === 'my') {
+      const tks = String(el.dataset.ngTickers || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      show = tks.some(t => mySet.has(t) || ((t.endsWith('.KS') || t.endsWith('.KQ')) && mySet.has(t.slice(0, -3))));
+    } else {
+      show = el.dataset.ngLevel === lv;
+    }
     el.style.display = show ? 'block' : 'none';
+    if (show) shownCnt++;
   });
+  const myBtn = document.getElementById('ngMyFilterBtn');
+  if (myBtn && lv === 'my') myBtn.textContent = `내 종목 ${shownCnt}`;
+  const emptyEl = document.getElementById('ngEmptyMsg');
+  if (emptyEl) emptyEl.style.display = shownCnt === 0 ? 'block' : 'none';
 }
 
 async function loadLiveBreakingNews() {
