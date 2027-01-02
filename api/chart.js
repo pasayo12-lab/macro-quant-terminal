@@ -65,17 +65,46 @@ async function fetchYahooQuoteSummary(raw, modules) {
   }
 }
 
+function _parseNaverNum(s) {
+  if (!s || /N\/A|-/i.test(String(s).trim())) return null;
+  const n = Number(String(s).replace(/[^\d.\-]/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
+async function fetchNaverKrValuation(code6) {
+  try {
+    const j = await fetchJsonWithTimeout(`https://m.stock.naver.com/api/stock/${encodeURIComponent(code6)}/integration`, 4000, { allowNull: true });
+    if (!j || !Array.isArray(j.totalInfos)) return null;
+    const out = {};
+    for (const it of j.totalInfos) {
+      if (!it || !it.code) continue;
+      if (it.code === "per") out.per = _parseNaverNum(it.value);
+      else if (it.code === "pbr") out.pbr = _parseNaverNum(it.value);
+      else if (it.code === "dividendYieldRatio") {
+        const d = _parseNaverNum(it.value);
+        out.div = d != null ? d / 100 : null;
+      }
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
 async function handleStockSummary(req, res) {
   const raw = String(req.query.ticker || "").trim().toUpperCase();
   if (!raw || !/^[A-Z0-9.\-^=]{1,20}$/.test(raw)) {
     return res.status(400).json({ error: "올바른 티커를 입력해 주세요." });
   }
+  const isKr6 = /^\d{6}\.(KS|KQ)$/.test(raw);
+  const krCode = isKr6 ? raw.slice(0, 6) : "";
   const modules = "price,summaryDetail,defaultKeyStatistics,financialData,earnings,incomeStatementHistoryQuarterly";
   const chartMetaUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(raw)}?range=1y&interval=1d`;
 
-  const [qsData, chartData] = await Promise.all([
+  const [qsData, chartData, naverKr] = await Promise.all([
     fetchYahooQuoteSummary(raw, modules),
     fetchJsonWithTimeout(chartMetaUrl, 4500, { allowNull: true }),
+    isKr6 ? fetchNaverKrValuation(krCode) : Promise.resolve(null),
   ]);
 
   const qr = qsData && qsData.quoteSummary && qsData.quoteSummary.result && qsData.quoteSummary.result[0];
@@ -103,7 +132,7 @@ async function handleStockSummary(req, res) {
   }
 
   const rawDiv = _rawVal(sd.trailingAnnualDividendYield) ?? _rawVal(sd.dividendYield);
-  const safeDiv = (rawDiv != null && rawDiv > 0 && rawDiv <= 0.15) ? rawDiv : null;
+  const yhSafeDiv = (rawDiv != null && rawDiv > 0 && rawDiv <= 0.15) ? rawDiv : null;
 
   const out = {
     ticker: raw,
@@ -114,13 +143,15 @@ async function handleStockSummary(req, res) {
     marketCap: _rawVal(price.marketCap) ?? _rawVal(sd.marketCap),
     fiftyTwoWeekLow: _rawVal(sd.fiftyTwoWeekLow) ?? (cm && Number.isFinite(cm.fiftyTwoWeekLow) ? cm.fiftyTwoWeekLow : null),
     fiftyTwoWeekHigh: _rawVal(sd.fiftyTwoWeekHigh) ?? (cm && Number.isFinite(cm.fiftyTwoWeekHigh) ? cm.fiftyTwoWeekHigh : null),
-    trailingPE: _rawVal(sd.trailingPE),
-    forwardPE: _rawVal(sd.forwardPE) ?? _rawVal(ks.forwardPE),
-    priceToBook: _rawVal(ks.priceToBook),
+    trailingPE: naverKr ? (naverKr.per ?? null) : _rawVal(sd.trailingPE),
+    forwardPE: naverKr ? null : (_rawVal(sd.forwardPE) ?? _rawVal(ks.forwardPE)),
+    priceToBook: naverKr ? (naverKr.pbr ?? null) : _rawVal(ks.priceToBook),
     returnOnEquity: _rawVal(fd.returnOnEquity),
-    dividendYield: safeDiv,
+    dividendYield: naverKr ? (naverKr.div ?? null) : yhSafeDiv,
     quarterly,
-    source: qr ? "Yahoo Finance 공식 요약 (AI 목표가 제외)" : "Yahoo Finance 차트 메타 (재무 요약 미제공)",
+    source: naverKr
+      ? "네이버 금융(밸류) · Yahoo Finance(실적)"
+      : (qr ? "Yahoo Finance 공식 요약 (AI 목표가 제외)" : "Yahoo Finance 차트 메타 (재무 요약 미제공)"),
   };
 
   res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");

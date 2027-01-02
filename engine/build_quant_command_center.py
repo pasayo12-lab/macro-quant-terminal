@@ -1423,7 +1423,8 @@ def build_command_center() -> Path:
         _ng_rum = int((eng13_narr.get("counts") or {}).get("rumor", 0))
 
         _eff_lev_pct = round(float(adj_pct) * float(deploy_pct) / 100.0, 1)
-        _sig_tooltip = f"대기현금 기준 AI 보정 {adj_pct}% × 변동성 신호등 {deploy_pct}% = 실효 레버리지 {_eff_lev_pct}% (나스닥 고점 대비 {_fmt_signed(ndx_dd_pct, '%', 1)})"
+        _ndx_dd_plain = re.sub(r"<[^>]+>", "", _fmt_signed(ndx_dd_pct, '%', 1))
+        _sig_tooltip = f"대기현금 기준 AI 보정 {adj_pct}% × 변동성 신호등 {deploy_pct}% = 실효 레버리지 {_eff_lev_pct}% (나스닥 고점 대비 {_ndx_dd_plain})"
         orchestrator_html = f"""
         <div class="card hero-verdict clickable" id="orchHeroCard" style="margin-bottom:14px;" onclick="toggleOrchModal(true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleOrchModal(true)">
           <div class="hero-v2-top">

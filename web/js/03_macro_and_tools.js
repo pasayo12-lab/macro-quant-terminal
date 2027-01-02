@@ -1943,9 +1943,11 @@ function renderMacroCalendar() {
       const isEarn = e.type === 'EARN';
       const typeLbl = isEarn ? '실적' : (e.type === 'FOMC_MIN' ? 'FOMC 의사록' : e.type);
       const actVal = e.actual ? escapeHtml(e.actual) : (isEnded ? '확인 중' : '발표 전');
-      const estVal = e.estimate || e.consensus ? escapeHtml(e.estimate || e.consensus) : (isEarn && e.prev_actual ? escapeHtml(e.prev_actual) : '—');
-      const prevVal = (!isEarn && e.prev_actual) ? escapeHtml(e.prev_actual) : (e.previous ? escapeHtml(e.previous) : '—');
-      const prevHtml = `<div class="cal-3col"><div><span class="muted">실제</span><b>${actVal}</b></div><div><span class="muted">예상</span><b>${estVal}</b></div><div><span class="muted">이전</span><b>${prevVal}</b></div></div>`;
+      const estRaw = e.estimate || e.consensus || (isEarn ? e.prev_actual : '');
+      const prevRaw = (!isEarn && e.prev_actual) ? e.prev_actual : (e.previous || '');
+      const prevHtml = estRaw
+        ? `<div class="cal-3col"><div><span class="muted">실제</span><b>${actVal}</b></div><div><span class="muted">예상</span><b>${escapeHtml(estRaw)}</b></div><div><span class="muted">이전</span><b>${prevRaw ? escapeHtml(prevRaw) : '—'}</b></div></div>`
+        : `<div class="cal-3col cal-2col"><div><span class="muted">실제</span><b>${actVal}</b></div><div><span class="muted">직전 실측</span><b>${prevRaw ? escapeHtml(prevRaw) : '—'}</b></div></div>`;
       const chartBtnHtml = (isEarn && e.ticker)
         ? `<button type="button" class="tv-icon-btn" style="height:24px;font-size:10.8px;padding:0 7px;" onclick="switchTab('part3'); loadChart('${String(e.ticker).replace(/'/g, '')}', null, false);">📈 차트</button>`
         : '';
