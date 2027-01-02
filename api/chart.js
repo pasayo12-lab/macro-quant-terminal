@@ -70,7 +70,7 @@ async function handleStockSummary(req, res) {
   if (!raw || !/^[A-Z0-9.\-^=]{1,20}$/.test(raw)) {
     return res.status(400).json({ error: "올바른 티커를 입력해 주세요." });
   }
-  const modules = "price,summaryDetail,defaultKeyStatistics,financialData,incomeStatementHistoryQuarterly";
+  const modules = "price,summaryDetail,defaultKeyStatistics,financialData,earnings,incomeStatementHistoryQuarterly";
   const chartMetaUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(raw)}?range=1y&interval=1d`;
 
   const [qsData, chartData] = await Promise.all([
@@ -85,13 +85,25 @@ async function handleStockSummary(req, res) {
   const sd = (qr && qr.summaryDetail) || {};
   const ks = (qr && qr.defaultKeyStatistics) || {};
   const fd = (qr && qr.financialData) || {};
+  const earnQ = (qr && qr.earnings && qr.earnings.financialsChart && qr.earnings.financialsChart.quarterly) || [];
   const incList = (qr && qr.incomeStatementHistoryQuarterly && qr.incomeStatementHistoryQuarterly.incomeStatementHistory) || [];
 
-  const quarterly = incList.slice(0, 4).reverse().map((st) => ({
-    date: (st && st.endDate && st.endDate.fmt) ? String(st.endDate.fmt).slice(0, 7) : "",
-    revenue: _rawVal(st && st.totalRevenue),
-    operatingIncome: _rawVal(st && st.operatingIncome),
-  })).filter((q) => q.date && (q.revenue != null || q.operatingIncome != null));
+  let quarterly = earnQ.slice(-4).map((q) => ({
+    date: String(q.date || ""),
+    revenue: _rawVal(q.revenue),
+    netIncome: _rawVal(q.earnings),
+  })).filter((q) => q.date && (q.revenue != null || q.netIncome != null));
+
+  if (quarterly.length === 0) {
+    quarterly = incList.slice(0, 4).reverse().map((st) => ({
+      date: (st && st.endDate && st.endDate.fmt) ? String(st.endDate.fmt).slice(0, 7) : "",
+      revenue: _rawVal(st && st.totalRevenue),
+      netIncome: _rawVal(st && st.netIncome),
+    })).filter((q) => q.date && (q.revenue != null || q.netIncome != null));
+  }
+
+  const rawDiv = _rawVal(sd.trailingAnnualDividendYield) ?? _rawVal(sd.dividendYield);
+  const safeDiv = (rawDiv != null && rawDiv > 0 && rawDiv <= 0.15) ? rawDiv : null;
 
   const out = {
     ticker: raw,
@@ -102,10 +114,11 @@ async function handleStockSummary(req, res) {
     marketCap: _rawVal(price.marketCap) ?? _rawVal(sd.marketCap),
     fiftyTwoWeekLow: _rawVal(sd.fiftyTwoWeekLow) ?? (cm && Number.isFinite(cm.fiftyTwoWeekLow) ? cm.fiftyTwoWeekLow : null),
     fiftyTwoWeekHigh: _rawVal(sd.fiftyTwoWeekHigh) ?? (cm && Number.isFinite(cm.fiftyTwoWeekHigh) ? cm.fiftyTwoWeekHigh : null),
-    trailingPE: _rawVal(sd.trailingPE) ?? _rawVal(ks.forwardPE),
+    trailingPE: _rawVal(sd.trailingPE),
+    forwardPE: _rawVal(sd.forwardPE) ?? _rawVal(ks.forwardPE),
     priceToBook: _rawVal(ks.priceToBook),
     returnOnEquity: _rawVal(fd.returnOnEquity),
-    dividendYield: _rawVal(sd.dividendYield) ?? _rawVal(sd.trailingAnnualDividendYield),
+    dividendYield: safeDiv,
     quarterly,
     source: qr ? "Yahoo Finance 공식 요약 (AI 목표가 제외)" : "Yahoo Finance 차트 메타 (재무 요약 미제공)",
   };

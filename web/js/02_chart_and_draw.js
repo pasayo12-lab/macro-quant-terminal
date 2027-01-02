@@ -733,26 +733,47 @@ function _fmtCapVal(v, currency) {
   return `$${Math.round(v).toLocaleString('en-US')}`;
 }
 
+const _FALLBACK_THEME_MAP = {
+  '005930': ['반도체·HBM'], '000660': ['반도체·HBM'], '042700': ['반도체·HBM'],
+  '267260': ['전력·원전·변압기'], '298040': ['전력·원전·변압기'], '034020': ['전력·원전·변압기'],
+  '012450': ['방산·우주항공'], '064350': ['방산·우주항공'], '079550': ['방산·우주항공'],
+  '009540': ['조선·해양'], '042660': ['조선·해양'], '010140': ['조선·해양'],
+  '005380': ['자동차·로봇'], '000270': ['자동차·로봇'], '277810': ['자동차·로봇'],
+  '207940': ['바이오·신약'], '196170': ['바이오·신약'], '068270': ['바이오·신약'],
+  '373220': ['2차전지·ESS'], '006400': ['2차전지·ESS'], '247540': ['2차전지·ESS'],
+  'NVDA': ['AI·반도체'], 'AMD': ['AI·반도체'], 'AVGO': ['AI·반도체'], 'TSM': ['AI·반도체'], 'SOXX': ['AI·반도체'], 'SOXL': ['AI·반도체'],
+  'MSFT': ['빅테크·클라우드'], 'AAPL': ['빅테크·클라우드'], 'GOOGL': ['빅테크·클라우드'], 'AMZN': ['빅테크·클라우드'], 'META': ['빅테크·클라우드'], 'QQQ': ['빅테크·클라우드'],
+  'TSLA': ['자율주행·로봇'], 'PLTR': ['AI·국방소프트웨어'], 'LMT': ['미국 방산·우주'], 'RTX': ['미국 방산·우주'],
+  'VST': ['AI 전력·원전'], 'CEG': ['AI 전력·원전'], 'LLY': ['글로벌 바이오'], 'XLE': ['에너지·원유'],
+};
+
 function _findRelatedThemesForTicker(sym) {
-  if (typeof themeFlowData === 'undefined' || !themeFlowData) return [];
   const up = _normMemoTicker(sym);
   const bare = up.replace(/\.(KS|KQ)$/, '');
   const hits = [];
-  const scan = (arr, mkt) => {
-    if (!Array.isArray(arr)) return;
-    for (const t of arr) {
-      const stocks = [...(t.leaders || []), ...(t.laggards || []), ...(t.top_stocks || []), ...(t.stocks || [])];
-      const matched = stocks.some(s => {
-        const stk = _normMemoTicker(typeof s === 'string' ? s : (s && (s.ticker || s.code || '')));
-        return stk && (stk === up || stk.replace(/\.(KS|KQ)$/, '') === bare);
-      });
-      if (matched && t.name && !hits.some(x => x.name === t.name)) {
-        hits.push({ name: String(t.name), market: mkt });
+  if (typeof themeFlowData !== 'undefined' && themeFlowData) {
+    const scan = (arr, mkt) => {
+      if (!Array.isArray(arr)) return;
+      for (const t of arr) {
+        const stocks = [...(t.leaders || []), ...(t.laggards || []), ...(t.top_stocks || []), ...(t.stocks || [])];
+        if (t.etf) stocks.push(t.etf);
+        if (t.ticker) stocks.push(t.ticker);
+        const matched = stocks.some(s => {
+          const stk = _normMemoTicker(typeof s === 'string' ? s : (s && (s.ticker || s.code || '')));
+          return stk && (stk === up || stk.replace(/\.(KS|KQ)$/, '') === bare);
+        });
+        if (matched && t.name && !hits.some(x => x.name === t.name)) {
+          hits.push({ name: String(t.name), market: mkt });
+        }
       }
-    }
-  };
-  scan(themeFlowData.kr_themes, 'kr');
-  scan(themeFlowData.us_themes, 'us');
+    };
+    scan(themeFlowData.kr_themes, 'kr');
+    scan(themeFlowData.us_themes, 'us');
+  }
+  if (!hits.length) {
+    const fb = _FALLBACK_THEME_MAP[up] || _FALLBACK_THEME_MAP[bare] || [];
+    fb.forEach(n => hits.push({ name: n, market: bare === up ? 'us' : 'kr' }));
+  }
   return hits.slice(0, 4);
 }
 
@@ -796,27 +817,43 @@ async function loadChartStockSummary(resolvedSym, candles) {
     pos52 = Math.max(0, Math.min(100, ((nowPx - lo52) / (hi52 - lo52)) * 100));
   }
   const fmtPx = (v) => !Number.isFinite(v) ? '—' : (cur === 'KRW' ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(2));
-  const capStr = data ? _fmtCapVal(data.marketCap, cur) : '—';
-  const peStr = (data && Number.isFinite(data.trailingPE)) ? `${data.trailingPE.toFixed(1)}x` : '—';
-  const pbStr = (data && Number.isFinite(data.priceToBook)) ? `${data.priceToBook.toFixed(2)}x` : '—';
-  const roeStr = (data && Number.isFinite(data.returnOnEquity)) ? `${(data.returnOnEquity * 100).toFixed(1)}%` : '—';
-  const divStr = (data && Number.isFinite(data.dividendYield)) ? `${(data.dividendYield * 100).toFixed(2)}%` : '—';
+  const capStr = data ? _fmtCapVal(data.marketCap, cur) : null;
+  const valItems = [];
+  if (capStr && capStr !== '—') valItems.push(`<span>시총 <b>${capStr}</b></span>`);
+  if (data && Number.isFinite(data.trailingPE) && data.trailingPE > 0) {
+    valItems.push(`<span title="Yahoo Finance 직전 12개월 실적 기준(Trailing PER)">PER <b>${data.trailingPE.toFixed(1)}x</b></span>`);
+  } else if (data && Number.isFinite(data.forwardPE) && data.forwardPE > 0) {
+    valItems.push(`<span title="Yahoo Finance 추정 선행 PER (실적 기준 PER 미제공)">선행PER <b>${data.forwardPE.toFixed(1)}x</b></span>`);
+  }
+  if (data && Number.isFinite(data.priceToBook) && data.priceToBook > 0) {
+    valItems.push(`<span title="Yahoo Finance PBR">PBR <b>${data.priceToBook.toFixed(2)}x</b></span>`);
+  }
+  if (data && Number.isFinite(data.returnOnEquity)) {
+    valItems.push(`<span title="Yahoo Finance 자기자본이익률(ROE)">ROE <b>${(data.returnOnEquity * 100).toFixed(1)}%</b></span>`);
+  }
+  if (data && Number.isFinite(data.dividendYield) && data.dividendYield > 0) {
+    valItems.push(`<span title="Yahoo Finance 직전 연간 배당수익률">배당 <b>${(data.dividendYield * 100).toFixed(2)}%</b></span>`);
+  }
   const isEtf = data && String(data.quoteType || '').toUpperCase() === 'ETF';
+  const valRowHtml = valItems.length
+    ? valItems.join('')
+    : `<span class="muted">${isEtf ? 'ETF · 지수 추종 상품' : 'Yahoo 밸류 지표 미제공'}</span>`;
 
-  // Quarterly revenue/operating income mini bars
+  // Quarterly revenue & net income mini bars (honest netIncome, zero fake operatingIncome)
   const qList = (data && Array.isArray(data.quarterly)) ? data.quarterly : [];
   let qHtml = '';
   if (qList.length > 0) {
     const maxRev = Math.max(...qList.map(q => Math.abs(Number(q.revenue || 0))), 1);
     const bars = qList.map(q => {
       const rPct = Math.max(8, Math.round((Math.abs(Number(q.revenue || 0)) / maxRev) * 100));
-      const oVal = Number(q.operatingIncome);
-      const oPct = Number.isFinite(oVal) ? Math.max(6, Math.round((Math.abs(oVal) / maxRev) * 100)) : 0;
-      const oCls = Number.isFinite(oVal) && oVal < 0 ? 'dn' : 'up';
-      const tip = `${q.date} 매출 ${_fmtCapVal(q.revenue, cur)} · 영업익 ${Number.isFinite(oVal) ? _fmtCapVal(Math.abs(oVal), cur) + (oVal < 0 ? ' 적자' : '') : '—'}`;
-      return `<div class="ss-q-col" title="${tip}"><div class="ss-q-pair"><span class="ss-bar-rev" style="height:${rPct}%;"></span><span class="ss-bar-op ${oCls}" style="height:${oPct}%;"></span></div><span class="ss-q-lbl">${q.date.slice(2)}</span></div>`;
+      const nVal = Number(q.netIncome);
+      const nPct = Number.isFinite(nVal) ? Math.max(6, Math.round((Math.abs(nVal) / maxRev) * 100)) : 0;
+      const nCls = Number.isFinite(nVal) && nVal < 0 ? 'dn' : 'up';
+      const tip = `${q.date} 매출 ${_fmtCapVal(q.revenue, cur)} · 순이익 ${Number.isFinite(nVal) ? _fmtCapVal(Math.abs(nVal), cur) + (nVal < 0 ? ' 적자' : '') : '미제공'}`;
+      const lbl = String(q.date || '').replace(/^20/, '').replace('20', '');
+      return `<div class="ss-q-col" title="${tip}"><div class="ss-q-pair"><span class="ss-bar-rev" style="height:${rPct}%;"></span><span class="ss-bar-op ${nCls}" style="height:${nPct}%;"></span></div><span class="ss-q-lbl">${lbl}</span></div>`;
     }).join('');
-    qHtml = `<div class="ss-box"><div class="ss-k">분기 매출·영업이익 <span class="muted" style="font-weight:400;">(최근 ${qList.length}Q)</span></div><div class="ss-q-bars">${bars}</div></div>`;
+    qHtml = `<div class="ss-box"><div class="ss-k">분기 매출·순이익 <span class="muted" style="font-weight:400;">(최근 ${qList.length}Q · Yahoo)</span></div><div class="ss-q-bars">${bars}</div></div>`;
   } else {
     qHtml = `<div class="ss-box"><div class="ss-k">분기 실적</div><div class="muted" style="font-size:11px;margin-top:4px;">${isEtf ? 'ETF · 지수 상품 (기업 재무제표 해당 없음)' : '공식 분기 재무 데이터 미제공'}</div></div>`;
   }
@@ -829,14 +866,8 @@ async function loadChartStockSummary(resolvedSym, candles) {
 
   grid.innerHTML = `
     <div class="ss-box">
-      <div class="ss-k">시가총액 · 핵심 밸류</div>
-      <div class="ss-v-row">
-        <span>시총 <b>${capStr}</b></span>
-        <span>PER <b>${peStr}</b></span>
-        <span>PBR <b>${pbStr}</b></span>
-        <span>ROE <b>${roeStr}</b></span>
-        <span>배당 <b>${divStr}</b></span>
-      </div>
+      <div class="ss-k">시가총액 · 핵심 밸류 <span class="muted" style="font-weight:400;">(Yahoo 기준)</span></div>
+      <div class="ss-v-row">${valRowHtml}</div>
     </div>
     <div class="ss-box">
       <div class="ss-k">52주 가격 위치 ${pos52 != null ? `<b style="color:var(--primary);">${pos52.toFixed(0)}%</b>` : ''}</div>

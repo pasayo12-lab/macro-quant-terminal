@@ -54,6 +54,21 @@ async function runGlobalTickerSearch() {
 let themeFlowData = null;
 let themeMarketFilter = 'kr';
 let themeKrPeriod = '5d';
+let themeViewMode = 'card';
+
+function setThemeViewMode(mode) {
+  themeViewMode = mode === 'heatmap' ? 'heatmap' : 'card';
+  document.querySelectorAll('#themeViewToggle .tf-btn').forEach(b => b.classList.toggle('active', b.dataset.vm === themeViewMode));
+  if (themeFlowData) renderThemeMoneyFlow(themeFlowData);
+}
+
+function _hmTileColor(ret) {
+  const v = Number(ret) || 0;
+  const a = Math.min(0.62, 0.14 + Math.abs(v) * 0.08);
+  if (v > 0.1) return `rgba(16, 185, 129, ${a.toFixed(2)})`;
+  if (v < -0.1) return `rgba(239, 68, 68, ${a.toFixed(2)})`;
+  return 'rgba(100, 116, 139, 0.22)';
+}
 let themeLoading = false;
 let themeCleanMode = (() => { try { return localStorage.getItem('qcc_theme_clean_v1') === '1'; } catch (e) { return false; } })();
 let themeQuantSubTab = 'leaders';
@@ -384,6 +399,22 @@ function renderThemeMoneyFlow(d) {
   if (krGrid && Array.isArray(d.kr_themes)) {
     const is1d = themeKrPeriod === '1d';
     const sortedKr = [...d.kr_themes].sort((a, b) => (b.strength_score ?? -1) - (a.strength_score ?? -1));
+    krGrid.className = themeViewMode === 'heatmap' ? 'theme-heatmap-grid' : 'theme-grid';
+    if (themeViewMode === 'heatmap') {
+      krGrid.innerHTML = sortedKr.map((t, idx) => {
+        if (t.status !== 'OK') return `<div class="hm-tile muted"><b>${t.icon} ${escapeHtml(t.name)}</b><div>조회 실패</div></div>`;
+        const ret = is1d ? t.ret_1d_pct : t.ret_5d_pct;
+        const score = t.strength_score ?? 50;
+        const leader = (t.stocks && t.stocks[0]) ? t.stocks[0] : null;
+        const spanCls = idx < 2 ? 'hm-tile hm-big' : 'hm-tile';
+        const onclk = leader ? `onclick="openThemeStockChart('${leader.ticker}')"` : '';
+        return `<button type="button" class="${spanCls}" style="background:${_hmTileColor(ret)};" ${onclk} title="${escapeHtml(t.name)} · 강도 ${score} · 클릭 시 대장주 차트 이동">
+          <div class="hm-name">${t.icon} ${escapeHtml(t.name)}</div>
+          <div class="hm-ret">${ret >= 0 ? '+' : ''}${Number(ret).toFixed(2)}%</div>
+          <div class="hm-meta">강도 ${score}${leader ? ` · ${escapeHtml(leader.name)}` : ''}</div>
+        </button>`;
+      }).join('');
+    } else {
     krGrid.innerHTML = sortedKr.map((t, idx) => {
       if (t.status !== 'OK') return `<div class="theme-card"><b>${t.icon} ${escapeHtml(t.name)}</b><div class="dn" style="font-size:12px;margin-top:6px;">수급 조회 실패</div></div>`;
       const f = is1d ? t.foreign_1d : t.foreign_5d;
@@ -440,6 +471,7 @@ function renderThemeMoneyFlow(d) {
           <div id="themeAiOut_kr_${origIdx >= 0 ? origIdx : idx}" style="display:none;margin-top:6px;"></div>
         </div>`;
     }).join('');
+    }
   }
 
   // Naver Live Surging Themes TOP 8 (clickable constituent stocks drawer)
@@ -465,6 +497,20 @@ function renderThemeMoneyFlow(d) {
   }
   const usGrid = document.getElementById('usThemesGrid');
   if (usGrid && Array.isArray(d.us_themes)) {
+    usGrid.className = themeViewMode === 'heatmap' ? 'theme-heatmap-grid' : 'theme-grid';
+    if (themeViewMode === 'heatmap') {
+      const sortedUs = [...d.us_themes].sort((a, b) => (b.flow_score ?? -1) - (a.flow_score ?? -1));
+      usGrid.innerHTML = sortedUs.map((t, idx) => {
+        if (t.status !== 'OK') return `<div class="hm-tile muted"><b>${t.icon} ${escapeHtml(t.name)}</b><div>조회 실패</div></div>`;
+        const ret = t.ret_5d_pct ?? 0;
+        const spanCls = idx < 2 ? 'hm-tile hm-big' : 'hm-tile';
+        return `<button type="button" class="${spanCls}" style="background:${_hmTileColor(ret)};" onclick="openThemeStockChart('${t.etf}')" title="${escapeHtml(t.name)} (${t.etf}) · 강도 ${t.flow_score} · 클릭 시 차트 이동">
+          <div class="hm-name">${t.icon} ${escapeHtml(t.name)} <span style="opacity:0.75;font-size:10.5px;">${t.etf}</span></div>
+          <div class="hm-ret">${ret >= 0 ? '+' : ''}${Number(ret).toFixed(2)}%</div>
+          <div class="hm-meta">강도 ${t.flow_score} · RS ${t.rs_vs_spy_5d >= 0 ? '+' : ''}${t.rs_vs_spy_5d}%p</div>
+        </button>`;
+      }).join('');
+    } else {
     usGrid.innerHTML = d.us_themes.map((t, idx) => {
       if (t.status !== 'OK') return `<div class="theme-card"><b>${t.icon} ${escapeHtml(t.name)} (${t.etf})</b><div class="dn" style="font-size:12px;margin-top:6px;">조회 실패</div></div>`;
       const fCol = t.flow_score >= 60 ? 'var(--up)' : (t.flow_score <= 42 ? 'var(--down)' : 'var(--warn)');
@@ -514,6 +560,7 @@ function renderThemeMoneyFlow(d) {
           <div id="themeAiOut_us_${idx}" style="display:none;margin-top:6px;"></div>
         </div>`;
     }).join('');
+    }
   }
 
   renderThemeQuantScan(d);

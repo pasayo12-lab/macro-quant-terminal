@@ -423,7 +423,18 @@ function _calcPairCorrelation(mapA, mapB) {
   return den > 0 ? Number((num / den).toFixed(2)) : null;
 }
 
-function _drawDuelOverlayCanvas(a, b) {
+let _duelOverlayDays = 252;
+
+function setDuelOverlayRange(days) {
+  _duelOverlayDays = Number(days) || 252;
+  document.querySelectorAll('.duel-range-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === _duelOverlayDays));
+  if (lastDuelState && lastDuelState.mA && lastDuelState.mB) {
+    _drawDuelOverlayCanvas(lastDuelState.mA, lastDuelState.mB, _duelOverlayDays);
+  }
+}
+
+function _drawDuelOverlayCanvas(a, b, maxDays) {
+  const daysLimit = Number(maxDays || _duelOverlayDays || 252);
   const cv = document.getElementById('duelOverlayCanvas');
   if (!cv) return;
   const wrap = cv.parentElement;
@@ -438,7 +449,7 @@ function _drawDuelOverlayCanvas(a, b) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const dates = Array.from(a.dateMap.keys()).filter((d) => b.dateMap.has(d)).sort().slice(-252);
+  const dates = Array.from(a.dateMap.keys()).filter((d) => b.dateMap.has(d)).sort().slice(-daysLimit);
   if (dates.length < 10) return;
   const bA = a.dateMap.get(dates[0]), bB = b.dateMap.get(dates[0]);
   const sA = dates.map((d) => ((a.dateMap.get(d) / bA) - 1) * 100);
@@ -566,12 +577,16 @@ async function runTwoStockDuel() {
       </div>
       <div class="duel-grid">
         <div class="duel-canvas-wrap">
-          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
-            <span><b style="color:#21b8f3;">● ${escapeHtml(mA.ticker)}</b> (${escapeHtml(mA.name)})</span>
-            <span><b style="color:#f59e0b;">● ${escapeHtml(mB.ticker)}</b> (${escapeHtml(mB.name)})</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;margin-bottom:4px;">
+            <span><b style="color:#21b8f3;">● ${escapeHtml(mA.ticker)}</b> vs <b style="color:#f59e0b;">● ${escapeHtml(mB.ticker)}</b></span>
+            <span style="display:inline-flex;gap:3px;">
+              <button type="button" class="radar-fbtn duel-range-btn ${_duelOverlayDays===63?'active':''}" data-days="63" style="padding:1px 6px;font-size:10px;" onclick="setDuelOverlayRange(63)">3M</button>
+              <button type="button" class="radar-fbtn duel-range-btn ${_duelOverlayDays===126?'active':''}" data-days="126" style="padding:1px 6px;font-size:10px;" onclick="setDuelOverlayRange(126)">6M</button>
+              <button type="button" class="radar-fbtn duel-range-btn ${_duelOverlayDays===252?'active':''}" data-days="252" style="padding:1px 6px;font-size:10px;" onclick="setDuelOverlayRange(252)">1Y</button>
+            </span>
           </div>
           <canvas id="duelOverlayCanvas"></canvas>
-          <div class="muted" style="font-size:10.5px;margin-top:3px;">※ 최근 1년 공통 거래일 첫날 = 0% 기준 누적 수익률 비교</div>
+          <div class="muted" style="font-size:10.5px;margin-top:3px;">※ 선택 기간 공통 거래일 첫날 = 0% 기준 정규화 누적 수익률 비교</div>
         </div>
         <div class="tbl-wrap">
           <table class="duel-table">

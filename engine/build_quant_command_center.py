@@ -1970,7 +1970,7 @@ def build_command_center() -> Path:
             mtag_cls = "tag-up" if mi.get("tone") == "up" else ("tag-dn" if mi.get("tone") == "dn" else "tag-neu")
             mreasons = " · ".join(_esc_txt(x) for x in (mi.get("reasons") or []))
             m_rows.append(
-                f"<tr>"
+                f"<tr class='ms-row' data-ms-vol='{mi.get('vol_ratio',0)}' data-ms-rsi='{mi.get('rsi14',50)}' data-ms-ret='{mret}' data-ms-tone='{_esc_txt(mi.get('tone','neu'))}'>"
                 f"<td class='nw'><button type='button' class='theme-chip' style='padding:2px 7px;font-size:11.5px;' onclick=\"openThemeStockChart('{mtk}')\"><b>{mname}</b></button></td>"
                 f"<td class='nw {mret_cls}'>{mret:+.2f}%</td>"
                 f"<td class='nw'>Vol {mi.get('vol_ratio',0)}x · RSI {mi.get('rsi14',50)}</td>"
@@ -1990,7 +1990,13 @@ def build_command_center() -> Path:
     <div class="card" id="morningScanCard" style="margin-top:16px;margin-bottom:0;">
       <div class="card-hdr">
         <h2><span class="sec-num">스캔</span>장후 자동 스캔 — 아침 관심·보류·패스 체크리스트</h2>
-        <span class="tag-neu" style="font-size:10.5px;">{eng15_morning.get('scanned_count',0)}종목 스캔 · {eng15_morning.get('flagged_count', len(m_items))}종목 포착 (상위 {len(m_items)}종목 표시)</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="radar-fbtn ms-filter-btn active" data-msf="all" onclick="filterMorningScan('all')">전체 {len(m_items)}</button>
+          <button type="button" class="radar-fbtn ms-filter-btn" data-msf="vol" onclick="filterMorningScan('vol')">거래량 급증</button>
+          <button type="button" class="radar-fbtn ms-filter-btn" data-msf="oversold" onclick="filterMorningScan('oversold')">과매도·낙폭</button>
+          <button type="button" class="radar-fbtn ms-filter-btn" data-msf="bull" onclick="filterMorningScan('bull')">강세</button>
+          <span class="tag-neu" style="font-size:10.5px;">{eng15_morning.get('scanned_count',0)}종목 스캔 · {eng15_morning.get('flagged_count', len(m_items))}종목 포착</span>
+        </div>
       </div>
       <div class="explain">장 마감 뒤 이상 거래량(1.6x↑)·RSI 극단값·급변동 종목만 자동 추려냅니다. 아침에 차트를 열어보고 <b>관심 / 보류 / 패스</b>만 내 브라우저에 가볍게 체크해 두세요. (자동 주문 없음)</div>
       <div class="muted" style="font-size:11.5px;margin-bottom:8px;">거시 브레이크 경고 <b>{m_ctx.get('circuit_breaker_warnings',0)}개</b>{fg_note}</div>
@@ -2236,6 +2242,10 @@ __TERMINAL_CSS__
           <div class="tf-group" id="themeKrPeriod">
             <button class="tf-btn active" data-p="5d" onclick="setThemeKrPeriod('5d')">5일 누적</button>
             <button class="tf-btn" data-p="1d" onclick="setThemeKrPeriod('1d')">당일 1일</button>
+          </div>
+          <div class="tf-group" id="themeViewToggle" title="카드 보기와 경량 히트맵 타일 보기를 전환합니다">
+            <button class="tf-btn active" data-vm="card" onclick="setThemeViewMode('card')">카드</button>
+            <button class="tf-btn" data-vm="heatmap" onclick="setThemeViewMode('heatmap')">히트맵</button>
           </div>
           <button class="tv-icon-btn" id="btnThemeCleanMode" onclick="toggleThemeCleanMode()" title="상세 막대를 숨겨 한눈에 압축 보기">🧹 클린모드</button>
           <button class="tv-icon-btn" onclick="exportThemeBoardJson()" title="현재 테마 스냅샷 JSON 내보내기">📤 JSON</button>
