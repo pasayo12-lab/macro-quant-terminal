@@ -114,9 +114,9 @@ export default async function handler(req, res) {
 
   // v5.8.0 Sprint 1 (eSignal DNA): Pre-market leading proxy strip (transparent official Yahoo proxies)
   const pmSpecs = [
-    ["S&P500선물", "ES=F", "미국 대형주 선물"],
+    ["S&P선물", "ES=F", "미국 대형주 선물"],
     ["나스닥선물", "NQ=F", "미국 기술주 선물"],
-    ["한국야간대리", "EWY", "미국 상장 한국 ETF (야간 선행 대리)"],
+    ["한국(EWY)", "EWY", "미국 상장 한국 ETF (야간 선행 대리)"],
     ["원/달러", "KRW=X", "달러/원 환율"],
     ["금선물", "GC=F", "안전자산 금 선물"],
     ["원유(WTI)", "CL=F", "서부텍사스산 원유 선물"],

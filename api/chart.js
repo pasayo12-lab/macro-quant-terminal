@@ -10,6 +10,63 @@ import { applyCorsAndSecurityHeaders, fetchJsonWithTimeout, fetchTextWithTimeout
 const ALLOWED_RANGES = new Set(["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "max"]);
 const ALLOWED_INTERVALS = new Set(["5m", "15m", "1d", "1wk", "1mo"]);
 
+function _rawVal(obj) {
+  if (obj == null) return null;
+  if (typeof obj === "number") return Number.isFinite(obj) ? obj : null;
+  if (typeof obj === "object" && Number.isFinite(obj.raw)) return obj.raw;
+  return null;
+}
+
+async function handleStockSummary(req, res) {
+  const raw = String(req.query.ticker || "").trim().toUpperCase();
+  if (!raw || !/^[A-Z0-9.\-^=]{1,20}$/.test(raw)) {
+    return res.status(400).json({ error: "올바른 티커를 입력해 주세요." });
+  }
+  const modules = "price,summaryDetail,defaultKeyStatistics,financialData,incomeStatementHistoryQuarterly";
+  const qsUrl = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(raw)}?modules=${modules}`;
+  const chartMetaUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(raw)}?range=1y&interval=1d`;
+
+  const [qsData, chartData] = await Promise.all([
+    fetchJsonWithTimeout(qsUrl, 4500, { allowNull: true }),
+    fetchJsonWithTimeout(chartMetaUrl, 4500, { allowNull: true }),
+  ]);
+
+  const qr = qsData && qsData.quoteSummary && qsData.quoteSummary.result && qsData.quoteSummary.result[0];
+  const cm = chartData && chartData.chart && chartData.chart.result && chartData.chart.result[0] && chartData.chart.result[0].meta;
+
+  const price = (qr && qr.price) || {};
+  const sd = (qr && qr.summaryDetail) || {};
+  const ks = (qr && qr.defaultKeyStatistics) || {};
+  const fd = (qr && qr.financialData) || {};
+  const incList = (qr && qr.incomeStatementHistoryQuarterly && qr.incomeStatementHistoryQuarterly.incomeStatementHistory) || [];
+
+  const quarterly = incList.slice(0, 4).reverse().map((st) => ({
+    date: (st && st.endDate && st.endDate.fmt) ? String(st.endDate.fmt).slice(0, 7) : "",
+    revenue: _rawVal(st && st.totalRevenue),
+    operatingIncome: _rawVal(st && st.operatingIncome),
+  })).filter((q) => q.date && (q.revenue != null || q.operatingIncome != null));
+
+  const out = {
+    ticker: raw,
+    name: String(price.shortName || price.longName || (cm && (cm.shortName || cm.longName)) || raw),
+    quoteType: String(price.quoteType || (cm && cm.instrumentType) || ""),
+    currency: String(price.currency || (cm && cm.currency) || (raw.endsWith(".KS") || raw.endsWith(".KQ") ? "KRW" : "USD")),
+    regularMarketPrice: _rawVal(price.regularMarketPrice) ?? (cm && Number.isFinite(cm.regularMarketPrice) ? cm.regularMarketPrice : null),
+    marketCap: _rawVal(price.marketCap) ?? _rawVal(sd.marketCap),
+    fiftyTwoWeekLow: _rawVal(sd.fiftyTwoWeekLow) ?? (cm && Number.isFinite(cm.fiftyTwoWeekLow) ? cm.fiftyTwoWeekLow : null),
+    fiftyTwoWeekHigh: _rawVal(sd.fiftyTwoWeekHigh) ?? (cm && Number.isFinite(cm.fiftyTwoWeekHigh) ? cm.fiftyTwoWeekHigh : null),
+    trailingPE: _rawVal(sd.trailingPE) ?? _rawVal(ks.forwardPE),
+    priceToBook: _rawVal(ks.priceToBook),
+    returnOnEquity: _rawVal(fd.returnOnEquity),
+    dividendYield: _rawVal(sd.dividendYield) ?? _rawVal(sd.trailingAnnualDividendYield),
+    quarterly,
+    source: qr ? "Yahoo Finance 공식 요약 (AI 목표가 제외)" : "Yahoo Finance 차트 메타 (재무 요약 미제공)",
+  };
+
+  res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
+  return res.status(200).json(out);
+}
+
 async function handleStockSearch(req, res) {
   const q = String(req.query.q || "").trim();
   if (!q || q.length > 40) {
@@ -81,8 +138,12 @@ export default async function handler(req, res) {
     return res.status(204).end();
   }
 
-  if (String(req.query.action || "").toLowerCase() === "search") {
+  const act = String(req.query.action || "").toLowerCase();
+  if (act === "search") {
     return handleStockSearch(req, res);
+  }
+  if (act === "summary") {
+    return handleStockSummary(req, res);
   }
 
   const raw = String(req.query.ticker || "").trim().toUpperCase();

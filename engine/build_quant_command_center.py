@@ -2479,6 +2479,21 @@ __TERMINAL_CSS__
         <div class="swing-strip" id="chartSwingStrip">
           <span class="muted" style="font-size:11.5px;">BIAS · SETUP · ACTION 계산 대기 중...</span>
         </div>
+        <div class="stock-sum-bar" id="chartStockSummaryBar">
+          <div class="ss-top">
+            <span class="ss-title" id="ssTitle">📋 종목 원스크린 요약</span>
+            <span class="ss-avg-badge" id="ssAvgBadge" style="display:none;"></span>
+            <div class="ss-memo-row">
+              <input id="chartStockMemoInp" type="text" maxlength="120" placeholder="이 종목 나만의 1줄 메모 (예: 20일선 지지 확인 후 분할 관찰)" onkeydown="if(event.key==='Enter') saveChartStockMemo()" />
+              <button type="button" class="btn-outline" style="padding:3px 9px;font-size:11px;white-space:nowrap;" onclick="saveChartStockMemo()">메모 저장</button>
+              <span id="ssMemoSaved" class="muted" style="font-size:10.5px;"></span>
+            </div>
+          </div>
+          <div class="ss-grid" id="ssGrid">
+            <span class="muted" style="font-size:11.5px;">차트를 불러오면 시가총액 · 52주 위치 · 핵심 밸류 · 분기 매출/영업이익 · 관련 테마가 표시됩니다.</span>
+          </div>
+          <div class="ss-beg-hint">차트를 보면서 탭을 옮기지 않고 시가총액·52주 가격 위치·기본 실적·관련 테마와 내 1줄 메모를 한눈에 확인하는 요약 바입니다. (AI 목표가·매매신호는 제외)</div>
+        </div>
         <details class="chart-ai-bar" id="chartAiBar">
           <summary>
             <span id="chartAiSummary">🤖 <b>AI 차트 해설:</b> 차트를 불러오면 일봉·주봉·월봉에 맞춰 자동으로 해석해 드립니다.</span>

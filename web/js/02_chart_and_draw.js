@@ -638,6 +638,221 @@ function updateChartAICommentary(ticker, tf, candles, volumes, rsiData, macdData
 }
 
 let _chartLoadSeq = 0;
+let myAvgPriceLine = null;
+const STOCK_MEMO_STORAGE_KEY = 'qcc_stock_memos_v1';
+const _stockSummaryCache = new Map();
+
+function _normMemoTicker(tk) {
+  return String(tk || '').trim().toUpperCase();
+}
+
+function loadChartStockMemo(sym) {
+  const inp = document.getElementById('chartStockMemoInp');
+  const saved = document.getElementById('ssMemoSaved');
+  if (saved) saved.textContent = '';
+  if (!inp) return;
+  try {
+    const raw = localStorage.getItem(STOCK_MEMO_STORAGE_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    const k = _normMemoTicker(sym);
+    inp.value = (map && typeof map === 'object' && map[k]) ? String(map[k]) : '';
+  } catch (e) {
+    inp.value = '';
+  }
+}
+
+function saveChartStockMemo() {
+  const inp = document.getElementById('chartStockMemoInp');
+  const saved = document.getElementById('ssMemoSaved');
+  const k = _normMemoTicker(currentChartTicker);
+  if (!inp || !k) return;
+  const txt = inp.value.trim();
+  try {
+    const raw = localStorage.getItem(STOCK_MEMO_STORAGE_KEY);
+    const map = (raw ? JSON.parse(raw) : {}) || {};
+    if (txt) map[k] = txt;
+    else delete map[k];
+    localStorage.setItem(STOCK_MEMO_STORAGE_KEY, JSON.stringify(map));
+    if (saved) {
+      saved.textContent = txt ? '저장됨' : '삭제됨';
+      setTimeout(() => { if (saved) saved.textContent = ''; }, 2000);
+    }
+  } catch (e) {}
+}
+
+function updateChartAvgPriceLine(resolvedSym, lastClose) {
+  if (myAvgPriceLine && candleSeries) {
+    try { candleSeries.removePriceLine(myAvgPriceLine); } catch (e) {}
+    myAvgPriceLine = null;
+  }
+  const badge = document.getElementById('ssAvgBadge');
+  if (badge) { badge.style.display = 'none'; badge.textContent = ''; }
+  if (!candleSeries || typeof pfState === 'undefined' || !pfState || !Array.isArray(pfState.holdings)) return;
+  const upSym = _normMemoTicker(resolvedSym);
+  const bareSym = upSym.replace(/\.(KS|KQ)$/, '');
+  const hit = pfState.holdings.find(h => {
+    if (!h || !h.ticker) return false;
+    const ht = _normMemoTicker(h.ticker);
+    return ht === upSym || ht.replace(/\.(KS|KQ)$/, '') === bareSym;
+  });
+  if (!hit) return;
+  const avgPx = Number(hit.avg_price || 0);
+  if (!Number.isFinite(avgPx) || avgPx <= 0) return;
+  const isKr = upSym.endsWith('.KS') || upSym.endsWith('.KQ');
+  const pnlPct = (Number.isFinite(lastClose) && lastClose > 0) ? ((lastClose / avgPx) - 1) * 100 : null;
+  const pxStr = isKr ? `${Math.round(avgPx).toLocaleString('ko-KR')}원` : `$${avgPx.toFixed(2)}`;
+  const pnlStr = pnlPct != null ? ` (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)` : '';
+  const lineClr = pnlPct == null ? '#38bdf8' : (pnlPct >= 0 ? '#10b981' : '#f59e0b');
+  try {
+    myAvgPriceLine = candleSeries.createPriceLine({
+      price: avgPx,
+      color: lineClr,
+      lineWidth: 2,
+      lineStyle: 2,
+      axisLabelVisible: true,
+      title: `내 평단 ${pxStr}${pnlStr}`,
+    });
+  } catch (e) {}
+  if (badge) {
+    badge.style.display = 'inline-flex';
+    badge.className = 'ss-avg-badge ' + (pnlPct == null ? '' : (pnlPct >= 0 ? 'up' : 'dn'));
+    badge.textContent = `내 평단 ${pxStr}${pnlStr}`;
+  }
+}
+
+function _fmtCapVal(v, currency) {
+  if (!Number.isFinite(v) || v <= 0) return '—';
+  if (currency === 'KRW') {
+    const jo = v / 1e12;
+    if (jo >= 1) return `${jo.toFixed(1)}조원`;
+    return `${Math.round(v / 1e8).toLocaleString('ko-KR')}억원`;
+  }
+  if (v >= 1e12) return `$${(v / 1e12).toFixed(2)}T`;
+  if (v >= 1e9) return `$${(v / 1e9).toFixed(1)}B`;
+  if (v >= 1e6) return `$${(v / 1e6).toFixed(0)}M`;
+  return `$${Math.round(v).toLocaleString('en-US')}`;
+}
+
+function _findRelatedThemesForTicker(sym) {
+  if (typeof themeFlowData === 'undefined' || !themeFlowData) return [];
+  const up = _normMemoTicker(sym);
+  const bare = up.replace(/\.(KS|KQ)$/, '');
+  const hits = [];
+  const scan = (arr, mkt) => {
+    if (!Array.isArray(arr)) return;
+    for (const t of arr) {
+      const stocks = [...(t.leaders || []), ...(t.laggards || []), ...(t.top_stocks || []), ...(t.stocks || [])];
+      const matched = stocks.some(s => {
+        const stk = _normMemoTicker(typeof s === 'string' ? s : (s && (s.ticker || s.code || '')));
+        return stk && (stk === up || stk.replace(/\.(KS|KQ)$/, '') === bare);
+      });
+      if (matched && t.name && !hits.some(x => x.name === t.name)) {
+        hits.push({ name: String(t.name), market: mkt });
+      }
+    }
+  };
+  scan(themeFlowData.kr_themes, 'kr');
+  scan(themeFlowData.us_themes, 'us');
+  return hits.slice(0, 4);
+}
+
+async function loadChartStockSummary(resolvedSym, candles) {
+  const grid = document.getElementById('ssGrid');
+  const titleEl = document.getElementById('ssTitle');
+  if (!grid) return;
+  const up = _normMemoTicker(resolvedSym);
+  if (titleEl) titleEl.textContent = `📋 ${up} 원스크린 요약`;
+
+  // Fallback 52w range from loaded candles
+  const tail = Array.isArray(candles) ? candles.slice(-252) : [];
+  let cLow = null, cHigh = null, cNow = null;
+  if (tail.length) {
+    cLow = Math.min(...tail.map(c => Number(c.low)).filter(Number.isFinite));
+    cHigh = Math.max(...tail.map(c => Number(c.high)).filter(Number.isFinite));
+    cNow = Number(tail[tail.length - 1].close);
+  }
+
+  let data = null;
+  const cached = _stockSummaryCache.get(up);
+  if (cached && (Date.now() - cached.ts) < 300000) {
+    data = cached.data;
+  } else if (IS_VERCEL || LIVE_RELAY_BASE) {
+    const base = IS_VERCEL ? '' : LIVE_RELAY_BASE;
+    try {
+      const r = await fetch(`${base}/api/chart?action=summary&ticker=${encodeURIComponent(up)}`);
+      if (r.ok) {
+        data = await r.json();
+        _stockSummaryCache.set(up, { ts: Date.now(), data });
+      }
+    } catch (e) {}
+  }
+
+  const cur = (data && data.currency) || ((up.endsWith('.KS') || up.endsWith('.KQ')) ? 'KRW' : 'USD');
+  const lo52 = (data && Number.isFinite(data.fiftyTwoWeekLow)) ? data.fiftyTwoWeekLow : cLow;
+  const hi52 = (data && Number.isFinite(data.fiftyTwoWeekHigh)) ? data.fiftyTwoWeekHigh : cHigh;
+  const nowPx = (data && Number.isFinite(data.regularMarketPrice)) ? data.regularMarketPrice : cNow;
+  let pos52 = null;
+  if (Number.isFinite(lo52) && Number.isFinite(hi52) && hi52 > lo52 && Number.isFinite(nowPx)) {
+    pos52 = Math.max(0, Math.min(100, ((nowPx - lo52) / (hi52 - lo52)) * 100));
+  }
+  const fmtPx = (v) => !Number.isFinite(v) ? '—' : (cur === 'KRW' ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(2));
+  const capStr = data ? _fmtCapVal(data.marketCap, cur) : '—';
+  const peStr = (data && Number.isFinite(data.trailingPE)) ? `${data.trailingPE.toFixed(1)}x` : '—';
+  const pbStr = (data && Number.isFinite(data.priceToBook)) ? `${data.priceToBook.toFixed(2)}x` : '—';
+  const roeStr = (data && Number.isFinite(data.returnOnEquity)) ? `${(data.returnOnEquity * 100).toFixed(1)}%` : '—';
+  const divStr = (data && Number.isFinite(data.dividendYield)) ? `${(data.dividendYield * 100).toFixed(2)}%` : '—';
+  const isEtf = data && String(data.quoteType || '').toUpperCase() === 'ETF';
+
+  // Quarterly revenue/operating income mini bars
+  const qList = (data && Array.isArray(data.quarterly)) ? data.quarterly : [];
+  let qHtml = '';
+  if (qList.length > 0) {
+    const maxRev = Math.max(...qList.map(q => Math.abs(Number(q.revenue || 0))), 1);
+    const bars = qList.map(q => {
+      const rPct = Math.max(8, Math.round((Math.abs(Number(q.revenue || 0)) / maxRev) * 100));
+      const oVal = Number(q.operatingIncome);
+      const oPct = Number.isFinite(oVal) ? Math.max(6, Math.round((Math.abs(oVal) / maxRev) * 100)) : 0;
+      const oCls = Number.isFinite(oVal) && oVal < 0 ? 'dn' : 'up';
+      const tip = `${q.date} 매출 ${_fmtCapVal(q.revenue, cur)} · 영업익 ${Number.isFinite(oVal) ? _fmtCapVal(Math.abs(oVal), cur) + (oVal < 0 ? ' 적자' : '') : '—'}`;
+      return `<div class="ss-q-col" title="${tip}"><div class="ss-q-pair"><span class="ss-bar-rev" style="height:${rPct}%;"></span><span class="ss-bar-op ${oCls}" style="height:${oPct}%;"></span></div><span class="ss-q-lbl">${q.date.slice(2)}</span></div>`;
+    }).join('');
+    qHtml = `<div class="ss-box"><div class="ss-k">분기 매출·영업이익 <span class="muted" style="font-weight:400;">(최근 ${qList.length}Q)</span></div><div class="ss-q-bars">${bars}</div></div>`;
+  } else {
+    qHtml = `<div class="ss-box"><div class="ss-k">분기 실적</div><div class="muted" style="font-size:11px;margin-top:4px;">${isEtf ? 'ETF · 지수 상품 (기업 재무제표 해당 없음)' : '공식 분기 재무 데이터 미제공'}</div></div>`;
+  }
+
+  // Related themes
+  const relThemes = _findRelatedThemesForTicker(up);
+  const themeChips = relThemes.length
+    ? relThemes.map(t => `<button type="button" class="theme-chip" style="padding:1px 7px;font-size:10.5px;" onclick="switchTab('part5')">${t.name}</button>`).join(' ')
+    : '<span class="muted" style="font-size:11px;">매칭 테마 없음</span>';
+
+  grid.innerHTML = `
+    <div class="ss-box">
+      <div class="ss-k">시가총액 · 핵심 밸류</div>
+      <div class="ss-v-row">
+        <span>시총 <b>${capStr}</b></span>
+        <span>PER <b>${peStr}</b></span>
+        <span>PBR <b>${pbStr}</b></span>
+        <span>ROE <b>${roeStr}</b></span>
+        <span>배당 <b>${divStr}</b></span>
+      </div>
+    </div>
+    <div class="ss-box">
+      <div class="ss-k">52주 가격 위치 ${pos52 != null ? `<b style="color:var(--primary);">${pos52.toFixed(0)}%</b>` : ''}</div>
+      <div class="ss-52w-wrap">
+        <span class="muted">${fmtPx(lo52)}</span>
+        <div class="ss-52w-track"><span class="ss-52w-dot" style="left:${pos52 != null ? pos52.toFixed(1) : 50}%;"></span></div>
+        <span class="muted">${fmtPx(hi52)}</span>
+      </div>
+    </div>
+    ${qHtml}
+    <div class="ss-box">
+      <div class="ss-k">관련 테마</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">${themeChips}</div>
+    </div>
+  `;
+}
 
 async function loadChart(ticker, btnEl, keepScroll = false, isAutoInit = false) {
   // v5.7.4: While inside 2-Stock Duel tab, clicking a top ticker button keeps Left(A) fixed and fills Right(B)
@@ -801,6 +1016,10 @@ async function loadChart(ticker, btnEl, keepScroll = false, isAutoInit = false) 
     document.getElementById('chartStatus').textContent = `✅ ${d.ticker} ${tfMeta.label} (${candles.length}봉)`;
     updateRadarStepperUI();
     const resolvedSym = d.ticker || ticker;
+    const lastClosePx = candles.length ? Number(candles[candles.length - 1].close) : null;
+    updateChartAvgPriceLine(resolvedSym, lastClosePx);
+    loadChartStockMemo(resolvedSym);
+    loadChartStockSummary(resolvedSym, candles);
     if (lastMentorTicker !== resolvedSym) {
       lastMentorTicker = resolvedSym;
       const mOut = document.getElementById('chartMentorOut');
